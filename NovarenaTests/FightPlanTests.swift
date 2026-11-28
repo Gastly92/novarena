@@ -63,4 +63,68 @@ final class FightPlanTests: XCTestCase {
     let steps = Measure.step.says(100)
     XCTAssertTrue(status.hasPrefix(steps))
   }
+
+  /// Backing away moves the planned spot to
+  /// the edge of the planned skill's reach,
+  /// still planned and in reach; with no
+  /// plan, nothing moves.
+  func testBacksAway() {
+    let fight = Fight(stage: .planned)
+    let plan = fight.aimed
+    let edge = fight.battle.standoff(
+      on: 3, with: 0
+    )
+    fight.backAway()
+    XCTAssertEqual(fight.ghost, edge)
+    XCTAssertEqual(fight.aimed, plan)
+    XCTAssertTrue(fight.canUse)
+    let none = Fight()
+    none.backAway()
+    XCTAssertNil(none.ghost)
+  }
+
+  /// Maren unhurt, with Mend Wounds picked:
+  /// her row says there's nothing to mend;
+  /// a foe's says nothing.
+  func testNothingToMend() {
+    let battle = Battle(
+      party: [.maren],
+      foes: [.ashka]
+    )
+    let fight = Fight(
+      battle,
+      settings: .manual,
+      pause: Fight.sleep
+    )
+    fight.choose(2)
+    XCTAssertEqual(
+      fight.preview(of: 0),
+      ["Nothing to mend"]
+    )
+    XCTAssertEqual(fight.preview(of: 1), [])
+    fight.choose(0)
+    XCTAssertEqual(fight.preview(of: 0), [])
+  }
+
+  /// Isolde's Chill Touch planned on Wren
+  /// from beside her: backing away can
+  /// move, then can't (already at the
+  /// edge); with no plan, it can't.
+  func testCanBackAway() {
+    let fight = Fight(stage: .dodging)
+    fight.target(3)
+    XCTAssertTrue(fight.canBackAway)
+    fight.backAway()
+    XCTAssertFalse(fight.canBackAway)
+    XCTAssertFalse(Fight().canBackAway)
+  }
+
+  /// Picking the picked skill again unpicks
+  /// it, and its plan.
+  func testUnpicks() {
+    let fight = Fight(stage: .planned)
+    fight.choose(0)
+    XCTAssertNil(fight.chosen)
+    XCTAssertNil(fight.aimed)
+  }
 }
