@@ -178,6 +178,26 @@ Each test shard restores the folder
 before booting. The job can't fail the
 run: the shards would boot a fresh one.
 
+Run 199 (the first, which saved it):
+
+- The simulator never fully settled: the
+  load was still 6-16 at the 30 minute
+  limit, so it was saved then. The device
+  folder: 1.9 GB (1 GB compressed),
+  saved in 27 s.
+- Each shard restored it in 22-30 s.
+
+| | Run 196 | Run 199 |
+|---|---|---|
+| Download (main / loc.) | 3½ / 4¾ min | 2 / 1½ min |
+| Tests (main / loc.) | 8 / 8 min | 7¼ / 4¾ min |
+| Shard, start to done | 13:23 / 14:20 | 10:34 / 8:05 |
+
+The shards waited for the saving job this
+time (30 min), so the run as a whole took
+42 min. A run with the simulator already
+saved is next.
+
 ### 2. Let PR builds use main's cache
 
 Maybe a minute a run.
