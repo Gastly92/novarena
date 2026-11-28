@@ -86,17 +86,32 @@ tests took 5½ min in one run and 9 in
 another. One run is not enough to judge a
 change of a minute or two.
 
-### 1c. Measure the boot
+### 1c. Measure the boot (done)
 
-Trying it in PR #33: `watch-boot.sh`
-logs the busiest processes every 15 s
-from the boot on, how long the boot takes
-(`simctl bootstatus`), and the simulator
-caches' sizes. If the boot is building a
-cache (for example the simulator's
-system library cache), the next try is
-saving that cache with `actions/cache`
-and restoring it before the boot.
+Run 190 on PR #33 (`watch-boot.sh`):
+
+- About 3 minutes after the boot, the
+  busiest processes were iOS's first-boot
+  services: `PhotosPosterProvider` (99%
+  CPU), `sociallayerd` (83%), two
+  `EmojiPosterExtension` (39%, 22%),
+  `diagnosticd` and
+  `MercuryPosterExtension`. Most of them
+  draw the lock screen's wallpapers
+  ("posters") for a new iPhone.
+- Not a system cache: the simulator's
+  dyld cache folder held 32 KB.
+- CoreSimulator barely answered while it
+  ran: listing the booted device took
+  about 3 minutes.
+- Only one sample: the logger's loop
+  stopped after the first (`ps` piped to
+  `head` under `pipefail`).
+
+Next try: skip that first-boot work, by
+saving the device's folder once it has
+booted and restoring it before the boot,
+or by turning those services off.
 
 ### 2. Let PR builds use main's cache
 
