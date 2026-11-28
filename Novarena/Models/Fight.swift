@@ -179,8 +179,9 @@ final class Fight {
 
   /// Moves the planned spot (or, with none,
   /// the unit's own) `step` centimetres
-  /// `way`, if it can go there: not into
-  /// a unit it touches.
+  /// `way`, if it can go there
+  /// (`Battle.nudged`): not into a unit it
+  /// touches, and never jumping further.
   func nudge(_ way: Nudge, by step: Int) {
     guard let from = ghost ?? actor?.place
     else { return }
@@ -192,11 +193,10 @@ final class Fight {
       x: from.x + way.offset.x * step,
       y: from.y + way.offset.y * step
     )
-    let into = battle.heads(
-      from: from, into: spot
-    )
-    if !into {
-      place(spot)
+    if let landing = battle.nudged(
+      from: from, to: spot, by: step
+    ) {
+      place(landing)
     }
   }
 

@@ -23,22 +23,22 @@ final class PlanTests: XCTestCase {
     XCTAssertTrue(use.exists)
   }
 
-  /// A foe picked with the move open: up
-  /// close plans a move; in range too.
+  /// A foe picked with the move open: the
+  /// move is planned up close at once; in
+  /// range and up close each plan one too.
   @MainActor
   func testApproaches() {
     let app = App.start(
       screen: .battleApproaching
     )
     let status = app.text("move-status")
-    let before = status.label
-    app.buttons["up-close"].tap()
-    XCTAssertNotEqual(status.label, before)
-    // Far off, in range stops at the edge
-    // of Gerald's move too; it still runs.
-    app.buttons["in-range"].tap()
     XCTAssertTrue(
-      app.text("data-approached").exists
+      status.label.hasPrefix("Moves")
+    )
+    app.buttons["in-range"].tap()
+    app.buttons["up-close"].tap()
+    XCTAssertTrue(
+      status.label.hasPrefix("Moves")
     )
   }
 

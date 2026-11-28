@@ -344,6 +344,25 @@ starts.
     and no movement left, it waited.
     (It only counted skills it couldn't
     pay for.)
+- **0.0.18, walking toward a foe by
+  choice**:
+  - Tapping a foe should plan one walk
+    at once, up close, rather than wait
+    for a choice.
+  - Moves don't go round units
+    (expected: paths come with obstacles
+    and pathfinding, C).
+  - Turns didn't end by themselves after
+    the first. (Each later turn had
+    movement left; it waits for that, so
+    the unit can still step away after
+    acting. Owner's call: keep waiting.)
+  - Zones on should show only the foes'.
+  - Pushing right at the edge of the
+    range, next to Isolde, threw the
+    ghost to her top left: pulled back
+    into range onto her, then pushed out
+    of her far off.
 ## Decisions
 
 - **The turn order is a row of
@@ -929,6 +948,20 @@ starts.
   owner's call): passing waits 90 ticks,
   as a unit that doesn't move does; an
   order still waits 100.
+- **From 0.0.18**:
+  - Tapping a foe with the move open
+    plans the walk up close at once; In
+    range switches.
+  - Zones on show the foes' only; a tap
+    still turns any unit's on or off.
+  - A nudge never lands further than its
+    step from where it was
+    (`Battle.nudged`): if pulling it back
+    into range, or out of a unit, would
+    throw it further, it stays put.
+  - A turn still ends by itself only with
+    no movement left (owner's call), so a
+    unit can step away after acting.
 - **Walking toward a foe, by choice**
   (from 0.0.17): with the move open, a
   tapped foe is picked, moving nothing
