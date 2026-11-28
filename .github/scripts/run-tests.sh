@@ -21,7 +21,7 @@
 # found).
 set -euo pipefail
 
-mode="${1:?boot, build, test or device}"
+mode="${1:?boot, build or test}"
 app=$(sed -n 's/^name: *//p' project.yml)
 
 # Always this iPhone, on the iOS the
@@ -133,28 +133,10 @@ note() {
 }
 pick
 
-# For a CI speed test (docs/CI-SPEED.md):
-# the device's folder and a cache key, so
-# a simulator that booted once can be
-# saved and restored. Temporary.
-if [ "$mode" = device ]; then
-  sims=~/Library/Developer/CoreSimulator
-  {
-    echo "udid=$device"
-    echo "dir=$sims/Devices/$device"
-    echo "key=sim-$device-v1"
-  } >> "${GITHUB_OUTPUT:-/dev/stdout}"
-  exit 0
-fi
-
 if [ "$mode" = boot ]; then
   # Returns while the simulator boots;
   # xcodebuild waits for it later.
   xcrun simctl boot "$device"
-  # For watch-boot.sh: simctl barely
-  # answers while the device boots.
-  mkdir -p build
-  echo "$device" > build/device
   exit 0
 fi
 

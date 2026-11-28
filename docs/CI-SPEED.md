@@ -163,9 +163,9 @@ runner, as they started.
   iOS waits on what it launched, so
   pausing parts of it holds up the rest.
 
-### 1e. Start from a booted simulator
+### 1e. A saved, booted simulator (no help)
 
-Trying it in PR #33. A `Simulator cache`
+Tried in PR #33. A `Simulator cache`
 job boots a fresh simulator, waits until
 the runner's load settles (iOS's
 first-boot work done, `warm-sim.sh`),
@@ -197,6 +197,38 @@ The shards waited for the saving job this
 time (30 min), so the run as a whole took
 42 min. A run with the simulator already
 saved is next.
+
+Run 199's re-run (the simulator already
+saved): no faster. The load still went
+past 500, and the same widget, wallpaper,
+Health and intelligence services ran
+again, so iOS does this work on every
+boot, not only the first. Run 199's
+quicker shards were run-to-run variation.
+Both shards failed tests ("Failed to
+terminate" in `PlanTests.testUnpicks`).
+
+### What the tries show (all of them)
+
+- On the 3-core runners, the iOS 27.2
+  simulator keeps the machine overloaded
+  (load 300-600) for at least the first
+  10-15 minutes of every boot: widgets,
+  lock screen wallpapers, accounts,
+  Health, shortcuts, intelligence,
+  crash reports. A test shard runs
+  inside that window.
+- Moving the work around (1, 1b), pausing
+  parts of it (1d) or starting from a
+  booted simulator (1e) didn't help: it
+  only moves the wait, or makes it worse.
+- The "Failed to terminate" failures came
+  at those loads, and are probably caused
+  by them.
+- What could still help is a bigger
+  runner (more cores; GitHub charges for
+  these, so it's the owner's call), or
+  fewer UI tests on the simulator.
 
 ### 2. Let PR builds use main's cache
 
