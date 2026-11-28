@@ -254,12 +254,58 @@ jobs:
           --format github-actions \
           --strict
 
+  # Speed test (docs/CI-SPEED.md): a
+  # simulator that has booted once and
+  # settled, saved so the shards skip iOS's
+  # first-boot work. Saved only when
+  # missing. Never fails the run: the
+  # shards then boot a fresh one.
+  # Temporary.
+  warm:
+    name: Simulator cache
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Pick the simulator
+      id: sim
+      run: >-
+        .github/scripts/run-tests.sh device
+
+    - uses: actions/cache/restore@v6
+      id: saved
+      with:
+        path: ${{ steps.sim.outputs.dir }}
+        key: ${{ steps.sim.outputs.key }}
+        lookup-only: true
+
+    - name: Boot until it settles
+      if: >-
+        steps.saved.outputs.cache-hit
+        != 'true'
+      env:
+        UDID: ${{ steps.sim.outputs.udid }}
+      run: >-
+        .github/scripts/warm-sim.sh "$UDID"
+
+    - uses: actions/cache/save@v6
+      if: >-
+        steps.saved.outputs.cache-hit
+        != 'true'
+      with:
+        path: ${{ steps.sim.outputs.dir }}
+        key: ${{ steps.sim.outputs.key }}
+
   # The tests, split into shards that run in
   # parallel on separate runners (one
   # simulator each). See run-tests.sh.
   test:
     name: Test (${{ matrix.shard }})
-    needs: build
+    needs: [build, warm]
     runs-on: xcode-27
     timeout-minutes: 25
     strategy:
@@ -281,6 +327,18 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    # Speed test: start from the saved
+    # simulator, if there is one. Temporary.
+    - name: Pick the simulator
+      id: sim
+      run: >-
+        .github/scripts/run-tests.sh device
+
+    - uses: actions/cache/restore@v6
+      with:
+        path: ${{ steps.sim.outputs.dir }}
+        key: ${{ steps.sim.outputs.key }}
+
     - name: Boot the simulator
       # Takes seconds; a hung runner sat
       # here until the job's limit.
@@ -295,11 +353,6 @@ jobs:
     - name: Watch the boot
       run: >-
         .github/scripts/watch-boot.sh start
-
-    # Speed test: pause the first-boot work
-    # the tests don't need. Temporary.
-    - name: Quiet the boot
-      run: .github/scripts/quiet-boot.sh
 
     - uses: actions/download-artifact@v8
       with:

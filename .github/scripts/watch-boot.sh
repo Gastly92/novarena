@@ -53,9 +53,6 @@ fi
 echo "::group::Boot"
 cat "$logs/boot.log" || true
 echo "::endgroup::"
-echo "::group::Paused (quiet-boot.sh)"
-cat "$logs/quiet.log" 2>/dev/null || true
-echo "::endgroup::"
 echo "::group::Load and busiest processes"
 cat "$logs/cpu.log" || true
 echo "::endgroup::"

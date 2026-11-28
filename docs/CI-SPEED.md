@@ -140,10 +140,43 @@ shard, from the boot at 18:57:22:
   8); localization's re-run 14 min 20 s
   (download 4¾ min, tests 8).
 
-Next try: skip that first-boot work, by
-saving the device's folder once it has
-booted and restoring it before the boot,
-or by turning those services off.
+### 1d. Pause the first-boot work (slower)
+
+Run 198: `quiet-boot.sh` sent SIGSTOP
+from the runner to the simulator's
+extensions (`.appex`: widgets,
+wallpapers) and to `sociallayerd`,
+`accountsd`, `parsecd`,
+`amsengagementd` and the shortcut
+runner, as they started.
+
+- Downloads were a little quicker (2 min
+  40 s and 4 min 10 s, against 3½ and
+  4¾).
+- The tests were much slower: main's
+  took 14½ min (against 8), and the
+  localization shard hit the job's 25
+  minute limit mid-test.
+- Widget extensions kept showing up busy
+  (they relaunch), and the load stayed
+  in the hundreds for about 10 minutes.
+  iOS waits on what it launched, so
+  pausing parts of it holds up the rest.
+
+### 1e. Start from a booted simulator
+
+Trying it in PR #33. A `Simulator cache`
+job boots a fresh simulator, waits until
+the runner's load settles (iOS's
+first-boot work done, `warm-sim.sh`),
+shuts it down and saves its device folder
+with `actions/cache`, keyed by the
+device's ID (which comes with the runner
+image). It does that only when nothing is
+saved yet, and never installs the app.
+Each test shard restores the folder
+before booting. The job can't fail the
+run: the shards would boot a fresh one.
 
 ### 2. Let PR builds use main's cache
 
