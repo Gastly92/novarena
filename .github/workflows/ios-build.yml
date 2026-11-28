@@ -296,6 +296,11 @@ jobs:
       run: >-
         .github/scripts/watch-boot.sh start
 
+    # Speed test: pause the first-boot work
+    # the tests don't need. Temporary.
+    - name: Quiet the boot
+      run: .github/scripts/quiet-boot.sh
+
     - uses: actions/download-artifact@v8
       with:
         name: test-build

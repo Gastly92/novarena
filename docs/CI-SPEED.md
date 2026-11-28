@@ -108,6 +108,34 @@ Run 190 on PR #33 (`watch-boot.sh`):
   stopped after the first (`ps` piped to
   `head` under `pipefail`).
 
+Run 196 (the logger fixed), localization
+shard, from the boot at 18:57:22:
+
+| After | Load (1 min) | Busiest |
+|---|---|---|
+| 1 s | 7 | SpringBoard |
+| 32 s | 60 | lsd, tccd |
+| 67 s | 126 | accountsd (100%) |
+| 2 min | 280 | sharingd |
+| 2½ min | 357 | PosterBoard, Screen Time |
+| 3 min | 440 | widget extensions, 85-90% each |
+| 3¼ min | 470 | (simctl says booted: 194 s) |
+| 4 min | 503 | the tests start |
+| 8 min | 628 | parsecd, shortcuts, crash reports |
+| 9¾ min | 476 | still busy at the end |
+
+- The runner (3 cores) is overloaded for
+  the whole job, the tests included, not
+  only while booting. The logger itself
+  got no sample in for 3½ minutes.
+- It's many services, not one: widgets,
+  wallpapers, accounts, sharing,
+  shortcuts, Screen Time, crash reports.
+- That shard failed with "Failed to
+  terminate com.gastly92.novarena:0" (as
+  in `LocalizationCheck` before), at a
+  load of about 500. Re-run once.
+
 Next try: skip that first-boot work, by
 saving the device's folder once it has
 booted and restoring it before the boot,

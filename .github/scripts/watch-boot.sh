@@ -18,7 +18,8 @@ mode="${1:?start or show}"
 # The busiest processes, by name only (the
 # simulator's paths are long).
 top() {
-  ps -Ao pcpu=,comm= -r | head -n 5 \
+  ps -Ao pcpu=,comm= -r 2>/dev/null \
+    | head -n 5 \
     | awk '{ cpu = $1; $1 = ""
       n = split($0, part, "/")
       printf "%6s %s\n", cpu, part[n] }'
@@ -51,6 +52,9 @@ fi
 
 echo "::group::Boot"
 cat "$logs/boot.log" || true
+echo "::endgroup::"
+echo "::group::Paused (quiet-boot.sh)"
+cat "$logs/quiet.log" 2>/dev/null || true
 echo "::endgroup::"
 echo "::group::Load and busiest processes"
 cat "$logs/cpu.log" || true
