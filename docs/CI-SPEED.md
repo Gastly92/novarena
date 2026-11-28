@@ -134,7 +134,11 @@ shard, from the boot at 18:57:22:
 - That shard failed with "Failed to
   terminate com.gastly92.novarena:0" (as
   in `LocalizationCheck` before), at a
-  load of about 500. Re-run once.
+  load of about 500. The re-run passed.
+- Baseline per shard (boot to done): main
+  13 min 23 s (download 3½ min, tests
+  8); localization's re-run 14 min 20 s
+  (download 4¾ min, tests 8).
 
 Next try: skip that first-boot work, by
 saving the device's folder once it has
