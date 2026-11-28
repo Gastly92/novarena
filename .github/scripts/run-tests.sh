@@ -137,6 +137,10 @@ if [ "$mode" = boot ]; then
   # Returns while the simulator boots;
   # xcodebuild waits for it later.
   xcrun simctl boot "$device"
+  # For watch-boot.sh: simctl barely
+  # answers while the device boots.
+  mkdir -p build
+  echo "$device" > build/device
   exit 0
 fi
 
