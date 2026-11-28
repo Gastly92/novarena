@@ -230,6 +230,20 @@ terminate" in `PlanTests.testUnpicks`).
   these, so it's the owner's call), or
   fewer UI tests on the simulator.
 
+### 5. The localization check in one launch
+
+Trying it in PR #33. `LocalizationCheck`
+launched the app once per screen (24),
+about 10-15 s each on the busy runners,
+and the restarts were where "Failed to
+terminate" struck. Now it launches once
+with `-screenSteps`, and `ScreenHost`
+shows a hidden button that steps to the
+next screen (`ScreenID.next`); its value
+names the screen shown. The same screens
+are drawn and checked, so coverage and the
+Screen list gate see the same lines.
+
 ### 2. Let PR builds use main's cache
 
 Maybe a minute a run.

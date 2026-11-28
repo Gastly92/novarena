@@ -22,7 +22,8 @@ struct NovarenaApp: App {
     WindowGroup {
       ScreenHost(
         screen: launch.screen,
-        defaults: launch.defaults
+        defaults: launch.defaults,
+        steps: launch.steps
       )
     }
   }

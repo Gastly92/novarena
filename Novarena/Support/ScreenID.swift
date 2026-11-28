@@ -25,4 +25,14 @@ enum ScreenID: String, CaseIterable {
   case battleCommanding, battleWarded
   case battleDodging, battleCountering
   case picker, settings
+
+  /// The screen after this one in the list
+  /// (after the last, the first): the
+  /// localization check steps through them
+  /// all in one launch.
+  var next: Self {
+    let all = Self.allCases
+    let index = all.firstIndex(of: self) ?? 0
+    return all[(index + 1) % all.count]
+  }
 }

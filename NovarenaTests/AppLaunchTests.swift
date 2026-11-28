@@ -20,6 +20,26 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(unknown.screen, .home)
   }
 
+  /// The hidden step button only in UI
+  /// tests that ask for it.
+  func testSteps() {
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-uiTesting",
+      ]).steps
+    )
+    XCTAssertTrue(
+      AppLaunch(arguments: [
+        "-uiTesting", "-screenSteps",
+      ]).steps
+    )
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-screenSteps",
+      ]).steps
+    )
+  }
+
   /// UI tests get an emptied settings
   /// suite; the app, the phone's.
   func testDefaults() {

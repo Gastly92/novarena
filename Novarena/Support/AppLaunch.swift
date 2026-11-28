@@ -14,6 +14,10 @@ struct AppLaunch {
   /// tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
+  /// In UI tests, with `-screenSteps`: a
+  /// hidden button steps to the next
+  /// screen (`ScreenHost`).
+  let steps: Bool
   /// Where settings are kept: the phone's,
   /// or in UI tests an emptied suite.
   let defaults: UserDefaults
@@ -29,6 +33,8 @@ struct AppLaunch {
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
     screen = shown ?? .home
+    steps = testing
+      && args.contains("-screenSteps")
     defaults = testing
       ? Self.clean(Self.testSuite)
       : .standard
