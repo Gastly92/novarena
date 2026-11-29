@@ -25,9 +25,9 @@ extension Fight {
     case middle
     /// The same, with every zone on.
     case zones
-    /// Eleven turns in: Ashka and Oswin
-    /// exposed, Oswin's turn, the actions
-    /// open (short, so his row shows).
+    /// Eleven turns in: Ashka exposed,
+    /// Oswin's turn, the actions open
+    /// (short, so his row shows).
     case exposed
     /// Played to the end.
     case end

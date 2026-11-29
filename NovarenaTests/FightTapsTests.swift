@@ -77,6 +77,7 @@ final class FightTapsTests: XCTestCase {
   /// neither moves.
   func testApproaches() {
     let close = Fight(stage: .approaching)
+    close.undo()
     XCTAssertTrue(
       close.changes(to: close.closeSpot)
     )

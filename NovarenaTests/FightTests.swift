@@ -231,9 +231,16 @@ final class FightTests: XCTestCase {
     let side = middle.actor?.side
     XCTAssertEqual(side, .party)
     let end = Fight(stage: .end)
-    let won = "The party wins"
-    XCTAssertEqual(end.outcome, won)
+    XCTAssertEqual(end.outcome, "The foes win")
     XCTAssertNil(end.actor)
+    let ours = Fight(
+      party: [.gerald, .gerald, .gerald],
+      foes: [.maren]
+    )
+    ours.play(200)
+    XCTAssertEqual(
+      ours.outcome, "The party wins"
+    )
   }
 
   /// Once it's over, taps and nudges do
