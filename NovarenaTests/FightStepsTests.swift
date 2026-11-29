@@ -17,7 +17,7 @@ final class FightStepsTests: XCTestCase {
     XCTAssertTrue(fight.isFoesTurn)
     XCTAssertEqual(
       fight.shown,
-      ["Ashka moves to (717, 333)"]
+      ["Ashka moves to (867, 333)"]
     )
     XCTAssertTrue(fight.queueAfter.isEmpty)
     fight.advance()
@@ -32,7 +32,7 @@ final class FightStepsTests: XCTestCase {
       fight.shown,
       ["Kestrel-9's turn begins"]
     )
-    fight.place(Point(x: 900, y: 300))
+    fight.place(Point(x: 1050, y: 300))
     XCTAssertNil(fight.ghost)
     fight.skip()
     XCTAssertEqual(fight.actor?.id, 1)

@@ -4,11 +4,11 @@ import XCTest
 
 /// Arena spots to screen points and back.
 final class ArenaMapTests: XCTestCase {
-  /// The open arena, 1200 cm, drawn 600
+  /// The open arena, 1500 cm, drawn 750
   /// points wide: half a point a
   /// centimetre.
   private let map = ArenaMap(
-    .open, width: 600
+    .open, width: 750
   )
 
   func testLocation() {
@@ -41,7 +41,7 @@ final class ArenaMapTests: XCTestCase {
 
   func testRatio() {
     XCTAssertEqual(
-      ArenaMap.ratio(.open), 1.5
+      ArenaMap.ratio(.open), 1.875
     )
   }
 }

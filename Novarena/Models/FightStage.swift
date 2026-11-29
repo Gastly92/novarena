@@ -8,7 +8,7 @@ extension Fight {
     /// Gerald's first turn.
     case start
     /// The same, with a move planned to
-    /// (300, 200).
+    /// (450, 200).
     case moving
     /// The same, skills open, Sword Cut
     /// picked: no foe in reach.
@@ -139,10 +139,10 @@ extension Fight.Stage {
   /// Where the reactions' stages deploy:
   /// Isolde near the foes.
   private static let near = [
-    Point(x: 250, y: 200),
-    Point(x: 650, y: 300),
-    Point(x: 950, y: 200),
-    Point(x: 950, y: 600),
+    Point(x: 400, y: 200),
+    Point(x: 800, y: 300),
+    Point(x: 1100, y: 200),
+    Point(x: 1100, y: 600),
   ]
 
   /// Who fights for the party.
@@ -189,7 +189,7 @@ extension Fight.Stage {
     case .foes, .lastStep:
       foes(fight)
     case .edge:
-      fight.place(Point(x: 600, y: 200))
+      fight.place(Point(x: 750, y: 200))
     case .approaching:
       fight.tap(fight.battle.units[2].place)
     case .circling:
@@ -210,17 +210,17 @@ extension Fight.Stage {
     case .zones:
       fight.showsZones = true
     case .moving:
-      fight.place(Point(x: 300, y: 200))
+      fight.place(Point(x: 450, y: 200))
     case .aiming:
       fight.panel = .skills
       fight.choose(0)
     case .planned:
       fight.panel = .skills
-      fight.place(Point(x: 817, y: 448))
+      fight.place(Point(x: 967, y: 448))
       fight.choose(0)
       fight.target(3)
     case .acted:
-      fight.place(Point(x: 817, y: 448))
+      fight.place(Point(x: 967, y: 448))
       fight.choose(0)
       fight.target(3)
       fight.use()
@@ -245,7 +245,7 @@ extension Fight.Stage {
       return
     }
     fight.panel = .skills
-    fight.place(Point(x: 690, y: 340))
+    fight.place(Point(x: 840, y: 340))
     fight.choose(3)
   }
 

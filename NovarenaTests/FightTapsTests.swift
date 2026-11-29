@@ -59,11 +59,11 @@ final class FightTapsTests: XCTestCase {
     fight.tap(fight.battle.units[2].place)
     XCTAssertEqual(fight.approached, 2)
     XCTAssertEqual(
-      fight.ghost, Point(x: 600, y: 200)
+      fight.ghost, Point(x: 750, y: 200)
     )
-    fight.tap(Point(x: 250, y: 540))
+    fight.tap(Point(x: 400, y: 540))
     XCTAssertEqual(
-      fight.ghost, Point(x: 250, y: 535)
+      fight.ghost, Point(x: 400, y: 535)
     )
     XCTAssertNil(fight.approached)
   }
@@ -83,7 +83,7 @@ final class FightTapsTests: XCTestCase {
     )
     close.upClose()
     XCTAssertEqual(
-      close.ghost, Point(x: 600, y: 200)
+      close.ghost, Point(x: 750, y: 200)
     )
     XCTAssertFalse(
       close.changes(to: close.closeSpot)
@@ -122,7 +122,7 @@ final class FightTapsTests: XCTestCase {
     let ashka = fight.battle.units[2]
     fight.tap(ashka.place)
     XCTAssertEqual(
-      fight.ghost, Point(x: 642, y: 248)
+      fight.ghost, Point(x: 792, y: 248)
     )
     XCTAssertTrue(fight.inReach(2))
     XCTAssertEqual(
@@ -137,7 +137,7 @@ final class FightTapsTests: XCTestCase {
   /// planned far off, drops the plan.
   func testAimFromWhereItStands() {
     let fight = Fight(stage: .healing)
-    fight.place(Point(x: 300, y: 700))
+    fight.place(Point(x: 450, y: 700))
     XCTAssertFalse(fight.inReach(0))
     fight.aim(at: 0)
     XCTAssertNil(fight.ghost)
@@ -152,7 +152,7 @@ final class FightTapsTests: XCTestCase {
     let fight = Fight(stage: .circling)
     let start = try XCTUnwrap(fight.ghost)
     XCTAssertEqual(
-      start, Point(x: 250, y: 535)
+      start, Point(x: 400, y: 535)
     )
     let oswin = fight.battle.units[1].place
     XCTAssertTrue(fight.circling)
@@ -191,7 +191,7 @@ final class FightTapsTests: XCTestCase {
     }
     fight.press(.clockwise)
     await Task.yield()
-    fight.place(Point(x: 250, y: 535))
+    fight.place(Point(x: 400, y: 535))
     fight.press(.clockwise)
     await fulfillment(of: [nudged])
     fight.press(nil)

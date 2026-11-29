@@ -12,6 +12,45 @@ final class GeometryTests: XCTestCase {
     XCTAssertEqual(Geometry.rootUp(16), 4)
   }
 
+  /// The arena is a running track: a
+  /// spot in a corner that a rectangle
+  /// would hold is past the curved wall,
+  /// and pulled in toward the spine. A
+  /// unit wider than the arena fits
+  /// nowhere.
+  func testOval() {
+    let arena = Arena.open
+    let inside = [
+      Point(x: 400, y: 40),
+      Point(x: 40, y: 400),
+      Point(x: 1100, y: 760),
+    ]
+    for spot in inside {
+      XCTAssertTrue(
+        arena.holds(spot, radius: 40)
+      )
+      XCTAssertEqual(
+        arena.clamp(spot, radius: 40), spot
+      )
+    }
+    let corner = Point(x: 60, y: 100)
+    XCTAssertFalse(
+      arena.holds(corner, radius: 40)
+    )
+    XCTAssertEqual(
+      arena.clamp(
+        Point(x: 0, y: 0), radius: 40
+      ),
+      Point(x: 146, y: 146)
+    )
+    let tiny = Arena(width: 200, height: 200)
+    XCTAssertFalse(
+      tiny.holds(
+        Point(x: 100, y: 100), radius: 120
+      )
+    )
+  }
+
   /// Never further than asked, and never
   /// past the goal.
   func testToward() {

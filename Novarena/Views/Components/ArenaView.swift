@@ -1,7 +1,8 @@
 import RuleSteward
 import SwiftUI
 
-/// The arena from above, to scale: each
+/// The arena from above, to scale, the
+/// shape of a running track: each
 /// unit a circle its size, the unit on
 /// turn ringed with what's left of its
 /// Move shaded, the planned move as a
@@ -38,9 +39,7 @@ struct ArenaView: View {
       ArenaMap.ratio(arena),
       contentMode: .fit
     )
-    .clipShape(
-      RoundedRectangle(cornerRadius: 12)
-    )
+    .clipShape(Capsule())
   }
 
   /// Everything in the arena, back to
@@ -51,7 +50,7 @@ struct ArenaView: View {
     on map: ArenaMap
   ) -> some View {
     ZStack(alignment: .topLeading) {
-      Rectangle()
+      Capsule()
         .fill(Color(
           .secondarySystemGroupedBackground
         ))

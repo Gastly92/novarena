@@ -29,25 +29,25 @@ final class FightTests: XCTestCase {
   /// clears the plan.
   func testPlansAMove() {
     let fight = Fight(stage: .moving)
-    let spot = Point(x: 300, y: 200)
+    let spot = Point(x: 450, y: 200)
     XCTAssertEqual(fight.ghost, spot)
     XCTAssertEqual(fight.planned, 50)
     XCTAssertFalse(fight.queueAfter.isEmpty)
     fight.nudge(.east, by: 1)
     XCTAssertEqual(
-      fight.ghost, Point(x: 301, y: 200)
+      fight.ghost, Point(x: 451, y: 200)
     )
-    fight.place(Point(x: 1000, y: 700))
+    fight.place(Point(x: 1150, y: 700))
     XCTAssertEqual(
-      fight.ghost, Point(x: 541, y: 394)
+      fight.ghost, Point(x: 691, y: 394)
     )
     XCTAssertEqual(fight.planned, 350)
-    fight.place(Point(x: 250, y: 200))
+    fight.place(Point(x: 400, y: 200))
     XCTAssertNil(fight.ghost)
     XCTAssertNil(fight.planned)
     fight.nudge(.south, by: 10)
     XCTAssertEqual(
-      fight.ghost, Point(x: 250, y: 210)
+      fight.ghost, Point(x: 400, y: 210)
     )
     fight.undo()
     XCTAssertNil(fight.ghost)
@@ -69,7 +69,7 @@ final class FightTests: XCTestCase {
     fight.commit()
     XCTAssertNil(fight.ghost)
     XCTAssertEqual(fight.moveLeft, 300)
-    let moved = "Gerald moves to (300, 200)"
+    let moved = "Gerald moves to (450, 200)"
     XCTAssertTrue(
       fight.latest.contains(moved)
     )
@@ -165,11 +165,11 @@ final class FightTests: XCTestCase {
   /// `FightPlanTests.testWatchesByTapping`).
   func testTaps() {
     let fight = Fight(stage: .moving)
-    fight.tap(Point(x: 260, y: 210))
+    fight.tap(Point(x: 410, y: 210))
     XCTAssertNil(fight.ghost)
-    fight.tap(Point(x: 300, y: 300))
+    fight.tap(Point(x: 450, y: 300))
     XCTAssertEqual(
-      fight.ghost, Point(x: 300, y: 300)
+      fight.ghost, Point(x: 450, y: 300)
     )
   }
 
@@ -177,7 +177,7 @@ final class FightTests: XCTestCase {
   /// that doesn't is a tap once lifted.
   func testTouches() {
     let fight = Fight()
-    let spot = Point(x: 250, y: 300)
+    let spot = Point(x: 400, y: 300)
     fight.touch(
       spot, moved: false, lifted: false
     )
@@ -186,7 +186,7 @@ final class FightTests: XCTestCase {
       spot, moved: false, lifted: true
     )
     XCTAssertEqual(fight.ghost, spot)
-    let next = Point(x: 260, y: 300)
+    let next = Point(x: 410, y: 300)
     fight.touch(
       next, moved: true, lifted: false
     )
@@ -240,7 +240,7 @@ final class FightTests: XCTestCase {
   /// nothing and nothing is planned.
   func testOverIgnoresTouches() {
     let fight = Fight(stage: .end)
-    fight.tap(Point(x: 300, y: 200))
+    fight.tap(Point(x: 450, y: 200))
     fight.nudge(.north, by: 1)
     XCTAssertNil(fight.ghost)
     fight.choose(0)
