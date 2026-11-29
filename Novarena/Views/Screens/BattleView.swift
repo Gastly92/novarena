@@ -65,18 +65,17 @@ struct BattleView: View {
   /// in view.
   private var header: some View {
     VStack(spacing: 8) {
-      TurnRow(fight: fight)
+      HStack(alignment: .bottom) {
+        TurnRow(fight: fight)
+        Toggle(
+          "Zones",
+          systemImage: "scope",
+          isOn: $fight.showsZones
+        )
+        .toggleStyle(.button)
+        .font(.caption)
+      }
       ArenaView(fight: fight)
-        .overlay(alignment: .topTrailing) {
-          Toggle(
-            "Zones",
-            systemImage: "scope",
-            isOn: $fight.showsZones
-          )
-          .toggleStyle(.button)
-          .font(.caption)
-          .padding(4)
-        }
     }
     .padding(.horizontal)
     .padding(.top, 8)

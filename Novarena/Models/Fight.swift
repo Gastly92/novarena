@@ -337,6 +337,7 @@ final class Fight {
   /// begins.
   func command(_ order: Order) {
     try? battle.command(order)
+    approached = nil
     shown = []
     foesGo()
   }

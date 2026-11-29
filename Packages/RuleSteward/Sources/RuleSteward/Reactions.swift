@@ -7,6 +7,9 @@ public extension Battle {
   /// How near a caster a counterspell
   /// reaches, edge to edge, in cm.
   static let counterRange = 300
+  /// How near an ally a bodyguard steps
+  /// in, edge to edge, in cm.
+  static let guardRange = 100
 
   /// Who would counter the unit on turn
   /// using `ability` on `target` (an id):
@@ -53,17 +56,19 @@ extension Battle {
       && unit.amount(in: kind) >= cost
   }
 
-  /// Whether `unit` is within counterspell
-  /// range of `caster`, edge to edge.
-  private func near(
+  /// Whether `unit` is within `range` of
+  /// `other` (counterspell range unless
+  /// given), edge to edge.
+  func near(
     _ unit: BattleUnit,
-    _ caster: BattleUnit
+    _ other: BattleUnit,
+    within range: Int = counterRange
   ) -> Bool {
-    let reach = Self.counterRange
+    let reach = range
       + unit.unit.size.radius
-      + caster.unit.size.radius
+      + other.unit.size.radius
     return unit.place.squared(
-      to: caster.place
+      to: other.place
     ) <= reach * reach
   }
 

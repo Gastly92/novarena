@@ -205,7 +205,8 @@ public struct Battle: Sendable {
   }
 
   /// The ally who takes this hit for
-  /// `target`, if one can this round.
+  /// `target`, if one can this round and
+  /// stands within `guardRange` of it.
   private func guardian(
     for target: BattleUnit
   ) -> Int? {
@@ -216,6 +217,9 @@ public struct Battle: Sendable {
         && $0.unit.passives
           .contains(.bodyguard)
         && $0.reacted != round
+        && near(
+          $0, target, within: Self.guardRange
+        )
     }?.id
   }
 

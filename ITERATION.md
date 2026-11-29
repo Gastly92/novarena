@@ -363,6 +363,27 @@ starts.
     ghost to her top left: pulled back
     into range onto her, then pushed out
     of her far off.
+- **0.0.19, tactical foes**:
+  - Up close and In range should grey
+    out when they'd do nothing (say, the
+    planned spot already as far toward a
+    far foe as the move goes).
+  - On the commander's turn, the foe
+    picked on the last turn was still
+    picked, and an empty tap didn't
+    drop it. (A tap on the commander's
+    turn still picked a foe to walk
+    toward, for the unit up next.)
+  - A foe could stand under the Zones
+    button, hard to tap.
+  - Does Gerald ever run out of stamina?
+    (Yes: 100, 25 back each turn, Lunge
+    40, so five Lunges in a row, then
+    one about every other turn; the
+    plain choice doesn't save it.)
+  - Oswin's bodyguard worked from across
+    the arena. (The rules never checked
+    how far.)
 ## Decisions
 
 - **The turn order is a row of
@@ -962,6 +983,25 @@ starts.
   - A turn still ends by itself only with
     no movement left (owner's call), so a
     unit can step away after acting.
+- **From 0.0.19**:
+  - Up close and In range grey out when
+    they wouldn't change the planned
+    spot.
+  - Any tap on the arena drops the foe
+    picked to walk toward, and a foe is
+    picked only on a party unit's turn
+    (not the commander's or a foe's).
+  - The Zones button sits beside the
+    turn order, off the arena.
+  - **A bodyguard guards only nearby
+    allies** (owner's call): within 100
+    cm, edge to edge
+    (`Battle.guardRange`), so Oswin has
+    to stay beside who he protects.
+    Units deploy further apart than
+    that, so he walks over first.
+    Basic minds: 37-62% one on one, 42-57%
+    in teams (Oswin 43-45%).
 - **AI levels, as built** (0.0.19,
   bundled with the 0.0.18 fixes, owner's
   call): `Mind` in the rules, `basic`
@@ -1270,8 +1310,8 @@ Free movement, as in `brainstorm-2.md`
   counterspells. Planning the approach
   to a far foe came with "Aiming and
   moving".
-- **AI, basic and tactical** (in
-  progress, #35, 0.0.19): the AI
+- **AI, basic and tactical** (done,
+  #35, 0.0.19): the AI
   levels' interface, and the tactical
   level.
 - **C.** The oval novarena; obstacles

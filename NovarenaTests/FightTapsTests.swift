@@ -71,13 +71,22 @@ final class FightTapsTests: XCTestCase {
   /// Ashka picked: up close walks toward
   /// her as far as Gerald's range goes; in
   /// range goes to the edge of his longest
-  /// reach (`Battle.standoff`). With no foe
-  /// picked, neither moves.
+  /// reach (`Battle.standoff`). Once
+  /// there, up close changes nothing (its
+  /// button greys). With no foe picked,
+  /// neither moves.
   func testApproaches() {
     let close = Fight(stage: .approaching)
+    close.undo()
+    XCTAssertTrue(
+      close.changes(to: close.closeSpot)
+    )
     close.upClose()
     XCTAssertEqual(
       close.ghost, Point(x: 600, y: 200)
+    )
+    XCTAssertFalse(
+      close.changes(to: close.closeSpot)
     )
     let ranged = Fight(stage: .approaching)
     let edge = ranged.rangeSpot
@@ -89,6 +98,17 @@ final class FightTapsTests: XCTestCase {
     none.inRange()
     XCTAssertNil(none.ghost)
     XCTAssertNil(none.rangeSpot)
+    XCTAssertNil(none.closeSpot)
+    XCTAssertFalse(none.changes(to: nil))
+  }
+
+  /// On the commander's turn, tapping a
+  /// foe picks nothing to walk toward.
+  func testNoApproachCommanding() {
+    let fight = Fight(stage: .commanding)
+    let foe = fight.units(.foes)[0]
+    fight.tap(foe.place)
+    XCTAssertNil(fight.approached)
   }
 
   /// With Sword Cut picked, tapping Ashka
