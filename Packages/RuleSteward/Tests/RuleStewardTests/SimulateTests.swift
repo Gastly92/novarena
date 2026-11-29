@@ -16,6 +16,9 @@ import XCTest
 ///   (default none).
 /// - `SIMULATE_MATRIX`: "1" adds who beats
 ///   whom one on one.
+/// - `SIMULATE_PARTY_MIND` and
+///   `SIMULATE_FOES_MIND`: "tactical" for
+///   that side's AI (default basic).
 final class SimulateTests: XCTestCase {
   private let env = ProcessInfo.processInfo
     .environment
@@ -24,12 +27,18 @@ final class SimulateTests: XCTestCase {
     guard env["SIMULATE"] != nil else {
       throw XCTSkip("SIMULATE is not set")
     }
-    let simulator = Simulator(
+    var simulator = Simulator(
       units: try chosen(),
       commander: side()
     )
+    simulator.party = mind("PARTY")
+    simulator.foes = mind("FOES")
     let names = simulator.units.map(\.name)
     say("Commander: \(commanderName)")
+    say("""
+      Minds: party \(simulator.party), \
+      foes \(simulator.foes)
+      """)
     for size in sizes {
       let result = simulator.run(size: size)
       say("""
@@ -73,6 +82,14 @@ final class SimulateTests: XCTestCase {
           "No unit called \(name)"
         )
       }
+  }
+
+  /// The mind `SIMULATE_<side>_MIND`
+  /// names: tactical, or basic.
+  private func mind(_ side: String) -> Mind {
+    let name = env["SIMULATE_\(side)_MIND"]
+    return name == "tactical"
+      ? .tactical : .basic
   }
 
   /// The side `SIMULATE_COMMANDER` names.

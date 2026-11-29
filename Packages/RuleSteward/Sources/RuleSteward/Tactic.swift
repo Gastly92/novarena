@@ -169,21 +169,28 @@ public extension Battle {
     return most.map(Order.restore) ?? .pass
   }
 
-  /// Plays every turn with `plainChoice`
-  /// (and the commander's `plainOrder`)
-  /// until one side wins, or `turns` run
-  /// out.
+  /// Plays every turn, each side as its
+  /// mind chooses (`choice(by:)`, the plain
+  /// choice unless given), the commander by
+  /// `plainOrder`, until one side wins, or
+  /// `turns` run out.
   mutating func playPlainly(
-    turns: Int = 200
+    turns: Int = 200,
+    party: Mind = .basic,
+    foes: Mind = .basic
   ) {
     for _ in 0..<turns {
       if commanderUp {
         try? command(plainOrder)
         continue
       }
-      guard let turn = plainChoice else {
-        return
+      let side = next.map {
+        units[$0].side
       }
+      let mind = side == .party
+        ? party : foes
+      guard let turn = choice(by: mind)
+      else { return }
       try? act(turn)
     }
   }
@@ -219,7 +226,7 @@ public extension Battle {
   /// action: each bonus skill, while its
   /// group has uses and its pools can pay,
   /// on the foe in reach it hurts most.
-  private func plainBonuses(
+  func plainBonuses(
     after turn: Turn
   ) -> [Action] {
     var after = self
