@@ -14,6 +14,15 @@ enum Fixtures {
   /// flesh hide of `hide` points, or
   /// `layers`; with no hide, it's exposed
   /// from the start.
+  /// Two medium allies side by side, 50
+  /// cm apart (in a bodyguard's range),
+  /// and a foe across the arena.
+  static let guarded = [
+    Point(x: 250, y: 200),
+    Point(x: 250, y: 330),
+    Point(x: 950, y: 200),
+  ]
+
   static func unit(
     _ name: String,
     speed: Int = 100,

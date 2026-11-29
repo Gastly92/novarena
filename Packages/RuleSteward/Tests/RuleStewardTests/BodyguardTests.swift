@@ -3,8 +3,8 @@ import XCTest
 
 final class BodyguardTests: XCTestCase {
   /// Gerald (id 0) and a bodyguard (id 1)
-  /// against two fast foes who act first,
-  /// in the same round.
+  /// beside him against two fast foes who
+  /// act first, in the same round.
   private func battle() -> Battle {
     Battle(
       party: [
@@ -16,6 +16,9 @@ final class BodyguardTests: XCTestCase {
       foes: [
         Fixtures.unit("X", speed: 200),
         Fixtures.unit("Y", speed: 190),
+      ],
+      places: Fixtures.guarded + [
+        Point(x: 950, y: 600),
       ]
     )
   }
@@ -46,5 +49,41 @@ final class BodyguardTests: XCTestCase {
         $0.contains("guards")
       }
     )
+  }
+
+  /// A bodyguard steps in only within
+  /// `guardRange` of the ally, edge to
+  /// edge.
+  func testGuardsOnlyNear() throws {
+    let edge = 2 * Size.medium.radius
+    let near = Battle.guardRange + edge
+    for (gap, guards) in [
+      (near, true), (near + 1, false),
+    ] {
+      var fight = Battle(
+        party: [
+          Fixtures.unit("Gerald"),
+          Fixtures.unit(
+            "Guard", passives: [.bodyguard]
+          ),
+        ],
+        foes: [
+          Fixtures.unit("X", speed: 200),
+        ],
+        places: [
+          Point(x: 300, y: 400),
+          Point(x: 300 + gap, y: 400),
+          Point(x: 300, y: 400 + edge),
+        ]
+      )
+      try fight.act(0, on: 0)
+      let lines = Fixtures.lines(fight)
+      XCTAssertEqual(
+        lines.contains {
+          $0.contains("guards")
+        },
+        guards
+      )
+    }
   }
 }

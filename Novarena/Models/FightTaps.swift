@@ -16,12 +16,13 @@ extension Fight {
   /// (`approach`), an ally walked to; else
   /// nothing yet (later: its details).
   /// Anywhere else it can reach is
-  /// planned.
+  /// planned. Any tap drops the foe
+  /// picked to walk toward.
   func tap(_ point: Point) {
+    approached = nil
     guard let actor else {
       return
     }
-    approached = nil
     let other = battle.units.first {
       $0.isUp && $0.id != actor.id
         && Self.covers($0, point, by: 30)
@@ -68,11 +69,15 @@ extension Fight {
   /// picked to walk toward (`approached`),
   /// up close at first; "In range" changes
   /// that. An ally is walked to, just
-  /// touching.
+  /// touching. Nothing on a foe's or the
+  /// commander's turn.
   func approach(
     _ unit: BattleUnit,
     from actor: BattleUnit
   ) {
+    guard !isFoesTurn, !isCommanding else {
+      return
+    }
     if unit.side == actor.side {
       walk(to: unit, from: actor)
     } else {
@@ -85,9 +90,30 @@ extension Fight {
   /// foe, stopping just touching it (or at
   /// the edge of the range).
   func upClose() {
+    guard let closeSpot else {
+      return
+    }
+    place(closeSpot)
+  }
+
+  /// Where `upClose()` goes: just touching
+  /// the approached foe, or as near as
+  /// the unit can go; none without one.
+  var closeSpot: Point? {
     guard let id = approached, let actor
-    else { return }
-    walk(to: battle.units[id], from: actor)
+    else { return nil }
+    return battle.reachable(
+      toward: Self.touching(
+        battle.units[id], from: actor
+      )
+    )
+  }
+
+  /// Whether going to `spot` would change
+  /// the plan (no spot, no change).
+  func changes(to spot: Point?) -> Bool {
+    let now = ghost ?? actor?.place
+    return spot.map { $0 != now } ?? false
   }
 
   /// Walks to the edge of the picked
@@ -118,11 +144,21 @@ extension Fight {
     to unit: BattleUnit,
     from actor: BattleUnit
   ) {
+    place(Self.touching(unit, from: actor))
+  }
+
+  /// Where `actor` would stand just
+  /// touching `unit`, on the straight line
+  /// between them.
+  private static func touching(
+    _ unit: BattleUnit,
+    from actor: BattleUnit
+  ) -> Point {
     let apart = actor.unit.size.radius
       + unit.unit.size.radius
-    place(unit.place.toward(
+    return unit.place.toward(
       actor.place, by: apart
-    ))
+    )
   }
 
   /// Whether `point` is on `unit`'s circle,

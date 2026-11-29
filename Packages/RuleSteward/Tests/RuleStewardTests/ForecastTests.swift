@@ -74,7 +74,8 @@ final class ForecastTests: XCTestCase {
           "Guard", passives: [.bodyguard]
         ),
       ],
-      foes: [Fixtures.unit("X", speed: 200)]
+      foes: [Fixtures.unit("X", speed: 200)],
+      places: Fixtures.guarded
     )
     let strike = try battle.forecast(
       0, on: 0

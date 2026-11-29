@@ -55,11 +55,16 @@ struct MovePanel: View {
       Button("Up close") {
         fight.upClose()
       }
+      .disabled(
+        !fight.changes(to: fight.closeSpot)
+      )
       .testID("up-close")
       Button("In range") {
         fight.inRange()
       }
-      .disabled(fight.rangeSpot == nil)
+      .disabled(
+        !fight.changes(to: fight.rangeSpot)
+      )
       .testID("in-range")
     }
     .buttonStyle(.bordered)
