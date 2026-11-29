@@ -89,12 +89,15 @@ uploading) runs in CI.
   `.github/scripts/simulate.sh`
   (`Simulator`, `SimulateTests`):
   settings `SIMULATE_SIZES`,
-  `SIMULATE_UNITS`, `SIMULATE_COMMANDER`
-  and `SIMULATE_MATRIX` (who beats whom
-  one on one) are in the script. Teams of
-  three take a couple of minutes. Record
-  the numbers a change gave in
-  `ITERATION.md`.
+  `SIMULATE_UNITS`,
+  `SIMULATE_COMMANDER`, `SIMULATE_MATRIX`
+  (who beats whom one on one) and
+  `SIMULATE_PARTY_MIND` /
+  `SIMULATE_FOES_MIND` (`tactical` for
+  the tactical AI) are in the script.
+  Teams of three take a couple of
+  minutes. Record the numbers a change
+  gave in `ITERATION.md`.
 - `SampleBattleTests` pins the whole log
   of the four sample units' battle. A rule
   change that changes that fight changes

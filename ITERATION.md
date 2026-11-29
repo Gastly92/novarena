@@ -962,6 +962,32 @@ starts.
   - A turn still ends by itself only with
     no movement left (owner's call), so a
     unit can step away after acting.
+- **AI levels, as built** (0.0.19,
+  bundled with the 0.0.18 fixes, owner's
+  call): `Mind` in the rules, `basic`
+  (the plain choice) or `tactical`
+  (`Battle.choice(by:)`).
+  - Tactical weighs every usable skill
+    on every target, walking up close or
+    to the edge of its reach, and takes,
+    in order: a knockout; the most worn
+    off or mended; the fewest foes whose
+    known zones reach where it ends;
+    the most worn target (focus fire).
+    Its bonus actions are the plain ones.
+    Saving pools for a big turn waits.
+  - The fight picker has "Foes' AI"
+    (Tactical by default); Home's Fight
+    plays Tactical foes. The test stages
+    stay Basic, so their snapshots hold.
+  - Balance still runs Basic on both
+    sides. `simulate.sh` takes
+    `SIMULATE_PARTY_MIND` and
+    `SIMULATE_FOES_MIND`. Tactical foes
+    against a Basic party: the party wins
+    47%, 42% and 42% (teams of 1, 2, 3).
+    Tactical on both sides: 50% and 47%
+    (1, 2), every unit within 33-66%.
 - **Walking toward a foe, by choice**
   (from 0.0.17): with the move open, a
   tapped foe is picked, moving nothing
@@ -1244,7 +1270,8 @@ Free movement, as in `brainstorm-2.md`
   counterspells. Planning the approach
   to a far foe came with "Aiming and
   moving".
-- **AI, basic and tactical**: the AI
+- **AI, basic and tactical** (in
+  progress, #35, 0.0.19): the AI
   levels' interface, and the tactical
   level.
 - **C.** The oval novarena; obstacles

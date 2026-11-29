@@ -17,6 +17,8 @@ struct Lineup: Equatable {
   private(set) var party: [Int]
   /// The foes' picks.
   private(set) var foes: [Int]
+  /// How the foes choose their turns.
+  var mind = Mind.tactical
 
   /// A lineup; the sample battle's unless
   /// given.
@@ -71,7 +73,8 @@ struct Lineup: Equatable {
     !party.isEmpty && !foes.isEmpty
   }
 
-  /// A fight between the picks, played as
+  /// A fight between the picks, the foes
+  /// choosing by `mind`, played as
   /// `settings` say.
   @MainActor
   func fight(
@@ -80,6 +83,7 @@ struct Lineup: Equatable {
     Fight(
       party: party.map { Unit.all[$0] },
       foes: foes.map { Unit.all[$0] },
+      mind: mind,
       settings: settings
     )
   }
