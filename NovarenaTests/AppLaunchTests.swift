@@ -20,6 +20,26 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(unknown.screen, .home)
   }
 
+  /// The hidden screen buttons only in UI
+  /// tests that ask for them.
+  func testJumps() {
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-uiTesting",
+      ]).jumpable
+    )
+    XCTAssertTrue(
+      AppLaunch(arguments: [
+        "-uiTesting", "-screenJumps",
+      ]).jumpable
+    )
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-screenJumps",
+      ]).jumpable
+    )
+  }
+
   /// UI tests get an emptied settings
   /// suite; the app, the phone's.
   func testDefaults() {

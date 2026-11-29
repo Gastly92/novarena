@@ -13,7 +13,7 @@ final class BattleTests: XCTestCase {
   /// skip the rest, to Oswin's turn.
   @MainActor
   func testMovesAndEndsTheTurn() {
-    let app = App.start(screen: .battle)
+    let app = App.show(.battle)
     tap(app, x: 0.25, y: 0.25)
     let status = app.text("move-status")
     let planned = status.label
@@ -39,9 +39,7 @@ final class BattleTests: XCTestCase {
   /// Oswin: the commander's turn is over.
   @MainActor
   func testCommands() {
-    let app = App.start(
-      screen: .battleCommanding
-    )
+    let app = App.show(.battleCommanding)
     let title = app.text(
       "Your commander's turn"
     )
@@ -55,9 +53,7 @@ final class BattleTests: XCTestCase {
   /// The commander can pass instead.
   @MainActor
   func testPasses() {
-    let app = App.start(
-      screen: .battleCommanding
-    )
+    let app = App.show(.battleCommanding)
     app.buttons["Pass"].tap()
     let title = app.text(
       "Your commander's turn"
@@ -76,9 +72,7 @@ final class BattleTests: XCTestCase {
       "Counter", "Let it through",
     ]
     for answer in answers {
-      let app = App.start(
-        screen: .battleCountering
-      )
+      let app = App.show(.battleCountering)
       let ask = app.text("data-question")
       XCTAssertTrue(ask.appears())
       app.buttons[answer].tap()
@@ -94,9 +88,7 @@ final class BattleTests: XCTestCase {
   /// the move changes.
   @MainActor
   func testCircles() {
-    let app = App.start(
-      screen: .battleCircling
-    )
+    let app = App.show(.battleCircling)
     let status = app.text("move-status")
     let planned = status.label
     app.buttons["nudge-clockwise"]
@@ -107,7 +99,7 @@ final class BattleTests: XCTestCase {
   /// Drag from Gerald to plan a move there.
   @MainActor
   func testDragsAMove() {
-    let app = App.start(screen: .battle)
+    let app = App.show(.battle)
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
     spot(app, x: 0.208, y: 0.25)
@@ -127,9 +119,7 @@ final class BattleTests: XCTestCase {
   /// turn instead.
   @MainActor
   func testActsThenEnds() {
-    let app = App.start(
-      screen: .battlePlanned
-    )
+    let app = App.show(.battlePlanned)
     tap(app, x: 0.76, y: 0.695)
     app.buttons["use-skill"].tap()
     let pommel = app.buttons[
@@ -145,9 +135,7 @@ final class BattleTests: XCTestCase {
   /// Undo forgets a planned move.
   @MainActor
   func testUndoes() {
-    let app = App.start(
-      screen: .battleMoving
-    )
+    let app = App.show(.battleMoving)
     let commit = app.buttons["Commit move"]
     XCTAssertTrue(commit.isEnabled)
     app.buttons["Undo"].tap()
@@ -160,9 +148,7 @@ final class BattleTests: XCTestCase {
   /// open.
   @MainActor
   func testOutOfReachDoesNothing() {
-    let app = App.start(
-      screen: .battlePlanned
-    )
+    let app = App.show(.battlePlanned)
     app.buttons["data-ability-1"].tap()
     // Ashka, at (717, 333) cm.
     tap(app, x: 0.5975, y: 0.416)
@@ -178,9 +164,7 @@ final class BattleTests: XCTestCase {
   /// 25.
   @MainActor
   func testHealsFromTheRow() {
-    let app = App.start(
-      screen: .battleHealing
-    )
+    let app = App.show(.battleHealing)
     // The short actions panel brings the
     // party's rows into view; Mend Wounds
     // stays picked.
@@ -199,7 +183,7 @@ final class BattleTests: XCTestCase {
   /// show who fell.
   @MainActor
   func testOpensTheFallen() {
-    let app = App.start(screen: .battleEnd)
+    let app = App.show(.battleEnd)
     app.buttons["Knocked out"].tap()
     // The list, slowly (not the arena).
     app.collectionViews.firstMatch
@@ -210,7 +194,7 @@ final class BattleTests: XCTestCase {
 
   @MainActor
   func testFightsAgain() {
-    let app = App.start(screen: .battleEnd)
+    let app = App.show(.battleEnd)
     app.buttons["Fight again"].tap()
     let arrow = app.buttons["nudge-east"]
     XCTAssertTrue(arrow.appears())
@@ -220,9 +204,7 @@ final class BattleTests: XCTestCase {
   /// info sheet; Done closes it.
   @MainActor
   func testShowsBattleInfo() {
-    let app = App.start(
-      screen: .battleMiddle
-    )
+    let app = App.show(.battleMiddle)
     app.buttons["Battle info"].tap()
     let sheet = app.navigationBars[
       "Battle info"

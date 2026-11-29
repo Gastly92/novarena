@@ -298,6 +298,21 @@ uploading) runs in CI.
   runner stall; bring it back from
   `gastly92/ios-template` when a screen
   needs a long-press.)
+- A launch takes 10-15 s on CI's
+  overloaded runners (the iOS simulator
+  keeps the 3 cores busy the whole run),
+  so UI tests launch as little as they
+  can. Tests that open a battle screen
+  call `App.show(screen)`: the first
+  launches with `-screenJumps`, and the
+  rest jump within that app with hidden
+  buttons `ScreenHost` shows (it builds
+  the screen afresh), launching again
+  only if a jump fails.
+  `LocalizationCheck` checks every screen
+  in one launch the same way. Tests that
+  change settings (`HomeTests`) launch
+  fresh with `App.start`.
 - Don't end a UI test, or a step of
   one, with `app.terminate()`: the next
   `App.start` closes the app anyway, and
