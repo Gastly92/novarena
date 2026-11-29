@@ -18,10 +18,11 @@ final class HomeTests: XCTestCase {
 
   /// Choose who fights: three a side at
   /// random, shuffled; all taken off,
-  /// then Ashka and Oswin join the party
-  /// and Ashka, Kestrel-9 and Gerald the
-  /// foes, so the turn order (always in
-  /// view) has those five.
+  /// then Ashka and Gerald join the party
+  /// and Gerald and Ashka twice the foes
+  /// (the first units, in view), so the
+  /// turn order (always in view) has
+  /// those five.
   @MainActor
   func testChoosesWhoFights() {
     let app = App.start()
@@ -37,11 +38,11 @@ final class HomeTests: XCTestCase {
         first.tap()
       }
     }
-    for index in [1, 2] {
+    for index in [1, 0] {
       app.buttons["add-party-\(index)"]
         .tap()
     }
-    for index in [1, 3, 0] {
+    for index in [0, 1, 1] {
       app.buttons["add-foes-\(index)"]
         .tap()
     }
@@ -52,8 +53,8 @@ final class HomeTests: XCTestCase {
       app.text("data-order-\($0)").label
     }
     let want = [
-      "Ashka", "Ashka", "Gerald",
-      "Kestrel-9", "Oswin",
+      "Ashka", "Ashka", "Ashka",
+      "Gerald", "Gerald",
     ]
     XCTAssertEqual(names.sorted(), want)
   }

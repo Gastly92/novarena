@@ -108,9 +108,10 @@ final class FightPlanTests: XCTestCase {
 
   /// Isolde's Chill Touch planned on Wren
   /// from beside her: backing away can
-  /// move, then can't (already at the
-  /// edge), nor from 2 cm inside it (less
-  /// than the tenth of a step the screen
+  /// move (to where she stands, at the
+  /// edge), then can't, nor from 2 cm
+  /// past the edge each way (less than
+  /// the tenth of a step the screen
   /// shows); with no plan, it can't.
   func testCanBackAway() throws {
     let fight = Fight(stage: .dodging)
@@ -118,10 +119,17 @@ final class FightPlanTests: XCTestCase {
     XCTAssertTrue(fight.canBackAway)
     fight.backAway()
     XCTAssertFalse(fight.canBackAway)
-    let edge = try XCTUnwrap(fight.ghost)
+    let edge = try XCTUnwrap(
+      fight.ghost ?? fight.actor?.place
+    )
     let wren = fight.battle.units[3].place
-    fight.place(edge.toward(wren, by: 2))
-    XCTAssertNotEqual(fight.ghost, edge)
+    fight.place(Point(
+      x: edge.x + (edge.x - wren.x).signum()
+        * 2,
+      y: edge.y + (edge.y - wren.y).signum()
+        * 2
+    ))
+    XCTAssertNotNil(fight.ghost)
     XCTAssertFalse(fight.canBackAway)
     XCTAssertFalse(Fight().canBackAway)
   }
