@@ -20,23 +20,23 @@ final class AppLaunchTests: XCTestCase {
     XCTAssertEqual(unknown.screen, .home)
   }
 
-  /// The hidden step button only in UI
-  /// tests that ask for it.
-  func testSteps() {
+  /// The hidden screen buttons only in UI
+  /// tests that ask for them.
+  func testJumps() {
     XCTAssertFalse(
       AppLaunch(arguments: [
         "-uiTesting",
-      ]).steps
+      ]).jumpable
     )
     XCTAssertTrue(
       AppLaunch(arguments: [
-        "-uiTesting", "-screenSteps",
-      ]).steps
+        "-uiTesting", "-screenJumps",
+      ]).jumpable
     )
     XCTAssertFalse(
       AppLaunch(arguments: [
-        "-screenSteps",
-      ]).steps
+        "-screenJumps",
+      ]).jumpable
     )
   }
 

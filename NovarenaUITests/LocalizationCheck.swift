@@ -46,8 +46,8 @@ struct LocalizationCheck {
 
   /// Opens the app once, on the first
   /// screen, and checks every screen in
-  /// turn, stepping with the app's hidden
-  /// "next-screen" button (`-screenSteps`):
+  /// turn, showing each with its hidden
+  /// button (`App.jumps`):
   /// a launch for each screen took 10-15 s
   /// on CI's busy runners, and the restarts
   /// now and then failed ("Failed to
@@ -60,12 +60,12 @@ struct LocalizationCheck {
     let screens = ScreenID.allCases
     let app = App.start(
       screen: screens[0],
-      arguments: Self.pseudo + Self.steps
+      arguments: Self.pseudo + App.jumps
     )
     for screen in screens {
       let name = screen.rawValue
       if screen != screens[0] {
-        app.buttons[Self.step].tap()
+        app.buttons[App.jumpID(screen)].tap()
       }
       guard shows(screen, in: app) else {
         XCTFail("[\(name)] didn't show")
@@ -84,22 +84,16 @@ struct LocalizationCheck {
     }
   }
 
-  /// The app's step button, and the launch
-  /// argument that shows it.
-  private static let step = "next-screen"
-  private static let steps = ["-screenSteps"]
-
-  /// Whether the app shows `screen`: the
-  /// step button's value names it.
+  /// Whether the app shows `screen`: its
+  /// hidden button's value says so.
   private func shows(
     _ screen: ScreenID,
     in app: XCUIApplication
   ) -> Bool {
     let match = NSPredicate(
       format: "identifier == %@ AND "
-        + "value == %@",
-      Self.step,
-      screen.rawValue
+        + "value == 'shown'",
+      App.jumpID(screen)
     )
     return app.buttons.matching(match)
       .firstMatch

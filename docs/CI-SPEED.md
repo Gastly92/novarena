@@ -232,17 +232,27 @@ terminate" in `PlanTests.testUnpicks`).
 
 ### 5. The localization check in one launch
 
-Trying it in PR #33. `LocalizationCheck`
+Run 203 on PR #33: `LocalizationCheck`
 launched the app once per screen (24),
-about 10-15 s each on the busy runners,
-and the restarts were where "Failed to
-terminate" struck. Now it launches once
-with `-screenSteps`, and `ScreenHost`
-shows a hidden button that steps to the
-next screen (`ScreenID.next`); its value
-names the screen shown. The same screens
-are drawn and checked, so coverage and the
-Screen list gate see the same lines.
+and now launches once and shows each
+screen with a hidden button. Its tests
+took 2 min 13 s (against 8 min in run
+196), the shard 7 min 41 s (against 14
+min 20 s). Coverage and the Screen list
+gate passed.
+
+### 6. Jump between screens in UI tests
+
+Trying it in PR #33. With `-screenJumps`,
+`ScreenHost` shows a thin strip of hidden
+buttons, one a screen, that build it
+afresh. The battle and plan tests call
+`App.show(screen)`: the first launches,
+the rest jump within that app (a launch
+again if a jump can't be tapped).
+`HomeTests` still launch fresh, as they
+change settings. 21 launches become about
+6 in the main shard.
 
 ### 2. Let PR builds use main's cache
 

@@ -23,7 +23,7 @@ struct NovarenaApp: App {
       ScreenHost(
         screen: launch.screen,
         defaults: launch.defaults,
-        steps: launch.steps
+        jumpable: launch.jumpable
       )
     }
   }

@@ -6,30 +6,34 @@ import SwiftUI
 /// snapshot tests open directly.
 struct ScreenHost: View {
   @State private var screen: ScreenID
+  /// Counts jumps, so jumping to the screen
+  /// already shown builds it afresh too.
+  @State private var jumps = 0
   /// Where settings are kept.
   let defaults: UserDefaults
-  /// For the UI tests' localization check:
-  /// a hidden button that shows the next
-  /// screen, so one launch checks them all.
-  let steps: Bool
+  /// For UI tests: a strip of hidden
+  /// buttons, one a screen, that show it
+  /// afresh without relaunching the app
+  /// (`App.show`, `LocalizationCheck`).
+  let jumpable: Bool
 
   init(
     screen: ScreenID,
     defaults: UserDefaults,
-    steps: Bool = false
+    jumpable: Bool = false
   ) {
     _screen = State(initialValue: screen)
     self.defaults = defaults
-    self.steps = steps
+    self.jumpable = jumpable
   }
 
   var body: some View {
-    // A fresh view for each screen, so no
-    // state carries over from the last.
+    // Built afresh on each jump, so no
+    // state carries over.
     NavigationStack { page }
-      .id(screen)
+      .id("\(screen.rawValue) \(jumps)")
       .overlay(alignment: .topLeading) {
-        if steps { stepper }
+        if jumpable { jumpStrip }
       }
   }
 
@@ -61,20 +65,34 @@ struct ScreenHost: View {
     }
   }
 
-  /// Shows the next screen. Invisible, with
-  /// no label; its value names the screen
-  /// shown, so the check knows it changed.
-  private var stepper: some View {
-    Button {
-      screen = screen.next
+  /// A button for each screen, invisible
+  /// and unlabelled, in a thin strip at the
+  /// top. The shown screen's has the value
+  /// "shown", so a test knows it changed.
+  private var jumpStrip: some View {
+    HStack(spacing: 0) {
+      ForEach(
+        ScreenID.allCases, id: \.self
+      ) { jump(to: $0) }
+    }
+  }
+
+  /// The hidden button that shows `target`.
+  private func jump(
+    to target: ScreenID
+  ) -> some View {
+    let shown = target == screen
+    return Button {
+      screen = target
+      jumps += 1
     } label: {
       Color.clear
-        .frame(width: 44, height: 44)
+        .frame(width: 6, height: 6)
         .contentShape(.rect)
     }
-    .testID("next-screen")
+    .testID("show-\(target.rawValue)")
     .accessibilityValue(
-      Text(verbatim: screen.rawValue)
+      Text(verbatim: shown ? "shown" : "")
     )
   }
 
