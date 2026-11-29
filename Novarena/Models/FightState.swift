@@ -58,9 +58,17 @@ extension Fight {
   }
 
   /// What's left of the unit on turn's
-  /// movement, before the planned move.
+  /// movement, before the planned move;
+  /// less than a tenth of its measure
+  /// (what the screen shows as 0) counts
+  /// as none.
   var moveLeft: Int {
-    battle.moveLeft
+    let left = battle.moveLeft
+    let measure = actor?.unit.pools.first {
+      $0.kind == .movement
+    }?.measure ?? .step
+    return left * 10 < measure.centimetres
+      ? 0 : left
   }
 
   /// Whether the planned skill reaches its
@@ -81,7 +89,7 @@ extension Fight {
     else { return }
     let left = actor.unit.abilities.indices
       .contains(where: reachesAnyone)
-    if !left, battle.moveLeft == 0 {
+    if !left, moveLeft == 0 {
       endTurn()
     }
   }
