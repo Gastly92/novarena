@@ -11,9 +11,7 @@ final class PlanTests: XCTestCase {
   /// the edge, the skill still planned.
   @MainActor
   func testBacksAway() {
-    let app = App.start(
-      screen: .battleDodging
-    )
+    let app = App.show(.battleDodging)
     tapArena(app, x: 0.6083, y: 0.475)
     let back = app.buttons["back-away"]
     XCTAssertTrue(back.isEnabled)
@@ -28,9 +26,7 @@ final class PlanTests: XCTestCase {
   /// range and up close each plan one too.
   @MainActor
   func testApproaches() {
-    let app = App.start(
-      screen: .battleApproaching
-    )
+    let app = App.show(.battleApproaching)
     let status = app.text("move-status")
     XCTAssertTrue(
       status.label.hasPrefix("Moves")
@@ -49,9 +45,7 @@ final class PlanTests: XCTestCase {
   /// to aim at.
   @MainActor
   func testUnpicks() {
-    let app = App.start(
-      screen: .battleAiming
-    )
+    let app = App.show(.battleAiming)
     app.buttons["data-ability-0"].tap()
     app.buttons["Move"].tap()
     tapArena(app, x: 0.7917, y: 0.25)
@@ -63,9 +57,7 @@ final class PlanTests: XCTestCase {
   /// its Use button goes.
   @MainActor
   func testCancelsASkill() {
-    let app = App.start(
-      screen: .battlePlanned
-    )
+    let app = App.show(.battlePlanned)
     let use = app.buttons["use-skill"]
     XCTAssertTrue(use.appears())
     app.buttons["Cancel"].tap()

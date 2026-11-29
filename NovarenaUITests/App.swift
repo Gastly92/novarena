@@ -25,7 +25,57 @@ extension XCUIApplication {
     app.launchArguments = ["-uiTesting"]
       + fixedRegion + arguments
     app.launchEnvironment["TZ"] = "UTC"
+    // This launch replaces the app `show`
+    // jumps within.
+    jumping = nil
     app.launch()
+    return app
+  }
+
+  /// The launch argument that gives the app
+  /// its hidden screen buttons
+  /// (`ScreenHost`).
+  static let jumps = ["-screenJumps"]
+
+  /// The hidden button that shows `screen`.
+  static func jumpID(
+    _ screen: ScreenID
+  ) -> String {
+    "show-\(screen.rawValue)"
+  }
+
+  /// The app launched by `show`, which
+  /// later `show`s jump within.
+  @MainActor
+  private static var jumping: App?
+
+  /// Shows `screen` built afresh: with its
+  /// hidden button in the app an earlier
+  /// `show` launched (a launch takes 10-15
+  /// s on CI's busy runners, and the
+  /// restarts now and then failed, "Failed
+  /// to terminate"), or in a new launch
+  /// when there's none, or the button can't
+  /// be tapped (a sheet left open, a
+  /// crash).
+  @MainActor
+  static func show(
+    _ screen: ScreenID
+  ) -> XCUIApplication {
+    if let app = jumping {
+      let jump = app.buttons[jumpID(screen)]
+      if jump.exists, jump.isHittable {
+        jump.tap()
+        if app.shows(screen) {
+          return app
+        }
+      }
+    }
+    let app = start(
+      screen: screen,
+      arguments: jumps
+    )
+    jumping = app
     return app
   }
 
@@ -41,6 +91,20 @@ extension XCUIApplication {
       "-showScreen", screen.rawValue,
     ]
     return start(arguments: show + arguments)
+  }
+
+  /// Whether the app shows `screen`: its
+  /// hidden button (`jumps`) says so.
+  @MainActor
+  func shows(_ screen: ScreenID) -> Bool {
+    let match = NSPredicate(
+      format: "identifier == %@ AND "
+        + "value == 'shown'",
+      Self.jumpID(screen)
+    )
+    return buttons.matching(match)
+      .firstMatch
+      .appears(within: 5)
   }
 
   /// A static text, by label or identifier.

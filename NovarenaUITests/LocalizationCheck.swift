@@ -44,19 +44,33 @@ struct LocalizationCheck {
     self.systemAreaIDs = systemAreaIDs
   }
 
-  /// Opens each screen directly and checks
-  /// it. Each screen is read in one
+  /// Opens the app once, on the first
+  /// screen, and checks every screen in
+  /// turn, showing each with its hidden
+  /// button (`App.jumps`):
+  /// a launch for each screen took 10-15 s
+  /// on CI's busy runners, and the restarts
+  /// now and then failed ("Failed to
+  /// terminate"). Each screen is read in one
   /// accessibility snapshot: asking for each
   /// element's label and frame took
   /// hundreds of round trips a screen, and
   /// one timed out when CI's runner stalled.
-  func run(_ screens: [ScreenID]) {
+  func run() {
+    let screens = ScreenID.allCases
+    let app = App.start(
+      screen: screens[0],
+      arguments: Self.pseudo + App.jumps
+    )
     for screen in screens {
       let name = screen.rawValue
-      let app = App.start(
-        screen: screen,
-        arguments: Self.pseudo
-      )
+      if screen != screens[0] {
+        app.buttons[App.jumpID(screen)].tap()
+      }
+      guard app.shows(screen) else {
+        XCTFail("[\(name)] didn't show")
+        continue
+      }
       let text = app.staticTexts.firstMatch
       guard text.appears(within: 10) else {
         XCTFail("[\(name)] showed no text")
@@ -67,10 +81,6 @@ struct LocalizationCheck {
       } catch {
         XCTFail("[\(name)] \(error)")
       }
-      // No app.terminate(): the next
-      // screen's launch closes this one.
-      // A separate terminate now and then
-      // hung on CI, then failed the run.
     }
   }
 

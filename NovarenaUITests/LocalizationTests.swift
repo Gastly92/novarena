@@ -16,6 +16,6 @@ final class LocalizationTests: XCTestCase {
     LocalizationCheck(
       idPrefixes: ["data-"]
     )
-    .run(ScreenID.allCases)
+    .run()
   }
 }
