@@ -37,7 +37,7 @@ struct HomeView: View {
       .buttonStyle(.borderedProminent)
       .padding(.top)
       NavigationLink("Choose who fights") {
-        PickerView(defaults: defaults)
+        picker
       }
       NavigationLink("Settings") {
         SettingsView(defaults: defaults)
@@ -46,5 +46,14 @@ struct HomeView: View {
     .padding()
     .fullWidth()
     .testID("home")
+  }
+
+  /// Choosing who fights, three a side at
+  /// random to start.
+  private var picker: some View {
+    PickerView(
+      defaults: defaults,
+      lineup: .random()
+    )
   }
 }

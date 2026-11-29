@@ -16,20 +16,36 @@ final class HomeTests: XCTestCase {
     XCTAssertTrue(bar.appears())
   }
 
-  /// Choose who fights: Ashka joins the
-  /// party and Gerald the foes, Gerald
-  /// leaves the party, then the turn order
-  /// (always in view) has Oswin and Ashka
-  /// against Ashka, Kestrel-9 and Gerald.
+  /// Choose who fights: three a side at
+  /// random, shuffled; all taken off,
+  /// then Ashka and Gerald join the party
+  /// and Gerald and Ashka twice the foes
+  /// (the first units, in view), so the
+  /// turn order (always in view) has
+  /// those five.
   @MainActor
   func testChoosesWhoFights() {
     let app = App.start()
     app.buttons["Choose who fights"].tap()
-    let ashka = app.buttons["add-party-1"]
-    XCTAssertTrue(ashka.appears())
-    ashka.tap()
-    app.buttons["add-foes-0"].tap()
-    app.buttons["data-party-0"].tap()
+    let shuffle = app.buttons["Shuffle"]
+    XCTAssertTrue(shuffle.appears())
+    shuffle.tap()
+    for side in ["party", "foes"] {
+      let first = app.buttons[
+        "data-\(side)-0"
+      ]
+      for _ in 0..<3 {
+        first.tap()
+      }
+    }
+    for index in [1, 0] {
+      app.buttons["add-party-\(index)"]
+        .tap()
+    }
+    for index in [0, 1, 1] {
+      app.buttons["add-foes-\(index)"]
+        .tap()
+    }
     app.buttons["start-fight"].tap()
     let first = app.text("data-order-0")
     XCTAssertTrue(first.appears())
@@ -37,8 +53,8 @@ final class HomeTests: XCTestCase {
       app.text("data-order-\($0)").label
     }
     let want = [
-      "Ashka", "Ashka", "Gerald",
-      "Kestrel-9", "Oswin",
+      "Ashka", "Ashka", "Ashka",
+      "Gerald", "Gerald",
     ]
     XCTAssertEqual(names.sorted(), want)
   }

@@ -7,7 +7,8 @@ typealias Unit = RuleSteward.Unit
 /// Who fights, picked before a battle: up
 /// to three units a side, from every unit
 /// there is (`Unit.all`), the same one
-/// more than once if wanted.
+/// more than once if wanted; or three a
+/// side at random (`random()`).
 struct Lineup: Equatable {
   /// The most units a side.
   static let most = 3
@@ -28,6 +29,39 @@ struct Lineup: Equatable {
   ) {
     self.party = party
     self.foes = foes
+  }
+
+  /// Three a side at random: six
+  /// different units, as a draft might
+  /// deal them.
+  static func random() -> Self {
+    var source =
+      SystemRandomNumberGenerator()
+    return random(using: &source)
+  }
+
+  /// Three a side, six different units,
+  /// dealt by `source`.
+  static func random(
+    using source: inout some
+      RandomNumberGenerator
+  ) -> Self {
+    let deck = Unit.all.indices
+      .shuffled(using: &source)
+    return Self(
+      party: Array(deck.prefix(most)),
+      foes: Array(
+        deck.dropFirst(most).prefix(most)
+      )
+    )
+  }
+
+  /// New picks at random (`random()`),
+  /// the foes' mind kept.
+  mutating func shuffle() {
+    let kept = mind
+    self = Self.random()
+    mind = kept
   }
 
   /// One side's picks.

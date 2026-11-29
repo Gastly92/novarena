@@ -40,6 +40,11 @@ final class Fight {
   /// planned spot, until it's used
   /// (`use()`).
   private(set) var aimed: Action?
+  /// The unit the last skill this turn
+  /// was used on, aimed at again by the
+  /// next skill picked, if it can be (a
+  /// bonus action, then the main one).
+  private var lastTarget: Int?
   /// The foe picked to walk toward, with
   /// the move open: up close or in range
   /// (`upClose()`, `inRange()`).
@@ -137,9 +142,12 @@ final class Fight {
   }
 
   /// Picks a skill for the unit on turn;
-  /// a plan for another skill goes. The
-  /// skill already picked is unpicked (its
-  /// plan too), so taps move again.
+  /// a plan for another skill goes, and
+  /// it's aimed at the unit the last
+  /// skill this turn was used on, if it
+  /// can be (`aim(at:)`). The skill
+  /// already picked is unpicked (its plan
+  /// too), so taps move again.
   func choose(_ ability: Int) {
     guard chosen != ability else {
       chosen = nil
@@ -149,6 +157,10 @@ final class Fight {
     chosen = ability
     if aimed?.ability != ability {
       aimed = nil
+    }
+    if aimed == nil, let lastTarget,
+      canAim(at: lastTarget) {
+      aim(at: lastTarget)
     }
   }
 
@@ -300,6 +312,7 @@ final class Fight {
     try? battle.use(
       aimed.ability, on: aimed.target
     )
+    lastTarget = aimed.target
     self.aimed = nil
     chosen = nil
     let left = actor?.unit.abilities.indices
@@ -315,6 +328,7 @@ final class Fight {
     try? battle.act(Turn(before: ghost))
     ghost = nil
     aimed = nil
+    lastTarget = nil
     approached = nil
     chosen = nil
     panel = .move
@@ -326,6 +340,7 @@ final class Fight {
   func restart() {
     battle = start
     aimed = nil
+    lastTarget = nil
     approached = nil
     chosen = nil
     ghost = nil
