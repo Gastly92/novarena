@@ -162,10 +162,9 @@ final class Fight {
     }
     if point == actor?.place {
       ghost = nil
-    } else if moveLeft > 0,
-      let spot = battle.reachable(
-        toward: point
-      ) {
+    } else if let spot = battle.reachable(
+      toward: point
+    ) {
       ghost = spot
     }
   }

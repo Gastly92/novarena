@@ -35,14 +35,25 @@ public extension Battle {
   /// to `spot` costs of its movement: the
   /// distance, rounded up to whole
   /// centimetres, so legs never add up to
-  /// more than they walk.
+  /// more than they walk; or all it has
+  /// left, if less than a tenth of its
+  /// measure would be over (a walk to the
+  /// edge of its range spends it all).
   func cost(to spot: Point) -> Int {
     guard let actor = next else {
       return 0
     }
-    return Geometry.rootUp(
+    let distance = Geometry.rootUp(
       units[actor].place.squared(to: spot)
     )
+    let measure = units[actor].unit.pools
+      .first { $0.kind == .movement }?
+      .measure ?? .step
+    let crumb = measure.centimetres / 10
+    let left = moveLeft
+    let spare = (distance..<distance + crumb)
+    return spare.contains(left)
+      ? left : distance
   }
 
   /// The nearest spot to `spot` the unit

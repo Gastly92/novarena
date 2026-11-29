@@ -1011,11 +1011,14 @@ starts.
     that, so he walks over first.
     Basic minds: 37-62% one on one, 42-57%
     in teams (Oswin 43-45%).
-- **From 0.0.20**: movement left under a
-  tenth of the unit's measure (what the
-  screen shows as 0) counts as none: no
-  move is planned with it, and a turn
-  can end by itself.
+- **From 0.0.20** (owner's call): a walk
+  to the edge of the range spends it all
+  (7 steps, never 6.9): a move that
+  would leave less than a tenth of the
+  unit's measure (5 cm of a step) costs
+  everything left (`Battle.cost(to:)`),
+  so no crumbs stay to plan with, and a
+  turn can end by itself.
 - **AI levels, as built** (0.0.19,
   bundled with the 0.0.18 fixes, owner's
   call): `Mind` in the rules, `basic`
