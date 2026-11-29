@@ -66,7 +66,9 @@ extension XCUIApplication {
       let jump = app.buttons[jumpID(screen)]
       if jump.exists, jump.isHittable {
         jump.tap()
-        return app
+        if app.shows(screen) {
+          return app
+        }
       }
     }
     let app = start(
@@ -89,6 +91,20 @@ extension XCUIApplication {
       "-showScreen", screen.rawValue,
     ]
     return start(arguments: show + arguments)
+  }
+
+  /// Whether the app shows `screen`: its
+  /// hidden button (`jumps`) says so.
+  @MainActor
+  func shows(_ screen: ScreenID) -> Bool {
+    let match = NSPredicate(
+      format: "identifier == %@ AND "
+        + "value == 'shown'",
+      Self.jumpID(screen)
+    )
+    return buttons.matching(match)
+      .firstMatch
+      .appears(within: 5)
   }
 
   /// A static text, by label or identifier.

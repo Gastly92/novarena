@@ -67,7 +67,7 @@ struct LocalizationCheck {
       if screen != screens[0] {
         app.buttons[App.jumpID(screen)].tap()
       }
-      guard shows(screen, in: app) else {
+      guard app.shows(screen) else {
         XCTFail("[\(name)] didn't show")
         continue
       }
@@ -82,22 +82,6 @@ struct LocalizationCheck {
         XCTFail("[\(name)] \(error)")
       }
     }
-  }
-
-  /// Whether the app shows `screen`: its
-  /// hidden button's value says so.
-  private func shows(
-    _ screen: ScreenID,
-    in app: XCUIApplication
-  ) -> Bool {
-    let match = NSPredicate(
-      format: "identifier == %@ AND "
-        + "value == 'shown'",
-      App.jumpID(screen)
-    )
-    return app.buttons.matching(match)
-      .firstMatch
-      .appears(within: 10)
   }
 
   /// `node` and everything inside it.

@@ -66,14 +66,28 @@ struct ScreenHost: View {
   }
 
   /// A button for each screen, invisible
-  /// and unlabelled, in a thin strip at the
-  /// top. The shown screen's has the value
-  /// "shown", so a test knows it changed.
+  /// and unlabelled, in two rows at the top
+  /// leading corner (6 pt buttons took
+  /// taps that didn't land). The shown
+  /// screen's has the value "shown", so a
+  /// test knows it changed.
   private var jumpStrip: some View {
+    let all = ScreenID.allCases
+    let half = (all.count + 1) / 2
+    return VStack(spacing: 0) {
+      jumpRow(all.prefix(half))
+      jumpRow(all.dropFirst(half))
+    }
+  }
+
+  /// A row of `screens`' hidden buttons.
+  private func jumpRow(
+    _ screens: ArraySlice<ScreenID>
+  ) -> some View {
     HStack(spacing: 0) {
-      ForEach(
-        ScreenID.allCases, id: \.self
-      ) { jump(to: $0) }
+      ForEach(screens, id: \.self) {
+        jump(to: $0)
+      }
     }
   }
 
@@ -87,7 +101,7 @@ struct ScreenHost: View {
       jumps += 1
     } label: {
       Color.clear
-        .frame(width: 6, height: 6)
+        .frame(width: 20, height: 20)
         .contentShape(.rect)
     }
     .testID("show-\(target.rawValue)")
