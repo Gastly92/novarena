@@ -41,12 +41,13 @@ BattleView.swift
 BattleInfoView.swift
   dismiss()
 
-# Taps: take a pick off, or add a unit to
-# a side.
+# Taps: take a pick off, add a unit to a
+# side, or shuffle (new picks at random).
 PickerView.swift
   lineup.remove(at: place, from: side)
   lineup.add(index, to: .party)
   lineup.add(index, to: .foes)
+  lineup.shuffle()
 
 # Taps: commit or undo a planned move,
 # walk up close to a foe or into range.
