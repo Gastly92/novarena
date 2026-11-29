@@ -114,8 +114,13 @@ public enum Size: Sendable {
   }
 }
 
-/// Where a battle is fought: an open
-/// rectangle, for now.
+/// Where a battle is fought: the shape of
+/// a running track, walled all round. Its
+/// long sides are straight and its short
+/// ends half circles, so every spot inside
+/// is within half the short side of the
+/// straight line down its middle (the
+/// spine). Open: no obstacles yet.
 public struct Arena: Sendable {
   /// Left to right, in centimetres.
   public let width: Int
@@ -128,10 +133,33 @@ public struct Arena: Sendable {
     self.height = height
   }
 
-  /// 12 by 8 metres.
+  /// 15 by 8 metres: a 7 m straight
+  /// between ends 4 m round.
   public static let open = Self(
-    width: 1200, height: 800
+    width: 1500, height: 800
   )
+
+  /// How far from the spine the walls
+  /// are: half the short side.
+  var bend: Int {
+    min(width, height) / 2
+  }
+
+  /// The spot on the spine nearest
+  /// `point`, at its height.
+  private func spine(
+    near point: Point
+  ) -> Point {
+    Point(
+      x: min(
+        max(point.x, bend), width - bend
+      ),
+      y: min(
+        max(point.y, bend), height - bend
+      ),
+      z: point.z
+    )
+  }
 
   /// Whether a circle of `radius` at
   /// `point` is wholly inside.
@@ -139,39 +167,39 @@ public struct Arena: Sendable {
     _ point: Point,
     radius: Int
   ) -> Bool {
-    point.x >= radius
-      && point.y >= radius
-      && point.x <= width - radius
-      && point.y <= height - radius
+    let room = bend - radius
+    return room >= 0
+      && spine(near: point)
+        .squared(to: point) <= room * room
   }
 
   /// The nearest spot to `point` where a
-  /// circle of `radius` is wholly inside.
+  /// circle of `radius` is wholly inside
+  /// (to the centimetre, rounded inward).
   func clamp(
     _ point: Point,
     radius: Int
   ) -> Point {
-    Point(
-      x: min(
-        max(point.x, radius), width - radius
-      ),
-      y: min(
-        max(point.y, radius), height - radius
-      ),
-      z: point.z
+    guard !holds(point, radius: radius)
+    else {
+      return point
+    }
+    return spine(near: point).toward(
+      point, by: max(bend - radius, 0)
     )
   }
 
   /// Where the sides start: the party in a
-  /// column 2.5 m from the left edge, the
-  /// foes 2.5 m from the right, each
-  /// spread evenly from top to bottom.
+  /// column where the left end's curve
+  /// meets the straight, the foes where
+  /// the right one's does, each spread
+  /// evenly from top to bottom.
   func deploy(
     party: Int,
     foes: Int
   ) -> [Point] {
-    column(party, at: 250)
-      + column(foes, at: width - 250)
+    column(party, at: bend)
+      + column(foes, at: width - bend)
   }
 
   /// `count` spots spread down a column.

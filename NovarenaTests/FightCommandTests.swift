@@ -23,7 +23,7 @@ final class FightCommandTests: XCTestCase {
     XCTAssertEqual(fight.seats.count, 5)
     XCTAssertTrue(fight.queueAfter.isEmpty)
     XCTAssertFalse(fight.circling)
-    fight.place(Point(x: 500, y: 500))
+    fight.place(Point(x: 650, y: 500))
     XCTAssertNil(fight.ghost)
     let battle = fight.battle
     XCTAssertTrue(

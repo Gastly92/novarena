@@ -1211,6 +1211,27 @@ starts.
     deploys in an obstacle, and
     `BalanceTests` runs over many seeds.
     Hand-made fields come first.
+- **The oval, as built** (C1): the
+  arena is 15 by 8 m, a 7 m straight
+  between ends 4 m round (half its
+  height), walled all round. A unit
+  fits where its circle is within 4 m
+  of the straight line down the
+  middle; a plan past a curved wall is
+  pulled in toward that line. The sides
+  deploy where the curves meet the
+  straight, 7 m apart as before, so
+  the sample battle plays the same,
+  150 cm to the right. The screen
+  draws it as a capsule; a tap just
+  past the wall still plans a move,
+  pulled in. Drawn at a phone's width,
+  the units are a fifth smaller than
+  on the 12 m rectangle, until pan and
+  zoom.
+  - Balance, basic minds, unchanged:
+    37-62% one on one, 42-57% in teams
+    (the party 46-50%).
 
 ## Next: movement
 
@@ -1331,15 +1352,20 @@ Free movement, as in `brainstorm-2.md`
   #35, 0.0.19): the AI
   levels' interface, and the tactical
   level.
-- **C.** The oval novarena; obstacles
-  (breakable walls) and pathfinding
-  (the hidden fine grid); terrain,
-  biomes and height (towers), with pan
-  and zoom and the camera; then fields
-  generated from a seed. Traps join
-  here: an event on the way stops and
-  commits a walk. Then the planner and
-  omniscient AI.
+- **C.** Fields, in parts:
+  - **C1, the oval** (this PR,
+    0.0.22): the arena the shape of a
+    running track, deploying clear of
+    the curves.
+  - Then obstacles (breakable walls)
+    and pathfinding (the hidden fine
+    grid); terrain, biomes and height
+    (towers), with pan and zoom and the
+    camera; then fields generated from
+    a seed. Traps join here: an event
+    on the way stops and commits a
+    walk. Then the planner and
+    omniscient AI.
 
 ## After that
 

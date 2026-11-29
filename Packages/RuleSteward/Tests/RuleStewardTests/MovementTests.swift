@@ -57,9 +57,9 @@ final class MovementTests: XCTestCase {
     XCTAssertEqual(
       battle.units.map(\.place),
       [
-        Point(x: 250, y: 200),
-        Point(x: 250, y: 600),
-        Point(x: 950, y: 400),
+        Point(x: 400, y: 200),
+        Point(x: 400, y: 600),
+        Point(x: 1100, y: 400),
       ]
     )
   }

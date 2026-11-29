@@ -5,7 +5,7 @@ import XCTest
 /// its rows don't exist to check;
 /// `FightTests` checks the log instead.
 final class BattleTests: XCTestCase {
-  /// Tap the arena at (300, 200) cm, half
+  /// Tap the arena at (450, 200) cm, half
   /// a metre right of Gerald, to plan a
   /// move; hold the right arrow to nudge
   /// it; commit it, then end the turn.
@@ -14,7 +14,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testMovesAndEndsTheTurn() {
     let app = App.show(.battle)
-    tap(app, x: 0.25, y: 0.25)
+    tap(app, x: 0.3, y: 0.25)
     let status = app.text("move-status")
     let planned = status.label
     XCTAssertTrue(planned.hasPrefix("Moves"))
@@ -102,17 +102,19 @@ final class BattleTests: XCTestCase {
     let app = App.show(.battle)
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
-    spot(app, x: 0.208, y: 0.25)
+    spot(app, x: 0.2667, y: 0.25)
       .press(
         forDuration: 0.2,
-        thenDragTo: spot(app, x: 0.3, y: 0.4)
+        thenDragTo: spot(
+          app, x: 0.34, y: 0.4
+        )
       )
     XCTAssertTrue(commit.isEnabled)
   }
 
   /// With Sword Cut picked and a move
   /// planned, tap Kestrel-9 in the arena
-  /// (at 912, 556 cm) to plan the strike,
+  /// (at 1062, 556 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
   /// The skills stay open for his Pommel
   /// Strike; open the actions and end the
@@ -120,7 +122,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
-    tap(app, x: 0.76, y: 0.695)
+    tap(app, x: 0.708, y: 0.695)
     app.buttons["use-skill"].tap()
     let pommel = app.buttons[
       "data-ability-2"
@@ -150,8 +152,8 @@ final class BattleTests: XCTestCase {
   func testOutOfReachDoesNothing() {
     let app = App.show(.battlePlanned)
     app.buttons["data-ability-1"].tap()
-    // Ashka, at (717, 333) cm.
-    tap(app, x: 0.5975, y: 0.416)
+    // Ashka, at (867, 333) cm.
+    tap(app, x: 0.578, y: 0.416)
     let end = app.buttons["End turn"]
     XCTAssertFalse(end.exists)
     let lunge = app.buttons["data-ability-1"]

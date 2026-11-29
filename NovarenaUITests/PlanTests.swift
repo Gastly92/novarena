@@ -6,13 +6,13 @@ import XCTest
 /// toward.
 final class PlanTests: XCTestCase {
   /// Isolde beside Wren: tap Wren in the
-  /// arena (at 730, 380 cm) to plan Chill
+  /// arena (at 880, 380 cm) to plan Chill
   /// Touch, then back away: off once at
   /// the edge, the skill still planned.
   @MainActor
   func testBacksAway() {
     let app = App.show(.battleDodging)
-    tapArena(app, x: 0.6083, y: 0.475)
+    tapArena(app, x: 0.5867, y: 0.475)
     let back = app.buttons["back-away"]
     XCTAssertTrue(back.isEnabled)
     back.tap()
@@ -48,7 +48,7 @@ final class PlanTests: XCTestCase {
   }
 
   /// Tapping the picked skill again unpicks
-  /// it, so a tap on Ashka (at 950, 200
+  /// it, so a tap on Ashka (at 1100, 200
   /// cm, where she starts) with the move
   /// open picks her to walk toward, not
   /// to aim at.
@@ -57,7 +57,7 @@ final class PlanTests: XCTestCase {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-0"].tap()
     app.buttons["Move"].tap()
-    tapArena(app, x: 0.7917, y: 0.25)
+    tapArena(app, x: 0.7333, y: 0.25)
     let picked = app.text("data-approached")
     XCTAssertTrue(picked.appears())
   }
