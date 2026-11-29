@@ -65,9 +65,9 @@ extension Fight {
   }
 
   /// With the move open, a tapped foe is
-  /// picked to walk toward (`approached`):
-  /// up close or in range, as the player
-  /// chooses. An ally is walked to, just
+  /// picked to walk toward (`approached`),
+  /// up close at first; "In range" changes
+  /// that. An ally is walked to, just
   /// touching.
   func approach(
     _ unit: BattleUnit,
@@ -77,6 +77,7 @@ extension Fight {
       walk(to: unit, from: actor)
     } else {
       approached = unit.id
+      upClose()
     }
   }
 

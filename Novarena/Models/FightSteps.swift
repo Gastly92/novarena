@@ -137,11 +137,12 @@ extension Fight {
     }
   }
 
-  /// The foe on turn's plain choice, as
-  /// steps; none on the party's turn.
+  /// The foe on turn's choice, by the
+  /// foes' mind, as steps; none on the
+  /// party's turn.
   private func plan() -> [Step] {
     guard isFoesTurn,
-      let turn = battle.plainChoice
+      let turn = battle.choice(by: mind)
     else { return [] }
     var steps = [Step.begin]
     steps += [turn.before].compactMap(\.self)
