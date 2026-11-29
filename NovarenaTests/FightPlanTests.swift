@@ -109,14 +109,37 @@ final class FightPlanTests: XCTestCase {
   /// Isolde's Chill Touch planned on Wren
   /// from beside her: backing away can
   /// move, then can't (already at the
-  /// edge); with no plan, it can't.
-  func testCanBackAway() {
+  /// edge), nor from 2 cm inside it (less
+  /// than the tenth of a step the screen
+  /// shows); with no plan, it can't.
+  func testCanBackAway() throws {
     let fight = Fight(stage: .dodging)
     fight.target(3)
     XCTAssertTrue(fight.canBackAway)
     fight.backAway()
     XCTAssertFalse(fight.canBackAway)
+    let edge = try XCTUnwrap(fight.ghost)
+    let wren = fight.battle.units[3].place
+    fight.place(edge.toward(wren, by: 2))
+    XCTAssertNotEqual(fight.ghost, edge)
+    XCTAssertFalse(fight.canBackAway)
     XCTAssertFalse(Fight().canBackAway)
+  }
+
+  /// After Lunge on Kestrel-9, picking
+  /// Pommel Strike aims it at him again;
+  /// fought again from the start, a pick
+  /// aims at nobody.
+  func testAimsAtTheLastTarget() {
+    let fight = Fight(stage: .planned)
+    fight.use()
+    fight.choose(2)
+    XCTAssertEqual(
+      fight.aimed, Action(2, on: 3)
+    )
+    fight.restart()
+    fight.choose(0)
+    XCTAssertNil(fight.aimed)
   }
 
   /// Picking the picked skill again unpicks

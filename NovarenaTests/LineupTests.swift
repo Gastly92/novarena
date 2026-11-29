@@ -20,6 +20,28 @@ final class LineupTests: XCTestCase {
     )
   }
 
+  /// At random: three a side, six
+  /// different units; shuffled, the foes'
+  /// mind stays.
+  func testRandom() {
+    var source = Dealer()
+    let dealt = Lineup.random(using: &source)
+    let all = dealt.picks(.party)
+      + dealt.picks(.foes)
+    XCTAssertEqual(all.count, 6)
+    XCTAssertEqual(Set(all).count, 6)
+    let units = RuleSteward.Unit.all
+    XCTAssertTrue(all.allSatisfy {
+      units.indices.contains($0)
+    })
+    var lineup = Lineup()
+    lineup.mind = .basic
+    lineup.shuffle()
+    XCTAssertEqual(lineup.mind, .basic)
+    XCTAssertFalse(lineup.hasRoom(.party))
+    XCTAssertFalse(lineup.hasRoom(.foes))
+  }
+
   /// Up to three a side, repeats allowed;
   /// a side with nobody isn't ready.
   func testAddsAndRemoves() {
@@ -53,5 +75,19 @@ final class LineupTests: XCTestCase {
       lineup.fight().mind, .basic
     )
     XCTAssertEqual(Fight().mind, .basic)
+  }
+}
+
+/// Numbers that look random, the same
+/// every run (xorshift).
+private struct Dealer:
+  RandomNumberGenerator {
+  private var state: UInt64 = 92
+
+  mutating func next() -> UInt64 {
+    state ^= state << 13
+    state ^= state >> 7
+    state ^= state << 17
+    return state
   }
 }

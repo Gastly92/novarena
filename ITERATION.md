@@ -393,6 +393,38 @@ starts.
     tenth of a step the screen shows;
     the turn didn't end by itself
     either.)
+- **0.0.22, the oval**:
+  - Choosing who fights should start
+    with three a side at random, not
+    the sample: quicker testing, and a
+    taste of the draft to come. (Now
+    six different units, with Shuffle
+    for another deal.)
+  - After a bonus action on a foe,
+    picking the main skill should aim
+    at that foe again, without picking
+    it again. (Now the next skill
+    picked aims at the unit the last
+    one this turn was used on, if it
+    can.)
+  - Back away showed when it would move
+    nothing. (It counted a move of a
+    centimetre or two, under the tenth
+    of a step the screen shows, and a
+    unit with no movement left. Now it,
+    up close and in range need at least
+    that tenth.)
+  - Asked: is the screen's logic
+    abstracted, so it carries over to
+    sprites? Mostly: the rules
+    (`RuleSteward`) and the fight on
+    screen (`Models/`: taps, plans,
+    previews, the turn order, arena
+    spots to points) don't use SwiftUI;
+    views only draw them and pass taps
+    on. Sprites would replace the
+    views, likely a SpriteKit scene
+    reading the same `Fight`.
 ## Decisions
 
 - **The turn order is a row of
@@ -1353,7 +1385,7 @@ Free movement, as in `brainstorm-2.md`
   levels' interface, and the tactical
   level.
 - **C.** Fields, in parts:
-  - **C1, the oval** (this PR,
+  - **C1, the oval** (done, #38,
     0.0.22): the arena the shape of a
     running track, deploying clear of
     the curves.

@@ -2,10 +2,10 @@ import RuleSteward
 import SwiftUI
 
 /// Choosing who fights: up to three units
-/// a side, from every unit there is, then
-/// the fight, and how the foes choose
-/// their turns. Tapping a pick takes it
-/// off.
+/// a side, from every unit there is (or
+/// three a side at random), then the
+/// fight, and how the foes choose their
+/// turns. Tapping a pick takes it off.
 /// Names come from the rules, so they
 /// carry a `data-` identifier.
 struct PickerView: View {
@@ -23,25 +23,7 @@ struct PickerView: View {
 
   var body: some View {
     List {
-      Section {
-        NavigationLink("Fight") {
-          BattleView(
-            fight: lineup.fight(
-              Settings(defaults)
-            )
-          )
-        }
-        .disabled(!lineup.isReady)
-        .testID("start-fight")
-        Picker(
-          "Foes' AI",
-          selection: $lineup.mind
-        ) {
-          Text("Tactical").tag(Mind.tactical)
-          Text("Basic").tag(Mind.basic)
-        }
-        .testID("foes-mind")
-      }
+      controls
       team(.party, title: "Party")
       team(.foes, title: "Foes")
       Section("Units") {
@@ -54,6 +36,35 @@ struct PickerView: View {
     }
     .navigationTitle("Who fights")
     .navigationBarTitleDisplayMode(.inline)
+  }
+
+  /// The fight, a shuffle for new picks at
+  /// random, and how the foes choose.
+  private var controls: some View {
+    Section {
+      NavigationLink("Fight") {
+        BattleView(
+          fight: lineup.fight(
+            Settings(defaults)
+          )
+        )
+      }
+      .disabled(!lineup.isReady)
+      .testID("start-fight")
+      Button(
+        "Shuffle", systemImage: "shuffle"
+      ) {
+        lineup.shuffle()
+      }
+      Picker(
+        "Foes' AI",
+        selection: $lineup.mind
+      ) {
+        Text("Tactical").tag(Mind.tactical)
+        Text("Basic").tag(Mind.basic)
+      }
+      .testID("foes-mind")
+    }
   }
 
   /// One side's picks, each a button that

@@ -109,11 +109,23 @@ extension Fight {
     )
   }
 
-  /// Whether going to `spot` would change
-  /// the plan (no spot, no change).
+  /// Whether going to `spot` would move
+  /// the plan by at least a tenth of the
+  /// unit's measure, the least the screen
+  /// shows (no spot, no change).
   func changes(to spot: Point?) -> Bool {
-    let now = ghost ?? actor?.place
-    return spot.map { $0 != now } ?? false
+    guard let spot, let actor else {
+      return false
+    }
+    let now = ghost ?? actor.place
+    let measure = actor.unit.pools.first {
+      $0.kind == .movement
+    }?.measure ?? .step
+    let least = measure.centimetres / 10
+    let across = spot.x - now.x
+    let down = spot.y - now.y
+    return across * across + down * down
+      >= least * least
   }
 
   /// Walks to the edge of the picked
@@ -177,18 +189,18 @@ extension Fight {
   }
 
   /// Whether backing away would move the
-  /// planned spot: a skill is planned, and
-  /// the spot isn't at the edge of its
-  /// reach already.
+  /// planned spot (`changes(to:)`): a
+  /// skill is planned, the spot isn't at
+  /// the edge of its reach already, and
+  /// the unit can still move there.
   var canBackAway: Bool {
     guard let aimed else {
       return false
     }
-    let edge = battle.standoff(
+    return changes(to: battle.standoff(
       on: aimed.target,
       with: aimed.ability
-    )
-    return edge != (ghost ?? actor?.place)
+    ))
   }
 
   /// Moves the planned spot back (or in)
