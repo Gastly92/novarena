@@ -41,8 +41,10 @@ final class MovementTests: XCTestCase {
     var battle = duel(at: 900)
     let edge = Point(x: 396, y: 400)
     let short = Point(x: 395, y: 400)
-    XCTAssertEqual(battle.cost(to: edge), 300)
-    XCTAssertEqual(battle.cost(to: short), 295)
+    let costs = [edge, short].map {
+      battle.cost(to: $0)
+    }
+    XCTAssertEqual(costs, [300, 295])
     try battle.move(to: edge)
     XCTAssertEqual(battle.moveLeft, 0)
   }
