@@ -39,6 +39,20 @@ final class FightStageTests: XCTestCase {
     XCTAssertEqual(
       foes.map(\.unit.name), ["Kestrel-9"]
     )
-    XCTAssertTrue(end.standing(.party).isEmpty)
+    let party = end.standing(.party)
+    XCTAssertTrue(party.isEmpty)
+  }
+
+  /// Three Geralds beat Maren: the party
+  /// wins.
+  func testPartyWins() {
+    let fight = Fight(
+      party: [.gerald, .gerald, .gerald],
+      foes: [.maren]
+    )
+    fight.play(200)
+    XCTAssertEqual(
+      fight.outcome, "The party wins"
+    )
   }
 }
