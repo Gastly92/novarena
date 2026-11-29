@@ -25,7 +25,8 @@ final class FightTests: XCTestCase {
   /// A planned move can go anywhere Gerald
   /// can reach, be nudged, and be undone;
   /// a spot out of reach plans the edge of
-  /// his range on the way; his own spot
+  /// his range on the way (round
+  /// Kestrel-9, in the way); his own spot
   /// clears the plan.
   func testPlansAMove() {
     let fight = Fight(stage: .moving)
@@ -39,7 +40,7 @@ final class FightTests: XCTestCase {
     )
     fight.place(Point(x: 1150, y: 700))
     XCTAssertEqual(
-      fight.ghost, Point(x: 691, y: 394)
+      fight.ghost, Point(x: 678, y: 411)
     )
     XCTAssertEqual(fight.planned, 350)
     fight.place(Point(x: 400, y: 200))

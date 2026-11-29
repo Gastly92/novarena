@@ -181,15 +181,16 @@ final class BattleTests: XCTestCase {
     )
   }
 
-  /// The knocked-out section opens to
-  /// show who fell.
+  /// The knocked-out section, below the
+  /// foes, opens to show who fell.
   @MainActor
   func testOpensTheFallen() {
     let app = App.show(.battleEnd)
-    app.buttons["Knocked out"].tap()
     // The list, slowly (not the arena).
-    app.collectionViews.firstMatch
-      .swipeUp(velocity: .slow)
+    let list = app.collectionViews.firstMatch
+    list.swipeUp(velocity: .slow)
+    app.buttons["Knocked out"].tap()
+    list.swipeUp(velocity: .slow)
     let oswin = app.text("data-name-1")
     XCTAssertTrue(oswin.appears())
   }
