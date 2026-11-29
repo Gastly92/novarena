@@ -111,14 +111,15 @@ final class FightTapsTests: XCTestCase {
     XCTAssertNil(fight.approached)
   }
 
-  /// With Sword Cut picked, tapping Ashka
-  /// out of reach plans the move just into
-  /// reach from where Gerald stands (the
-  /// walk the plain choice takes), not to
-  /// the edge of his range, and plans the
-  /// strike; using it strikes.
+  /// With Sword Cut picked and the move
+  /// undone, tapping Ashka out of reach
+  /// plans the move just into reach from
+  /// where Gerald stands (the walk the
+  /// plain choice takes), not to the edge
+  /// of his range, and plans the strike.
   func testAimsJustIntoReach() {
     let fight = Fight(stage: .planned)
+    fight.undo()
     let ashka = fight.battle.units[2]
     fight.tap(ashka.place)
     XCTAssertEqual(

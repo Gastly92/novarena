@@ -14,12 +14,14 @@ extension Fight {
     /// picked: no foe in reach.
     case aiming
     /// Gerald's second turn, with a move
-    /// planned that puts Kestrel-9 in Sword
-    /// Cut's reach, but not Ashka.
+    /// planned that puts Ashka in Sword
+    /// Cut's reach, but not Kestrel-9 (no
+    /// walk round Ashka gets there this
+    /// turn).
     case planned
     /// The same, after Sword Cut and
-    /// Pommel Strike on Kestrel-9: the
-    /// turn still to end.
+    /// Pommel Strike on Ashka: the turn
+    /// still to end.
     case acted
     /// Six turns in.
     case middle
@@ -224,16 +226,16 @@ extension Fight.Stage {
       fight.choose(0)
     case .planned:
       fight.panel = .skills
-      fight.place(Point(x: 967, y: 448))
+      fight.place(Point(x: 820, y: 250))
       fight.choose(0)
-      fight.target(3)
+      fight.target(2)
     case .acted:
-      fight.place(Point(x: 967, y: 448))
+      fight.place(Point(x: 820, y: 250))
       fight.choose(0)
-      fight.target(3)
+      fight.target(2)
       fight.use()
       fight.choose(2)
-      fight.target(3)
+      fight.target(2)
       fight.use()
     case .healing:
       fight.panel = .skills

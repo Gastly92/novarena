@@ -113,8 +113,8 @@ final class BattleTests: XCTestCase {
   }
 
   /// With Sword Cut picked and a move
-  /// planned, tap Kestrel-9 in the arena
-  /// (at 1062, 556 cm) to plan the strike,
+  /// planned, tap Ashka in the arena (at
+  /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
   /// The skills stay open for his Pommel
   /// Strike; open the actions and end the
@@ -122,7 +122,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
-    tap(app, x: 0.708, y: 0.695)
+    tap(app, x: 0.578, y: 0.416)
     app.buttons["use-skill"].tap()
     let pommel = app.buttons[
       "data-ability-2"
@@ -144,16 +144,16 @@ final class BattleTests: XCTestCase {
     XCTAssertFalse(commit.isEnabled)
   }
 
-  /// Pick Lunge, then tap Ashka, out of
-  /// reach: the move into reach is planned
-  /// (not struck yet), and the skills stay
-  /// open.
+  /// Pick Lunge, then tap Kestrel-9, out
+  /// of reach: the move toward it is
+  /// planned (not struck yet), and the
+  /// skills stay open.
   @MainActor
   func testOutOfReachDoesNothing() {
     let app = App.show(.battlePlanned)
     app.buttons["data-ability-1"].tap()
-    // Ashka, at (867, 333) cm.
-    tap(app, x: 0.578, y: 0.416)
+    // Kestrel-9, at (1062, 556) cm.
+    tap(app, x: 0.708, y: 0.695)
     let end = app.buttons["End turn"]
     XCTAssertFalse(end.exists)
     let lunge = app.buttons["data-ability-1"]
