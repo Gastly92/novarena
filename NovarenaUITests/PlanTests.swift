@@ -22,8 +22,10 @@ final class PlanTests: XCTestCase {
   }
 
   /// A foe picked with the move open: the
-  /// move is planned up close at once; in
-  /// range and up close each plan one too.
+  /// move is planned up close at once, so
+  /// up close greys (and in range, Ashka
+  /// being as far as Gerald goes). Undone,
+  /// each plans one again.
   @MainActor
   func testApproaches() {
     let app = App.show(.battleApproaching)
@@ -31,11 +33,18 @@ final class PlanTests: XCTestCase {
     XCTAssertTrue(
       status.label.hasPrefix("Moves")
     )
-    app.buttons["in-range"].tap()
-    app.buttons["up-close"].tap()
-    XCTAssertTrue(
-      status.label.hasPrefix("Moves")
-    )
+    let close = app.buttons["up-close"]
+    let range = app.buttons["in-range"]
+    XCTAssertFalse(close.isEnabled)
+    let undo = app.buttons["Undo"]
+    for button in [close, range] {
+      undo.tap()
+      XCTAssertTrue(button.isEnabled)
+      button.tap()
+      XCTAssertTrue(
+        status.label.hasPrefix("Moves")
+      )
+    }
   }
 
   /// Tapping the picked skill again unpicks
