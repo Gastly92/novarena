@@ -34,6 +34,21 @@ final class MovementTests: XCTestCase {
     discipline: .unarmed
   )
 
+  /// A walk that would leave less than a
+  /// tenth of a step (5 cm) spends it all;
+  /// one leaving 5 cm spends only its way.
+  func testSpendsCrumbs() throws {
+    var battle = duel(at: 900)
+    let edge = Point(x: 396, y: 400)
+    let short = Point(x: 395, y: 400)
+    let costs = [edge, short].map {
+      battle.cost(to: $0)
+    }
+    XCTAssertEqual(costs, [300, 295])
+    try battle.move(to: edge)
+    XCTAssertEqual(battle.moveLeft, 0)
+  }
+
   func testDeployment() {
     let battle = Battle(
       party: [.gerald, .oswin],

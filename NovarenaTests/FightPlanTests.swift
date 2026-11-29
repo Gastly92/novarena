@@ -127,4 +127,17 @@ final class FightPlanTests: XCTestCase {
     XCTAssertNil(fight.chosen)
     XCTAssertNil(fight.aimed)
   }
+
+  /// Gerald walks 346 of his 350 cm: the 4
+  /// cm over, under a tenth of a step, are
+  /// spent too, so a tap plans nothing.
+  func testCrumbsOfMovement() {
+    let fight = Fight()
+    fight.place(Point(x: 596, y: 200))
+    XCTAssertEqual(fight.planned, 350)
+    fight.commit()
+    XCTAssertEqual(fight.moveLeft, 0)
+    fight.tap(Point(x: 596, y: 400))
+    XCTAssertNil(fight.ghost)
+  }
 }

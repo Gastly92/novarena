@@ -155,7 +155,8 @@ final class Fight {
   /// Plans a move to `point`, or as far
   /// toward it as the unit on turn can go
   /// (to the edge of its range); its own
-  /// spot clears the plan.
+  /// spot (or nowhere to go, with no
+  /// movement left) clears the plan.
   func place(_ point: Point) {
     guard !isFoesTurn, !isCommanding else {
       return
@@ -165,7 +166,8 @@ final class Fight {
     } else if let spot = battle.reachable(
       toward: point
     ) {
-      ghost = spot
+      ghost = spot == actor?.place
+        ? nil : spot
     }
   }
 

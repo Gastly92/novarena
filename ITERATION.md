@@ -384,6 +384,15 @@ starts.
   - Oswin's bodyguard worked from across
     the arena. (The rules never checked
     how far.)
+- **0.0.20, fixes**:
+  - After walking 6.9 steps toward a
+    foe, the move showed 0 steps left,
+    yet a tap planned "Moves 0 steps,
+    then 0 steps left". (A few
+    centimetres were left, under the
+    tenth of a step the screen shows;
+    the turn didn't end by itself
+    either.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1002,6 +1011,14 @@ starts.
     that, so he walks over first.
     Basic minds: 37-62% one on one, 42-57%
     in teams (Oswin 43-45%).
+- **From 0.0.20** (owner's call): a walk
+  to the edge of the range spends it all
+  (7 steps, never 6.9): a move that
+  would leave less than a tenth of the
+  unit's measure (5 cm of a step) costs
+  everything left (`Battle.cost(to:)`),
+  so no crumbs stay to plan with, and a
+  turn can end by itself.
 - **AI levels, as built** (0.0.19,
   bundled with the 0.0.18 fixes, owner's
   call): `Mind` in the rules, `basic`
@@ -1348,8 +1365,9 @@ reordered by how each build feels:
 - **Traits**: always-visible passives
   (Small, Brave, immune to fire); an
   unrevealed one shows as "?".
-- **Bodyguard range**: guarding only
-  allies nearby (open since A).
+- **Bodyguard range** (done, #36,
+  0.0.20): guarding only allies within
+  100 cm.
 - **Shove, knockback, knockdown,
   grapple**: decided by size and
   strength, with where someone lands
