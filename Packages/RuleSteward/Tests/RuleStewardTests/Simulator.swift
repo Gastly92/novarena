@@ -12,6 +12,10 @@ struct Simulator {
   /// The side with a commander in every
   /// battle, if any.
   var commander: Side?
+  /// How the party chooses its turns.
+  var party = Mind.basic
+  /// How the foes choose theirs.
+  var foes = Mind.basic
 
   /// What a run of battles came to.
   struct Result {
@@ -63,18 +67,21 @@ struct Simulator {
     }
   }
 
-  /// Who wins `party` against `foes`
-  /// (indices into `units`).
+  /// Who wins `ours` (the party) against
+  /// `them` (the foes), as indices into
+  /// `units`.
   func winner(
-    _ party: [Int],
-    _ foes: [Int]
+    _ ours: [Int],
+    _ them: [Int]
   ) -> Side? {
     var battle = Battle(
-      party: party.map { units[$0] },
-      foes: foes.map { units[$0] },
+      party: ours.map { units[$0] },
+      foes: them.map { units[$0] },
       commander: commander
     )
-    battle.playPlainly(turns: 2000)
+    battle.playPlainly(
+      turns: 2000, party: party, foes: foes
+    )
     return battle.winner
   }
 
@@ -86,16 +93,16 @@ struct Simulator {
       fought: units.map { _ in 0 }
     )
     let all = teams(size)
-    for party in all {
-      for foes in all where foes != party {
-        let won = winner(party, foes)
+    for ours in all {
+      for them in all where them != ours {
+        let won = winner(ours, them)
         result.battles += 1
         result.undecided += won == nil
           ? 1 : 0
         result.partyWins += won == .party
           ? 1 : 0
         for (side, team) in [
-          (Side.party, party), (.foes, foes),
+          (Side.party, ours), (.foes, them),
         ] {
           for index in team {
             result.fought[index] += 1

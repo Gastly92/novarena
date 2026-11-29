@@ -49,6 +49,30 @@ final class CircleTests: XCTestCase {
     )
   }
 
+  /// A nudge lands where asked in the open;
+  /// not into B from its side; nor further
+  /// than its step (a step of 0 asking for
+  /// 10 cm off).
+  func testNudges() {
+    let open = Point(x: 450, y: 400)
+    let east = Point(x: 460, y: 400)
+    let step = battle.nudged(
+      from: open, to: east, by: 10
+    )
+    XCTAssertEqual(step, east)
+    XCTAssertNil(
+      battle.nudged(
+        from: side,
+        to: Point(x: 530, y: 400),
+        by: 10
+      )
+    )
+    let none = battle.nudged(
+      from: open, to: east, by: 0
+    )
+    XCTAssertNil(none)
+  }
+
   /// From B's west side, clockwise on
   /// screen goes up, the other way down,
   /// each kept just clear of B.

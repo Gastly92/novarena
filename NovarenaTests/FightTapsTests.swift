@@ -6,26 +6,34 @@ import XCTest
 /// and circling round a unit.
 @MainActor
 final class FightTapsTests: XCTestCase {
-  /// With zones on (everyone's shown),
-  /// tapping a unit turns its zone off,
-  /// and again on; a foe that hasn't shown
-  /// anything has none to draw.
-  func testZonesByTap() {
+  /// Zones on show the foes' (Ashka's and
+  /// Kestrel-9's); tapping Ashka turns hers
+  /// off, then on; tapping an ally not on
+  /// turn turns its on too. Foes that
+  /// haven't shown
+  /// anything have none to draw.
+  func testZonesByTap() throws {
     let fight = Fight(stage: .middle)
     fight.showsZones = true
+    XCTAssertEqual(fight.watched, [2, 3])
     let ashka = fight.battle.units[2]
     fight.tap(ashka.place)
-    XCTAssertFalse(fight.watched.contains(2))
-    XCTAssertEqual(fight.zones.count, 3)
+    XCTAssertEqual(fight.watched, [3])
     fight.tap(ashka.place)
-    XCTAssertTrue(fight.watched.contains(2))
+    XCTAssertEqual(fight.watched, [2, 3])
+    let ally = try XCTUnwrap(
+      fight.standing(.party).first {
+        $0.id != fight.actor?.id
+      }
+    )
+    fight.tap(ally.place)
+    XCTAssertTrue(
+      fight.watched.contains(ally.id)
+    )
     XCTAssertNil(fight.ghost)
     let start = Fight()
     start.showsZones = true
-    XCTAssertEqual(
-      start.zones.map(\.side),
-      [.party, .party]
-    )
+    XCTAssertTrue(start.zones.isEmpty)
   }
 
   /// With no skill picked, zones off and
@@ -40,8 +48,9 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// With the move open, tapping a foe
-  /// picks it to walk toward, moving
-  /// nothing yet; tapping an ally walks to
+  /// picks it to walk toward, up close
+  /// (as far toward Ashka as Gerald's
+  /// range goes); tapping an ally walks to
   /// just touch it (Oswin, 65 cm apart),
   /// and lets the foe go. A tap just beside
   /// a unit counts as on it.
@@ -49,7 +58,9 @@ final class FightTapsTests: XCTestCase {
     let fight = Fight()
     fight.tap(fight.battle.units[2].place)
     XCTAssertEqual(fight.approached, 2)
-    XCTAssertNil(fight.ghost)
+    XCTAssertEqual(
+      fight.ghost, Point(x: 600, y: 200)
+    )
     fight.tap(Point(x: 250, y: 540))
     XCTAssertEqual(
       fight.ghost, Point(x: 250, y: 535)

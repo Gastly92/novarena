@@ -84,6 +84,29 @@ public extension Battle {
     }
   }
 
+  /// Where a nudge of `step` centimetres
+  /// from `spot` toward `next` lands: as
+  /// near `next` as the unit on turn can go
+  /// (`reachable`), sliding along an edge,
+  /// but never further than the step from
+  /// `spot` (2 cm spare for rounding), so it
+  /// can't jump (pulled back into range
+  /// onto a unit, then pushed out of it far
+  /// off). None if it would, or if it heads
+  /// into a unit `spot` touches.
+  func nudged(
+    from spot: Point,
+    to next: Point,
+    by step: Int
+  ) -> Point? {
+    guard !heads(from: spot, into: next),
+      let landing = reachable(toward: next)
+    else { return nil }
+    let most = step + 2
+    return landing.squared(to: spot)
+      <= most * most ? landing : nil
+  }
+
   /// The first unit `touched(spot)` lists.
   func touching(
     _ spot: Point

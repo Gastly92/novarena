@@ -132,14 +132,18 @@ extension Fight {
   }
 
   /// Whether zones are on; turning them on
-  /// shows everyone's (taps then turn each
-  /// off or on), off hides them all.
+  /// shows the foes' (taps then turn each
+  /// unit's off or on, the party's too),
+  /// off hides them all.
   var showsZones: Bool {
     get { zoning }
     set {
       zoning = newValue
+      let foes = battle.units.filter {
+        $0.side == .foes
+      }
       watched = newValue
-        ? Set(battle.units.map(\.id)) : []
+        ? Set(foes.map(\.id)) : []
     }
   }
 }

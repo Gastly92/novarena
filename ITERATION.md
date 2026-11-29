@@ -344,6 +344,25 @@ starts.
     and no movement left, it waited.
     (It only counted skills it couldn't
     pay for.)
+- **0.0.18, walking toward a foe by
+  choice**:
+  - Tapping a foe should plan one walk
+    at once, up close, rather than wait
+    for a choice.
+  - Moves don't go round units
+    (expected: paths come with obstacles
+    and pathfinding, C).
+  - Turns didn't end by themselves after
+    the first. (Each later turn had
+    movement left; it waits for that, so
+    the unit can still step away after
+    acting. Owner's call: keep waiting.)
+  - Zones on should show only the foes'.
+  - Pushing right at the edge of the
+    range, next to Isolde, threw the
+    ghost to her top left: pulled back
+    into range onto her, then pushed out
+    of her far off.
 ## Decisions
 
 - **The turn order is a row of
@@ -929,6 +948,46 @@ starts.
   owner's call): passing waits 90 ticks,
   as a unit that doesn't move does; an
   order still waits 100.
+- **From 0.0.18**:
+  - Tapping a foe with the move open
+    plans the walk up close at once; In
+    range switches.
+  - Zones on show the foes' only; a tap
+    still turns any unit's on or off.
+  - A nudge never lands further than its
+    step from where it was
+    (`Battle.nudged`): if pulling it back
+    into range, or out of a unit, would
+    throw it further, it stays put.
+  - A turn still ends by itself only with
+    no movement left (owner's call), so a
+    unit can step away after acting.
+- **AI levels, as built** (0.0.19,
+  bundled with the 0.0.18 fixes, owner's
+  call): `Mind` in the rules, `basic`
+  (the plain choice) or `tactical`
+  (`Battle.choice(by:)`).
+  - Tactical weighs every usable skill
+    on every target, walking up close or
+    to the edge of its reach, and takes,
+    in order: a knockout; the most worn
+    off or mended; the fewest foes whose
+    known zones reach where it ends;
+    the most worn target (focus fire).
+    Its bonus actions are the plain ones.
+    Saving pools for a big turn waits.
+  - The fight picker has "Foes' AI"
+    (Tactical by default); Home's Fight
+    plays Tactical foes. The test stages
+    stay Basic, so their snapshots hold.
+  - Balance still runs Basic on both
+    sides. `simulate.sh` takes
+    `SIMULATE_PARTY_MIND` and
+    `SIMULATE_FOES_MIND`. Tactical foes
+    against a Basic party: the party wins
+    47%, 42% and 42% (teams of 1, 2, 3).
+    Tactical on both sides: 50% and 47%
+    (1, 2), every unit within 33-66%.
 - **Walking toward a foe, by choice**
   (from 0.0.17): with the move open, a
   tapped foe is picked, moving nothing
@@ -1211,7 +1270,8 @@ Free movement, as in `brainstorm-2.md`
   counterspells. Planning the approach
   to a far foe came with "Aiming and
   moving".
-- **AI, basic and tactical**: the AI
+- **AI, basic and tactical** (in
+  progress, #35, 0.0.19): the AI
   levels' interface, and the tactical
   level.
 - **C.** The oval novarena; obstacles

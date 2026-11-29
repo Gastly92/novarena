@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Choosing who fights: up to three units
 /// a side, from every unit there is, then
-/// the fight. Tapping a pick takes it off.
+/// the fight, and how the foes choose
+/// their turns. Tapping a pick takes it
+/// off.
 /// Names come from the rules, so they
 /// carry a `data-` identifier.
 struct PickerView: View {
@@ -31,6 +33,14 @@ struct PickerView: View {
         }
         .disabled(!lineup.isReady)
         .testID("start-fight")
+        Picker(
+          "Foes' AI",
+          selection: $lineup.mind
+        ) {
+          Text("Tactical").tag(Mind.tactical)
+          Text("Basic").tag(Mind.basic)
+        }
+        .testID("foes-mind")
       }
       team(.party, title: "Party")
       team(.foes, title: "Foes")

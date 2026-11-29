@@ -9,8 +9,8 @@ import RuleSteward
 /// commits it, picks a skill and a foe in
 /// reach, and ends the turn; acting or
 /// ending the turn commits a planned move.
-/// Foes take their plain choice
-/// (`Battle.plainChoice`), played a step
+/// Foes take the choice of their mind
+/// (`Battle.choice(by:)`), played a step
 /// at a time (`advance()`), until it's the
 /// party's turn again.
 @MainActor
@@ -28,6 +28,8 @@ final class Fight {
   private let start: Battle
   /// How the player likes it to play.
   let settings: Settings
+  /// How the foes choose their turns.
+  let mind: Mind
   /// The skill picked for the unit on
   /// turn, waiting for a target.
   private(set) var chosen: Int?
@@ -84,10 +86,12 @@ final class Fight {
   }
 
   /// A battle between `party` and `foes`,
-  /// the party with a commander.
+  /// the party with a commander, the foes
+  /// choosing by `mind`.
   convenience init(
     party: [Unit],
     foes: [Unit],
+    mind: Mind = .tactical,
     settings: Settings = Settings(),
     pause: @escaping Pause = Fight.sleep
   ) {
@@ -98,18 +102,22 @@ final class Fight {
         commander: .party
       ),
       settings: settings,
+      mind: mind,
       pause: pause
     )
   }
 
   /// `battle`, as it stands, played as
-  /// `settings` say.
+  /// `settings` say, the foes choosing by
+  /// `mind`.
   init(
     _ battle: Battle,
     settings: Settings,
+    mind: Mind = .basic,
     pause: @escaping Pause
   ) {
     wait = pause
+    self.mind = mind
     start = battle
     self.battle = battle
     self.settings = settings
@@ -179,8 +187,9 @@ final class Fight {
 
   /// Moves the planned spot (or, with none,
   /// the unit's own) `step` centimetres
-  /// `way`, if it can go there: not into
-  /// a unit it touches.
+  /// `way`, if it can go there
+  /// (`Battle.nudged`): not into a unit it
+  /// touches, and never jumping further.
   func nudge(_ way: Nudge, by step: Int) {
     guard let from = ghost ?? actor?.place
     else { return }
@@ -192,11 +201,10 @@ final class Fight {
       x: from.x + way.offset.x * step,
       y: from.y + way.offset.y * step
     )
-    let into = battle.heads(
-      from: from, into: spot
-    )
-    if !into {
-      place(spot)
+    if let landing = battle.nudged(
+      from: from, to: spot, by: step
+    ) {
+      place(landing)
     }
   }
 
