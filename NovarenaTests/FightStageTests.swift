@@ -15,29 +15,31 @@ final class FightStageTests: XCTestCase {
     XCTAssertNil(Fight.Stage(screen: .home))
   }
 
-  /// Eleven turns in, Ashka is exposed,
-  /// and it's Oswin's turn.
+  /// Eleven turns in, Oswin is exposed
+  /// (by Ashka's claw), and it's his
+  /// turn.
   func testExposed() {
     let fight = Fight(stage: .exposed)
     let bare = fight.battle.units.filter {
       $0.isUp && $0.isExposed
     }
     let names = bare.map(\.unit.name)
-    XCTAssertEqual(names, ["Ashka"])
+    XCTAssertEqual(names, ["Oswin"])
     XCTAssertEqual(fight.actor?.id, 1)
   }
 
-  /// At the end, only Kestrel-9 stands;
-  /// the rest have fallen, party first.
+  /// At the end, the foes both stand;
+  /// the party has fallen.
   func testFallen() {
     let end = Fight(stage: .end)
     XCTAssertEqual(
       end.fallen.map(\.unit.name),
-      ["Gerald", "Oswin", "Ashka"]
+      ["Gerald", "Oswin"]
     )
     let foes = end.standing(.foes)
     XCTAssertEqual(
-      foes.map(\.unit.name), ["Kestrel-9"]
+      foes.map(\.unit.name),
+      ["Ashka", "Kestrel-9"]
     )
     let party = end.standing(.party)
     XCTAssertTrue(party.isEmpty)

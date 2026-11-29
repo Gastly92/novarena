@@ -20,14 +20,24 @@ extension Battle {
     of mover: BattleUnit,
     at spot: Point
   ) -> BattleUnit? {
-    let radius = mover.unit.size.radius
-    return units.first {
-      let apart = radius
-        + $0.unit.size.radius
-      return $0.id != mover.id && $0.isUp
-        && $0.place.squared(to: spot)
-          < apart * apart
+    units.first {
+      overlaps($0, mover, at: spot)
     }
+  }
+
+  /// Whether `other`, up and not `mover`,
+  /// would overlap `mover`'s circle at
+  /// `spot`.
+  func overlaps(
+    _ other: BattleUnit,
+    _ mover: BattleUnit,
+    at spot: Point
+  ) -> Bool {
+    let apart = mover.unit.size.radius
+      + other.unit.size.radius
+    return other.id != mover.id && other.isUp
+      && other.place.squared(to: spot)
+        < apart * apart
   }
 
   /// Whether `ability`, used by `mover`

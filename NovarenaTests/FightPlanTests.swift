@@ -134,6 +134,21 @@ final class FightPlanTests: XCTestCase {
     XCTAssertFalse(Fight().canBackAway)
   }
 
+  /// Among the pillars, the walk planned
+  /// past one goes round it: a corner on
+  /// the way, from Gerald to the plan;
+  /// with no plan, no route.
+  func testRoute() {
+    let fight = Fight(stage: .walled)
+    let route = fight.route
+    XCTAssertGreaterThan(route.count, 2)
+    XCTAssertEqual(
+      route.first, fight.actor?.place
+    )
+    XCTAssertEqual(route.last, fight.ghost)
+    XCTAssertEqual(Fight().route, [])
+  }
+
   /// After Lunge on Kestrel-9, picking
   /// Pommel Strike aims it at him again;
   /// fought again from the start, a pick

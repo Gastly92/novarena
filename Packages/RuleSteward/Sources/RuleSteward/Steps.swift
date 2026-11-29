@@ -31,20 +31,26 @@ public extension Battle {
     progress?.weight != nil
   }
 
-  /// What moving the unit on turn straight
-  /// to `spot` costs of its movement: the
-  /// distance, rounded up to whole
-  /// centimetres, so legs never add up to
-  /// more than they walk; or all it has
-  /// left, if less than a tenth of its
-  /// measure would be over (a walk to the
-  /// edge of its range spends it all).
+  /// What walking the unit on turn to
+  /// `spot` costs of its movement: the
+  /// length of its path (`path(to:)`), each
+  /// leg rounded up to whole centimetres,
+  /// so legs never add up to more than
+  /// they walk; or all it has left, if
+  /// less than a tenth of its measure
+  /// would be over (a walk to the edge of
+  /// its range spends it all). More than
+  /// any unit has if there's no way.
   func cost(to spot: Point) -> Int {
     guard let actor = next else {
       return 0
     }
-    let distance = Geometry.rootUp(
-      units[actor].place.squared(to: spot)
+    let mover = units[actor]
+    guard let legs = path(
+      for: mover, to: spot
+    ) else { return .max }
+    let distance = length(
+      of: legs, for: mover
     )
     let measure = units[actor].unit.pools
       .first { $0.kind == .movement }?
@@ -60,15 +66,15 @@ public extension Battle {
   /// on turn can stop at: `spot` itself if
   /// it's in range, in the arena and
   /// clear; else pulled into the arena and
-  /// its range (on the way there), and
-  /// pushed clear of whoever is in the
-  /// way, so a plan slides along those
-  /// edges. If that finds nothing (`spot`
-  /// on someone's middle, or wedged
-  /// between a unit and the edge of the
-  /// range), the furthest clear spot on
-  /// the straight way toward it. None if
-  /// not even that, or nobody is on turn.
+  /// its range (along its path there), and
+  /// pushed clear of a wall and whoever is
+  /// in the way, so a plan slides along
+  /// those edges. If that finds nothing
+  /// (`spot` on someone's middle, or
+  /// wedged between a unit and the edge of
+  /// the range), the furthest clear spot
+  /// on its path toward it. None if not
+  /// even that, or nobody is on turn.
   func reachable(
     toward spot: Point
   ) -> Point? {
@@ -86,8 +92,15 @@ public extension Battle {
         stop, radius: radius
       )
       if cost(to: stop) > moveLeft {
-        stop = mover.place.toward(
-          stop, by: moveLeft
+        stop = toward(
+          stop, for: mover, by: moveLeft
+        )
+      }
+      if let wall = arena.wall(
+        at: stop, radius: radius
+      ) {
+        stop = wall.pushed(
+          stop, radius: radius
         )
       }
       if let other = blocker(
@@ -107,26 +120,34 @@ public extension Battle {
     return furthest(toward: aim, by: mover)
   }
 
-  /// The furthest spot on the straight way
-  /// from where `mover` stands toward
-  /// `spot`, within its range, where it
+  /// The furthest spot on `mover`'s path
+  /// toward `spot` (straight, if there's
+  /// no way), within its range, where it
   /// fits, trying every 5 cm back.
   private func furthest(
     toward spot: Point,
     by mover: BattleUnit
   ) -> Point? {
-    let most = min(cost(to: spot), moveLeft)
+    let legs = path(for: mover, to: spot)
+      ?? [spot]
+    let most = min(
+      length(of: legs, for: mover), moveLeft
+    )
     return stride(from: most, to: 0, by: -5)
       .lazy
       .map {
-        mover.place.toward(spot, by: $0)
+        along(legs, for: mover, by: $0)
       }
-      .first { fits(mover, at: $0) }
+      .first {
+        fits(mover, at: $0)
+          && cost(to: $0) <= moveLeft
+      }
   }
 
-  /// Moves the unit on turn straight to
-  /// `spot`, if it fits there and has the
-  /// movement left.
+  /// Walks the unit on turn to `spot`
+  /// along its path (`path(to:)`), if it
+  /// fits there, there's a way, and it has
+  /// the movement left.
   mutating func move(
     to spot: Point
   ) throws(Mistake) {

@@ -70,13 +70,10 @@ final class SlideTests: XCTestCase {
     )
   }
 
-  /// Wedged between the edge of the range
-  /// and a unit on it (pushing out of B
-  /// leaves the range, pulling back lands
-  /// in B), the plan stops at the furthest
-  /// clear spot on the way: 161 cm along,
-  /// just clear of B.
-  func testWedged() {
+  /// Past B, toward a spot beyond its
+  /// middle, the plan goes round B as far
+  /// as the range goes, just clear of it.
+  func testGoesRound() {
     let fight = battle(
       foe: Point(x: 640, y: 400)
     )
@@ -84,7 +81,7 @@ final class SlideTests: XCTestCase {
       fight.reachable(
         toward: Point(x: 680, y: 380)
       ),
-      Point(x: 560, y: 389)
+      Point(x: 685, y: 320)
     )
   }
 

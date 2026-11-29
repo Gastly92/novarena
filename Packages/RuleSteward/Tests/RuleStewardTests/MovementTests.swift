@@ -242,9 +242,9 @@ final class MovementTests: XCTestCase {
     try walked.act(next)
   }
 
-  /// If the spot it would walk to is
-  /// taken, it waits.
-  func testApproachBlocked() {
+  /// If a unit stands on the way, it
+  /// walks round it, as far as it can.
+  func testApproachBlocked() throws {
     let battle = Battle(
       party: [
         Fixtures.unit(
@@ -261,9 +261,13 @@ final class MovementTests: XCTestCase {
         Point(x: 420, y: 400),
       ]
     )
-    XCTAssertEqual(
-      battle.approach(0, on: 1), Turn()
+    let turn = try XCTUnwrap(
+      battle.approach(0, on: 1)
     )
+    XCTAssertEqual(
+      turn.before, Point(x: 389, y: 323)
+    )
+    XCTAssertNil(turn.action)
   }
 
   /// No approach once the battle is over.

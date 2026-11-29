@@ -190,8 +190,8 @@ final class BattleTests: XCTestCase {
     // The list, slowly (not the arena).
     app.collectionViews.firstMatch
       .swipeUp(velocity: .slow)
-    let ashka = app.text("data-name-2")
-    XCTAssertTrue(ashka.appears())
+    let oswin = app.text("data-name-1")
+    XCTAssertTrue(oswin.appears())
   }
 
   @MainActor

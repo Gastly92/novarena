@@ -25,9 +25,10 @@ extension Fight {
     case middle
     /// The same, with every zone on.
     case zones
-    /// Eleven turns in: Ashka exposed,
-    /// Oswin's turn, the actions open
-    /// (short, so his row shows).
+    /// Eleven turns in: Oswin exposed (by
+    /// Ashka's claw), his turn, the
+    /// actions open (short, so his row
+    /// shows).
     case exposed
     /// Played to the end.
     case end
@@ -75,6 +76,10 @@ extension Fight {
     /// her Fireball about to be cast near
     /// Isolde, who can counter it.
     case countering
+    /// Gerald's first turn among the
+    /// pillars, a move planned past one:
+    /// the walk goes round it.
+    case walled
   }
 }
 
@@ -104,6 +109,7 @@ extension Fight.Stage {
       .battleWarded: .warded,
       .battleDodging: .dodging,
       .battleCountering: .countering,
+      .battleWalls: .walled,
     ]
     guard let stage = stages[screen] else {
       return nil
@@ -126,6 +132,8 @@ extension Fight.Stage {
       party: party,
       foes: reacts ? [.ashka, .wren]
         : [.ashka, .kestrel],
+      arena: self == .walled
+        ? .pillars : .open,
       places: reacts ? Self.near : nil,
       commander: commands ? .party : nil
     )
@@ -164,7 +172,7 @@ extension Fight.Stage {
     case .start, .moving, .aiming, .foes,
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
-      .dodging, .countering:
+      .dodging, .countering, .walled:
       0
     case .planned, .acted:
       4
@@ -188,7 +196,7 @@ extension Fight.Stage {
       fight.panel = .actions
     case .foes, .lastStep:
       foes(fight)
-    case .edge:
+    case .edge, .walled:
       fight.place(Point(x: 750, y: 200))
     case .approaching:
       fight.tap(fight.battle.units[2].place)

@@ -1264,6 +1264,63 @@ starts.
   - Balance, basic minds, unchanged:
     37-62% one on one, 42-57% in teams
     (the party 46-50%).
+- **Walls and paths, as built** (C2):
+  - Walls are rectangles no unit can
+    stand in or walk through
+    (unbreakable, and not yet blocking
+    sight: C3). The pillars arena has
+    four, a metre square, mirrored
+    between where the sides deploy; the
+    home screen's fight and the picker's
+    use it.
+  - Every unit up is in the way too, so
+    walks no longer pass through units
+    (from 0.0.18): a walk is straight if
+    clear (2 cm of grace beside a unit,
+    so hugging one goes straight), else
+    found on a hidden 20 cm grid (A*,
+    diagonal steps 14 to 10, never
+    cutting a closed corner, looking no
+    further than 3 m round its ends),
+    then straightened: from each corner,
+    on to the furthest spot in clear
+    view. It costs its length, a few
+    percent over the shortest. 20 cm,
+    not the 10 of `brainstorm-2.md`:
+    the balance runs' searches took a
+    quarter of the steps, with the
+    same results.
+  - The AI looks for its way to each
+    target once a turn, whatever the
+    ability.
+  - A plan past the range follows the
+    path; a plan into a wall is pushed
+    out its nearest side, like out of a
+    unit. The ghost's dashed line shows
+    the path.
+  - The AI walks straight as before when
+    it can; else along the path toward
+    its target to the first spot it
+    reaches from (every 5 cm), or as far
+    as it gets.
+  - Not yet: the move range is still
+    drawn as a circle (paths make it
+    smaller round walls), and the zones
+    are circles too.
+  - The sample battle changed from
+    Gerald's third turn: he walks round
+    Ashka to Kestrel-9 rather than
+    through her, and the foes win.
+  - Balance (the open arena, basic
+    minds): 37-62% one on one, 43-56%
+    in teams (the party 46-50%), much
+    as before. `BalanceTests` doesn't
+    play the pillars yet.
+  - The rules tests take about twice as
+    long (21 minutes here, from 11):
+    the balance runs' detours. Searching
+    each walk's blockers once, as plain
+    circles, halved it from 29.
 
 ## Next: movement
 
@@ -1389,9 +1446,14 @@ Free movement, as in `brainstorm-2.md`
     0.0.22): the arena the shape of a
     running track, deploying clear of
     the curves.
-  - Then obstacles (breakable walls)
-    and pathfinding (the hidden fine
-    grid); terrain, biomes and height
+  - **C2, walls and paths** (this PR,
+    0.0.24): walls that block movement,
+    and walks round them and units on
+    the hidden fine grid.
+  - **C3**: walls block sight, then
+    break (a material and points, like
+    a layer).
+  - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from
     a seed. Traps join here: an event

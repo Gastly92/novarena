@@ -90,12 +90,14 @@ final class Fight {
     stage.setUp(self)
   }
 
-  /// A battle between `party` and `foes`,
-  /// the party with a commander, the foes
-  /// choosing by `mind`.
+  /// A battle between `party` and `foes`
+  /// in `arena`, the party with a
+  /// commander, the foes choosing by
+  /// `mind`.
   convenience init(
     party: [Unit],
     foes: [Unit],
+    arena: Arena = .open,
     mind: Mind = .tactical,
     settings: Settings = Settings(),
     pause: @escaping Pause = Fight.sleep
@@ -104,6 +106,7 @@ final class Fight {
       Battle(
         party: party,
         foes: foes,
+        arena: arena,
         commander: .party
       ),
       settings: settings,

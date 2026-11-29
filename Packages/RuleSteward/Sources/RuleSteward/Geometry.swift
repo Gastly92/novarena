@@ -120,23 +120,49 @@ public enum Size: Sendable {
 /// ends half circles, so every spot inside
 /// is within half the short side of the
 /// straight line down its middle (the
-/// spine). Open: no obstacles yet.
+/// spine). Walls may stand in it.
 public struct Arena: Sendable {
   /// Left to right, in centimetres.
   public let width: Int
   /// Top to bottom, in centimetres.
   public let height: Int
+  /// What stands in it.
+  public let walls: [Wall]
 
   /// An arena.
-  public init(width: Int, height: Int) {
+  public init(
+    width: Int,
+    height: Int,
+    walls: [Wall] = []
+  ) {
     self.width = width
     self.height = height
+    self.walls = walls
   }
 
   /// 15 by 8 metres: a 7 m straight
-  /// between ends 4 m round.
+  /// between ends 4 m round, with nothing
+  /// in it.
   public static let open = Self(
     width: 1500, height: 800
+  )
+
+  /// The open arena with four pillars a
+  /// metre square, mirrored both ways,
+  /// between where the sides deploy.
+  public static let pillars = Self(
+    width: 1500,
+    height: 800,
+    walls: [550, 850].flatMap { x in
+      [150, 550].map {
+        Wall(
+          x: x,
+          y: $0,
+          width: 100,
+          height: 100
+        )
+      }
+    }
   )
 
   /// How far from the spine the walls
@@ -162,8 +188,32 @@ public struct Arena: Sendable {
   }
 
   /// Whether a circle of `radius` at
-  /// `point` is wholly inside.
+  /// `point` is wholly inside, clear of
+  /// the walls.
   func holds(
+    _ point: Point,
+    radius: Int
+  ) -> Bool {
+    encloses(point, radius: radius)
+      && wall(at: point, radius: radius)
+        == nil
+  }
+
+  /// The first wall a circle of `radius`
+  /// at `point` overlaps.
+  func wall(
+    at point: Point,
+    radius: Int
+  ) -> Wall? {
+    walls.first {
+      $0.overlaps(point, radius: radius)
+    }
+  }
+
+  /// Whether a circle of `radius` at
+  /// `point` is wholly inside the outer
+  /// walls.
+  func encloses(
     _ point: Point,
     radius: Int
   ) -> Bool {
@@ -175,12 +225,13 @@ public struct Arena: Sendable {
 
   /// The nearest spot to `point` where a
   /// circle of `radius` is wholly inside
-  /// (to the centimetre, rounded inward).
+  /// the outer walls (to the centimetre,
+  /// rounded inward).
   func clamp(
     _ point: Point,
     radius: Int
   ) -> Point {
-    guard !holds(point, radius: radius)
+    guard !encloses(point, radius: radius)
     else {
       return point
     }
@@ -247,6 +298,60 @@ enum Geometry {
     value < 0
       ? -((-value + divisor - 1) / divisor)
       : (value + divisor - 1) / divisor
+  }
+
+  /// Which side of the line from `start`
+  /// to `end` `point` is on: positive one
+  /// way, negative the other, 0 on it.
+  static func side(
+    of point: Point,
+    from start: Point,
+    to end: Point
+  ) -> Int {
+    let across = end.x - start.x
+    let down = end.y - start.y
+    return across * (point.y - start.y)
+      - down * (point.x - start.x)
+  }
+
+  /// Whether `point` is less than `within`
+  /// centimetres from the straight line
+  /// from `start` to `end` (on the ground),
+  /// in whole numbers: no square roots.
+  static func isNear(
+    _ point: Point,
+    from start: Point,
+    to end: Point,
+    within: Int
+  ) -> Bool {
+    let across = end.x - start.x
+    let down = end.y - start.y
+    let along = (point.x - start.x) * across
+      + (point.y - start.y) * down
+    let length = across * across
+      + down * down
+    let limit = within * within
+    if along <= 0 {
+      return flat(point, start) < limit
+    }
+    if along >= length {
+      return flat(point, end) < limit
+    }
+    let off = side(
+      of: point, from: start, to: end
+    )
+    return off * off < limit * length
+  }
+
+  /// The distance from `one` to `other` on
+  /// the ground, squared.
+  static func flat(
+    _ one: Point,
+    _ other: Point
+  ) -> Int {
+    let across = other.x - one.x
+    let down = other.y - one.y
+    return across * across + down * down
   }
 
   /// The square root of `value`, rounded
