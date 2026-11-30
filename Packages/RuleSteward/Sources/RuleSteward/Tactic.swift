@@ -131,13 +131,14 @@ public extension Battle {
   /// keep `target` (an id) at the edge of
   /// `ability`'s reach, or with none, of
   /// the longest reach among its abilities
-  /// it can use on it: on the straight
-  /// line through the two, backing away if
-  /// nearer, closing in if further, as
-  /// near that as it can go this turn
-  /// (`reachable`). None if nobody is on
-  /// turn, nothing reaches, or they stand
-  /// on one spot.
+  /// it can still use on it this turn
+  /// (not a bonus already spent): on the
+  /// straight line through the two,
+  /// backing away if nearer, closing in
+  /// if further, as near that as it can
+  /// go this turn (`reachable`). None if
+  /// nobody is on turn, nothing reaches,
+  /// or they stand on one spot.
   func standoff(
     on target: Int,
     with ability: Int? = nil
@@ -150,11 +151,10 @@ public extension Battle {
     let picks = ability.map { [$0] }
       ?? Array(all.indices)
     let limit = picks
-      .filter { all.indices.contains($0) }
+      .filter(canUse)
       .map { all[$0] }
       .filter {
         isTarget(foe, of: $0, by: mover)
-          && mover.affords($0)
       }
       .map {
         $0.reach.limit(

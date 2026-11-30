@@ -425,6 +425,17 @@ starts.
     on. Sprites would replace the
     views, likely a SpriteKit scene
     reading the same `Fight`.
+- **0.0.24, walls and paths**:
+  - Wren moved "In range", then her
+    turn ended by itself before she
+    could use a skill. (With no skill
+    picked, In range went to the edge
+    of her longest reach, the dagger
+    throw's, even once it was thrown
+    this turn; her shortsword didn't
+    reach from there and her movement
+    was spent. Now it counts only
+    skills still usable this turn.)
 ## Decisions
 
 - **The turn order is a row of

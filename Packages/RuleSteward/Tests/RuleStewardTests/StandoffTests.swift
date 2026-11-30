@@ -66,6 +66,35 @@ final class StandoffTests: XCTestCase {
     )
   }
 
+  /// Once Wren has thrown her dagger (a
+  /// bonus, once a turn), the longest
+  /// reach she can still use is her
+  /// shortsword's, so she stands off at
+  /// its edge, not the throw's.
+  func testOnlyWhatsLeft() throws {
+    var battle = Battle(
+      party: [.wren],
+      foes: [Fixtures.unit("B", speed: 50)],
+      places: [
+        Point(x: 400, y: 400),
+        Point(x: 600, y: 400),
+      ]
+    )
+    XCTAssertEqual(
+      battle.standoff(on: 1),
+      battle.standoff(on: 1, with: 1)
+    )
+    try battle.use(1, on: 1)
+    XCTAssertEqual(
+      battle.standoff(on: 1),
+      battle.standoff(on: 1, with: 0)
+    )
+    XCTAssertNotEqual(
+      battle.standoff(on: 1, with: 0),
+      battle.standoff(on: 1, with: 1)
+    )
+  }
+
   /// Not on an ally, nor with an ability it
   /// lacks, nor on a unit it doesn't know,
   /// nor standing on one spot.
