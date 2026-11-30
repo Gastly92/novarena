@@ -151,6 +151,8 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testOutOfReachDoesNothing() {
     let app = App.show(.battlePlanned)
+    // Lunge, below the plan and previews.
+    scrollUp(app)
     app.buttons["data-ability-1"].tap()
     // Kestrel-9, at (1062, 556) cm.
     tap(app, x: 0.708, y: 0.695)
