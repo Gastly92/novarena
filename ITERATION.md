@@ -1556,6 +1556,21 @@ reordered by how each build feels:
   nothing at all (a homing missile,
   round any barrier). Height and towers
   (C) decide what an arc clears.
+- **Stealth and invisibility** (from
+  0.0.24, owner's call), building on
+  sight (C3) and what each side has
+  seen (B3):
+  - Stealth: a stance (a rogue's, like
+    Wren's) that hides a unit. Foes
+    can't target it, and their AI
+    doesn't know where it stands, until
+    it attacks, ends beside a foe, or is
+    spotted.
+  - Invisibility: stronger. Foes can't
+    see it at all, only guess where it
+    might be, until it acts or
+    something reveals it (a detect
+    spell, a scan).
 - **Cooldowns** (from 0.0.10): skills
   unusable for some turns after use.
 - **Area of effect** (from 0.0.10): a
