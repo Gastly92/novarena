@@ -494,6 +494,11 @@ starts.
     Wounds on Maren", on Maren's own
     turn. (Now "Use Mend Wounds on
     self".)
+  - The skill list should say what each
+    skill would do, or a new player
+    can't tell what a passive like
+    steady aim does (added with steady
+    aim, 0.0.27).
   - Breaking walls should come with
     restoring them, and raising new
     ones (conjured or generated), in
@@ -1435,6 +1440,54 @@ starts.
     when broken. The log reads "Pillar
     -15 (285)", "Pillar breaks".
   - The AI doesn't aim at walls yet.
+- **Move area, balance and Axiom, as
+  built** (C5, owner's call on the
+  order):
+  - The move area: a search out from
+    the unit over the hidden 20 cm grid,
+    as far as its movement goes; a spot
+    is in if it fits there and its walk
+    (straight and exact if clear, else
+    the grid's, a little long) costs no
+    more than what's left. Shaded spot
+    by spot, it dents round units and
+    stops at walls. Zones are still
+    circles.
+  - Balance runs in both arenas, as its
+    own CI job (`Balance`,
+    `balance.sh`, an optimised build);
+    the rules' coverage run skips it.
+  - Axiom, an android: alloy shell 130
+    over a core 70 (metal), speed 90,
+    300 of fuel; Robo Hammer (crush 80,
+    maces) and Laser Gun (burn 55,
+    guns, 4.5 m, 40 charge; a straight
+    line only, as sight is); Nano Swarm
+    repairs 15 of its most worn layer
+    (not a broken one) each turn.
+  - Steady aim, a passive: ranged hits
+    do more if the unit hasn't moved
+    this turn. Tamsin's: +10%, her
+    longbow down from 62 to 55 (at +25%
+    she won 77% one on one).
+  - Passives show in a unit's row; the
+    skill list names its focus (the
+    planned skill's target, else the
+    last this turn, else the foe picked
+    to walk toward) and says under each
+    skill what it would do there, so a
+    planned move's cost to a steady aim
+    shows.
+  - Balance, basic minds: open, 33-66%
+    one on one, 42-56% in pairs, 44-57%
+    in trios (Axiom 66%, 55%, 57%);
+    pillars, 33-66%, 42-57%, 37-59% in
+    trios at first (Gorrum 37%, so his
+    speed went from 70 to 75).
+- **1.0.0's units** (owner's goal):
+  about 100 (or 92) hand-made units of
+  quality for the first App Store
+  release.
 
 ## Next: movement
 
@@ -1566,9 +1619,14 @@ Free movement, as in `brainstorm-2.md`
     the hidden fine grid.
   - **C3, sight** (done, #41, 0.0.25):
     walls block skills.
-  - **C4, breaking walls** (this PR,
+  - **C4, breaking walls** (done, #42,
     0.0.26): a material and points,
     like a layer, skills aimed at them.
+  - **C5, ground truths** (this PR,
+    0.0.27): the move area as walks
+    reach it, balance among the pillars
+    too (its own CI job), Axiom and
+    steady aim. Then terrain.
   - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from

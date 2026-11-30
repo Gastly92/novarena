@@ -81,4 +81,74 @@ final class TacticTests: XCTestCase {
       choice?.bonuses, [Action(2, on: 1)]
     )
   }
+
+  /// With two foes alike in reach, the
+  /// plain choice still adds its bonus
+  /// hit, on the one it would wear most
+  /// (the first, on a tie).
+  func testBonusOnTwoFoes() {
+    let extra = Ability(
+      "Extra",
+      power: 10,
+      kind: .crush,
+      discipline: .unarmed,
+      bonus: Bonus("extra"),
+      reach: Fixtures.far
+    )
+    let battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A",
+          abilities: [Fixtures.poke, extra]
+        ),
+      ],
+      foes: [
+        Fixtures.unit("B", speed: 50),
+        Fixtures.unit("C", speed: 50),
+      ],
+      places: Fixtures.together(3)
+    )
+    let turn = battle.plainChoice
+    XCTAssertEqual(turn?.bonuses.count, 1)
+  }
+
+  /// No bonus with none to hit: one out of
+  /// reach, one it can't pay for.
+  func testNoBonus() {
+    let short = Ability(
+      "Short",
+      power: 10,
+      kind: .crush,
+      discipline: .unarmed,
+      bonus: Bonus("short"),
+      reach: .melee(1)
+    )
+    let dear = Ability(
+      "Dear",
+      power: 10,
+      kind: .crush,
+      discipline: .unarmed,
+      costs: [.stamina: 50],
+      bonus: Bonus("dear"),
+      reach: Fixtures.far
+    )
+    let far = Battle(
+      party: [
+        Fixtures.unit(
+          "A",
+          abilities: [
+            Fixtures.poke, short, dear,
+          ]
+        ),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      places: [
+        Point(x: 400, y: 400),
+        Point(x: 1100, y: 400),
+      ]
+    )
+    XCTAssertEqual(
+      far.plainChoice?.bonuses, []
+    )
+  }
 }

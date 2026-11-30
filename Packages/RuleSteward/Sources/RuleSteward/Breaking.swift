@@ -64,11 +64,7 @@ extension Battle {
     from actor: Int
   ) {
     let wall = arena.walls[index]
-    let amount = Rules.damage(
-      ability,
-      by: units[actor].unit,
-      intensity: Rules.intensity(at: tick)
-    )
+    let amount = damage(ability, from: actor)
     let matchup = Rules.matchup(
       ability.kind, wall.material
     )

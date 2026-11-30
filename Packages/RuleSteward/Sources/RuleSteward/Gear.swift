@@ -66,8 +66,38 @@ public enum Reaction: Sendable, Equatable {
 }
 
 /// An always-on effect a unit carries.
-public enum Passive: Sendable {
+public enum Passive: Sendable, Equatable {
   /// The first attack each round on an ally
   /// is taken by this unit instead.
   case bodyguard
+  /// At the start of each of its turns, it
+  /// repairs this many points of its most
+  /// worn layer (by share left, the outer
+  /// on a tie): one worn but not broken
+  /// (an android's nano swarm).
+  case repairs(Int)
+  /// Its ranged hits do this many percent
+  /// more if it hasn't moved this turn.
+  case steadyAim(Int)
+}
+
+public extension Unit {
+  /// What its passives repair each turn.
+  var repairs: Int {
+    passives.reduce(0) {
+      guard case let .repairs(amount) = $1
+      else { return $0 }
+      return $0 + amount
+    }
+  }
+
+  /// How many percent more its ranged hits
+  /// do when it hasn't moved.
+  var steadyAim: Int {
+    passives.reduce(0) {
+      guard case let .steadyAim(percent) = $1
+      else { return $0 }
+      return $0 + percent
+    }
+  }
 }

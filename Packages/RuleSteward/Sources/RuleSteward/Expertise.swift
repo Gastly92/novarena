@@ -27,6 +27,8 @@ public struct Discipline: Hashable,
   public static let frost = Self("frost")
   /// Holy magic: blessings and healing.
   public static let faith = Self("faith")
+  /// Guns, blasters and lasers.
+  public static let guns = Self("guns")
   /// Lightning, magic or machine.
   public static let lightning = Self(
     "lightning"

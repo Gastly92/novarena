@@ -72,6 +72,50 @@ final class FightClarityTests: XCTestCase {
     )
   }
 
+  /// The skill list's focus is the planned
+  /// skill's target, and it says what
+  /// each skill would do to it: Lunge as
+  /// well as the picked Sword Cut; with
+  /// nothing planned, no focus.
+  func testSkillPreviews() {
+    let fight = Fight(stage: .planned)
+    XCTAssertEqual(fight.focus, 2)
+    XCTAssertEqual(
+      fight.preview(of: 2, with: 0),
+      fight.preview(of: 2)
+    )
+    XCTAssertFalse(
+      fight.preview(of: 2, with: 1).isEmpty
+    )
+    XCTAssertTrue(
+      fight.preview(of: 2, with: nil).isEmpty
+    )
+    XCTAssertNil(Fight().focus)
+  }
+
+  /// Each passive says what it does.
+  func testPassivesSay() {
+    let lines = [
+      Passive.bodyguard,
+      .repairs(15),
+      .steadyAim(10),
+    ].map(\.says)
+    XCTAssertEqual(lines, [
+      """
+      Bodyguard: takes the first hit each \
+      round on an ally within 1 m
+      """,
+      """
+      Repairs 15 of its most worn layer \
+      each turn
+      """,
+      """
+      Steady aim: ranged hits +10% when it \
+      hasn't moved this turn
+      """,
+    ])
+  }
+
   /// Under the arena: the foe step's
   /// lines, else the newest log line, else
   /// nothing.

@@ -28,6 +28,11 @@ public enum Event: Sendable, Equatable {
   case recharges(
     String, String, gained: Int, now: Int
   )
+  /// A layer is repaired at the start of
+  /// its unit's turn (a passive).
+  case repairs(
+    String, String, gained: Int, now: Int
+  )
   /// A unit's layer is mended.
   case mends(
     String, String, gained: Int, now: Int
@@ -85,6 +90,13 @@ extension Event: CustomStringConvertible {
     ):
       """
         \(name)'s \(layer) recharges \
+      +\(gain) (\(now))
+      """
+    case let .repairs(
+      name, layer, gain, now
+    ):
+      """
+        \(name)'s \(layer) repaired \
       +\(gain) (\(now))
       """
     case let .mends(name, layer, gain, now):

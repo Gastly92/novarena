@@ -287,11 +287,7 @@ public struct Battle: Sendable {
     guard !dodge(target, ability) else {
       return
     }
-    let amount = Rules.damage(
-      ability,
-      by: units[actor].unit,
-      intensity: Rules.intensity(at: tick)
-    )
+    let amount = damage(ability, from: actor)
     let warded = units[target].wards > 0
     let losses = units[target].take(
       amount, from: ability

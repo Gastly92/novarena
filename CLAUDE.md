@@ -72,19 +72,26 @@ uploading) runs in CI.
 - Tests: `.github/scripts/rules-tests.sh`
   runs them on Linux in Docker (Swift
   pinned in `.github/swift/Dockerfile`),
-  and fails unless they run every line
-  and region of `Sources/`. CI's `Rule
-  tests` job runs the same script, so run
-  it before pushing rules changes. For
-  quicker loops, a Linux Swift toolchain
-  from swift.org runs `swift test` in the
+  all but `BalanceTests`, and fails
+  unless they run every line and region
+  of `Sources/`. CI's `Rule tests` job
+  runs the same script, so run it before
+  pushing rules changes. For quicker
+  loops, a Linux Swift toolchain from
+  swift.org runs `swift test` in the
   package directly.
 - Balance: `BalanceTests` plays every
   team of one to three of `Unit.all`
   against every other, both ways round,
   with plain choices and no commander,
-  and fails unless each unit wins 33-66%
-  one on one and 40-60% in teams. To see
+  in the open arena and among the
+  pillars, and fails unless each unit
+  wins 33-66% one on one and 40-60% in
+  teams. `.github/scripts/balance.sh`
+  runs them in an optimised build (a
+  debug one takes several times as
+  long); CI's `Balance` job runs it. To
+  see
   the numbers while tuning, run
   `.github/scripts/simulate.sh`
   (`Simulator`, `SimulateTests`):
@@ -94,7 +101,8 @@ uploading) runs in CI.
   (who beats whom one on one) and
   `SIMULATE_PARTY_MIND` /
   `SIMULATE_FOES_MIND` (`tactical` for
-  the tactical AI) are in the script.
+  the tactical AI) and `SIMULATE_ARENA`
+  (`pillars`) are in the script.
   Teams of three take a couple of
   minutes. Record the numbers a change
   gave in `ITERATION.md`.

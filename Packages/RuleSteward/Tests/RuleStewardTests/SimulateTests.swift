@@ -33,8 +33,12 @@ final class SimulateTests: XCTestCase {
     )
     simulator.party = mind("PARTY")
     simulator.foes = mind("FOES")
+    if env["SIMULATE_ARENA"] == "pillars" {
+      simulator.arena = .pillars
+    }
     let names = simulator.units.map(\.name)
     say("Commander: \(commanderName)")
+    say("Arena: \(arenaName)")
     say("""
       Minds: party \(simulator.party), \
       foes \(simulator.foes)
@@ -106,6 +110,10 @@ final class SimulateTests: XCTestCase {
 
   private var commanderName: String {
     env["SIMULATE_COMMANDER"] ?? "none"
+  }
+
+  private var arenaName: String {
+    env["SIMULATE_ARENA"] ?? "open"
   }
 
   /// The team sizes to play.

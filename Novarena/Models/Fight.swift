@@ -50,7 +50,7 @@ final class Fight {
   /// was used on, aimed at again by the
   /// next skill picked, if it can be (a
   /// bonus action, then the main one).
-  private var lastTarget: Int?
+  private(set) var lastTarget: Int?
   /// The foe picked to walk toward, with
   /// the move open: up close or in range
   /// (`upClose()`, `inRange()`).
