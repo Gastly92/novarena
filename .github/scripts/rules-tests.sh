@@ -30,7 +30,8 @@ docker run --rm -v "$root:/work" \
   "$image" bash -euo pipefail -c '
 build=/tmp/build
 swift test --enable-code-coverage \
-  --scratch-path "$build"
+  --scratch-path "$build" \
+  --skip BalanceTests
 bin="$build/debug/RuleStewardPackageTests.xctest"
 prof="$build/debug/codecov/default.profdata"
 skip="(Tests|/tmp)/"

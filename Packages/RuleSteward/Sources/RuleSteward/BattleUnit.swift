@@ -145,8 +145,32 @@ public struct BattleUnit: Sendable,
         layers[index] + grows + heals
       )
     }
+    repair(unit.repairs)
     wasHit = false
     moving = 0
+  }
+
+  /// Repairs `amount` points of its most
+  /// worn layer, worn but not broken (the
+  /// lowest share left, the outer on a
+  /// tie); nothing if none is.
+  private mutating func repair(
+    _ amount: Int
+  ) {
+    let full = unit.layers.map(\.points)
+    let worn = layers.indices.filter {
+      layers[$0] > 0 && layers[$0] < full[$0]
+    }
+    let most = worn.min {
+      layers[$0] * full[$1]
+        < layers[$1] * full[$0]
+    }
+    guard let most else {
+      return
+    }
+    layers[most] = min(
+      full[most], layers[most] + amount
+    )
   }
 
   /// Takes `amount` of `ability`'s damage,

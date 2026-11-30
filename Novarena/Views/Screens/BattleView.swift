@@ -188,7 +188,7 @@ private struct Controls: View {
         MovePanel(fight: fight)
       case .skills:
         plan
-        skills(of: actor)
+        SkillList(fight: fight, actor: actor)
       case .actions:
         Button("End turn") {
           fight.endTurn()
@@ -284,89 +284,6 @@ private struct Controls: View {
       .testID("back-away")
       Button("Cancel", role: .cancel) {
         fight.cancel()
-      }
-    }
-  }
-
-  /// One button per skill, with its power,
-  /// cost, reach and weight; the picked
-  /// one is checked.
-  private func skills(
-    of actor: BattleUnit
-  ) -> some View {
-    let all = actor.unit.abilities
-    return ForEach(
-      all.indices, id: \.self
-    ) { index in
-      Button {
-        fight.choose(index)
-      } label: {
-        HStack {
-          details(all[index])
-          Spacer()
-          if fight.chosen == index {
-            Image(systemName: "checkmark")
-              .accessibilityHidden(true)
-          }
-        }
-      }
-      .disabled(!fight.battle.canUse(index))
-      .testID("data-ability-\(index)")
-    }
-  }
-
-  /// A skill's name, then its power, reach
-  /// and weight, then its kind of damage
-  /// and discipline (from the rules, so a
-  /// `data-` identifier) and what it costs
-  /// from which pools.
-  private func details(
-    _ ability: Ability
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(verbatim: ability.name)
-        .testID("data-ability-name")
-      Group {
-        numbers(ability)
-        sources(ability)
-      }
-      .font(.caption)
-      .foregroundStyle(.secondary)
-    }
-  }
-
-  /// Its power, reach and weight, and
-  /// whether it's a bonus.
-  private func numbers(
-    _ ability: Ability
-  ) -> some View {
-    HStack {
-      Text("Power \(ability.power)")
-      Text(ability.reachLabel)
-      if let note = ability.weight.label {
-        Text(note)
-      }
-      if ability.bonus != nil {
-        Text("Bonus")
-      }
-    }
-  }
-
-  /// Its kind of damage and discipline,
-  /// then what it costs from which pools.
-  private func sources(
-    _ ability: Ability
-  ) -> some View {
-    HStack {
-      Text(verbatim: """
-        \(ability.kind.name) · \
-        \(ability.discipline.name)
-        """)
-        .testID("data-ability-kind")
-      ForEach(
-        ability.costLines, id: \.self
-      ) {
-        Text($0)
       }
     }
   }

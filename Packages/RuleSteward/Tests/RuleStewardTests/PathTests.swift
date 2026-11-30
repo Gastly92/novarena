@@ -209,6 +209,38 @@ final class PathTests: XCTestCase {
     XCTAssertNil(short.action)
     XCTAssertNotNil(short.before)
   }
+
+  /// Round an ally just in front of B,
+  /// the first spots in reach graze the
+  /// ally (walks pass 2 cm close; a stop
+  /// can't), so the AI walks on to one it
+  /// fits at, and hits.
+  func testDetourSkipsTightSpots() throws {
+    let swing = Fixtures.hit(
+      "Swing", power: 10, reach: .melee(10)
+    )
+    var battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A", abilities: [swing]
+        ),
+        Fixtures.unit("C"),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      places: [
+        place(400, 400),
+        place(550, 460),
+        place(640, 400),
+      ]
+    )
+    let turn = try XCTUnwrap(
+      battle.approach(0, on: 2)
+    )
+    XCTAssertEqual(
+      turn.action, Action(0, on: 2)
+    )
+    try battle.act(turn)
+  }
 }
 
 /// The spot `x`, `y`, on the ground.

@@ -12,6 +12,7 @@
 #   SIMULATE_MATRIX=1  one on one table
 #   SIMULATE_PARTY_MIND=tactical  its AI
 #   SIMULATE_FOES_MIND=tactical  theirs
+#   SIMULATE_ARENA=pillars  else open
 # e.g. SIMULATE_COMMANDER=party \
 #   .github/scripts/simulate.sh
 set -euo pipefail
@@ -37,6 +38,7 @@ docker run --rm -v "$root:/work" \
   -e SIMULATE_MATRIX \
   -e SIMULATE_PARTY_MIND \
   -e SIMULATE_FOES_MIND \
+  -e SIMULATE_ARENA \
   "$image" \
   swift test -c release \
   --scratch-path /tmp/build \

@@ -47,18 +47,44 @@ struct Grid {
       width: width,
       height: height,
       from: start,
-      to: end
+      to: end,
+      reach: margin
     )
     return grid.search(fits: fits)
+  }
+
+  /// Every spot within `budget`
+  /// centimetres' walk of `start` along
+  /// the grid, on a field `width` by
+  /// `height`, open where `fits` says (the
+  /// start always), with what the walk
+  /// there costs in centimetres.
+  static func field(
+    width: Int,
+    height: Int,
+    from start: Point,
+    budget: Int,
+    fits: (Point) -> Bool
+  ) -> [(Point, Int)] {
+    var grid = Self(
+      width: width,
+      height: height,
+      from: start,
+      to: start,
+      reach: budget
+    )
+    return grid.spread(
+      budget: budget, fits: fits
+    )
   }
 
   private init(
     width: Int,
     height: Int,
     from start: Point,
-    to end: Point
+    to end: Point,
+    reach: Int
   ) {
-    let reach = Self.margin
     let step = Self.cell
     let left = max(
       min(start.x, end.x) - reach, 0
@@ -127,7 +153,7 @@ struct Grid {
   ) -> [Point]? {
     cost[start] = 0
     queue.push(guess(start), start)
-    while let here = queue.pop() {
+    while let (_, here) = queue.pop() {
       if here == goal {
         return path()
       }
@@ -145,6 +171,39 @@ struct Grid {
       }
     }
     return nil
+  }
+
+  /// Dijkstra from the start: every spot
+  /// it reaches within `budget`
+  /// centimetres, with its cost in them.
+  private mutating func spread(
+    budget: Int,
+    fits: (Point) -> Bool
+  ) -> [(Point, Int)] {
+    let most = budget * 10 / Self.cell
+    cost[start] = 0
+    queue.push(0, start)
+    // A spot queued again since comes out
+    // again: looking from it finds
+    // nothing cheaper.
+    while let (_, here) = queue.pop() {
+      for (next, step) in steps(
+        from: here, fits: fits
+      ) {
+        let total = cost[here] + step
+        let better = total < cost[next]
+        if total <= most, better {
+          cost[next] = total
+          queue.push(total, next)
+        }
+      }
+    }
+    return cost.indices
+      .filter { cost[$0] <= most }
+      .map {
+        let walk = cost[$0] * Self.cell / 10
+        return (point($0), walk)
+      }
   }
 
   /// The spots back from the goal to the
@@ -268,7 +327,7 @@ private struct Queue {
   /// empty. A spot pushed again since
   /// comes out again: looking from it a
   /// second time finds nothing cheaper.
-  mutating func pop() -> Int? {
+  mutating func pop() -> (Int, Int)? {
     guard let top = heap.first else {
       return nil
     }
@@ -277,7 +336,7 @@ private struct Queue {
       heap[0] = last
       sink()
     }
-    return top.1
+    return top
   }
 
   /// Moves the top down to its place.

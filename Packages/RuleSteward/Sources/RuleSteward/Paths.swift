@@ -14,6 +14,50 @@ public extension Battle {
   }
 }
 
+public extension Battle {
+  /// The spots the unit on turn could walk
+  /// to and stop at with what's left of
+  /// its movement, a spot every
+  /// `Battle.areaCell` cm: where it fits,
+  /// the walk there straight if clear
+  /// (exact), else along the hidden grid
+  /// (a little long, so the area errs
+  /// small). None once it's over.
+  var moveArea: [Point] {
+    guard let mover = try? ready() else {
+      return []
+    }
+    let budget = moveLeft
+    let way = Obstacles(in: self, for: mover)
+    let start = mover.place
+    // Room for the grid's longer walks to
+    // spots straight in reach.
+    let wider = budget * 11 / 10
+      + Grid.cell
+    return Grid.field(
+      width: arena.width,
+      height: arena.height,
+      from: start,
+      budget: wider,
+      fits: way.fits
+    )
+    .filter { spot, walk in
+      let straight = way.isClear(
+        from: start, to: spot
+      ) ? Geometry.rootUp(
+        start.squared(to: spot)
+      ) : walk
+      return way.fits(spot)
+        && min(straight, walk) <= budget
+    }
+    .map(\.0)
+  }
+
+  /// How far apart the spots of
+  /// `moveArea` are, in centimetres.
+  static let areaCell = Grid.cell
+}
+
 extension Battle {
   /// The legs of `mover`'s walk to `spot`:
   /// straight if clear (`isClear`), else

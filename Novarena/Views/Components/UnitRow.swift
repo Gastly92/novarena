@@ -4,8 +4,8 @@ import SwiftUI
 /// One unit in a battle: its name and kind,
 /// its layers (exact for the party, in
 /// percent for foes) and pools (movement
-/// aside), and what the picked ability
-/// would do to it. Text
+/// aside), its passives, and what the
+/// picked ability would do to it. Text
 /// from the rules (names, kinds) isn't
 /// translated yet, so it carries a `data-`
 /// identifier.
@@ -34,6 +34,15 @@ struct UnitRow: View {
           .testID("data-kind-\(unit.id)")
       }
       gauges
+      let passives = unit.unit.passives
+      ForEach(
+        Array(passives.enumerated()),
+        id: \.offset
+      ) {
+        Text($0.element.says)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
       ForEach(preview, id: \.self) {
         Text($0)
           .font(.caption.bold())

@@ -57,8 +57,8 @@ struct ArenaView: View {
         ))
       zones(on: map)
       walls(on: map)
-      if let actor = fight.actor {
-        range(of: actor, on: map)
+      if fight.actor != nil {
+        range(on: map)
       }
       ForEach(fight.battle.units) {
         token($0, on: map)
@@ -129,21 +129,26 @@ struct ArenaView: View {
     )
   }
 
-  /// How far `actor` can still move,
-  /// shaded.
+  /// Where the unit on turn can still walk
+  /// to and stop (`Battle.moveArea`),
+  /// shaded spot by spot: round what's in
+  /// the way, not past it.
   private func range(
-    of actor: BattleUnit,
     on map: ArenaMap
   ) -> some View {
-    let across = map.points(
-      2 * fight.moveLeft
-    )
-    return Circle()
-      .fill(.tint.opacity(0.12))
-      .frame(width: across, height: across)
-      .position(
-        map.location(of: actor.place)
-      )
+    let side = map.points(Battle.areaCell)
+    return Path { path in
+      for spot in fight.battle.moveArea {
+        let middle = map.location(of: spot)
+        path.addRect(CGRect(
+          x: middle.x - side / 2,
+          y: middle.y - side / 2,
+          width: side,
+          height: side
+        ))
+      }
+    }
+    .fill(.tint.opacity(0.12))
   }
 
   /// Where a unit could act next turn, a

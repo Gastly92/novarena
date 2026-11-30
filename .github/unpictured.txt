@@ -7,7 +7,7 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
-# Taps: pick a skill, tap a unit, use,
+# Taps: tap a unit, use,
 # back away with or cancel the planned
 # skill, end the turn, and start again.
 BattleView.swift
@@ -17,7 +17,6 @@ BattleView.swift
   fight.cancel()
   fight.restart()
   fight.endTurn()
-  fight.choose(index)
 
 # Taps: the foes' next step, or all of
 # them; a counterspell, or not.
@@ -36,6 +35,10 @@ BattleView.swift
   showsInfo = true
   NavigationStack {
   BattleInfoView(battle: fight.battle)
+
+# Tap: pick a skill.
+SkillList.swift
+  fight.choose(index)
 
 # Tap: close the sheet.
 BattleInfoView.swift

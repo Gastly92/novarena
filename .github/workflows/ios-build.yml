@@ -140,6 +140,21 @@ jobs:
     - name: Test RuleSteward
       run: .github/scripts/rules-tests.sh
 
+  # Balance: every team against every
+  # other, in both arenas, optimised (a
+  # debug build, as coverage needs, takes
+  # several times as long).
+  balance:
+    name: Balance
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Balance the units
+      run: .github/scripts/balance.sh
+
   # Every screen must be in the screen list
   # (ScreenID / ScreenHost), so snapshot
   # and localization tests cover it.
@@ -522,6 +537,7 @@ jobs:
     - scripts
     - lint
     - rules
+    - balance
     - screens
     - build
     - test
@@ -541,6 +557,7 @@ jobs:
         SCRIPTS: ${{ needs.scripts.result }}
         LINT: ${{ needs.lint.result }}
         RULES: ${{ needs.rules.result }}
+        BALANCE: ${{ needs.balance.result }}
         SCREENS: ${{ needs.screens.result }}
         BUILD: ${{ needs.build.result }}
         TEST: ${{ needs.test.result }}
@@ -548,8 +565,9 @@ jobs:
         RELEASE: ${{ needs.release.result }}
       run: |
         for job in CHANGES LINES STRINGS \
-          SCRIPTS LINT RULES SCREENS BUILD \
-          TEST COVER RELEASE; do
+          SCRIPTS LINT RULES BALANCE \
+          SCREENS BUILD TEST COVER \
+          RELEASE; do
           echo "$job: ${!job}"
         done
         [ "$CHANGES" = success ] || exit 1
@@ -557,7 +575,8 @@ jobs:
         [ "$STRINGS" = success ] || exit 1
         [ "$SCRIPTS" = success ] || exit 1
         for result in "$LINT" "$RULES" \
-          "$SCREENS" "$BUILD" "$TEST" \
+          "$BALANCE" "$SCREENS" "$BUILD" \
+          "$TEST" \
           "$COVER" "$RELEASE"; do
           case "$result" in
             success|skipped) ;;

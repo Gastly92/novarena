@@ -16,6 +16,8 @@ struct Simulator {
   var party = Mind.basic
   /// How the foes choose theirs.
   var foes = Mind.basic
+  /// Where every battle is fought.
+  var arena = Arena.open
 
   /// What a run of battles came to.
   struct Result {
@@ -77,6 +79,7 @@ struct Simulator {
     var battle = Battle(
       party: ours.map { units[$0] },
       foes: them.map { units[$0] },
+      arena: arena,
       commander: commander
     )
     battle.playPlainly(

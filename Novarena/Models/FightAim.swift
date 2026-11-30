@@ -14,9 +14,19 @@ extension Fight {
   /// "Out of reach" or "Out of sight" (a
   /// wall between) if it can't reach.
   func preview(of id: Int) -> [String] {
-    guard let turn = plan(on: id) else {
-      return []
-    }
+    preview(of: id, with: chosen)
+  }
+
+  /// The same for `skill` (or none), picked
+  /// or not, so the skill list can say
+  /// what each would do.
+  func preview(
+    of id: Int,
+    with skill: Int?
+  ) -> [String] {
+    guard let turn = plan(
+      on: id, with: skill
+    ) else { return [] }
     do {
       return try battle.forecast(turn)
         .lines(for: id, in: battle)
@@ -28,7 +38,8 @@ extension Fight {
       return [
         String(localized: "Out of sight"),
       ]
-    } catch .badTarget where unhurt(id) {
+    } catch .badTarget
+      where unhurt(id, by: skill) {
       return [
         String(localized: "Nothing to mend"),
       ]
@@ -38,11 +49,16 @@ extension Fight {
   }
 
   /// Whether unit `id` is an ally up that
-  /// the picked heal has nothing to mend
-  /// on (it can't be aimed at, but should
-  /// say why).
-  private func unhurt(_ id: Int) -> Bool {
-    let skill = chosen.flatMap {
+  /// heal `index` has nothing to mend on
+  /// (it can't be aimed at, but should say
+  /// why); never a wall.
+  private func unhurt(
+    _ id: Int,
+    by index: Int?
+  ) -> Bool {
+    guard battle.units.indices.contains(id)
+    else { return false }
+    let skill = index.flatMap {
       actor?.unit.abilities[$0]
     }
     let unit = battle.units[id]
@@ -149,12 +165,30 @@ extension Fight {
   /// skill on unit `id` from the planned
   /// spot; none until a skill is picked.
   private func plan(on id: Int) -> Turn? {
-    chosen.map {
+    plan(on: id, with: chosen)
+  }
+
+  /// The rest of the turn using `skill`
+  /// on `id` from the planned spot.
+  private func plan(
+    on id: Int,
+    with skill: Int?
+  ) -> Turn? {
+    skill.map {
       Turn(
         before: ghost,
         action: Action($0, on: id)
       )
     }
+  }
+
+  /// The target the skill list says each
+  /// skill's effect on: the planned
+  /// skill's, else the last one used this
+  /// turn, else the foe picked to walk
+  /// toward; none if none.
+  var focus: Int? {
+    aimed?.target ?? lastTarget ?? approached
   }
 }
 

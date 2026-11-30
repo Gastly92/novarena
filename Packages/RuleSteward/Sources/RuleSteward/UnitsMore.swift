@@ -94,7 +94,7 @@ public extension Unit {
     abilities: [
       Ability(
         "Longbow",
-        power: 62,
+        power: 55,
         kind: .pierce,
         discipline: .bows,
         reach: .ranged(700),
@@ -114,6 +114,7 @@ public extension Unit {
         measure: .step
       ),
     ],
+    passives: [.steadyAim(10)]
   )
 
   /// A stone golem: slow and big, a thick
@@ -124,7 +125,7 @@ public extension Unit {
   static let gorrum = Unit(
     "Gorrum",
     kind: "stone golem",
-    stats: Stats(speed: 70),
+    stats: Stats(speed: 75),
     layers: [
       Layer(
         "Stone Shell",
