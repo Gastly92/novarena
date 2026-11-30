@@ -187,7 +187,7 @@ private struct Controls: View {
       case .move:
         MovePanel(fight: fight)
       case .skills:
-        plan(of: actor)
+        plan
         skills(of: actor)
       case .actions:
         Button("End turn") {
@@ -266,15 +266,10 @@ private struct Controls: View {
   /// Names come from the rules, in a
   /// sentence to translate.
   @ViewBuilder
-  private func plan(
-    of actor: BattleUnit
-  ) -> some View {
-    if let aimed = fight.aimed {
-      let skill = actor.unit
-        .abilities[aimed.ability].name
-      let foe = fight.battle
-        .name(of: aimed.target)
-      Button("Use \(skill) on \(foe)") {
+  private var plan: some View {
+    if let aimed = fight.aimed,
+      let title = fight.useTitle {
+      Button(title) {
         fight.use()
       }
       .disabled(!fight.canUse)

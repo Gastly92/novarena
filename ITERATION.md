@@ -490,6 +490,10 @@ starts.
     Cancel forgets a walk aiming
     planned, keeping one planned by
     hand.)
+  - A heal on oneself read "Use Mend
+    Wounds on Maren", on Maren's own
+    turn. (Now "Use Mend Wounds on
+    self".)
   - Breaking walls should come with
     restoring them, and raising new
     ones (conjured or generated), in

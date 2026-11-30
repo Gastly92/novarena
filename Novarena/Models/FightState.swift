@@ -42,6 +42,27 @@ extension Fight {
     }
   }
 
+  /// The Use button's words for the
+  /// planned skill: "Use Smite on Ashka",
+  /// or on the unit itself, "Use Mend
+  /// Wounds on self"; none without a plan.
+  var useTitle: String? {
+    guard let aimed, let actor else {
+      return nil
+    }
+    let skill = actor.unit
+      .abilities[aimed.ability].name
+    guard aimed.target != actor.id else {
+      return String(
+        localized: "Use \(skill) on self"
+      )
+    }
+    let name = battle.name(of: aimed.target)
+    return String(
+      localized: "Use \(skill) on \(name)"
+    )
+  }
+
   /// What just happened, under the arena:
   /// the lines the last foe step added,
   /// else the newest log line.

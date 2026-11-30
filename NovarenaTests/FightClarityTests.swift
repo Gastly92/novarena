@@ -38,6 +38,40 @@ final class FightClarityTests: XCTestCase {
     XCTAssertEqual(fight.ghost, far)
   }
 
+  /// The Use button names the target, or
+  /// "self" for the unit itself: Maren's
+  /// Mend Wounds on Maren, once Wren (the
+  /// quicker) has cut her; none without a
+  /// plan.
+  func testUseTitle() {
+    let planned = Fight(stage: .planned)
+    XCTAssertEqual(
+      planned.useTitle,
+      "Use Sword Cut on Ashka"
+    )
+    let battle = Battle(
+      party: [.maren],
+      foes: [.wren],
+      places: [
+        Point(x: 400, y: 400),
+        Point(x: 700, y: 400),
+      ]
+    )
+    let fight = Fight(
+      battle,
+      settings: .manual,
+      pause: Fight.sleep
+    )
+    fight.play(1)
+    XCTAssertNil(fight.useTitle)
+    fight.choose(2)
+    fight.target(0)
+    XCTAssertEqual(
+      fight.useTitle,
+      "Use Mend Wounds on self"
+    )
+  }
+
   /// Under the arena: the foe step's
   /// lines, else the newest log line, else
   /// nothing.
