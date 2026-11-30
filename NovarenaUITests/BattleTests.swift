@@ -186,11 +186,9 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testOpensTheFallen() {
     let app = App.show(.battleEnd)
-    // The list, slowly (not the arena).
-    let list = app.collectionViews.firstMatch
-    list.swipeUp(velocity: .slow)
+    scrollUp(app)
     app.buttons["Knocked out"].tap()
-    list.swipeUp(velocity: .slow)
+    scrollUp(app)
     // Gerald, the first who fell.
     let gerald = app.text("data-name-0")
     XCTAssertTrue(gerald.appears())
@@ -230,6 +228,30 @@ final class BattleTests: XCTestCase {
     let title = app.text("turn-title")
     return title.appears()
       && title.label.contains(name)
+  }
+
+  /// Drags the list (not the arena) up,
+  /// held at the end so it doesn't coast:
+  /// a coasting list takes the next tap
+  /// to stop.
+  @MainActor
+  private func scrollUp(
+    _ app: XCUIApplication
+  ) {
+    let list = app.collectionViews.firstMatch
+    let point = { (down: Double) in
+      list.coordinate(
+        withNormalizedOffset: CGVector(
+          dx: 0.5, dy: down
+        )
+      )
+    }
+    point(0.9).press(
+      forDuration: 0.1,
+      thenDragTo: point(0.2),
+      withVelocity: .slow,
+      thenHoldForDuration: 0.3
+    )
   }
 
   /// A spot in the arena, as fractions of
