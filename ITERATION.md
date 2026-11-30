@@ -533,6 +533,18 @@ starts.
     +85, now 205", didn't say what 205
     was. (Now "Stone Shell +85: 120 →
     205 of 340", and heals the same.)
+- **0.0.27, move area and Axiom**:
+  - The skill list opened already
+    "Against Gorrum", as if something
+    were picked (he was the foe Isolde
+    walked toward); once Frost Bolt was
+    planned on him, his row and the
+    list both previewed it. (Now the
+    line says why: "Previews against
+    Gorrum, who you're walking toward",
+    or "your last target"; and once a
+    skill is planned, only the target's
+    row previews it.)
 ## Decisions
 
 - **The turn order is a row of

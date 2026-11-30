@@ -72,14 +72,35 @@ final class FightClarityTests: XCTestCase {
     )
   }
 
-  /// The skill list's focus is the planned
-  /// skill's target, and it says what
-  /// each skill would do to it: Lunge as
-  /// well as the picked Sword Cut; with
-  /// nothing planned, no focus.
+  /// With a skill planned, the target's
+  /// row says what it does: no focus. Once
+  /// used, the skill list's focus is its
+  /// target, and it says what each skill
+  /// would do to it: Lunge as well as the
+  /// picked Sword Cut. Walking toward a
+  /// foe, that foe; with neither, none.
   func testSkillPreviews() {
     let fight = Fight(stage: .planned)
-    XCTAssertEqual(fight.focus, 2)
+    XCTAssertNil(fight.focus)
+    XCTAssertNil(fight.focusSays)
+    let acted = Fight(stage: .acted)
+    XCTAssertEqual(acted.focus, 2)
+    XCTAssertEqual(
+      acted.focusSays,
+      """
+      Previews against Ashka, your last \
+      target
+      """
+    )
+    let walking = Fight(stage: .approaching)
+    XCTAssertEqual(walking.focus, 2)
+    XCTAssertEqual(
+      walking.focusSays,
+      """
+      Previews against Ashka, who you're \
+      walking toward
+      """
+    )
     XCTAssertEqual(
       fight.preview(of: 2, with: 0),
       fight.preview(of: 2)
