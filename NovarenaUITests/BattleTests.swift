@@ -191,8 +191,9 @@ final class BattleTests: XCTestCase {
     list.swipeUp(velocity: .slow)
     app.buttons["Knocked out"].tap()
     list.swipeUp(velocity: .slow)
-    let oswin = app.text("data-name-1")
-    XCTAssertTrue(oswin.appears())
+    // Gerald, the first who fell.
+    let gerald = app.text("data-name-0")
+    XCTAssertTrue(gerald.appears())
   }
 
   @MainActor
