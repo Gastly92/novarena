@@ -1541,6 +1541,16 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
+- **How a shot travels** (from 0.0.24,
+  owner's call): each ranged skill says
+  what it needs to reach. A straight
+  line (a laser beam, a crossbow bolt:
+  the sight of C3), a clear arc over
+  low walls (a longbow, a lobbed spell;
+  blocked by a roof or a tall wall), or
+  nothing at all (a homing missile,
+  round any barrier). Height and towers
+  (C) decide what an arc clears.
 - **Cooldowns** (from 0.0.10): skills
   unusable for some turns after use.
 - **Area of effect** (from 0.0.10): a
