@@ -426,16 +426,24 @@ starts.
     views, likely a SpriteKit scene
     reading the same `Fight`.
 - **0.0.24, walls and paths**:
-  - Wren moved "In range", then her
-    turn ended by itself before she
-    could use a skill. (With no skill
-    picked, In range went to the edge
-    of her longest reach, the dagger
-    throw's, even once it was thrown
-    this turn; her shortsword didn't
-    reach from there and her movement
-    was spent. Now it counts only
-    skills still usable this turn.)
+  - Wren's first turn: a foe tapped
+    (planned up close, at the edge of
+    her movement), then In range (a
+    little back), then the move, and
+    the turn ended by itself before she
+    could use a skill. (From her middle
+    or bottom spot, the top right foe
+    is out of her dagger's reach this
+    turn by about 10 cm: In range only
+    went as near as it could, and with
+    her movement spent and nothing in
+    reach, the turn ended. Now In range
+    greys out unless its spot gets the
+    foe in reach; a spot a wall would
+    hide is looked for round it, along
+    the path; and it counts only skills
+    still usable this turn, not a bonus
+    already spent.)
 ## Decisions
 
 - **The turn order is a row of

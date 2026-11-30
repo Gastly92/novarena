@@ -92,6 +92,23 @@ final class SightTests: XCTestCase {
     try battle.act(turn)
   }
 
+  /// Standing off straight back from B
+  /// would put the wall between them, so
+  /// A stands off round it, in sight.
+  func testStandsOffInSight() throws {
+    let battle = battle(
+      at: Point(x: 200, y: 400),
+      range: 300,
+      move: 500
+    )
+    let spot = try XCTUnwrap(
+      battle.standoff(on: 1)
+    )
+    XCTAssertTrue(battle.sees(
+      from: spot, to: Point(x: 900, y: 400)
+    ))
+  }
+
   /// Walking straight in would end in range
   /// but behind the wall, so the AI walks
   /// round it instead, and shoots.

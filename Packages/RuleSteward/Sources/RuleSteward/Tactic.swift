@@ -136,7 +136,12 @@ public extension Battle {
   /// straight line through the two,
   /// backing away if nearer, closing in
   /// if further, as near that as it can
-  /// go this turn (`reachable`). None if
+  /// go this turn (`reachable`). If it
+  /// wouldn't reach from there (a wall
+  /// hides the target, or the walk round
+  /// is too long), the first spot on its
+  /// way that reaches (`approach`), if it
+  /// gets to one this turn. None if
   /// nobody is on turn, nothing reaches,
   /// or they stand on one spot.
   func standoff(
@@ -150,25 +155,37 @@ public extension Battle {
     let all = mover.unit.abilities
     let picks = ability.map { [$0] }
       ?? Array(all.indices)
-    let limit = picks
+    let reach = { (index: Int) in
+      all[index].reach.limit(
+        from: mover.unit.size.radius,
+        to: foe.unit.size.radius
+      )
+    }
+    let best = picks
       .filter(canUse)
-      .map { all[$0] }
       .filter {
-        isTarget(foe, of: $0, by: mover)
+        isTarget(foe, of: all[$0], by: mover)
       }
-      .map {
-        $0.reach.limit(
-          from: mover.unit.size.radius,
-          to: foe.unit.size.radius
-        )
-      }
-      .max()
-    guard let limit,
+      .max { reach($0) < reach($1) }
+    guard let best,
       let edge = mover.place.away(
-        from: foe.place, by: limit - 2
+        from: foe.place, by: reach(best) - 2
       )
     else { return nil }
-    return reachable(toward: edge)
+    let spot = reachable(toward: edge)
+    if let spot, reaches(
+      all[best],
+      from: spot,
+      by: mover,
+      to: foe
+    ) {
+      return spot
+    }
+    let turn = approach(
+      best, on: target, by: mover
+    )
+    return turn.action == nil
+      ? spot : turn.before
   }
 
   /// The next unit's plain choice: of the

@@ -140,13 +140,30 @@ extension Fight {
     place(spot)
   }
 
-  /// Where `inRange()` goes; none without a
-  /// foe approached, or a skill that
-  /// reaches it.
+  /// Where `inRange()` goes
+  /// (`Battle.standoff`); none without a
+  /// foe approached, or if the unit can't
+  /// get it in reach this turn (so the
+  /// button doesn't promise what it can't
+  /// do).
   var rangeSpot: Point? {
-    approached.flatMap {
-      battle.standoff(on: $0, with: chosen)
+    guard let id = approached,
+      let spot = battle.standoff(
+        on: id, with: chosen
+      ),
+      let actor
+    else { return nil }
+    let skills = chosen.map { [$0] }
+      ?? Array(actor.unit.abilities.indices)
+    let reaches = skills.contains {
+      let turn = Turn(
+        before: spot,
+        action: Action($0, on: id)
+      )
+      return (try? battle.forecast(turn))
+        != nil
     }
+    return reaches ? spot : nil
   }
 
   /// Plans a straight walk from `actor`
