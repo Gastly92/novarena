@@ -20,7 +20,9 @@ public struct Point: Sendable, Equatable {
   /// The distance to `other`, in three
   /// dimensions, squared, so it stays a
   /// whole number.
-  func squared(to other: Self) -> Int {
+  public func squared(
+    to other: Self
+  ) -> Int {
     let across = other.x - x
     let down = other.y - y
     let rise = other.z - z
