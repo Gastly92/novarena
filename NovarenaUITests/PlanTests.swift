@@ -46,6 +46,27 @@ final class PlanTests: XCTestCase {
     )
   }
 
+  /// Gerald's second turn, Ashka near:
+  /// with Sword Cut unpicked and the move
+  /// open, tap her (at 867, 333 cm), then
+  /// In range, which can get her in reach
+  /// this turn: a move is planned.
+  @MainActor
+  func testInRange() {
+    let app = App.show(.battlePlanned)
+    app.buttons["data-ability-0"].tap()
+    app.buttons["Move"].tap()
+    tapArena(app, x: 0.578, y: 0.416)
+    let range = app.buttons["in-range"]
+    XCTAssertTrue(range.appears())
+    XCTAssertTrue(range.isEnabled)
+    range.tap()
+    let status = app.text("move-status")
+    XCTAssertTrue(
+      status.label.hasPrefix("Moves")
+    )
+  }
+
   /// Tapping the picked skill again unpicks
   /// it, so a tap on Ashka (at 1100, 200
   /// cm, where she starts) with the move
