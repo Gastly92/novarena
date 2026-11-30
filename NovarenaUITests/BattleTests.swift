@@ -144,18 +144,16 @@ final class BattleTests: XCTestCase {
     XCTAssertFalse(commit.isEnabled)
   }
 
-  /// Pick Lunge, then tap Kestrel-9, out
-  /// of reach: the move toward it is
-  /// planned (not struck yet), and the
-  /// skills stay open.
+  /// Gerald's first turn: pick Lunge, then
+  /// tap Kestrel-9, out of reach: the move
+  /// toward it is planned (not struck
+  /// yet), and the skills stay open.
   @MainActor
   func testOutOfReachDoesNothing() {
-    let app = App.show(.battlePlanned)
-    // Lunge, below the plan and previews.
-    scrollUp(app)
+    let app = App.show(.battleAiming)
     app.buttons["data-ability-1"].tap()
-    // Kestrel-9, at (1062, 556) cm.
-    tap(app, x: 0.708, y: 0.695)
+    // Kestrel-9, at (1100, 600) cm.
+    tap(app, x: 0.7333, y: 0.75)
     let end = app.buttons["End turn"]
     XCTAssertFalse(end.exists)
     let skills = app.buttons["Skills"]
