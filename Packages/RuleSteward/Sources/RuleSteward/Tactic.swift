@@ -2,12 +2,15 @@ extension Battle {
   /// `mover`'s turn for using `ability` on
   /// `target`: straight there, just far
   /// enough to reach, then the ability if
-  /// it reaches by then. If the spot is
-  /// taken, it stays put.
+  /// it reaches by then; round what's in
+  /// the way if the straight way or the
+  /// spot isn't clear (`detour`), the way
+  /// there looked up in `ways`.
   func approach(
     _ ability: Int,
     on target: Int,
-    by mover: BattleUnit
+    by mover: BattleUnit,
+    ways: Ways = Ways()
   ) -> Turn {
     let foe = units[target]
     let chosen = mover.unit
@@ -34,8 +37,12 @@ extension Battle {
         gap, mover.amount(in: .movement)
       )
     )
-    guard fits(mover, at: spot) else {
-      return Turn()
+    guard isClear(
+      from: start, to: spot, for: mover
+    ), fits(mover, at: spot) else {
+      return detour(
+        action, by: mover, ways: ways
+      )
     }
     let near = reaches(
       chosen, from: spot, by: mover, to: foe
@@ -44,6 +51,58 @@ extension Battle {
       before: spot,
       action: near ? action : nil
     )
+  }
+}
+
+extension Battle {
+  /// `mover`'s turn for `action` round
+  /// what's in the way: along its path
+  /// toward the target, to the first spot
+  /// (every 5 cm) it fits and reaches
+  /// from, then the action; else as far
+  /// as it can go and fits, without it;
+  /// else it stays put.
+  private func detour(
+    _ action: Action,
+    by mover: BattleUnit,
+    ways: Ways
+  ) -> Turn {
+    let foe = units[action.target]
+    let chosen = mover.unit
+      .abilities[action.ability]
+    let movement = mover.amount(
+      in: .movement
+    )
+    guard let legs = ways.path(
+      to: foe.id, by: mover, in: self
+    ) else { return Turn() }
+    let most = min(
+      length(of: legs, for: mover), movement
+    )
+    let walkable = { (spot: Point) in
+      guard fits(mover, at: spot),
+        let way = path(for: mover, to: spot)
+      else { return false }
+      return length(of: way, for: mover)
+        <= movement
+    }
+    let spots = stride(
+      from: 5, through: most, by: 5
+    ).map {
+      along(legs, for: mover, by: $0)
+    }
+    if let spot = spots.first(where: {
+      reaches(
+        chosen, from: $0, by: mover, to: foe
+      ) && walkable($0)
+    }) {
+      return Turn(
+        before: spot, action: action
+      )
+    }
+    let spot = spots.reversed()
+      .first(where: walkable)
+    return Turn(before: spot)
   }
 }
 
@@ -122,6 +181,7 @@ public extension Battle {
     }
     var best: Turn?
     var most = (0, -1)
+    let ways = Ways()
     let abilities = mover.unit.abilities
     for index in abilities.indices
     where canUse(index)
@@ -132,7 +192,10 @@ public extension Battle {
           target, of: ability, by: mover
         ) {
         let turn = approach(
-          index, on: target.id, by: mover
+          index,
+          on: target.id,
+          by: mover,
+          ways: ways
         )
         let amount = Self.estimate(
           ability, by: mover.unit, on: target

@@ -68,6 +68,7 @@ extension Battle {
     for mover: BattleUnit
   ) -> [Turn] {
     let abilities = mover.unit.abilities
+    let ways = Ways()
     return abilities.indices.filter {
       canUse($0)
         && abilities[$0].bonus == nil
@@ -80,7 +81,10 @@ extension Battle {
       }
       .flatMap { target in
         let near = approach(
-          index, on: target.id, by: mover
+          index,
+          on: target.id,
+          by: mover,
+          ways: ways
         )
         let action = Action(
           index, on: target.id

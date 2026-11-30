@@ -44,8 +44,9 @@ struct ArenaView: View {
 
   /// Everything in the arena, back to
   /// front: the floor, the zones, the
-  /// unit on turn's range, the units, the
-  /// planned move and the skill's reach.
+  /// walls, the unit on turn's range, the
+  /// units, the planned move and the
+  /// skill's reach.
   private func drawing(
     on map: ArenaMap
   ) -> some View {
@@ -54,12 +55,8 @@ struct ArenaView: View {
         .fill(Color(
           .secondarySystemGroupedBackground
         ))
-      ForEach(
-        Array(fight.zones.enumerated()),
-        id: \.offset
-      ) {
-        zone($0.element, on: map)
-      }
+      zones(on: map)
+      walls(on: map)
       if let actor = fight.actor {
         range(of: actor, on: map)
       }
@@ -73,6 +70,31 @@ struct ArenaView: View {
       if let reach = fight.reach {
         ring(reach, on: map)
       }
+    }
+  }
+
+  /// The zones of units watched.
+  private func zones(
+    on map: ArenaMap
+  ) -> some View {
+    ForEach(
+      Array(fight.zones.enumerated()),
+      id: \.offset
+    ) {
+      zone($0.element, on: map)
+    }
+  }
+
+  /// The walls standing in the arena.
+  private func walls(
+    on map: ArenaMap
+  ) -> some View {
+    let all = fight.battle.arena.walls
+    return ForEach(
+      Array(all.enumerated()),
+      id: \.offset
+    ) {
+      wall($0.element, on: map)
     }
   }
 
@@ -153,6 +175,25 @@ struct ArenaView: View {
       )
   }
 
+  /// A wall, filled.
+  private func wall(
+    _ wall: Wall,
+    on map: ArenaMap
+  ) -> some View {
+    Rectangle()
+      .fill(Color(.systemGray3))
+      .frame(
+        width: map.points(wall.width),
+        height: map.points(wall.height)
+      )
+      .position(
+        map.location(of: Point(
+          x: wall.x + wall.width / 2,
+          y: wall.y + wall.height / 2
+        ))
+      )
+  }
+
   /// How far the picked skill reaches, a
   /// dashed ring.
   private func ring(
@@ -215,8 +256,9 @@ struct ArenaView: View {
   }
 
   /// Where `actor` would move: a dashed
-  /// line there, and a dashed circle its
-  /// size.
+  /// line along its walk there (round
+  /// what's in the way), and a dashed
+  /// circle its size.
   private func ghost(
     of actor: BattleUnit,
     at spot: Point,
@@ -230,12 +272,9 @@ struct ArenaView: View {
     )
     return ZStack(alignment: .topLeading) {
       Path {
-        $0.move(
-          to: map.location(of: actor.place)
-        )
-        $0.addLine(
-          to: map.location(of: spot)
-        )
+        $0.addLines(fight.route.map {
+          map.location(of: $0)
+        })
       }
       .stroke(.secondary, style: dash)
       Circle()

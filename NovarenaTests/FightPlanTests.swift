@@ -16,7 +16,7 @@ final class FightPlanTests: XCTestCase {
     let line = Event.uses(
       "Gerald",
       "Sword Cut",
-      target: "Kestrel-9"
+      target: "Ashka"
     )
     let before = ends.battle.log
       .filter { $0 == line }.count
@@ -72,7 +72,7 @@ final class FightPlanTests: XCTestCase {
     let fight = Fight(stage: .planned)
     let plan = fight.aimed
     let edge = fight.battle.standoff(
-      on: 3, with: 0
+      on: 2, with: 0
     )
     fight.backAway()
     XCTAssertEqual(fight.ghost, edge)
@@ -134,8 +134,23 @@ final class FightPlanTests: XCTestCase {
     XCTAssertFalse(Fight().canBackAway)
   }
 
-  /// After Lunge on Kestrel-9, picking
-  /// Pommel Strike aims it at him again;
+  /// Among the pillars, the walk planned
+  /// past one goes round it: a corner on
+  /// the way, from Gerald to the plan;
+  /// with no plan, no route.
+  func testRoute() {
+    let fight = Fight(stage: .walled)
+    let route = fight.route
+    XCTAssertGreaterThan(route.count, 2)
+    XCTAssertEqual(
+      route.first, fight.actor?.place
+    )
+    XCTAssertEqual(route.last, fight.ghost)
+    XCTAssertEqual(Fight().route, [])
+  }
+
+  /// After Sword Cut on Ashka, picking
+  /// Pommel Strike aims it at her again;
   /// fought again from the start, a pick
   /// aims at nobody.
   func testAimsAtTheLastTarget() {
@@ -143,7 +158,7 @@ final class FightPlanTests: XCTestCase {
     fight.use()
     fight.choose(2)
     XCTAssertEqual(
-      fight.aimed, Action(2, on: 3)
+      fight.aimed, Action(2, on: 2)
     )
     fight.restart()
     fight.choose(0)

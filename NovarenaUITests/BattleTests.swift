@@ -113,8 +113,8 @@ final class BattleTests: XCTestCase {
   }
 
   /// With Sword Cut picked and a move
-  /// planned, tap Kestrel-9 in the arena
-  /// (at 1062, 556 cm) to plan the strike,
+  /// planned, tap Ashka in the arena (at
+  /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
   /// The skills stay open for his Pommel
   /// Strike; open the actions and end the
@@ -122,7 +122,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
-    tap(app, x: 0.708, y: 0.695)
+    tap(app, x: 0.578, y: 0.416)
     app.buttons["use-skill"].tap()
     let pommel = app.buttons[
       "data-ability-2"
@@ -144,16 +144,16 @@ final class BattleTests: XCTestCase {
     XCTAssertFalse(commit.isEnabled)
   }
 
-  /// Pick Lunge, then tap Ashka, out of
-  /// reach: the move into reach is planned
-  /// (not struck yet), and the skills stay
-  /// open.
+  /// Pick Lunge, then tap Kestrel-9, out
+  /// of reach: the move toward it is
+  /// planned (not struck yet), and the
+  /// skills stay open.
   @MainActor
   func testOutOfReachDoesNothing() {
     let app = App.show(.battlePlanned)
     app.buttons["data-ability-1"].tap()
-    // Ashka, at (867, 333) cm.
-    tap(app, x: 0.578, y: 0.416)
+    // Kestrel-9, at (1062, 556) cm.
+    tap(app, x: 0.708, y: 0.695)
     let end = app.buttons["End turn"]
     XCTAssertFalse(end.exists)
     let lunge = app.buttons["data-ability-1"]
@@ -181,17 +181,17 @@ final class BattleTests: XCTestCase {
     )
   }
 
-  /// The knocked-out section opens to
-  /// show who fell.
+  /// The knocked-out section, below the
+  /// foes, opens to show who fell.
   @MainActor
   func testOpensTheFallen() {
     let app = App.show(.battleEnd)
+    scrollUp(app)
     app.buttons["Knocked out"].tap()
-    // The list, slowly (not the arena).
-    app.collectionViews.firstMatch
-      .swipeUp(velocity: .slow)
-    let ashka = app.text("data-name-2")
-    XCTAssertTrue(ashka.appears())
+    scrollUp(app)
+    // Gerald, the first who fell.
+    let gerald = app.text("data-name-0")
+    XCTAssertTrue(gerald.appears())
   }
 
   @MainActor
@@ -228,6 +228,30 @@ final class BattleTests: XCTestCase {
     let title = app.text("turn-title")
     return title.appears()
       && title.label.contains(name)
+  }
+
+  /// Drags the list (not the arena) up,
+  /// held at the end so it doesn't coast:
+  /// a coasting list takes the next tap
+  /// to stop.
+  @MainActor
+  private func scrollUp(
+    _ app: XCUIApplication
+  ) {
+    let list = app.collectionViews.firstMatch
+    let point = { (down: Double) in
+      list.coordinate(
+        withNormalizedOffset: CGVector(
+          dx: 0.5, dy: down
+        )
+      )
+    }
+    point(0.9).press(
+      forDuration: 0.1,
+      thenDragTo: point(0.2),
+      withVelocity: .slow,
+      thenHoldForDuration: 0.3
+    )
   }
 
   /// A spot in the arena, as fractions of

@@ -31,6 +31,7 @@ struct HomeView: View {
         BattleView(fight: Fight(
           party: [.gerald, .oswin],
           foes: [.ashka, .kestrel],
+          arena: .pillars,
           settings: Settings(defaults)
         ))
       }

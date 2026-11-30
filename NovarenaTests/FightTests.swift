@@ -25,7 +25,8 @@ final class FightTests: XCTestCase {
   /// A planned move can go anywhere Gerald
   /// can reach, be nudged, and be undone;
   /// a spot out of reach plans the edge of
-  /// his range on the way; his own spot
+  /// his range on the way (round
+  /// Kestrel-9, in the way); his own spot
   /// clears the plan.
   func testPlansAMove() {
     let fight = Fight(stage: .moving)
@@ -39,7 +40,7 @@ final class FightTests: XCTestCase {
     )
     fight.place(Point(x: 1150, y: 700))
     XCTAssertEqual(
-      fight.ghost, Point(x: 691, y: 394)
+      fight.ghost, Point(x: 678, y: 411)
     )
     XCTAssertEqual(fight.planned, 350)
     fight.place(Point(x: 400, y: 200))
@@ -84,22 +85,22 @@ final class FightTests: XCTestCase {
   }
 
   /// From the planned spot, Sword Cut
-  /// reaches Kestrel-9 (80 × 120% = 96, at
-  /// 93% 89, off its 100-point shield,
+  /// reaches Ashka (80 × 120% = 96, at 93%
+  /// 89, off her 230-point hide to 141,
   /// shown in percent for a foe) but not
-  /// Ashka; an ally is no target.
+  /// Kestrel-9; an ally is no target.
   func testPlannedSpot() {
     let fight = Fight(stage: .planned)
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertEqual(fight.panel, .skills)
-    XCTAssertTrue(fight.inReach(3))
-    XCTAssertFalse(fight.inReach(2))
+    XCTAssertTrue(fight.inReach(2))
+    XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
-      fight.preview(of: 3),
-      ["Energy Shield −89%, 11% left"]
+      fight.preview(of: 2),
+      ["Ember Hide −39%, 61% left"]
     )
     XCTAssertEqual(
-      fight.preview(of: 2), ["Out of reach"]
+      fight.preview(of: 3), ["Out of reach"]
     )
     XCTAssertTrue(
       fight.preview(of: 1).isEmpty
@@ -119,13 +120,13 @@ final class FightTests: XCTestCase {
   func testActs() {
     let fight = Fight(stage: .planned)
     let count = fight.battle.log.count
-    fight.target(2)
+    fight.target(3)
     XCTAssertEqual(
       fight.battle.log.count, count
     )
     XCTAssertEqual(fight.chosen, 0)
-    let kestrel = fight.battle.units[3]
-    fight.tap(kestrel.place)
+    let ashka = fight.battle.units[2]
+    fight.tap(ashka.place)
     XCTAssertNotNil(fight.aimed)
     fight.use()
     XCTAssertNil(fight.aimed)
@@ -135,11 +136,11 @@ final class FightTests: XCTestCase {
     XCTAssertTrue(fight.battle.hasActed)
     XCTAssertFalse(fight.battle.canUse(0))
     fight.choose(2)
-    fight.target(3)
+    fight.target(2)
     fight.use()
     XCTAssertEqual(fight.panel, .actions)
     XCTAssertFalse(fight.battle.canUse(2))
-    let hit = "Gerald: Sword Cut → Kestrel-9"
+    let hit = "Gerald: Sword Cut → Ashka"
     XCTAssertTrue(fight.latest.contains(hit))
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertFalse(fight.queueAfter.isEmpty)

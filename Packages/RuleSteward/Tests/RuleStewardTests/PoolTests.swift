@@ -148,7 +148,9 @@ final class PoolTests: XCTestCase {
   }
 
   /// A spot out of range snaps to the edge
-  /// of it, on the way; one in range stays;
+  /// of it, along the path there (round B,
+  /// who is in the way); one in range
+  /// stays;
   /// one on someone's middle stops just
   /// short of them on the way (80 cm
   /// between middles); with nobody on
@@ -159,7 +161,7 @@ final class PoolTests: XCTestCase {
       fight.reachable(
         toward: Point(x: 1000, y: 400)
       ),
-      Point(x: 400, y: 400)
+      Point(x: 397, y: 361)
     )
     let near = Point(x: 200, y: 400)
     XCTAssertEqual(

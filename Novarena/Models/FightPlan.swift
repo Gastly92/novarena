@@ -44,6 +44,18 @@ extension Fight {
       """)
   }
 
+  /// The planned walk, corner to corner,
+  /// from where the unit on turn stands
+  /// (round what's in the way); none
+  /// without a plan.
+  var route: [Point] {
+    guard let actor, let ghost else {
+      return []
+    }
+    let legs = battle.path(to: ghost)
+    return [actor.place] + (legs ?? [ghost])
+  }
+
   /// Where the picked skill reaches from
   /// (the planned spot, or where the unit
   /// stands), and how far, to a target's
