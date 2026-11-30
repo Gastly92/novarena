@@ -42,6 +42,38 @@ extension Fight {
     }
   }
 
+  /// What just happened, under the arena:
+  /// the lines the last foe step added,
+  /// else the newest log line.
+  var subtitle: [String] {
+    shown.isEmpty
+      ? Array(latest.prefix(1)) : shown
+  }
+
+  /// What the commander restoring ally
+  /// `id` would mend, as its row says it
+  /// ("Plate +30, now 120"); none if it
+  /// can't, or would mend nothing.
+  func restoreSays(_ id: Int) -> String? {
+    var after = battle
+    guard (try? after.command(.restore(id)))
+      != nil
+    else { return nil }
+    let before = battle.units[id]
+    let now = after.units[id]
+    return before.layers.indices.first {
+      now.layers[$0] != before.layers[$0]
+    }
+    .map {
+      before.says(
+        $0,
+        gaining: now.layers[$0]
+          - before.layers[$0],
+        now: now.layers[$0]
+      )
+    }
+  }
+
   /// Who won, once someone has.
   var outcome: String? {
     battle.winner.map {

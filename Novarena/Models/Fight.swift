@@ -40,6 +40,12 @@ final class Fight {
   /// planned spot, until it's used
   /// (`use()`).
   private(set) var aimed: Action?
+  /// Whether aiming moved the planned
+  /// spot (walking into reach), and where
+  /// it was before, so cancelling puts it
+  /// back.
+  private var aimMoved = false
+  private var handGhost: Point?
   /// The unit the last skill this turn
   /// was used on, aimed at again by the
   /// next skill picked, if it can be (a
@@ -75,45 +81,6 @@ final class Fight {
     async -> Void
   /// Nudging while an arrow is held.
   typealias Hold = Task<Void, Never>
-
-  /// The sample battle at `stage`.
-  convenience init(
-    stage: Stage = .start,
-    pause: @escaping Pause = Fight.sleep
-  ) {
-    self.init(
-      stage.battle,
-      settings: .manual,
-      pause: pause
-    )
-    play(stage.turns)
-    stage.setUp(self)
-  }
-
-  /// A battle between `party` and `foes`
-  /// in `arena`, the party with a
-  /// commander, the foes choosing by
-  /// `mind`.
-  convenience init(
-    party: [Unit],
-    foes: [Unit],
-    arena: Arena = .open,
-    mind: Mind = .tactical,
-    settings: Settings = Settings(),
-    pause: @escaping Pause = Fight.sleep
-  ) {
-    self.init(
-      Battle(
-        party: party,
-        foes: foes,
-        arena: arena,
-        commander: .party
-      ),
-      settings: settings,
-      mind: mind,
-      pause: pause
-    )
-  }
 
   /// `battle`, as it stands, played as
   /// `settings` say, the foes choosing by
@@ -289,9 +256,24 @@ final class Fight {
   }
 
   /// Forgets the planned skill (the skill
-  /// stays picked).
+  /// stays picked), and the move aiming
+  /// planned to walk into reach: the plan
+  /// goes back to how it was.
   func cancel() {
+    if aimMoved {
+      ghost = handGhost
+    }
+    aimMoved = false
     aimed = nil
+  }
+
+  /// Notes the planned spot before aiming
+  /// moves it (`aim(at:)`), for `cancel()`.
+  func aimMoves() {
+    if !aimMoved {
+      handGhost = ghost
+    }
+    aimMoved = true
   }
 
   /// Carries out the plan (`carryOut()`);
@@ -317,6 +299,7 @@ final class Fight {
     )
     lastTarget = aimed.target
     self.aimed = nil
+    aimMoved = false
     chosen = nil
     let left = actor?.unit.abilities.indices
       .contains(where: battle.canUse)
@@ -331,6 +314,7 @@ final class Fight {
     try? battle.act(Turn(before: ghost))
     ghost = nil
     aimed = nil
+    aimMoved = false
     lastTarget = nil
     approached = nil
     chosen = nil
@@ -339,10 +323,12 @@ final class Fight {
     foesGo()
   }
 
-  /// The same battle, from the start.
+  /// The same battle, from the start: a
+  /// foe first begins at once.
   func restart() {
     battle = start
     aimed = nil
+    aimMoved = false
     lastTarget = nil
     approached = nil
     chosen = nil
@@ -350,6 +336,7 @@ final class Fight {
     panel = .move
     steps = []
     shown = []
+    foesGo()
   }
 
   /// The party's commander gives `order`;

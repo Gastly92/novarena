@@ -76,9 +76,26 @@ struct BattleView: View {
         .font(.caption)
       }
       ArenaView(fight: fight)
+      subtitle
     }
     .padding(.horizontal)
     .padding(.top, 8)
+  }
+
+  /// What just happened, a line each, under
+  /// the arena (later, the animation's
+  /// subtitle).
+  private var subtitle: some View {
+    ForEach(
+      Array(fight.subtitle.enumerated()),
+      id: \.offset
+    ) {
+      Text(verbatim: $0.element)
+        .font(.caption.monospaced())
+        .foregroundStyle(.secondary)
+        .fullWidth(.leading)
+        .testID("data-subtitle")
+    }
   }
 
   /// Everyone knocked out, folded away
@@ -243,8 +260,9 @@ private struct Controls: View {
   /// with a button to use it (off while it
   /// doesn't reach), one to back away to
   /// the edge of its reach, and one to
-  /// cancel it; on a wall, what it would
-  /// do (a unit's row says that for it).
+  /// cancel it; under them, its target's
+  /// row with what it would do (a wall's,
+  /// what it would do).
   /// Names come from the rules, in a
   /// sentence to translate.
   @ViewBuilder
@@ -261,11 +279,9 @@ private struct Controls: View {
       }
       .disabled(!fight.canUse)
       .testID("use-skill")
-      if fight.battle.wall(
-        of: aimed.target
-      ) != nil {
-        wallPreview(aimed.target)
-      }
+      TargetRow(
+        fight: fight, target: aimed.target
+      )
       Button("Back away") {
         fight.backAway()
       }
@@ -274,22 +290,6 @@ private struct Controls: View {
       Button("Cancel", role: .cancel) {
         fight.cancel()
       }
-    }
-  }
-
-  /// What the planned skill would do to
-  /// the wall `target` aims at, a line
-  /// each.
-  private func wallPreview(
-    _ target: Int
-  ) -> some View {
-    ForEach(
-      fight.preview(of: target), id: \.self
-    ) {
-      Text(verbatim: $0)
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .testID("wall-preview")
     }
   }
 

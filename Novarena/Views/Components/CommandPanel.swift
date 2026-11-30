@@ -38,14 +38,14 @@ struct CommandPanel: View {
     }
   }
 
-  /// An ally's name, then its orders,
-  /// each off when it can't be given.
+  /// An ally's name and what restoring it
+  /// would mend, then its orders, each off
+  /// when it can't be given.
   private func orders(
     for unit: BattleUnit
   ) -> some View {
     HStack {
-      Text(verbatim: unit.unit.name)
-        .testID("data-commanded-\(unit.id)")
+      label(of: unit)
       Spacer()
       order("Restore", .restore(unit.id))
         .testID("restore-\(unit.id)")
@@ -53,6 +53,24 @@ struct CommandPanel: View {
         .testID("ward-\(unit.id)")
     }
     .buttonStyle(.bordered)
+  }
+
+  /// An ally's name, and under it what
+  /// restoring it would mend.
+  private func label(
+    of unit: BattleUnit
+  ) -> some View {
+    let id = unit.id
+    return VStack(alignment: .leading) {
+      Text(verbatim: unit.unit.name)
+        .testID("data-commanded-\(id)")
+      if let mends = fight.restoreSays(id) {
+        Text(verbatim: mends)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .testID("data-restores-\(id)")
+      }
+    }
   }
 
   /// A button giving `order`.

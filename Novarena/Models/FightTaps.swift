@@ -73,6 +73,7 @@ extension Fight {
       let turn = battle.approach(
         chosen, on: id
       ) {
+      aimMoves()
       if let spot = turn.before {
         place(spot)
       } else {
@@ -224,32 +225,42 @@ extension Fight {
 
   /// Whether backing away would move the
   /// planned spot (`changes(to:)`): a
-  /// skill is planned, the spot isn't at
-  /// the edge of its reach already, and
-  /// the unit can still move there.
+  /// skill is planned, and there's a spot
+  /// further off it can go to.
   var canBackAway: Bool {
-    guard let aimed else {
-      return false
-    }
-    return changes(to: battle.standoff(
-      on: aimed.target,
-      with: aimed.ability
-    ))
+    changes(to: backSpot)
   }
 
-  /// Moves the planned spot back (or in)
-  /// to the edge of the planned skill's
-  /// reach on its target
-  /// (`Battle.standoff`), as far as the
-  /// unit can go; the skill stays planned.
-  /// Nothing without a plan.
-  func backAway() {
-    guard let aimed,
+  /// Where backing away goes: the edge of
+  /// the planned skill's reach on its
+  /// target (`Battle.standoff`), only if
+  /// that's further from it than the plan
+  /// (never closer: the edge on the
+  /// straight line can be nearer, when the
+  /// plan walked round someone). None
+  /// without a plan.
+  private var backSpot: Point? {
+    guard let aimed, let actor,
       let spot = battle.standoff(
         on: aimed.target,
         with: aimed.ability
       )
-    else { return }
-    place(spot)
+    else { return nil }
+    let foe = battle.units[aimed.target]
+      .place
+    let now = ghost ?? actor.place
+    return spot.squared(to: foe)
+      > now.squared(to: foe) ? spot : nil
+  }
+
+  /// Moves the planned spot back to the
+  /// edge of the planned skill's reach
+  /// (`backSpot`), the skill still
+  /// planned. Nothing if it can't.
+  func backAway() {
+    guard let backSpot else {
+      return
+    }
+    place(backSpot)
   }
 }
