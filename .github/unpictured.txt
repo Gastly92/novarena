@@ -41,6 +41,15 @@ BattleView.swift
 BattleInfoView.swift
   dismiss()
 
+# A knocked-out unit's row: battleFallen
+# opens the section, but below two
+# standing foes it's off the phone's
+# screen in the localization run (the
+# snapshots, three phones tall, show it).
+UnitRow.swift
+  Text("Knocked out")
+  .font(.caption.bold())
+
 # Taps: take a pick off, add a unit to a
 # side, or shuffle (new picks at random).
 PickerView.swift
