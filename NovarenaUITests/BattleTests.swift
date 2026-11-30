@@ -158,8 +158,8 @@ final class BattleTests: XCTestCase {
     tap(app, x: 0.708, y: 0.695)
     let end = app.buttons["End turn"]
     XCTAssertFalse(end.exists)
-    let lunge = app.buttons["data-ability-1"]
-    XCTAssertTrue(lunge.exists)
+    let skills = app.buttons["Skills"]
+    XCTAssertTrue(skills.isSelected)
   }
 
   /// With Mend Wounds picked, tapping
