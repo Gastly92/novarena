@@ -58,6 +58,10 @@ extension Fight {
     /// turn ended, then Gerald warded, and
     /// Ashka's turn begun.
     case warded
+    /// Gerald's first turn in the fen, a
+    /// move planned toward the bog: its
+    /// mud cuts his range short.
+    case fen
     /// Gerald's first turn, Oswin tapped
     /// with the move open: a walk planned
     /// to touch him, arrows circling round
@@ -118,6 +122,7 @@ extension Fight.Stage {
       .battleCountering: .countering,
       .battleWalls: .walled,
       .battleBreaking: .breaking,
+      .battleFen: .fen,
     ]
     guard let stage = stages[screen] else {
       return nil
@@ -125,9 +130,17 @@ extension Fight.Stage {
     self = stage
   }
 
-  /// Whether it's among the pillars.
-  private var pillared: Bool {
-    self == .walled || self == .breaking
+  /// Where it's fought: among the
+  /// pillars, in the fen, or in the open.
+  private var arena: Arena {
+    switch self {
+    case .walled, .breaking:
+      .pillars
+    case .fen:
+      .fen
+    default:
+      .open
+    }
   }
 
   /// Whether the party has a commander:
@@ -145,7 +158,7 @@ extension Fight.Stage {
       party: party,
       foes: reacts ? [.ashka, .wren]
         : [.ashka, .kestrel],
-      arena: pillared ? .pillars : .open,
+      arena: arena,
       places: reacts ? Self.near : nil,
       commander: commands ? .party : nil
     )
@@ -185,7 +198,7 @@ extension Fight.Stage {
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
       .dodging, .countering, .walled,
-      .breaking:
+      .breaking, .fen:
       0
     case .planned, .acted:
       4
@@ -211,6 +224,8 @@ extension Fight.Stage {
       foes(fight)
     case .edge, .walled:
       fight.place(Point(x: 750, y: 200))
+    case .fen:
+      fight.place(Point(x: 750, y: 400))
     case .breaking:
       breaking(fight)
     case .approaching:

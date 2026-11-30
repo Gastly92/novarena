@@ -104,7 +104,7 @@ final class PreviewTests: XCTestCase {
     )
     XCTAssertEqual(
       gerald.says(1, gaining: 20, now: 50),
-      "Body +20, now 50"
+      "Body +20: 30 → 50 of 60"
     )
     let ashka = battle.units[1]
     XCTAssertEqual(

@@ -131,16 +131,20 @@ public struct Arena: Sendable {
   /// Its walls, standing or broken, in a
   /// fixed order.
   public internal(set) var walls: [Wall]
+  /// Its patches of ground.
+  public let grounds: [Ground]
 
   /// An arena.
   public init(
     width: Int,
     height: Int,
-    walls: [Wall] = []
+    walls: [Wall] = [],
+    grounds: [Ground] = []
   ) {
     self.width = width
     self.height = height
     self.walls = walls
+    self.grounds = grounds
   }
 
   /// 15 by 8 metres: a 7 m straight

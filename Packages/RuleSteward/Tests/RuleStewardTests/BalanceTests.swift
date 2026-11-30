@@ -6,7 +6,8 @@ import XCTest
 /// once), each team against every other of
 /// its size, both ways round, with plain
 /// choices on both sides, in the open
-/// arena and among the pillars. No unit
+/// arena, among the pillars and in the
+/// fen. No unit
 /// should be good or bad: each should win
 /// about half the battles it's in, at
 /// every size, in each. Slow in a debug
@@ -30,10 +31,15 @@ final class BalanceTests: XCTestCase {
     return result.rates
   }
 
+  /// Where they fight.
+  private let arenas = [
+    Arena.open, .pillars, .fen,
+  ]
+
   /// One on one: each wins 33% to 66% of
   /// its fights.
   func testOneOnOne() {
-    for arena in [Arena.open, .pillars] {
+    for arena in arenas {
       for rate in rates(1, in: arena) {
         XCTAssertTrue(
           (33...66).contains(rate)
@@ -45,7 +51,7 @@ final class BalanceTests: XCTestCase {
   /// In teams of two and three, each wins
   /// 40% to 60% of the battles it's in.
   func testTeams() {
-    for arena in [Arena.open, .pillars] {
+    for arena in arenas {
       for size in 2...3 {
         for rate in rates(size, in: arena) {
           XCTAssertTrue(

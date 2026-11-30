@@ -107,8 +107,8 @@ struct Lineup: Equatable {
     !party.isEmpty && !foes.isEmpty
   }
 
-  /// A fight between the picks among the
-  /// pillars, the foes choosing by `mind`,
+  /// A fight between the picks in the
+  /// fen, the foes choosing by `mind`,
   /// played as `settings` say.
   @MainActor
   func fight(
@@ -117,7 +117,7 @@ struct Lineup: Equatable {
     Fight(
       party: party.map { Unit.all[$0] },
       foes: foes.map { Unit.all[$0] },
-      arena: .pillars,
+      arena: .fen,
       mind: mind,
       settings: settings
     )

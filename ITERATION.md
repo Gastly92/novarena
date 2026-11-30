@@ -504,6 +504,35 @@ starts.
     ones (conjured or generated), in
     the plan and the code (see After
     that).
+- **0.0.26, breaking walls**:
+  - Gorrum, walking up to Kestrel-9
+    among the pillars, stopped beside
+    a pillar with 1.6 steps left; a
+    second tap went further. With Wren
+    and Oswin in front of Kestrel-9, a
+    tap planned nothing at all; Wren
+    likewise stuck on a pillar on the
+    way to Tamsin. (A plan that can't
+    reach its spot slid toward it and
+    stopped where a wall or a unit
+    caught it. Now, if the move area
+    has a spot nearer the target, the
+    plan goes there, round whatever is
+    in the way.)
+  - On the commander's turn, the foe up
+    after it was ringed as if on turn.
+    (Now nobody is.)
+  - The commander's pass logged only
+    "[400] Commander", and a restore
+    only the layer's line. (Now "The
+    commander passes", or "The
+    commander restores Gorrum" and the
+    layer's line, all under the
+    arena.)
+  - A restore's preview, "Stone Shell
+    +85, now 205", didn't say what 205
+    was. (Now "Stone Shell +85: 120 →
+    205 of 340", and heals the same.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1488,6 +1517,30 @@ starts.
   about 100 (or 92) hand-made units of
   quality for the first App Store
   release.
+- **Terrain, as built** (C6): patches
+  of ground units walk on, unlike
+  walls; where a unit's middle is says
+  what it stands on.
+  - Rough ground (the bog): crossing it
+    costs double movement. Paths,
+    walks and the move area count it:
+    the grid's steps cost by the ground
+    at both ends, a straight walk by
+    how much of it lies on each patch,
+    and a path goes round a patch when
+    that's cheaper.
+  - Burning ground (the vents): a unit
+    ending its turn on one takes a burn
+    of 40 (by the round's intensity)
+    through its layers, logged as
+    burned by the vents. The AI stops
+    on one only to strike from it.
+  - The fen: the pillars, a bog between
+    them, vents above and below, all
+    mirrored. Home's fight is fought
+    there, and balance runs there too.
+    Battle info lists each kind of
+    ground and what it does.
 
 ## Next: movement
 
@@ -1622,12 +1675,16 @@ Free movement, as in `brainstorm-2.md`
   - **C4, breaking walls** (done, #42,
     0.0.26): a material and points,
     like a layer, skills aimed at them.
-  - **C5, ground truths** (this PR,
+  - **C5, ground truths** (done, #43,
     0.0.27): the move area as walks
     reach it, balance among the pillars
     too (its own CI job), Axiom and
-    steady aim. Then terrain.
-  - Then terrain, biomes and height
+    steady aim.
+  - **C6, terrain** (this PR, 0.0.28):
+    the bog and the vents, the fen;
+    with the 0.0.26 fixes (plans round
+    pillars, the commander's log).
+  - Then biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from
     a seed. Traps join here: an event

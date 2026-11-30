@@ -65,22 +65,55 @@ public extension Battle {
   /// The nearest spot to `spot` the unit
   /// on turn can stop at: `spot` itself if
   /// it's in range, in the arena and
-  /// clear; else pulled into the arena and
-  /// its range (along its path there), and
-  /// pushed clear of a wall and whoever is
-  /// in the way, so a plan slides along
-  /// those edges. If that finds nothing
-  /// (`spot` on someone's middle, or
-  /// wedged between a unit and the edge of
-  /// the range), the furthest clear spot
-  /// on its path toward it. None if not
-  /// even that, or nobody is on turn.
+  /// clear; else where sliding to it ends
+  /// (`slide`), unless a spot of its move
+  /// area (`moveArea`) is nearer it by
+  /// more than the area's spacing (a
+  /// slide stuck on a wall or a unit, or
+  /// none: `spot` on someone's middle),
+  /// then that (of those as near, the
+  /// nearest the unit). None if nobody is
+  /// on turn.
   func reachable(
     toward spot: Point
   ) -> Point? {
     guard let mover = try? ready() else {
       return nil
     }
+    let slid = slide(toward: spot, by: mover)
+    if slid == spot {
+      return spot
+    }
+    let gap = { (point: Point) in
+      Geometry.rootUp(
+        point.squared(to: spot)
+      )
+    }
+    let start = mover.place
+    let near = moveArea.min {
+      (gap($0), $0.squared(to: start))
+        < (gap($1), $1.squared(to: start))
+    }
+    let cell = Self.areaCell
+    if let slid, let near,
+      gap(near) + cell >= gap(slid) {
+      return slid
+    }
+    return near
+  }
+
+  /// Where a plan sliding toward `spot`
+  /// stops: `spot` itself if `mover` can
+  /// stop there; else pulled into the
+  /// arena and its range (along its path
+  /// there), and pushed clear of a wall
+  /// and whoever is in the way, so a plan
+  /// slides along those edges, a few times
+  /// over. None if that finds nothing.
+  private func slide(
+    toward spot: Point,
+    by mover: BattleUnit
+  ) -> Point? {
     let radius = mover.unit.size.radius
     var stop = spot
     for _ in 0..<4 {
@@ -114,34 +147,7 @@ public extension Battle {
         stop = out
       }
     }
-    let aim = arena.clamp(
-      spot, radius: radius
-    )
-    return furthest(toward: aim, by: mover)
-  }
-
-  /// The furthest spot on `mover`'s path
-  /// toward `spot` (straight, if there's
-  /// no way), within its range, where it
-  /// fits, trying every 5 cm back.
-  private func furthest(
-    toward spot: Point,
-    by mover: BattleUnit
-  ) -> Point? {
-    let legs = path(for: mover, to: spot)
-      ?? [spot]
-    let most = min(
-      length(of: legs, for: mover), moveLeft
-    )
-    return stride(from: most, to: 0, by: -5)
-      .lazy
-      .map {
-        along(legs, for: mover, by: $0)
-      }
-      .first {
-        fits(mover, at: $0)
-          && cost(to: $0) <= moveLeft
-      }
+    return nil
   }
 
   /// Walks the unit on turn to `spot`
@@ -258,7 +264,8 @@ public extension Battle {
   /// next comes after the usual wait,
   /// scaled by its main action's weight
   /// and by how much of its movement it
-  /// used (`Rules.pace`).
+  /// used (`Rules.pace`). Burning ground
+  /// it ends on burns it (`scorch`).
   mutating func endTurn() throws(Mistake) {
     let mover = try ready()
     begin(mover)
@@ -275,6 +282,7 @@ public extension Battle {
       pace: pace
     )
     progress = nil
+    scorch(mover.id)
   }
 
   /// Plays the rest of the unit on turn's
