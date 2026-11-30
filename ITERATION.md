@@ -444,6 +444,11 @@ starts.
     the path; and it counts only skills
     still usable this turn, not a bonus
     already spent.)
+  - Home's Fight should be three a side
+    at random too, like the picker,
+    rather than the sample. (Done:
+    `Lineup.random()`, among the
+    pillars, tactical foes.)
 ## Decisions
 
 - **The turn order is a row of
