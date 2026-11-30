@@ -83,6 +83,10 @@ extension Fight {
     /// pillars, a move planned past one:
     /// the walk goes round it.
     case walled
+    /// The same, a move planned beside the
+    /// top left pillar and Sword Cut aimed
+    /// at it.
+    case breaking
   }
 }
 
@@ -113,11 +117,17 @@ extension Fight.Stage {
       .battleDodging: .dodging,
       .battleCountering: .countering,
       .battleWalls: .walled,
+      .battleBreaking: .breaking,
     ]
     guard let stage = stages[screen] else {
       return nil
     }
     self = stage
+  }
+
+  /// Whether it's among the pillars.
+  private var pillared: Bool {
+    self == .walled || self == .breaking
   }
 
   /// Whether the party has a commander:
@@ -135,8 +145,7 @@ extension Fight.Stage {
       party: party,
       foes: reacts ? [.ashka, .wren]
         : [.ashka, .kestrel],
-      arena: self == .walled
-        ? .pillars : .open,
+      arena: pillared ? .pillars : .open,
       places: reacts ? Self.near : nil,
       commander: commands ? .party : nil
     )
@@ -175,7 +184,8 @@ extension Fight.Stage {
     case .start, .moving, .aiming, .foes,
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
-      .dodging, .countering, .walled:
+      .dodging, .countering, .walled,
+      .breaking:
       0
     case .planned, .acted:
       4
@@ -201,23 +211,16 @@ extension Fight.Stage {
       foes(fight)
     case .edge, .walled:
       fight.place(Point(x: 750, y: 200))
+    case .breaking:
+      breaking(fight)
     case .approaching:
       fight.tap(fight.battle.units[2].place)
     case .circling:
       fight.tap(fight.battle.units[1].place)
     case .dodging, .countering:
       reactions(fight)
-    case .commanding:
-      // Two rounds on: Oswin worn.
-      fight.endTurn()
-      fight.command(.pass)
-      for _ in 0..<2 {
-        fight.skip()
-        fight.endTurn()
-      }
-    case .warded:
-      fight.endTurn()
-      fight.command(.ward(0))
+    case .commanding, .warded:
+      commander(fight)
     case .zones:
       fight.showsZones = true
     case .moving:
@@ -243,6 +246,34 @@ extension Fight.Stage {
       fight.choose(2)
       fight.showsZones = true
     }
+  }
+
+  /// The commander's stages: its second
+  /// turn, two rounds on (Oswin worn), or
+  /// Gerald warded on its first.
+  @MainActor
+  private func commander(_ fight: Fight) {
+    fight.endTurn()
+    guard self == .commanding else {
+      fight.command(.ward(0))
+      return
+    }
+    fight.command(.pass)
+    for _ in 0..<2 {
+      fight.skip()
+      fight.endTurn()
+    }
+  }
+
+  /// The breaking stage: beside the top
+  /// left pillar, Sword Cut aimed at it.
+  @MainActor
+  private func breaking(_ fight: Fight) {
+    fight.panel = .skills
+    fight.place(Point(x: 505, y: 200))
+    fight.choose(0)
+    let pillar = fight.battle.target(wall: 0)
+    fight.target(pillar)
   }
 
   /// The reactions' stages: after

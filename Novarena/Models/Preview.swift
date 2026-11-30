@@ -13,6 +13,12 @@ extension Forecast {
     if let line = notice(strike, battle) {
       return [line]
     }
+    let hit = strike.hit
+    if let wall = battle.wall(of: hit) {
+      return Self.lines(
+        strike, on: battle.arena.walls[wall]
+      )
+    }
     var lines: [String] = []
     let struck = battle.units[strike.hit]
     if strike.hit != target {
@@ -50,6 +56,26 @@ extension Forecast {
       )
     }
     return lines
+  }
+
+  /// What `strike` does to `wall`: points
+  /// exact (walls hide nothing), and
+  /// whether it breaks.
+  private static func lines(
+    _ strike: Strike,
+    on wall: Wall
+  ) -> [String] {
+    let name = wall.name
+    let lines = strike.losses.map {
+      let lost = $0.lost
+      let left = $0.left
+      return String(localized: """
+        \(name) −\(lost), \(left) left
+        """)
+    }
+    let breaks = strike.knocksOut
+      ? [String(localized: "Breaks")] : []
+    return lines + breaks
   }
 
   /// What a strike that does nothing

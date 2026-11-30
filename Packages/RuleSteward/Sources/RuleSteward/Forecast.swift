@@ -83,14 +83,45 @@ public extension Battle {
     var after = self
     try after.act(turn)
     return Forecast(
-      strike: turn.action.map {
-        strike($0.target, after: after)
+      strike: turn.action.map { action in
+        wall(of: action.target).map {
+          chip($0, after: after)
+        } ?? strike(
+          action.target, after: after
+        )
       },
       queue: after.queue,
       winner: after.winner,
       commanderSlot: after.commanderSlot(
         in: after.queue
       )
+    )
+  }
+
+  /// What a hit on wall `index` did, as
+  /// `after` shows: its loss, as a layer's,
+  /// and whether it broke.
+  private func chip(
+    _ index: Int,
+    after: Self
+  ) -> Strike {
+    let before = arena.walls[index].left
+    let now = after.arena.walls[index].left
+    return Strike(
+      hit: target(wall: index),
+      losses: [
+        Loss(
+          layer: 0,
+          lost: before - now,
+          left: now
+        ),
+      ],
+      gains: [],
+      exposes: false,
+      knocksOut: now == 0,
+      immune: before == now,
+      dodged: false,
+      countered: false
     )
   }
 

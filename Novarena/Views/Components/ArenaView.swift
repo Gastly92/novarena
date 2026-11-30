@@ -85,11 +85,12 @@ struct ArenaView: View {
     }
   }
 
-  /// The walls standing in the arena.
+  /// The walls still standing in the
+  /// arena.
   private func walls(
     on map: ArenaMap
   ) -> some View {
-    let all = fight.battle.arena.walls
+    let all = fight.battle.arena.standing
     return ForEach(
       Array(all.enumerated()),
       id: \.offset
@@ -175,13 +176,17 @@ struct ArenaView: View {
       )
   }
 
-  /// A wall, filled.
+  /// A wall, filled, fainter as it wears
+  /// down.
   private func wall(
     _ wall: Wall,
     on map: ArenaMap
   ) -> some View {
-    Rectangle()
+    let whole = Double(wall.left)
+      / Double(wall.points)
+    return Rectangle()
       .fill(Color(.systemGray3))
+      .opacity(0.4 + 0.6 * whole)
       .frame(
         width: map.points(wall.width),
         height: map.points(wall.height)

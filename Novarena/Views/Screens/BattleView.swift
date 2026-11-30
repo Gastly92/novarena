@@ -76,9 +76,26 @@ struct BattleView: View {
         .font(.caption)
       }
       ArenaView(fight: fight)
+      subtitle
     }
     .padding(.horizontal)
     .padding(.top, 8)
+  }
+
+  /// What just happened, a line each, under
+  /// the arena (later, the animation's
+  /// subtitle).
+  private var subtitle: some View {
+    ForEach(
+      Array(fight.subtitle.enumerated()),
+      id: \.offset
+    ) {
+      Text(verbatim: $0.element)
+        .font(.caption.monospaced())
+        .foregroundStyle(.secondary)
+        .fullWidth(.leading)
+        .testID("data-subtitle")
+    }
   }
 
   /// Everyone knocked out, folded away
@@ -170,7 +187,7 @@ private struct Controls: View {
       case .move:
         MovePanel(fight: fight)
       case .skills:
-        plan(of: actor)
+        plan
         skills(of: actor)
       case .actions:
         Button("End turn") {
@@ -243,23 +260,23 @@ private struct Controls: View {
   /// with a button to use it (off while it
   /// doesn't reach), one to back away to
   /// the edge of its reach, and one to
-  /// cancel it.
+  /// cancel it; under them, its target's
+  /// row with what it would do (a wall's,
+  /// what it would do).
   /// Names come from the rules, in a
   /// sentence to translate.
   @ViewBuilder
-  private func plan(
-    of actor: BattleUnit
-  ) -> some View {
-    if let aimed = fight.aimed {
-      let skill = actor.unit
-        .abilities[aimed.ability].name
-      let foe = fight.battle
-        .units[aimed.target].unit.name
-      Button("Use \(skill) on \(foe)") {
+  private var plan: some View {
+    if let aimed = fight.aimed,
+      let title = fight.useTitle {
+      Button(title) {
         fight.use()
       }
       .disabled(!fight.canUse)
       .testID("use-skill")
+      TargetRow(
+        fight: fight, target: aimed.target
+      )
       Button("Back away") {
         fight.backAway()
       }

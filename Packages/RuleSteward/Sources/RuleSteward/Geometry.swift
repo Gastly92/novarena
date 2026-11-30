@@ -20,7 +20,9 @@ public struct Point: Sendable, Equatable {
   /// The distance to `other`, in three
   /// dimensions, squared, so it stays a
   /// whole number.
-  func squared(to other: Self) -> Int {
+  public func squared(
+    to other: Self
+  ) -> Int {
     let across = other.x - x
     let down = other.y - y
     let rise = other.z - z
@@ -126,8 +128,9 @@ public struct Arena: Sendable {
   public let width: Int
   /// Top to bottom, in centimetres.
   public let height: Int
-  /// What stands in it.
-  public let walls: [Wall]
+  /// Its walls, standing or broken, in a
+  /// fixed order.
+  public internal(set) var walls: [Wall]
 
   /// An arena.
   public init(
@@ -147,9 +150,10 @@ public struct Arena: Sendable {
     width: 1500, height: 800
   )
 
-  /// The open arena with four pillars a
-  /// metre square, mirrored both ways,
-  /// between where the sides deploy.
+  /// The open arena with four stone
+  /// pillars a metre square (300 points
+  /// each), mirrored both ways, between
+  /// where the sides deploy.
   public static let pillars = Self(
     width: 1500,
     height: 800,
@@ -159,7 +163,8 @@ public struct Arena: Sendable {
           x: x,
           y: $0,
           width: 100,
-          height: 100
+          height: 100,
+          name: "Pillar"
         )
       }
     }
@@ -199,13 +204,18 @@ public struct Arena: Sendable {
         == nil
   }
 
-  /// The first wall a circle of `radius`
-  /// at `point` overlaps.
+  /// The walls still standing.
+  public var standing: [Wall] {
+    walls.filter(\.isStanding)
+  }
+
+  /// The first standing wall a circle of
+  /// `radius` at `point` overlaps.
   func wall(
     at point: Point,
     radius: Int
   ) -> Wall? {
-    walls.first {
+    standing.first {
       $0.overlaps(point, radius: radius)
     }
   }

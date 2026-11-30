@@ -46,6 +46,10 @@ public enum Event: Sendable, Equatable {
   case exposed(String)
   /// A unit is knocked out.
   case out(String)
+  /// A wall takes damage.
+  case chips(String, lost: Int, left: Int)
+  /// A wall breaks.
+  case breaks(String)
   /// The battle is over.
   case wins(Side)
 }
@@ -100,6 +104,10 @@ extension Event: CustomStringConvertible {
       "  \(name) is exposed"
     case let .out(name):
       "  \(name) is knocked out"
+    case let .chips(name, lost, left):
+      "  \(name) -\(lost) (\(left))"
+    case let .breaks(name):
+      "  \(name) breaks"
     case .wins(.party):
       "The party wins"
     case .wins(.foes):

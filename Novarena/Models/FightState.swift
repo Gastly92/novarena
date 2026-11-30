@@ -42,6 +42,59 @@ extension Fight {
     }
   }
 
+  /// The Use button's words for the
+  /// planned skill: "Use Smite on Ashka",
+  /// or on the unit itself, "Use Mend
+  /// Wounds on self"; none without a plan.
+  var useTitle: String? {
+    guard let aimed, let actor else {
+      return nil
+    }
+    let skill = actor.unit
+      .abilities[aimed.ability].name
+    guard aimed.target != actor.id else {
+      return String(
+        localized: "Use \(skill) on self"
+      )
+    }
+    let name = battle.name(of: aimed.target)
+    return String(
+      localized: "Use \(skill) on \(name)"
+    )
+  }
+
+  /// What just happened, under the arena:
+  /// the lines the last foe step added,
+  /// else the newest log line.
+  var subtitle: [String] {
+    shown.isEmpty
+      ? Array(latest.prefix(1)) : shown
+  }
+
+  /// What the commander restoring ally
+  /// `id` would mend, as its row says it
+  /// ("Plate +30, now 120"); none if it
+  /// can't, or would mend nothing.
+  func restoreSays(_ id: Int) -> String? {
+    var after = battle
+    guard (try? after.command(.restore(id)))
+      != nil
+    else { return nil }
+    let before = battle.units[id]
+    let now = after.units[id]
+    return before.layers.indices.first {
+      now.layers[$0] != before.layers[$0]
+    }
+    .map {
+      before.says(
+        $0,
+        gaining: now.layers[$0]
+          - before.layers[$0],
+        now: now.layers[$0]
+      )
+    }
+  }
+
   /// Who won, once someone has.
   var outcome: String? {
     battle.winner.map {

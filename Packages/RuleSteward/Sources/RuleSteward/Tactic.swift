@@ -115,14 +115,17 @@ extension Battle {
 
 public extension Battle {
   /// The next unit's turn for using
-  /// `ability` on `target`, walking just
-  /// into reach first (or as far toward
-  /// it as it can); none once it's over.
+  /// `ability` on unit `target`, walking
+  /// just into reach first (or as far
+  /// toward it as it can); none once it's
+  /// over, or for a wall.
   func approach(
     _ ability: Int,
     on target: Int
   ) -> Turn? {
-    (try? ready()).map {
+    guard units.indices.contains(target)
+    else { return nil }
+    return (try? ready()).map {
       approach(ability, on: target, by: $0)
     }
   }

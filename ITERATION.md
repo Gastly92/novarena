@@ -449,6 +449,56 @@ starts.
     rather than the sample. (Done:
     `Lineup.random()`, among the
     pillars, tactical foes.)
+- **0.0.25, sight**:
+  - When a foe goes first, a Next came
+    before its turn began; it should
+    just begin. (Now a fight's first foe
+    turn begins at once, as one after
+    the party's does.)
+  - The damage preview belongs next to
+    "Use … on …", not down in the foes'
+    list, with the target's layers;
+    heals and the commander's restore
+    too. (Now the target's row, layers
+    and preview, sits under the Use
+    button, a wall's preview likewise;
+    each ally under the commander says
+    what a restore would mend.)
+  - How does Wren's dodge work? (The
+    first weapon aimed at her each round
+    misses, for 40 of her 60 stamina, 10
+    back a turn: her one reaction that
+    round. Spells aren't dodged.)
+  - Reviving fallen units, and using
+    corpses, should be planned for (see
+    After that).
+  - The newest log line should show
+    right under the arena, for now: it's
+    hard to tell what happened. Later,
+    a subtitle to the animation. (Now
+    the last foe step's lines, else the
+    newest line.)
+  - Mace Blow aimed at Tamsin planned a
+    walk round Ashka; Back away then
+    brought Maren closer, and Cancel
+    left the walk planned. (The edge of
+    reach is on the straight line from
+    Tamsin through where Maren stands,
+    which can be nearer than a walk
+    round someone. Now Back away only
+    goes further off, else greys; and
+    Cancel forgets a walk aiming
+    planned, keeping one planned by
+    hand.)
+  - A heal on oneself read "Use Mend
+    Wounds on Maren", on Maren's own
+    turn. (Now "Use Mend Wounds on
+    self".)
+  - Breaking walls should come with
+    restoring them, and raising new
+    ones (conjured or generated), in
+    the plan and the code (see After
+    that).
 ## Decisions
 
 - **The turn order is a row of
@@ -1362,6 +1412,29 @@ starts.
   reaches from. Balance and the sample
   battle, on the open arena, don't
   change.
+- **Breaking walls, as built** (C4):
+  - A wall has a name, a material and
+    points (the pillars: stone, 300).
+    A skill aims at one by a target id
+    after every unit's; it reaches the
+    wall's nearest spot (melee from the
+    unit's edge), in sight of it, and
+    no heal can. Its damage, by the
+    matchup table (crush 150% on stone,
+    slash 50%), wears the wall down,
+    without guards or dodges; at 0 it
+    breaks, and stands in nobody's way
+    or sight after.
+  - On screen: with a skill picked, a
+    tap on a wall aims at it (in reach:
+    walking up to it is by hand); the
+    plan says "Use Sword Cut on Pillar"
+    and, under it, what it would do
+    ("Pillar −15, 285 left", "Breaks").
+    Walls fade as they wear, and go
+    when broken. The log reads "Pillar
+    -15 (285)", "Pillar breaks".
+  - The AI doesn't aim at walls yet.
 
 ## Next: movement
 
@@ -1491,11 +1564,11 @@ Free movement, as in `brainstorm-2.md`
     0.0.24): walls that block movement,
     and walks round them and units on
     the hidden fine grid.
-  - **C3, sight** (this PR, 0.0.25):
+  - **C3, sight** (done, #41, 0.0.25):
     walls block skills.
-  - **C4**: walls break (a material and
-    points, like a layer), skills aimed
-    at them.
+  - **C4, breaking walls** (this PR,
+    0.0.26): a material and points,
+    like a layer, skills aimed at them.
   - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from
@@ -1581,9 +1654,28 @@ reordered by how each build feels:
 - **Unit info and conditions** (from
   0.0.10): a screen per unit for its
   passives, equipment and conditions.
-- **Abilities on the fallen**: a
-  necromancer's, aimed at knocked-out
-  units (from 0.0.10).
+- **The fallen: reviving and corpses**
+  (from 0.0.10 and 0.0.25, owner's
+  call): skills (a cleric's revive, a
+  necromancer's raise, a ghoul's feast)
+  and commander actions aimed at
+  knocked-out units: back on their feet
+  with some layers, raised to fight for
+  the other side, consumed for power,
+  or left as cover. The rules keep a
+  knocked-out unit on the field, at its
+  spot, its layers at 0, never removed,
+  so all of these stay open.
+- **Walls restored and raised** (from
+  0.0.25, owner's call): repairing a
+  wall (or a broken one back up), and
+  raising new ones mid-fight, conjured
+  (an earth mage's wall, an ice wall)
+  or generated (a field that changes on
+  a schedule). Walls stay in the
+  arena's list once broken, at 0, and
+  new ones join its end, so each keeps
+  its target id.
 - **Pickups**: items on the field with a
   number of uses; one-time charms
   (asked for again in 0.0.10).
