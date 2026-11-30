@@ -3,9 +3,10 @@ extension Battle {
   /// `target`: straight there, just far
   /// enough to reach, then the ability if
   /// it reaches by then; round what's in
-  /// the way if the straight way or the
-  /// spot isn't clear (`detour`), the way
-  /// there looked up in `ways`.
+  /// the way (`detour`) if the straight
+  /// way or the spot isn't clear, or a
+  /// wall would hide the target there,
+  /// the way there looked up in `ways`.
   func approach(
     _ ability: Int,
     on target: Int,
@@ -37,16 +38,22 @@ extension Battle {
         gap, mover.amount(in: .movement)
       )
     )
-    guard isClear(
+    let near = reaches(
+      chosen, from: spot, by: mover, to: foe
+    )
+    // In range there but behind a wall (or
+    // already in range here): no use
+    // walking straight in.
+    let hidden = !near && inRange(
+      chosen, from: spot, by: mover, to: foe
+    )
+    guard gap > 0, !hidden, isClear(
       from: start, to: spot, for: mover
     ), fits(mover, at: spot) else {
       return detour(
         action, by: mover, ways: ways
       )
     }
-    let near = reaches(
-      chosen, from: spot, by: mover, to: foe
-    )
     return Turn(
       before: spot,
       action: near ? action : nil
@@ -124,13 +131,19 @@ public extension Battle {
   /// keep `target` (an id) at the edge of
   /// `ability`'s reach, or with none, of
   /// the longest reach among its abilities
-  /// it can use on it: on the straight
-  /// line through the two, backing away if
-  /// nearer, closing in if further, as
-  /// near that as it can go this turn
-  /// (`reachable`). None if nobody is on
-  /// turn, nothing reaches, or they stand
-  /// on one spot.
+  /// it can still use on it this turn
+  /// (not a bonus already spent): on the
+  /// straight line through the two,
+  /// backing away if nearer, closing in
+  /// if further, as near that as it can
+  /// go this turn (`reachable`). If it
+  /// wouldn't reach from there (a wall
+  /// hides the target, or the walk round
+  /// is too long), the first spot on its
+  /// way that reaches (`approach`), if it
+  /// gets to one this turn. None if
+  /// nobody is on turn, nothing reaches,
+  /// or they stand on one spot.
   func standoff(
     on target: Int,
     with ability: Int? = nil
@@ -142,26 +155,37 @@ public extension Battle {
     let all = mover.unit.abilities
     let picks = ability.map { [$0] }
       ?? Array(all.indices)
-    let limit = picks
-      .filter { all.indices.contains($0) }
-      .map { all[$0] }
+    let reach = { (index: Int) in
+      all[index].reach.limit(
+        from: mover.unit.size.radius,
+        to: foe.unit.size.radius
+      )
+    }
+    let best = picks
+      .filter(canUse)
       .filter {
-        isTarget(foe, of: $0, by: mover)
-          && mover.affords($0)
+        isTarget(foe, of: all[$0], by: mover)
       }
-      .map {
-        $0.reach.limit(
-          from: mover.unit.size.radius,
-          to: foe.unit.size.radius
-        )
-      }
-      .max()
-    guard let limit,
+      .max { reach($0) < reach($1) }
+    guard let best,
       let edge = mover.place.away(
-        from: foe.place, by: limit - 2
+        from: foe.place, by: reach(best) - 2
       )
     else { return nil }
-    return reachable(toward: edge)
+    let spot = reachable(toward: edge)
+    if let spot, reaches(
+      all[best],
+      from: spot,
+      by: mover,
+      to: foe
+    ) {
+      return spot
+    }
+    let turn = approach(
+      best, on: target, by: mover
+    )
+    return turn.action == nil
+      ? spot : turn.before
   }
 
   /// The next unit's plain choice: of the

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The first screen: the game's name, while
-/// the arena is being built; a fight, the
-/// picker and the settings.
+/// the arena is being built; a fight (three
+/// a side at random), the picker and the
+/// settings.
 struct HomeView: View {
   /// Where settings are kept.
   let defaults: UserDefaults
@@ -28,12 +29,11 @@ struct HomeView: View {
         .multilineTextAlignment(.center)
         .wrapsText()
       NavigationLink("Fight") {
-        BattleView(fight: Fight(
-          party: [.gerald, .oswin],
-          foes: [.ashka, .kestrel],
-          arena: .pillars,
-          settings: Settings(defaults)
-        ))
+        BattleView(
+          fight: Lineup.random().fight(
+            Settings(defaults)
+          )
+        )
       }
       .buttonStyle(.borderedProminent)
       .padding(.top)

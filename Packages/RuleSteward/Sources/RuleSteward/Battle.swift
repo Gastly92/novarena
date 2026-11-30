@@ -14,6 +14,9 @@ public enum Mistake: Error, Equatable {
   /// The target is out of the ability's
   /// reach.
   case outOfReach
+  /// The target is in reach, but a wall
+  /// stands between them.
+  case unseen
   /// The moves add up to more than the
   /// unit's Move.
   case tooFar
@@ -179,12 +182,15 @@ public struct Battle: Sendable {
     guard mover.affords(chosen) else {
       throw .cantAfford
     }
-    guard reaches(
+    guard inRange(
       chosen,
       from: spot,
       by: mover,
       to: units[target]
     ) else { throw .outOfReach }
+    guard sees(
+      from: spot, to: units[target].place
+    ) else { throw .unseen }
     return chosen
   }
 

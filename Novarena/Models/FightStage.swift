@@ -43,8 +43,9 @@ extension Fight {
     /// ending): Next, no Skip.
     case lastStep
     /// Gerald's first turn, the move open,
-    /// Ashka tapped: walk up close or into
-    /// range.
+    /// Ashka tapped: walk up close (into
+    /// range greyed: no skill of his gets
+    /// her in reach this turn).
     case approaching
     /// Gerald's first turn, a move planned
     /// to the east edge of his range: up

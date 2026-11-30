@@ -425,6 +425,30 @@ starts.
     on. Sprites would replace the
     views, likely a SpriteKit scene
     reading the same `Fight`.
+- **0.0.24, walls and paths**:
+  - Wren's first turn: a foe tapped
+    (planned up close, at the edge of
+    her movement), then In range (a
+    little back), then the move, and
+    the turn ended by itself before she
+    could use a skill. (From her middle
+    or bottom spot, the top right foe
+    is out of her dagger's reach this
+    turn by about 10 cm: In range only
+    went as near as it could, and with
+    her movement spent and nothing in
+    reach, the turn ended. Now In range
+    greys out unless its spot gets the
+    foe in reach; a spot a wall would
+    hide is looked for round it, along
+    the path; and it counts only skills
+    still usable this turn, not a bonus
+    already spent.)
+  - Home's Fight should be three a side
+    at random too, like the picker,
+    rather than the sample. (Done:
+    `Lineup.random()`, among the
+    pillars, tactical foes.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1321,6 +1345,23 @@ starts.
     the balance runs' detours. Searching
     each walk's blockers once, as plain
     circles, halved it from 29.
+- **Sight, as built** (C3): a skill
+  reaches a unit only in range and in
+  sight: the straight line between the
+  two middles passes no wall (touching
+  a corner counts as passing it). Units
+  don't block sight. In range behind a
+  wall, the rules say unseen, and the
+  preview "Out of sight"; aiming there
+  plans a walk round, as for a unit out
+  of reach. The AI doesn't walk
+  straight in to a spot where a wall
+  would hide its target (or stand in
+  range unseen): it walks round, along
+  its path, to the first spot it
+  reaches from. Balance and the sample
+  battle, on the open arena, don't
+  change.
 
 ## Next: movement
 
@@ -1446,13 +1487,15 @@ Free movement, as in `brainstorm-2.md`
     0.0.22): the arena the shape of a
     running track, deploying clear of
     the curves.
-  - **C2, walls and paths** (this PR,
+  - **C2, walls and paths** (done, #40,
     0.0.24): walls that block movement,
     and walks round them and units on
     the hidden fine grid.
-  - **C3**: walls block sight, then
-    break (a material and points, like
-    a layer).
+  - **C3, sight** (this PR, 0.0.25):
+    walls block skills.
+  - **C4**: walls break (a material and
+    points, like a layer), skills aimed
+    at them.
   - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from
@@ -1503,6 +1546,31 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
+- **How a shot travels** (from 0.0.24,
+  owner's call): each ranged skill says
+  what it needs to reach. A straight
+  line (a laser beam, a crossbow bolt:
+  the sight of C3), a clear arc over
+  low walls (a longbow, a lobbed spell;
+  blocked by a roof or a tall wall), or
+  nothing at all (a homing missile,
+  round any barrier). Height and towers
+  (C) decide what an arc clears.
+- **Stealth and invisibility** (from
+  0.0.24, owner's call), building on
+  sight (C3) and what each side has
+  seen (B3):
+  - Stealth: a stance (a rogue's, like
+    Wren's) that hides a unit. Foes
+    can't target it, and their AI
+    doesn't know where it stands, until
+    it attacks, ends beside a foe, or is
+    spotted.
+  - Invisibility: stronger. Foes can't
+    see it at all, only guess where it
+    might be, until it acts or
+    something reveals it (a detect
+    spell, a scan).
 - **Cooldowns** (from 0.0.10): skills
   unusable for some turns after use.
 - **Area of effect** (from 0.0.10): a

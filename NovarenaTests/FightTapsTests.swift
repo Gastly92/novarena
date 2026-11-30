@@ -69,12 +69,13 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// Ashka picked: up close walks toward
-  /// her as far as Gerald's range goes; in
-  /// range goes to the edge of his longest
-  /// reach (`Battle.standoff`). Once
-  /// there, up close changes nothing (its
-  /// button greys). With no foe picked,
-  /// neither moves.
+  /// her as far as Gerald's range goes;
+  /// in range has nowhere to go, as no
+  /// skill of his gets her in reach this
+  /// turn (its button greys). Once there,
+  /// up close changes nothing (its button
+  /// greys). With no foe picked, neither
+  /// moves.
   func testApproaches() {
     let close = Fight(stage: .approaching)
     close.undo()
@@ -89,10 +90,10 @@ final class FightTapsTests: XCTestCase {
       close.changes(to: close.closeSpot)
     )
     let ranged = Fight(stage: .approaching)
-    let edge = ranged.rangeSpot
-    XCTAssertNotNil(edge)
+    XCTAssertNil(ranged.rangeSpot)
+    let planned = ranged.ghost
     ranged.inRange()
-    XCTAssertEqual(ranged.ghost, edge)
+    XCTAssertEqual(ranged.ghost, planned)
     let none = Fight()
     none.upClose()
     none.inRange()
@@ -100,6 +101,32 @@ final class FightTapsTests: XCTestCase {
     XCTAssertNil(none.rangeSpot)
     XCTAssertNil(none.closeSpot)
     XCTAssertFalse(none.changes(to: nil))
+  }
+
+  /// Wren 5 m from Gerald, him picked: in
+  /// range goes to the edge of her
+  /// dagger's reach (3 m), and she can
+  /// throw it from there.
+  func testInRange() throws {
+    let battle = Battle(
+      party: [.wren],
+      foes: [.gerald],
+      places: [
+        Point(x: 400, y: 400),
+        Point(x: 900, y: 400),
+      ]
+    )
+    let fight = Fight(
+      battle,
+      settings: .manual,
+      pause: Fight.sleep
+    )
+    fight.tap(Point(x: 900, y: 400))
+    let edge = try XCTUnwrap(fight.rangeSpot)
+    fight.inRange()
+    XCTAssertEqual(fight.ghost, edge)
+    fight.choose(1)
+    XCTAssertTrue(fight.inReach(1))
   }
 
   /// On the commander's turn, tapping a
