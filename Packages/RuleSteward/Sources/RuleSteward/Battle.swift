@@ -41,8 +41,9 @@ public struct Battle: Sendable {
   /// Everyone in it, party first.
   public internal(set) var units:
     [BattleUnit]
-  /// Where it's fought.
-  public let arena: Arena
+  /// Where it's fought, its walls as they
+  /// stand.
+  public internal(set) var arena: Arena
   /// What has happened so far.
   public internal(set) var log: [Event] = []
   /// The time, in ticks (100 a round).
@@ -161,7 +162,8 @@ public struct Battle: Sendable {
   }
 
   /// The ability `action` uses, if `mover`
-  /// can use it from `spot`.
+  /// can use it from `spot` (on a wall,
+  /// `check(_:wall:by:at:)`).
   func check(
     _ action: Action,
     by mover: BattleUnit,
@@ -173,6 +175,14 @@ public struct Battle: Sendable {
     else { throw .noAbility }
     let chosen = all[action.ability]
     let target = action.target
+    if let wall = wall(of: target) {
+      return try check(
+        chosen,
+        wall: wall,
+        by: mover,
+        at: spot
+      )
+    }
     guard units.indices.contains(target),
       units[target].isUp,
       isTarget(

@@ -1362,6 +1362,29 @@ starts.
   reaches from. Balance and the sample
   battle, on the open arena, don't
   change.
+- **Breaking walls, as built** (C4):
+  - A wall has a name, a material and
+    points (the pillars: stone, 300).
+    A skill aims at one by a target id
+    after every unit's; it reaches the
+    wall's nearest spot (melee from the
+    unit's edge), in sight of it, and
+    no heal can. Its damage, by the
+    matchup table (crush 150% on stone,
+    slash 50%), wears the wall down,
+    without guards or dodges; at 0 it
+    breaks, and stands in nobody's way
+    or sight after.
+  - On screen: with a skill picked, a
+    tap on a wall aims at it (in reach:
+    walking up to it is by hand); the
+    plan says "Use Sword Cut on Pillar"
+    and, under it, what it would do
+    ("Pillar −15, 285 left", "Breaks").
+    Walls fade as they wear, and go
+    when broken. The log reads "Pillar
+    -15 (285)", "Pillar breaks".
+  - The AI doesn't aim at walls yet.
 
 ## Next: movement
 
@@ -1491,11 +1514,11 @@ Free movement, as in `brainstorm-2.md`
     0.0.24): walls that block movement,
     and walks round them and units on
     the hidden fine grid.
-  - **C3, sight** (this PR, 0.0.25):
+  - **C3, sight** (done, #41, 0.0.25):
     walls block skills.
-  - **C4**: walls break (a material and
-    points, like a layer), skills aimed
-    at them.
+  - **C4, breaking walls** (this PR,
+    0.0.26): a material and points,
+    like a layer, skills aimed at them.
   - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from

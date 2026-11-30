@@ -75,17 +75,21 @@ extension Battle {
   }
 
   /// Whether the straight line from `spot`
-  /// to `other` (two units' middles)
-  /// passes no wall. Units don't block
-  /// sight.
+  /// to `other` (two units' middles, or a
+  /// unit's and a spot on wall `target`)
+  /// passes no standing wall but
+  /// `target`. Units don't block sight.
   func sees(
     from spot: Point,
-    to other: Point
+    to other: Point,
+    besides target: Int? = nil
   ) -> Bool {
-    !arena.walls.contains {
-      $0.blocks(
-        from: spot, to: other, radius: 0
-      )
+    !arena.walls.indices.contains {
+      let wall = arena.walls[$0]
+      return $0 != target && wall.isStanding
+        && wall.blocks(
+          from: spot, to: other, radius: 0
+        )
     }
   }
 }

@@ -178,7 +178,7 @@ struct Obstacles {
     from start: Point,
     to end: Point
   ) -> Bool {
-    let walled = arena.walls.contains {
+    let walled = arena.standing.contains {
       $0.blocks(
         from: start, to: end, radius: radius
       )

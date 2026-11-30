@@ -7,7 +7,7 @@ extension Fight {
   /// unit (or within 30 cm of another: the
   /// unit on turn's own circle is exact,
   /// so a tap just beside it plans a short
-  /// move): with a skill
+  /// move), or on a wall: with a skill
   /// picked that can be used on it, aims
   /// it (`aim(at:)`); on the unit on turn,
   /// clears the plan; with zones on, turns
@@ -39,9 +39,26 @@ extension Fight {
       watch(unit.id)
     } else if let unit, panel == .move {
       approach(unit, from: actor)
+    } else if unit == nil, let wall = wall(
+      at: point
+    ), canAim(at: wall) {
+      aim(at: wall)
     } else if unit == nil {
       place(point)
     }
+  }
+
+  /// The target id of the standing wall
+  /// `point` is on; none if it's on none.
+  private func wall(
+    at point: Point
+  ) -> Int? {
+    let walls = battle.arena.walls
+    return walls.indices.first {
+      walls[$0].isStanding
+        && walls[$0].contains(point)
+    }
+    .map { battle.target(wall: $0) }
   }
 
   /// Plans the picked skill on unit `id`

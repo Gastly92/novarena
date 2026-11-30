@@ -174,7 +174,9 @@ public extension Battle {
 
   /// The unit on turn uses `ability` (its
   /// index in the unit's list) on `target`
-  /// (an id), from where it stands: its
+  /// (an id: a unit's, or a wall's,
+  /// `target(wall:)`), from where it
+  /// stands: its
   /// main action, or a bonus one if its
   /// group has uses left this turn. A foe
   /// who can counter it does, unless
@@ -196,23 +198,20 @@ public extension Battle {
     let counter = reacting
       ? counter(ability, on: target) : nil
     begin(mover)
-    if let bonus = chosen.bonus {
-      let group = bonus.group
-      let used = progress?.bonuses[group]
-        ?? 0
-      progress?.bonuses[group] = used + 1
-    } else {
-      progress?.weight = chosen.weight
-    }
+    count(chosen)
     units[mover.id].pay(for: chosen)
     units[mover.id].shown.insert(ability)
     log.append(.uses(
       mover.unit.name,
       chosen.name,
-      target: units[target].unit.name
+      target: name(of: target)
     ))
     if let counter {
       countered(by: counter)
+    } else if let wall = wall(of: target) {
+      chip(
+        wall, with: chosen, from: mover.id
+      )
     } else if chosen.kind.heals {
       heal(
         target, with: chosen, from: mover.id
@@ -227,6 +226,22 @@ public extension Battle {
     if let side = winner {
       progress = nil
       log.append(.wins(side))
+    }
+  }
+
+  /// Counts `chosen` against the turn: its
+  /// main action's weight, or a use of
+  /// its bonus group.
+  private mutating func count(
+    _ chosen: Ability
+  ) {
+    if let bonus = chosen.bonus {
+      let group = bonus.group
+      let used = progress?.bonuses[group]
+        ?? 0
+      progress?.bonuses[group] = used + 1
+    } else {
+      progress?.weight = chosen.weight
     }
   }
 

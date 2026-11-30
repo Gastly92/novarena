@@ -243,7 +243,8 @@ private struct Controls: View {
   /// with a button to use it (off while it
   /// doesn't reach), one to back away to
   /// the edge of its reach, and one to
-  /// cancel it.
+  /// cancel it; on a wall, what it would
+  /// do (a unit's row says that for it).
   /// Names come from the rules, in a
   /// sentence to translate.
   @ViewBuilder
@@ -254,12 +255,17 @@ private struct Controls: View {
       let skill = actor.unit
         .abilities[aimed.ability].name
       let foe = fight.battle
-        .units[aimed.target].unit.name
+        .name(of: aimed.target)
       Button("Use \(skill) on \(foe)") {
         fight.use()
       }
       .disabled(!fight.canUse)
       .testID("use-skill")
+      if fight.battle.wall(
+        of: aimed.target
+      ) != nil {
+        wallPreview(aimed.target)
+      }
       Button("Back away") {
         fight.backAway()
       }
@@ -268,6 +274,22 @@ private struct Controls: View {
       Button("Cancel", role: .cancel) {
         fight.cancel()
       }
+    }
+  }
+
+  /// What the planned skill would do to
+  /// the wall `target` aims at, a line
+  /// each.
+  private func wallPreview(
+    _ target: Int
+  ) -> some View {
+    ForEach(
+      fight.preview(of: target), id: \.self
+    ) {
+      Text(verbatim: $0)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .testID("wall-preview")
     }
   }
 

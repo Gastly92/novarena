@@ -149,6 +149,71 @@ final class FightPlanTests: XCTestCase {
     XCTAssertEqual(Fight().route, [])
   }
 
+  /// Among the pillars, Sword Cut aimed at
+  /// the top left one: it says what it
+  /// would do, and used, chips it; a tap
+  /// on a pillar with a skill picked aims
+  /// at it.
+  func testBreaksAWall() {
+    let fight = Fight(stage: .breaking)
+    let wall = fight.battle.target(wall: 0)
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: wall)
+    )
+    XCTAssertTrue(fight.canUse)
+    let says = fight.preview(of: wall).first
+    XCTAssertEqual(
+      says?.hasPrefix("Pillar −"), true
+    )
+    fight.use()
+    let left = fight.battle.arena.walls[0]
+      .left
+    XCTAssertLessThan(left, 300)
+    let hit = "Gerald: Sword Cut → Pillar"
+    XCTAssertTrue(fight.latest.contains(hit))
+    let tapped = Fight(stage: .breaking)
+    tapped.cancel()
+    tapped.tap(Point(x: 600, y: 200))
+    XCTAssertEqual(
+      tapped.aimed, Action(0, on: wall)
+    )
+  }
+
+  /// A wall of 1 point beside Gerald: his
+  /// Sword Cut would break it.
+  func testWallBreaks() {
+    let wall = Wall(
+      x: 450,
+      y: 350,
+      width: 100,
+      height: 100,
+      points: 1
+    )
+    let battle = Battle(
+      party: [.gerald],
+      foes: [.ashka],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        walls: [wall]
+      ),
+      places: [
+        Point(x: 400, y: 400),
+        Point(x: 1100, y: 400),
+      ]
+    )
+    let fight = Fight(
+      battle,
+      settings: .manual,
+      pause: Fight.sleep
+    )
+    fight.choose(0)
+    XCTAssertEqual(
+      fight.preview(of: 2),
+      ["Wall −1, 0 left", "Breaks"]
+    )
+  }
+
   /// A pillar between Ashka and Oswin, in
   /// her Fireball's range: out of sight,
   /// so she can't aim it there.
