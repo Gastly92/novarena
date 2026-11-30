@@ -221,7 +221,9 @@ final class PathTests: XCTestCase {
     )
     var battle = Battle(
       party: [
-        Fixtures.unit("A", abilities: [swing]),
+        Fixtures.unit(
+          "A", abilities: [swing]
+        ),
         Fixtures.unit("C"),
       ],
       foes: [Fixtures.unit("B", speed: 50)],
