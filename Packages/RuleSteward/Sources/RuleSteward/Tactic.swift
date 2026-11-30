@@ -3,9 +3,10 @@ extension Battle {
   /// `target`: straight there, just far
   /// enough to reach, then the ability if
   /// it reaches by then; round what's in
-  /// the way if the straight way or the
-  /// spot isn't clear (`detour`), the way
-  /// there looked up in `ways`.
+  /// the way (`detour`) if the straight
+  /// way or the spot isn't clear, or a
+  /// wall would hide the target there,
+  /// the way there looked up in `ways`.
   func approach(
     _ ability: Int,
     on target: Int,
@@ -37,16 +38,22 @@ extension Battle {
         gap, mover.amount(in: .movement)
       )
     )
-    guard isClear(
+    let near = reaches(
+      chosen, from: spot, by: mover, to: foe
+    )
+    // In range there but behind a wall (or
+    // already in range here): no use
+    // walking straight in.
+    let hidden = !near && inRange(
+      chosen, from: spot, by: mover, to: foe
+    )
+    guard gap > 0, !hidden, isClear(
       from: start, to: spot, for: mover
     ), fits(mover, at: spot) else {
       return detour(
         action, by: mover, ways: ways
       )
     }
-    let near = reaches(
-      chosen, from: spot, by: mover, to: foe
-    )
     return Turn(
       before: spot,
       action: near ? action : nil

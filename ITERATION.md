@@ -1321,6 +1321,23 @@ starts.
     the balance runs' detours. Searching
     each walk's blockers once, as plain
     circles, halved it from 29.
+- **Sight, as built** (C3): a skill
+  reaches a unit only in range and in
+  sight: the straight line between the
+  two middles passes no wall (touching
+  a corner counts as passing it). Units
+  don't block sight. In range behind a
+  wall, the rules say unseen, and the
+  preview "Out of sight"; aiming there
+  plans a walk round, as for a unit out
+  of reach. The AI doesn't walk
+  straight in to a spot where a wall
+  would hide its target (or stand in
+  range unseen): it walks round, along
+  its path, to the first spot it
+  reaches from. Balance and the sample
+  battle, on the open arena, don't
+  change.
 
 ## Next: movement
 
@@ -1446,13 +1463,15 @@ Free movement, as in `brainstorm-2.md`
     0.0.22): the arena the shape of a
     running track, deploying clear of
     the curves.
-  - **C2, walls and paths** (this PR,
+  - **C2, walls and paths** (done, #40,
     0.0.24): walls that block movement,
     and walks round them and units on
     the hidden fine grid.
-  - **C3**: walls block sight, then
-    break (a material and points, like
-    a layer).
+  - **C3, sight** (this PR, 0.0.25):
+    walls block skills.
+  - **C4**: walls break (a material and
+    points, like a layer), skills aimed
+    at them.
   - Then terrain, biomes and height
     (towers), with pan and zoom and the
     camera; then fields generated from

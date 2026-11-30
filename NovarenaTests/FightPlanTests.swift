@@ -149,6 +149,31 @@ final class FightPlanTests: XCTestCase {
     XCTAssertEqual(Fight().route, [])
   }
 
+  /// A pillar between Ashka and Oswin, in
+  /// her Fireball's range: out of sight,
+  /// so she can't aim it there.
+  func testOutOfSight() {
+    let battle = Battle(
+      party: [.ashka],
+      foes: [.oswin],
+      arena: .pillars,
+      places: [
+        Point(x: 450, y: 200),
+        Point(x: 750, y: 200),
+      ]
+    )
+    let fight = Fight(
+      battle,
+      settings: .manual,
+      pause: Fight.sleep
+    )
+    fight.choose(1)
+    XCTAssertEqual(
+      fight.preview(of: 1), ["Out of sight"]
+    )
+    XCTAssertFalse(fight.inReach(1))
+  }
+
   /// After Sword Cut on Ashka, picking
   /// Pommel Strike aims it at her again;
   /// fought again from the start, a pick

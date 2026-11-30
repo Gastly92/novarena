@@ -41,8 +41,26 @@ extension Battle {
   }
 
   /// Whether `ability`, used by `mover`
-  /// from `spot`, reaches `target`.
+  /// from `spot`, reaches `target`: in
+  /// range, and in sight.
   func reaches(
+    _ ability: Ability,
+    from spot: Point,
+    by mover: BattleUnit,
+    to target: BattleUnit
+  ) -> Bool {
+    inRange(
+      ability,
+      from: spot,
+      by: mover,
+      to: target
+    ) && sees(from: spot, to: target.place)
+  }
+
+  /// Whether `target` is within
+  /// `ability`'s range, used by `mover`
+  /// from `spot`, seen or not.
+  func inRange(
     _ ability: Ability,
     from spot: Point,
     by mover: BattleUnit,
@@ -54,6 +72,21 @@ extension Battle {
     )
     return spot.squared(to: target.place)
       <= limit * limit
+  }
+
+  /// Whether the straight line from `spot`
+  /// to `other` (two units' middles)
+  /// passes no wall. Units don't block
+  /// sight.
+  func sees(
+    from spot: Point,
+    to other: Point
+  ) -> Bool {
+    !arena.walls.contains {
+      $0.blocks(
+        from: spot, to: other, radius: 0
+      )
+    }
   }
 }
 

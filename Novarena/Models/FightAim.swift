@@ -10,7 +10,9 @@ extension Fight {
   /// or if it can't be used on `id` (an
   /// ally for an attack, a foe for a heal,
   /// anyone down), except "Nothing to
-  /// mend" on an ally a heal can't help.
+  /// mend" on an ally a heal can't help;
+  /// "Out of reach" or "Out of sight" (a
+  /// wall between) if it can't reach.
   func preview(of id: Int) -> [String] {
     guard let turn = plan(on: id) else {
       return []
@@ -21,6 +23,10 @@ extension Fight {
     } catch .outOfReach {
       return [
         String(localized: "Out of reach"),
+      ]
+    } catch .unseen {
+      return [
+        String(localized: "Out of sight"),
       ]
     } catch .badTarget where unhurt(id) {
       return [
