@@ -339,13 +339,19 @@ final class Fight {
     foesGo()
   }
 
-  /// The party's commander gives `order`;
+  /// The party's commander gives `order`,
+  /// what it did shown under the arena;
   /// then, if a foe is up, its turn
   /// begins.
   func command(_ order: Order) {
+    let mark = battle.log.count
     try? battle.command(order)
     approached = nil
-    shown = []
+    // What it did, without its turn's
+    // start.
+    shown = battle.log[mark...]
+      .dropFirst()
+      .map(Self.says)
     foesGo()
   }
 

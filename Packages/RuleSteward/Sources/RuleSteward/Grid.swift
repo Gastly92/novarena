@@ -1,9 +1,12 @@
 /// The hidden grid walks are found on: a
 /// spot every 20 cm, open where a unit's
-/// circle fits. A route goes spot to spot,
+/// circle fits, at the pace of the ground
+/// there. A route goes spot to spot,
 /// straight or diagonally (never cutting a
-/// closed corner), the shortest way (A*):
-/// 10 a step, 14 a diagonal one. It looks
+/// closed corner), the cheapest way (A*):
+/// 10 a step, 14 a diagonal one, times the
+/// pace of the ground at both ends (in
+/// percent, averaged). It looks
 /// no further than 3 m round the box its
 /// ends make, so a search with no way
 /// ends soon.
@@ -35,13 +38,16 @@ struct Grid {
   /// a field `width` by `height`, open where
   /// `fits` says (the two ends always), not
   /// counting the first; none if there's
-  /// no way.
+  /// no way. `pace` says what walking
+  /// across a spot costs, in percent (100
+  /// or more), or none where the unit
+  /// doesn't fit.
   static func route(
     width: Int,
     height: Int,
     from start: Point,
     to end: Point,
-    fits: (Point) -> Bool
+    pace: (Point) -> Int?
   ) -> [Point]? {
     var grid = Self(
       width: width,
@@ -50,21 +56,21 @@ struct Grid {
       to: end,
       reach: margin
     )
-    return grid.search(fits: fits)
+    return grid.search(pace: pace)
   }
 
   /// Every spot within `budget`
   /// centimetres' walk of `start` along
   /// the grid, on a field `width` by
-  /// `height`, open where `fits` says (the
-  /// start always), with what the walk
-  /// there costs in centimetres.
+  /// `height`, open where `pace` gives one
+  /// (the start always), with what the
+  /// walk there costs in centimetres.
   static func field(
     width: Int,
     height: Int,
     from start: Point,
     budget: Int,
-    fits: (Point) -> Bool
+    pace: (Point) -> Int?
   ) -> [(Point, Int)] {
     var grid = Self(
       width: width,
@@ -74,7 +80,7 @@ struct Grid {
       reach: budget
     )
     return grid.spread(
-      budget: budget, fits: fits
+      budget: budget, pace: pace
     )
   }
 
@@ -149,7 +155,7 @@ struct Grid {
 
   /// A* from the start to the goal.
   private mutating func search(
-    fits: (Point) -> Bool
+    pace: (Point) -> Int?
   ) -> [Point]? {
     cost[start] = 0
     queue.push(guess(start), start)
@@ -158,7 +164,7 @@ struct Grid {
         return path()
       }
       for (next, step) in steps(
-        from: here, fits: fits
+        from: here, pace: pace
       ) {
         let total = cost[here] + step
         if total < cost[next] {
@@ -178,7 +184,7 @@ struct Grid {
   /// centimetres, with its cost in them.
   private mutating func spread(
     budget: Int,
-    fits: (Point) -> Bool
+    pace: (Point) -> Int?
   ) -> [(Point, Int)] {
     let most = budget * 10 / Self.cell
     cost[start] = 0
@@ -188,7 +194,7 @@ struct Grid {
     // nothing cheaper.
     while let (_, here) = queue.pop() {
       for (next, step) in steps(
-        from: here, fits: fits
+        from: here, pace: pace
       ) {
         let total = cost[here] + step
         let better = total < cost[next]
@@ -224,20 +230,21 @@ struct Grid {
   /// only if both spots beside it are open.
   private mutating func steps(
     from here: Int,
-    fits: (Point) -> Bool
+    pace: (Point) -> Int?
   ) -> [(Int, Int)] {
     let column = here % columns
     let row = here / columns
     // The 3 by 3 block round `here`, row
     // by row, `here` in the middle.
-    var open: [Bool] = []
+    var paces: [Int?] = []
     for down in -1...1 {
       for across in -1...1 {
-        open.append(isOpen(
-          column + across, row + down, fits
+        paces.append(self.pace(
+          column + across, row + down, pace
         ))
       }
     }
+    let open = paces.map { $0 != nil }
     var near: [(Int, Int)] = []
     for down in -1...1 {
       for across in -1...1
@@ -248,37 +255,40 @@ struct Grid {
         let flat = across == 0 || down == 0
         let next = (row + down) * columns
           + column + across
-        near.append((next, flat ? 10 : 14))
+        let both = [
+          paces[4],
+          paces[4 + 3 * down + across],
+        ].compactMap(\.self).reduce(0, +)
+        let step = (flat ? 10 : 14) * both
+          / 200
+        near.append((next, step))
       }
     }
     return near
   }
 
-  /// Whether the spot at `column`, `row`
-  /// is on the grid and open (the ends
-  /// always are).
-  private mutating func isOpen(
+  /// The pace at the spot at `column`,
+  /// `row`, if it's on the grid and open
+  /// (the ends always are, at 100 if the
+  /// unit doesn't fit there).
+  private mutating func pace(
     _ column: Int,
     _ row: Int,
-    _ fits: (Point) -> Bool
-  ) -> Bool {
+    _ pace: (Point) -> Int?
+  ) -> Int? {
     guard (0..<columns).contains(column),
       (0..<rows).contains(row)
-    else { return false }
+    else { return nil }
     let index = row * columns + column
-    if index == start || index == goal {
-      return true
-    }
-    switch known[index] {
-    case .open:
-      return true
-    case .closed:
-      return false
-    case .unknown:
-      let answer = fits(point(index))
-      known[index] = answer ? .open : .closed
+    if case let .known(answer) =
+      known[index] {
       return answer
     }
+    let end = index == start || index == goal
+    let answer = pace(point(index))
+      ?? (end ? 100 : nil)
+    known[index] = .known(answer)
+    return answer
   }
 
   /// The least a walk from spot `index` to
@@ -295,9 +305,11 @@ struct Grid {
   }
 }
 
-/// What a search knows of a spot.
+/// What a search knows of a spot: its
+/// pace, or none if it's closed.
 private enum Known {
-  case unknown, open, closed
+  case unknown
+  case known(Int?)
 }
 
 /// Spots to look from, cheapest guess

@@ -22,7 +22,8 @@ public extension Battle {
   /// the walk there straight if clear
   /// (exact), else along the hidden grid
   /// (a little long, so the area errs
-  /// small). None once it's over.
+  /// small), rough ground costing more.
+  /// None once it's over.
   var moveArea: [Point] {
     guard let mover = try? ready() else {
       return []
@@ -39,14 +40,13 @@ public extension Battle {
       height: arena.height,
       from: start,
       budget: wider,
-      fits: way.fits
+      pace: way.pace
     )
     .filter { spot, walk in
       let straight = way.isClear(
         from: start, to: spot
-      ) ? Geometry.rootUp(
-        start.squared(to: spot)
-      ) : walk
+      ) ? arena.walk(from: start, to: spot)
+        : walk
       return way.fits(spot)
         && min(straight, walk) <= budget
     }
@@ -60,13 +60,17 @@ public extension Battle {
 
 extension Battle {
   /// The legs of `mover`'s walk to `spot`:
-  /// straight if clear (`isClear`), else
-  /// along the hidden grid (`Grid`), then
+  /// straight if clear (`isClear`) and
+  /// not across rough ground, else along
+  /// the hidden grid (`Grid`), then
   /// straightened: from each corner, on to
   /// the furthest spot after it in clear
-  /// view. Unit `through` (a target walked
-  /// up to) doesn't count as in the way.
-  /// None if there's no way.
+  /// view that costs no more to walk
+  /// straight; straight after all if
+  /// that's clear and costs no more. Unit
+  /// `through` (a target walked up to)
+  /// doesn't count as in the way. None if
+  /// there's no way.
   func path(
     for mover: BattleUnit,
     to spot: Point,
@@ -76,7 +80,16 @@ extension Battle {
     let way = Obstacles(
       in: self, for: mover, besides: target
     )
-    if way.isClear(from: start, to: spot) {
+    let clear = way.isClear(
+      from: start, to: spot
+    )
+    let straight = arena.walk(
+      from: start, to: spot
+    )
+    let distance = Geometry.rootUp(
+      start.squared(to: spot)
+    )
+    if clear, straight == distance {
       return [spot]
     }
     guard let route = Grid.route(
@@ -84,19 +97,46 @@ extension Battle {
       height: arena.height,
       from: start,
       to: spot,
-      fits: way.fits
-    ) else { return nil }
-    let corners = [start] + route.dropLast()
-      + [spot]
+      pace: way.pace
+    ) else { return clear ? [spot] : nil }
+    let legs = straightened(
+      [start] + route.dropLast() + [spot],
+      by: way
+    )
+    let walked = cost(of: legs, from: start)
+    return clear && straight <= walked
+      ? [spot] : legs
+  }
+
+  /// `corners` (the first where the walk
+  /// starts) cut short: from each, on to
+  /// the furthest after it in clear view
+  /// that costs no more to walk straight.
+  private func straightened(
+    _ corners: [Point],
+    by way: Obstacles
+  ) -> [Point] {
     var legs: [Point] = []
     var here = 0
     while here < corners.count - 1 {
       var next = here + 1
-      while next + 1 < corners.count,
-        way.isClear(
-          from: corners[here],
-          to: corners[next + 1]
-        ) {
+      var around = arena.walk(
+        from: corners[here],
+        to: corners[next]
+      )
+      while next + 1 < corners.count {
+        let first = corners[here]
+        let last = corners[next + 1]
+        around += arena.walk(
+          from: corners[next], to: last
+        )
+        let direct = arena.walk(
+          from: first, to: last
+        )
+        guard direct <= around,
+          way.isClear(from: first, to: last)
+        else { break }
+        around = direct
         next += 1
       }
       legs.append(corners[next])
@@ -105,25 +145,37 @@ extension Battle {
     return legs
   }
 
-  /// How far `mover` walks along `legs`.
-  func length(
+  /// What walking `legs` from `start`
+  /// costs (`Arena.walk`).
+  private func cost(
     of legs: [Point],
-    for mover: BattleUnit
+    from start: Point
   ) -> Int {
-    var from = mover.place
+    var from = start
     var total = 0
     for end in legs {
-      total += Geometry.rootUp(
-        from.squared(to: end)
+      total += arena.walk(
+        from: from, to: end
       )
       from = end
     }
     return total
   }
 
-  /// The spot `distance` along `legs` from
-  /// where `mover` stands (their end, if
-  /// they're shorter).
+  /// What `mover` spends walking `legs`:
+  /// their length, and more across rough
+  /// ground.
+  func length(
+    of legs: [Point],
+    for mover: BattleUnit
+  ) -> Int {
+    cost(of: legs, from: mover.place)
+  }
+
+  /// The furthest spot along `legs` from
+  /// where `mover` stands that `distance`
+  /// of its movement walks it to (their
+  /// end, if they cost less).
   func along(
     _ legs: [Point],
     for mover: BattleUnit,
@@ -132,16 +184,51 @@ extension Battle {
     var from = mover.place
     var left = distance
     for end in legs {
-      let leg = Geometry.rootUp(
-        from.squared(to: end)
+      let leg = arena.walk(
+        from: from, to: end
       )
       guard left > leg else {
-        return from.toward(end, by: left)
+        return partway(
+          from: from, to: end, costing: left
+        )
       }
       left -= leg
       from = end
     }
     return from
+  }
+
+  /// The furthest spot on the straight
+  /// line from `start` toward `end` that
+  /// walking there costs at most `budget`:
+  /// `budget` along it on plain ground,
+  /// else found by halves.
+  private func partway(
+    from start: Point,
+    to end: Point,
+    costing budget: Int
+  ) -> Point {
+    let spot = start.toward(end, by: budget)
+    guard arena.walk(from: start, to: spot)
+      > budget
+    else { return spot }
+    // The most of `budget` that walks no
+    // further than `budget` costs.
+    var low = 0
+    var high = budget
+    while high - low > 1 {
+      let middle = (low + high) / 2
+      let there = start.toward(
+        end, by: middle
+      )
+      if arena.walk(from: start, to: there)
+        <= budget {
+        low = middle
+      } else {
+        high = middle
+      }
+    }
+    return start.toward(end, by: low)
   }
 
   /// As far as `distance` toward `spot`
@@ -208,6 +295,13 @@ struct Obstacles {
       && !circles.contains {
         $0.0.squared(to: spot) < $0.1 * $0.1
       }
+  }
+
+  /// What walking across `spot` costs the
+  /// unit, in percent (`Arena.pace`);
+  /// none where it doesn't fit.
+  func pace(_ spot: Point) -> Int? {
+    fits(spot) ? arena.pace(at: spot) : nil
   }
 
   /// Whether the unit could walk straight

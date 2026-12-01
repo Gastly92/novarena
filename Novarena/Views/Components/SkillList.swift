@@ -5,7 +5,7 @@ import SwiftUI
 /// each (its numbers, then, with a target
 /// in focus, what it would do to it from
 /// the planned spot), under a line naming
-/// that target.
+/// that target and why (`focusSays`).
 /// Names come from the rules, so they carry
 /// a `data-` identifier.
 struct SkillList: View {
@@ -19,9 +19,8 @@ struct SkillList: View {
   }
 
   var body: some View {
-    if let focus = fight.focus {
-      let name = fight.battle.name(of: focus)
-      Text("Against \(name)")
+    if let says = fight.focusSays {
+      Text(says)
         .font(.caption)
         .foregroundStyle(.secondary)
         .testID("focus")

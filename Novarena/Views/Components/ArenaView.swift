@@ -43,10 +43,10 @@ struct ArenaView: View {
   }
 
   /// Everything in the arena, back to
-  /// front: the floor, the zones, the
-  /// walls, the unit on turn's range, the
-  /// units, the planned move and the
-  /// skill's reach.
+  /// front: the floor, its ground, the
+  /// zones, the walls, the unit on turn's
+  /// range, the units, the planned move
+  /// and the skill's reach.
   private func drawing(
     on map: ArenaMap
   ) -> some View {
@@ -55,6 +55,10 @@ struct ArenaView: View {
         .fill(Color(
           .secondarySystemGroupedBackground
         ))
+      GroundView(
+        grounds: fight.battle.arena.grounds,
+        map: map
+      )
       zones(on: map)
       walls(on: map)
       if fight.actor != nil {
@@ -253,14 +257,15 @@ struct ArenaView: View {
 
   /// A ring on units the picked ability
   /// reaches (the unit on turn too, healing
-  /// itself), else on the unit on turn.
+  /// itself), else on the unit on turn
+  /// (none on the commander's).
   @ViewBuilder
   private func ring(
     _ unit: BattleUnit
   ) -> some View {
     if fight.inReach(unit.id) {
       Circle().stroke(.orange, lineWidth: 3)
-    } else if unit.id == fight.actor?.id {
+    } else if unit.id == fight.ringed {
       Circle().stroke(.primary, lineWidth: 2)
     }
   }

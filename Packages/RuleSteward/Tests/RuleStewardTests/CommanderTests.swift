@@ -33,7 +33,10 @@ final class CommanderTests: XCTestCase {
     try fight.command(.pass)
     XCTAssertEqual(
       Fixtures.lines(fight),
-      ["[100] Commander"]
+      [
+        "[100] Commander",
+        "  The commander passes",
+      ]
     )
     XCTAssertFalse(fight.commanderUp)
     XCTAssertEqual(
@@ -69,8 +72,11 @@ final class CommanderTests: XCTestCase {
       fight.units[0].layers, [750]
     )
     XCTAssertEqual(
-      Fixtures.lines(fight).last,
-      "  A's Hide +250 (750)"
+      Fixtures.lines(fight).suffix(2),
+      [
+        "  The commander restores A",
+        "  A's Hide +250 (750)",
+      ]
     )
     var bare = battle()
     bare.units[0].layers = [0]

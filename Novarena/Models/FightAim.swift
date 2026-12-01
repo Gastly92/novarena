@@ -183,12 +183,34 @@ extension Fight {
   }
 
   /// The target the skill list says each
-  /// skill's effect on: the planned
-  /// skill's, else the last one used this
+  /// skill's effect on, before a skill is
+  /// planned (then the target's own row
+  /// says it): the last one used on this
   /// turn, else the foe picked to walk
   /// toward; none if none.
   var focus: Int? {
-    aimed?.target ?? lastTarget ?? approached
+    aimed == nil
+      ? lastTarget ?? approached : nil
+  }
+
+  /// The skill list's line naming its
+  /// focus, and why it's that one; none
+  /// without one.
+  var focusSays: String? {
+    guard let focus else {
+      return nil
+    }
+    let name = battle.name(of: focus)
+    guard focus == lastTarget else {
+      return String(localized: """
+        Previews against \(name), who \
+        you're walking toward
+        """)
+    }
+    return String(localized: """
+      Previews against \(name), your \
+      last target
+      """)
   }
 }
 

@@ -33,9 +33,7 @@ final class SimulateTests: XCTestCase {
     )
     simulator.party = mind("PARTY")
     simulator.foes = mind("FOES")
-    if env["SIMULATE_ARENA"] == "pillars" {
-      simulator.arena = .pillars
-    }
+    simulator.arena = arena
     let names = simulator.units.map(\.name)
     say("Commander: \(commanderName)")
     say("Arena: \(arenaName)")
@@ -110,6 +108,19 @@ final class SimulateTests: XCTestCase {
 
   private var commanderName: String {
     env["SIMULATE_COMMANDER"] ?? "none"
+  }
+
+  /// The arena `SIMULATE_ARENA` names
+  /// (pillars, fen), else the open one.
+  private var arena: Arena {
+    switch arenaName {
+    case "pillars":
+      .pillars
+    case "fen":
+      .fen
+    default:
+      .open
+    }
   }
 
   private var arenaName: String {

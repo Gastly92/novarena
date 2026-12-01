@@ -9,8 +9,10 @@ import XCTest
 final class FightCommandTests: XCTestCase {
   /// Two rounds on, the commander is up:
   /// first in the turn order, nothing to
-  /// plan or move, Oswin worn enough to
-  /// restore. Restoring him ends its turn.
+  /// plan or move, nobody ringed as on
+  /// turn, Oswin worn enough to restore.
+  /// Restoring him ends its turn, and the
+  /// log says so.
   func testCommands() {
     let fight = Fight(stage: .commanding)
     XCTAssertTrue(fight.isCommanding)
@@ -23,6 +25,7 @@ final class FightCommandTests: XCTestCase {
     XCTAssertEqual(fight.seats.count, 5)
     XCTAssertTrue(fight.queueAfter.isEmpty)
     XCTAssertFalse(fight.circling)
+    XCTAssertNil(fight.ringed)
     fight.place(Point(x: 650, y: 500))
     XCTAssertNil(fight.ghost)
     let battle = fight.battle
@@ -39,6 +42,15 @@ final class FightCommandTests: XCTestCase {
     let now = fight.battle.units[1].layers
       .reduce(0, +)
     XCTAssertGreaterThan(now, worn)
+    XCTAssertTrue(
+      fight.battle.log.map(\.description)
+        .contains(
+          "  The commander restores Oswin"
+        )
+    )
+    XCTAssertEqual(
+      fight.ringed, fight.actor?.id
+    )
   }
 
   /// Warding Gerald hands over to Ashka,

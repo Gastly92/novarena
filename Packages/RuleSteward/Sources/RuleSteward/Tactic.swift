@@ -4,9 +4,11 @@ extension Battle {
   /// enough to reach, then the ability if
   /// it reaches by then; round what's in
   /// the way (`detour`) if the straight
-  /// way or the spot isn't clear, or a
-  /// wall would hide the target there,
-  /// the way there looked up in `ways`.
+  /// way or the spot isn't clear, crosses
+  /// rough ground or ends on burning
+  /// ground, or a wall would hide the
+  /// target there, the way there looked
+  /// up in `ways`.
   func approach(
     _ ability: Int,
     on target: Int,
@@ -47,9 +49,13 @@ extension Battle {
     let hidden = !near && inRange(
       chosen, from: spot, by: mover, to: foe
     )
-    guard gap > 0, !hidden, isClear(
+    let affords = arena.walk(
+      from: start, to: spot
+    ) <= mover.amount(in: .movement)
+    guard gap > 0, !hidden, affords, isClear(
       from: start, to: spot, for: mover
-    ), fits(mover, at: spot) else {
+    ), fits(mover, at: spot),
+      !arena.burns(spot) else {
       return detour(
         action, by: mover, ways: ways
       )
@@ -66,9 +72,10 @@ extension Battle {
   /// what's in the way: along its path
   /// toward the target, to the first spot
   /// (every 5 cm) it fits and reaches
-  /// from, then the action; else as far
-  /// as it can go and fits, without it;
-  /// else it stays put.
+  /// from, off burning ground if it can,
+  /// then the action; else as far as it
+  /// can go and fits, off burning ground,
+  /// without it; else it stays put.
   private func detour(
     _ action: Action,
     by mover: BattleUnit,
@@ -98,17 +105,22 @@ extension Battle {
     ).map {
       along(legs, for: mover, by: $0)
     }
-    if let spot = spots.first(where: {
+    let reaching = spots.lazy.filter {
       reaches(
         chosen, from: $0, by: mover, to: foe
       ) && walkable($0)
-    }) {
+    }
+    let cool = reaching.first {
+      !arena.burns($0)
+    }
+    if let spot = cool ?? reaching.first {
       return Turn(
         before: spot, action: action
       )
     }
-    let spot = spots.reversed()
-      .first(where: walkable)
+    let spot = spots.reversed().first {
+      !arena.burns($0) && walkable($0)
+    }
     return Turn(before: spot)
   }
 }

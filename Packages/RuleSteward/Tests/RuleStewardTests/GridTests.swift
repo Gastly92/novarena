@@ -13,9 +13,8 @@ final class GridTests: XCTestCase {
       width: 100,
       height: 100,
       from: start,
-      to: end,
-      fits: fits
-    )
+      to: end
+    ) { fits($0) ? 100 : nil }
   }
 
   /// Straight along the top edge, every

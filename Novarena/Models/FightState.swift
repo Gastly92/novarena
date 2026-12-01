@@ -11,6 +11,12 @@ extension Fight {
     battle.next.map { battle.units[$0] }
   }
 
+  /// The unit ringed as on turn: none
+  /// while the commander acts.
+  var ringed: Int? {
+    isCommanding ? nil : actor?.id
+  }
+
   /// Everyone up, in turn order.
   var queue: [BattleUnit] {
     battle.queue.map { battle.units[$0] }
@@ -73,8 +79,9 @@ extension Fight {
 
   /// What the commander restoring ally
   /// `id` would mend, as its row says it
-  /// ("Plate +30, now 120"); none if it
-  /// can't, or would mend nothing.
+  /// ("Plate +30: 90 → 120 of 190");
+  /// none if it can't, or would mend
+  /// nothing.
   func restoreSays(_ id: Int) -> String? {
     var after = battle
     guard (try? after.command(.restore(id)))

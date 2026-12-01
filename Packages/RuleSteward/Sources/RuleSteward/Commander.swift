@@ -96,6 +96,9 @@ public extension Battle {
     )
     switch order {
     case let .restore(id):
+      log.append(
+        .restores(units[id].unit.name)
+      )
       restore(id)
     case let .ward(id):
       leader.warded.insert(id)
@@ -105,7 +108,7 @@ public extension Battle {
         hits: Self.wardHits
       ))
     case .pass:
-      break
+      log.append(.passes)
     }
     // Passing waits as a unit that doesn't
     // move does (pace 90).

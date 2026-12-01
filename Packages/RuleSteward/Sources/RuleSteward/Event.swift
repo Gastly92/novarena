@@ -40,6 +40,10 @@ public enum Event: Sendable, Equatable {
   /// A unit's ward soaks a hit, with this
   /// many hits left in it.
   case ward(String, left: Int)
+  /// The commander restores a unit.
+  case restores(String)
+  /// The commander passes.
+  case passes
   /// The commander wards a unit for this
   /// many hits.
   case warded(String, hits: Int)
@@ -55,6 +59,9 @@ public enum Event: Sendable, Equatable {
   case chips(String, lost: Int, left: Int)
   /// A wall breaks.
   case breaks(String)
+  /// A unit ends its turn on burning
+  /// ground.
+  case burns(String, ground: String)
   /// The battle is over.
   case wins(Side)
 }
@@ -106,6 +113,10 @@ extension Event: CustomStringConvertible {
       """
     case let .ward(name, left):
       "  \(name)'s ward holds (\(left) left)"
+    case let .restores(name):
+      "  The commander restores \(name)"
+    case .passes:
+      "  The commander passes"
     case let .warded(name, hits):
       "  \(name) is warded (\(hits) hits)"
     case let .dodges(name):
@@ -120,6 +131,8 @@ extension Event: CustomStringConvertible {
       "  \(name) -\(lost) (\(left))"
     case let .breaks(name):
       "  \(name) breaks"
+    case let .burns(name, ground):
+      "  \(name) is burned by the \(ground)"
     case .wins(.party):
       "The party wins"
     case .wins(.foes):

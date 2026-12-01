@@ -283,11 +283,26 @@ public struct Battle: Sendable {
       ))
       target = guardian
     }
-    let name = units[target].unit.name
     guard !dodge(target, ability) else {
       return
     }
-    let amount = damage(ability, from: actor)
+    strike(
+      target,
+      by: damage(ability, from: actor),
+      with: ability
+    )
+  }
+
+  /// Unit `target` takes `amount` of
+  /// `ability`'s kind through its ward or
+  /// layers, each loss logged, and whether
+  /// it's knocked out, immune or exposed.
+  mutating func strike(
+    _ target: Int,
+    by amount: Int,
+    with ability: Ability
+  ) {
+    let name = units[target].unit.name
     let warded = units[target].wards > 0
     let losses = units[target].take(
       amount, from: ability

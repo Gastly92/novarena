@@ -46,7 +46,9 @@ struct ScreenHost: View {
     case .settings:
       SettingsView(defaults: defaults)
     case .battleInfo:
-      BattleInfoView(battle: middle)
+      BattleInfoView(
+        battle: Fight(stage: .fen).battle
+      )
     case .battleFallen:
       BattleView(
         fight: Fight(stage: .end),
@@ -108,10 +110,5 @@ struct ScreenHost: View {
     .accessibilityValue(
       Text(verbatim: shown ? "shown" : "")
     )
-  }
-
-  /// The sample battle six turns in.
-  private var middle: Battle {
-    Fight(stage: .middle).battle
   }
 }

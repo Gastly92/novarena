@@ -218,16 +218,21 @@ extension BattleUnit {
   }
 
   /// What a heal mends in its layer at
-  /// `index`: `gained`, to `now`. Always
+  /// `index`: `gained`, from what it has
+  /// to `now`, of its whole. Always
   /// exact: the party heals its own.
   func says(
     _ index: Int,
     gaining gained: Int,
     now: Int
   ) -> String {
-    let name = unit.layers[index].name
+    let layer = unit.layers[index]
+    let name = layer.name
+    let was = now - gained
+    let full = layer.points
     return String(localized: """
-      \(name) +\(gained), now \(now)
+      \(name) +\(gained): \(was) → \(now) \
+      of \(full)
       """)
   }
 
