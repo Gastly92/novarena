@@ -25,8 +25,10 @@ final class PlanTests: XCTestCase {
   /// move is planned up close at once, so
   /// up close greys (and in range, no
   /// skill of Gerald's getting Ashka in
-  /// reach this turn). Undone, up close
-  /// plans one again.
+  /// reach this turn). Nudged west, up
+  /// close plans it again; Undo then
+  /// forgets the walk and Ashka both
+  /// (her row goes, and Undo greys).
   @MainActor
   func testApproaches() {
     let app = App.show(.battleApproaching)
@@ -38,11 +40,15 @@ final class PlanTests: XCTestCase {
     let range = app.buttons["in-range"]
     XCTAssertFalse(close.isEnabled)
     XCTAssertFalse(range.isEnabled)
-    app.buttons["Undo"].tap()
+    app.buttons["nudge-west"]
+      .press(forDuration: 0.6)
     XCTAssertTrue(close.isEnabled)
     close.tap()
-    XCTAssertTrue(
-      status.label.hasPrefix("Moves")
+    XCTAssertFalse(close.isEnabled)
+    app.buttons["Undo"].tap()
+    XCTAssertFalse(close.exists)
+    XCTAssertFalse(
+      app.buttons["Undo"].isEnabled
     )
   }
 
