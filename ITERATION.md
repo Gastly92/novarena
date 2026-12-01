@@ -1595,6 +1595,15 @@ starts.
     at random: the pillars, the fen or
     the ramparts. Balance runs in all
     four arenas.
+  - Balance on the ramparts, basic
+    minds: 33-66% one on one, 44-55% in
+    pairs, 46-56% in trios. Before the
+    AI walked round when a straight step
+    fell short by height, a few battles
+    never ended: a melee unit 128 cm
+    from a foe a metre up took a 1 cm
+    step, enough on the level, and
+    still couldn't reach.
 
 ## Next: movement
 
