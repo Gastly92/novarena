@@ -249,6 +249,36 @@ final class HeightTests: XCTestCase {
     )
   }
 
+  /// Melee only, 128 cm across from a foe
+  /// on the rampart's edge: a straight
+  /// step of 1 cm looks enough on the
+  /// level but isn't, a metre down; the
+  /// AI walks round to where it reaches
+  /// and strikes (the ramparts' stalls).
+  func testStrikesUpOntoTheRampart() throws {
+    let claw = Fixtures.hit(
+      "Claw", power: 10, reach: .melee(50)
+    )
+    let fight = Battle(
+      party: [
+        Fixtures.unit(
+          "A", abilities: [claw]
+        ),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      arena: .ramparts,
+      places: [
+        Point(x: 699, y: 213),
+        Point(x: 827, y: 206),
+      ]
+    )
+    let turn = try XCTUnwrap(
+      fight.choice(by: .basic)
+    )
+    XCTAssertNotNil(turn.action)
+    XCTAssertNotNil(turn.before)
+  }
+
   /// The ramparts: two, mirrored, a
   /// metre up.
   func testRamparts() {

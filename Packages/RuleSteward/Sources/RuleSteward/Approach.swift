@@ -1,0 +1,134 @@
+/// Walking into reach: straight, or
+/// round what's in the way.
+extension Battle {
+  /// `mover`'s turn for using `ability` on
+  /// `target`: straight there, just far
+  /// enough to reach, then the ability if
+  /// it reaches by then; round what's in
+  /// the way (`detour`) if the straight
+  /// way or the spot isn't clear, crosses
+  /// rough ground or ends on burning
+  /// ground, a wall would hide the target
+  /// there, or a difference in height
+  /// keeps it out of reach, the way there
+  /// looked up in `ways`.
+  func approach(
+    _ ability: Int,
+    on target: Int,
+    by mover: BattleUnit,
+    ways: Ways = Ways()
+  ) -> Turn {
+    let foe = units[target]
+    let chosen = mover.unit
+      .abilities[ability]
+    let action = Action(ability, on: target)
+    let start = mover.place
+    if reaches(
+      chosen, from: start, by: mover, to: foe
+    ) {
+      return Turn(action: action)
+    }
+    let limit = chosen.reach.limit(
+      from: mover.unit.size.radius,
+      to: foe.unit.size.radius
+    )
+    // 2 more than the gap, so the rounding
+    // in `toward` still ends in reach.
+    let gap = Geometry.rootUp(
+      start.squared(to: foe.place)
+    ) - limit + 2
+    let movement = mover.amount(
+      in: .movement
+    )
+    let spot = start.toward(
+      foe.place, by: min(gap, movement)
+    )
+    let near = reaches(
+      chosen, from: spot, by: mover, to: foe
+    )
+    // In range there but behind a wall (or
+    // already in range here): no use
+    // walking straight in.
+    let hidden = !near && inRange(
+      chosen, from: spot, by: mover, to: foe
+    )
+    let affords = arena.walk(
+      from: start, to: spot
+    ) <= movement
+    // Walked the whole gap yet out of
+    // reach: height in the way.
+    let short = !near && gap <= movement
+    let clear = isClear(
+      from: start, to: spot, for: mover
+    )
+    guard gap > 0, !hidden, !short, affords,
+      clear, fits(mover, at: spot),
+      !arena.burns(spot) else {
+      return detour(
+        action, by: mover, ways: ways
+      )
+    }
+    return Turn(
+      before: spot,
+      action: near ? action : nil
+    )
+  }
+}
+
+extension Battle {
+  /// `mover`'s turn for `action` round
+  /// what's in the way: along its path
+  /// toward the target, to the first spot
+  /// (every 5 cm) it fits and reaches
+  /// from, off burning ground if it can,
+  /// then the action; else as far as it
+  /// can go and fits, off burning ground,
+  /// without it; else it stays put.
+  private func detour(
+    _ action: Action,
+    by mover: BattleUnit,
+    ways: Ways
+  ) -> Turn {
+    let foe = units[action.target]
+    let chosen = mover.unit
+      .abilities[action.ability]
+    let movement = mover.amount(
+      in: .movement
+    )
+    guard let legs = ways.path(
+      to: foe.id, by: mover, in: self
+    ) else { return Turn() }
+    let most = min(
+      length(of: legs, for: mover), movement
+    )
+    let walkable = { (spot: Point) in
+      guard fits(mover, at: spot),
+        let way = path(for: mover, to: spot)
+      else { return false }
+      return length(of: way, for: mover)
+        <= movement
+    }
+    let spots = stride(
+      from: 5, through: most, by: 5
+    ).map {
+      along(legs, for: mover, by: $0)
+    }
+    let reaching = spots.lazy.filter {
+      reaches(
+        chosen, from: $0, by: mover, to: foe
+      ) && walkable($0)
+    }
+    let cool = reaching.first {
+      !arena.burns($0)
+    }
+    if let spot = cool ?? reaching.first {
+      return Turn(
+        before: spot, action: action
+      )
+    }
+    let spot = spots.reversed().first {
+      !arena.burns($0) && walkable($0)
+    }
+    return Turn(before: spot)
+  }
+}
