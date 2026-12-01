@@ -62,6 +62,10 @@ extension Fight {
     /// move planned toward the bog: its
     /// mud cuts his range short.
     case fen
+    /// The approaching stage with the
+    /// skills open: each previewed against
+    /// Ashka, the foe walked toward.
+    case focused
     /// Gerald's first turn, Oswin tapped
     /// with the move open: a walk planned
     /// to touch him, arrows circling round
@@ -123,6 +127,7 @@ extension Fight.Stage {
       .battleWalls: .walled,
       .battleBreaking: .breaking,
       .battleFen: .fen,
+      .battleFocus: .focused,
     ]
     guard let stage = stages[screen] else {
       return nil
@@ -198,7 +203,7 @@ extension Fight.Stage {
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
       .dodging, .countering, .walled,
-      .breaking, .fen:
+      .breaking, .fen, .focused:
       0
     case .planned, .acted:
       4
@@ -230,6 +235,9 @@ extension Fight.Stage {
       breaking(fight)
     case .approaching:
       fight.tap(fight.battle.units[2].place)
+    case .focused:
+      fight.tap(fight.battle.units[2].place)
+      fight.panel = .skills
     case .circling:
       fight.tap(fight.battle.units[1].place)
     case .dodging, .countering:
