@@ -8,7 +8,8 @@ typealias Unit = RuleSteward.Unit
 /// to three units a side, from every unit
 /// there is (`Unit.all`), the same one
 /// more than once if wanted; or three a
-/// side at random (`random()`).
+/// side at random (`random()`), in an
+/// arena drawn at random too.
 struct Lineup: Equatable {
   /// The most units a side.
   static let most = 3
@@ -20,6 +21,16 @@ struct Lineup: Equatable {
   private(set) var foes: [Int]
   /// How the foes choose their turns.
   var mind = Mind.tactical
+  /// Where they fight, as an index into
+  /// `fields`.
+  private(set) var field = 0
+
+  /// The arenas a fight can be in: among
+  /// the pillars, in the fen, on the
+  /// ramparts.
+  static let fields = [
+    Arena.pillars, .fen, .ramparts,
+  ]
 
   /// A lineup; the sample battle's unless
   /// given.
@@ -41,19 +52,22 @@ struct Lineup: Equatable {
   }
 
   /// Three a side, six different units,
-  /// dealt by `source`.
+  /// and an arena, dealt by `source`.
   static func random(
     using source: inout some
       RandomNumberGenerator
   ) -> Self {
     let deck = Unit.all.indices
       .shuffled(using: &source)
-    return Self(
+    var dealt = Self(
       party: Array(deck.prefix(most)),
       foes: Array(
         deck.dropFirst(most).prefix(most)
       )
     )
+    dealt.field = fields.indices
+      .randomElement(using: &source) ?? 0
+    return dealt
   }
 
   /// New picks at random (`random()`),
@@ -107,8 +121,8 @@ struct Lineup: Equatable {
     !party.isEmpty && !foes.isEmpty
   }
 
-  /// A fight between the picks in the
-  /// fen, the foes choosing by `mind`,
+  /// A fight between the picks in their
+  /// arena, the foes choosing by `mind`,
   /// played as `settings` say.
   @MainActor
   func fight(
@@ -117,7 +131,7 @@ struct Lineup: Equatable {
     Fight(
       party: party.map { Unit.all[$0] },
       foes: foes.map { Unit.all[$0] },
-      arena: .fen,
+      arena: Self.fields[field],
       mind: mind,
       settings: settings
     )

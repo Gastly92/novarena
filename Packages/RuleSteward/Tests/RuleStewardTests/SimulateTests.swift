@@ -111,13 +111,16 @@ final class SimulateTests: XCTestCase {
   }
 
   /// The arena `SIMULATE_ARENA` names
-  /// (pillars, fen), else the open one.
+  /// (pillars, fen, ramparts), else the
+  /// open one.
   private var arena: Arena {
     switch arenaName {
     case "pillars":
       .pillars
     case "fen":
       .fen
+    case "ramparts":
+      .ramparts
     default:
       .open
     }

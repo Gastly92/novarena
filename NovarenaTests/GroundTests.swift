@@ -36,16 +36,27 @@ final class GroundTests: XCTestCase {
       fire damage, before layers
       """
     )
+    XCTAssertEqual(
+      Footing.raised(100).says,
+      """
+      Raised 100 cm: climbing on costs 100 \
+      more movement, and large units \
+      can't; ranged skills reach that \
+      much further down from it, and \
+      melee reaches up or down only from \
+      close by
+      """
+    )
   }
 
-  /// Home's fight is in the fen; the fen
-  /// stage's plan stops short in the bog.
+  /// A lineup starts among the pillars;
+  /// the fen stage's plan stops short in
+  /// the bog.
   func testFen() {
-    XCTAssertEqual(
-      Lineup().fight().battle.arena
-        .grounds.count,
-      3
-    )
+    let arena = Lineup().fight().battle
+      .arena
+    XCTAssertTrue(arena.grounds.isEmpty)
+    XCTAssertEqual(arena.walls.count, 4)
     let fight = Fight(stage: .fen)
     XCTAssertNotNil(fight.ghost)
   }

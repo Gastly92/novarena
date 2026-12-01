@@ -6,8 +6,8 @@ import XCTest
 /// once), each team against every other of
 /// its size, both ways round, with plain
 /// choices on both sides, in the open
-/// arena, among the pillars and in the
-/// fen. No unit
+/// arena, among the pillars, in the fen
+/// and on the ramparts. No unit
 /// should be good or bad: each should win
 /// about half the battles it's in, at
 /// every size, in each. Slow in a debug
@@ -33,7 +33,7 @@ final class BalanceTests: XCTestCase {
 
   /// Where they fight.
   private let arenas = [
-    Arena.open, .pillars, .fen,
+    Arena.open, .pillars, .fen, .ramparts,
   ]
 
   /// One on one: each wins 33% to 66% of

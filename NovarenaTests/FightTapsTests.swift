@@ -75,10 +75,14 @@ final class FightTapsTests: XCTestCase {
   /// turn (its button greys). Once there,
   /// up close changes nothing (its button
   /// greys). With no foe picked, neither
-  /// moves.
+  /// moves. Undo forgets the walk and the
+  /// foe both (from 0.0.28: nothing could
+  /// drop the foe), then has nothing left.
   func testApproaches() {
     let close = Fight(stage: .approaching)
-    close.undo()
+    close.place(close.battle.units[0].place)
+    XCTAssertNil(close.ghost)
+    XCTAssertTrue(close.canUndo)
     XCTAssertTrue(
       close.changes(to: close.closeSpot)
     )
@@ -89,6 +93,10 @@ final class FightTapsTests: XCTestCase {
     XCTAssertFalse(
       close.changes(to: close.closeSpot)
     )
+    close.undo()
+    XCTAssertNil(close.ghost)
+    XCTAssertNil(close.approached)
+    XCTAssertFalse(close.canUndo)
     let ranged = Fight(stage: .approaching)
     XCTAssertNil(ranged.rangeSpot)
     let planned = ranged.ghost

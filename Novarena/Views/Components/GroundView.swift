@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The arena's patches of ground, under
 /// everything else: mud brown, fire
-/// orange.
+/// orange, raised ground indigo.
 struct GroundView: View {
   let grounds: [Ground]
   let map: ArenaMap
@@ -50,6 +50,8 @@ extension Footing {
       .brown
     case .burning:
       .orange
+    case .raised:
+      .indigo
     }
   }
 }

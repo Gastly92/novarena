@@ -84,9 +84,9 @@ uploading) runs in CI.
   team of one to three of `Unit.all`
   against every other, both ways round,
   with plain choices and no commander,
-  in the open arena, among the pillars
-  and in the fen, and fails unless each
-  unit
+  in the open arena, among the pillars,
+  in the fen and on the ramparts, and
+  fails unless each unit
   wins 33-66% one on one and 40-60% in
   teams. `.github/scripts/balance.sh`
   runs them in an optimised build (a
@@ -103,7 +103,8 @@ uploading) runs in CI.
   `SIMULATE_PARTY_MIND` /
   `SIMULATE_FOES_MIND` (`tactical` for
   the tactical AI) and `SIMULATE_ARENA`
-  (`pillars`, `fen`) are in the script.
+  (`pillars`, `fen`, `ramparts`) are in
+  the script.
   Teams of three take a couple of
   minutes. Record the numbers a change
   gave in `ITERATION.md`.

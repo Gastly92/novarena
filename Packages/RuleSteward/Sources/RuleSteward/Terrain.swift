@@ -9,6 +9,11 @@ public enum Footing: Sendable, Equatable {
   /// ending its turn on it takes a burn
   /// of this power, before layers.
   case burning(Int)
+  /// Raised this many centimetres (a
+  /// platform, a rampart): climbing on
+  /// costs that much more movement, and
+  /// large units can't (`Height.swift`).
+  case raised(Int)
 }
 
 /// A patch of ground: a rectangle in whole
@@ -172,9 +177,11 @@ extension Arena {
 
   /// What walking straight from `start` to
   /// `end` costs of a unit's movement:
-  /// its length, rounded up, and more
-  /// for the stretches across rough
-  /// ground, rounded down.
+  /// its length, rounded up, more for the
+  /// stretches across rough ground
+  /// (rounded down), and each platform's
+  /// height for climbing onto it
+  /// (`climb`).
   func walk(
     from start: Point,
     to end: Point
@@ -184,6 +191,7 @@ extension Arena {
     ) {
       $0 + $1.span(from: start, to: end)
         * ($1.pace - 100) / 100
+        + $1.climb(from: start, to: end)
     }
   }
 }

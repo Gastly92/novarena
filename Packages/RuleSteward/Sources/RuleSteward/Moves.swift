@@ -2,14 +2,20 @@
 /// reach from there.
 extension Battle {
   /// Whether `mover` fits at `spot`:
-  /// inside the arena, clear of everyone
+  /// inside the arena, off raised ground
+  /// if it can't climb, clear of everyone
   /// else up.
   func fits(
     _ mover: BattleUnit,
     at spot: Point
   ) -> Bool {
-    let radius = mover.unit.size.radius
-    return arena.holds(spot, radius: radius)
+    let size = mover.unit.size
+    let room = arena.holds(
+      spot, radius: size.radius
+    )
+    let climbs = size.climbs
+      || arena.rise(at: spot) == 0
+    return room && climbs
       && blocker(of: mover, at: spot) == nil
   }
 
@@ -59,20 +65,37 @@ extension Battle {
 
   /// Whether `target` is within
   /// `ability`'s range, used by `mover`
-  /// from `spot`, seen or not.
+  /// from `spot`, seen or not: measured
+  /// between the two at their grounds'
+  /// heights, a ranged skill reaching as
+  /// much further as it's higher up, a
+  /// melee one counting only the height
+  /// past `Battle.stretch`.
   func inRange(
     _ ability: Ability,
     from spot: Point,
     by mover: BattleUnit,
     to target: BattleUnit
   ) -> Bool {
-    let limit = ability.reach.limit(
+    let rise = arena.rise(at: spot)
+      - arena.rise(at: target.place)
+    var limit = ability.reach.limit(
       from: mover.unit.size.radius,
       to: target.unit.size.radius
     )
+    var height = abs(rise)
+    if case .ranged = ability.reach {
+      limit += max(rise, 0)
+    } else {
+      height = max(height - Self.stretch, 0)
+    }
     return spot.squared(to: target.place)
-      <= limit * limit
+      + height * height <= limit * limit
   }
+
+  /// How far up or down, in centimetres,
+  /// melee reaches as if on the level.
+  static let stretch = 50
 
   /// Whether the straight line from `spot`
   /// to `other` (two units' middles, or a

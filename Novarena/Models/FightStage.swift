@@ -66,6 +66,10 @@ extension Fight {
     /// skills open: each previewed against
     /// Ashka, the foe walked toward.
     case focused
+    /// Gerald's first turn on the ramparts,
+    /// a move planned up onto the upper
+    /// one: the climb cuts his range short.
+    case ramparts
     /// Gerald's first turn, Oswin tapped
     /// with the move open: a walk planned
     /// to touch him, arrows circling round
@@ -128,11 +132,21 @@ extension Fight.Stage {
       .battleBreaking: .breaking,
       .battleFen: .fen,
       .battleFocus: .focused,
+      .battleRamparts: .ramparts,
     ]
     guard let stage = stages[screen] else {
       return nil
     }
     self = stage
+  }
+
+  /// Where the ground stages plan a move
+  /// to: the fen's bog, or up on the
+  /// upper rampart.
+  private var groundSpot: Point {
+    self == .fen
+      ? Point(x: 750, y: 400)
+      : Point(x: 750, y: 135)
   }
 
   /// Where it's fought: among the
@@ -143,6 +157,8 @@ extension Fight.Stage {
       .pillars
     case .fen:
       .fen
+    case .ramparts:
+      .ramparts
     default:
       .open
     }
@@ -203,7 +219,7 @@ extension Fight.Stage {
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
       .dodging, .countering, .walled,
-      .breaking, .fen, .focused:
+      .breaking, .fen, .focused, .ramparts:
       0
     case .planned, .acted:
       4
@@ -229,8 +245,8 @@ extension Fight.Stage {
       foes(fight)
     case .edge, .walled:
       fight.place(Point(x: 750, y: 200))
-    case .fen:
-      fight.place(Point(x: 750, y: 400))
+    case .fen, .ramparts:
+      fight.place(groundSpot)
     case .breaking:
       breaking(fight)
     case .approaching:

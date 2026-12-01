@@ -545,6 +545,13 @@ starts.
     or "your last target"; and once a
     skill is planned, only the target's
     row previews it.)
+- **0.0.28, terrain**:
+  - Once a foe was picked to walk
+    toward, nothing dropped it: Undo
+    forgot the move, but the foe's row
+    (Up close, In range) stayed. (Now
+    Undo forgets both, and is there
+    while either is.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1562,6 +1569,32 @@ starts.
     spots to strike from being on them,
     so the AI now strikes from burning
     ground when nothing else reaches.
+- **Height, as built** (C7): raised
+  ground (a platform, a rampart) lifts
+  those on it. A unit's height is its
+  ground's, never stored, so places
+  stay flat.
+  - Climbing on costs the height in
+    movement (walks, paths and the move
+    area count it); large and bigger
+    units can't climb at all.
+  - Reach counts the difference in
+    height. A ranged skill reaches as
+    much further as the user is higher
+    up. Melee reaches half a metre up
+    or down as if on the level
+    (`stretch`), and counts the rest:
+    at a full metre, two melee units a
+    level apart swapped places for
+    ever, each just out of the other's
+    reach.
+  - The ramparts: two platforms, 2 by
+    1.5 m and a metre up, between the
+    sides by the top and bottom walls.
+    Home's fight now draws its arena
+    at random: the pillars, the fen or
+    the ramparts. Balance runs in all
+    four arenas.
 
 ## Next: movement
 
@@ -1701,12 +1734,16 @@ Free movement, as in `brainstorm-2.md`
     reach it, balance among the pillars
     too (its own CI job), Axiom and
     steady aim.
-  - **C6, terrain** (this PR, 0.0.28):
+  - **C6, terrain** (done, #44, 0.0.28):
     the bog and the vents, the fen;
     with the 0.0.26 fixes (plans round
     pillars, the commander's log).
-  - Then biomes and height
-    (towers), with pan and zoom and the
+  - **C7, height** (this PR, 0.0.29):
+    platforms, the ramparts, a random
+    arena at Home; with the 0.0.28
+    fix (Undo drops the foe).
+  - Then towers (ladders), biomes, pan
+    and zoom, and the
     camera; then fields generated from
     a seed. Traps join here: an event
     on the way stops and commits a

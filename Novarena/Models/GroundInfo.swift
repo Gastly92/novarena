@@ -28,6 +28,15 @@ extension Footing {
         Burns whoever ends a turn on it: \
         \(power) fire damage, before layers
         """)
+    case let .raised(height):
+      String(localized: """
+        Raised \(height) cm: climbing on \
+        costs \(height) more movement, and \
+        large units can't; ranged skills \
+        reach that much further down from \
+        it, and melee reaches up or down \
+        only from close by
+        """)
     }
   }
 }
