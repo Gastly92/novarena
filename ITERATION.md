@@ -1553,6 +1553,15 @@ starts.
     there, and balance runs there too.
     Battle info lists each kind of
     ground and what it does.
+  - Balance in the fen, basic minds:
+    33-66% one on one, 41-54% in pairs,
+    40-57% in trios (Maren 40%, Wren
+    57%). Its first run left two pairs
+    undecided: Gerald and Oswin each
+    waited beside the vents, the only
+    spots to strike from being on them,
+    so the AI now strikes from burning
+    ground when nothing else reaches.
 
 ## Next: movement
 
