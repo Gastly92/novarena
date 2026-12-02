@@ -138,8 +138,9 @@ final class FightClarityTests: XCTestCase {
   }
 
   /// Under the arena: the foe step's
-  /// lines, else the newest log line (a
-  /// turn's start in words), else
+  /// lines, else the newest log line, not
+  /// a turn's start (the commander's turn,
+  /// after Gerald's start: nothing), else
   /// nothing.
   func testSubtitle() {
     let foes = Fight(stage: .foes)
@@ -152,10 +153,7 @@ final class FightClarityTests: XCTestCase {
     )
     XCTAssertTrue(Fight().subtitle.isEmpty)
     let ordering = Fight(stage: .ordering)
-    XCTAssertEqual(
-      ordering.subtitle,
-      ["Gerald's turn begins"]
-    )
+    XCTAssertTrue(ordering.subtitle.isEmpty)
   }
 
   /// On the commander's turn, restoring
