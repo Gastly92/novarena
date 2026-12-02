@@ -32,7 +32,7 @@ packages:
   TestSupport:
     path: Packages/TestSupport
   # The game's rules (no UI); see
-  # CLAUDE.md.
+  # AGENTS.md.
   RuleSteward:
     path: Packages/RuleSteward
 targets:
