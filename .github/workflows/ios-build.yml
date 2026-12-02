@@ -144,16 +144,24 @@ jobs:
   # other, in both arenas, optimised (a
   # debug build, as coverage needs, takes
   # several times as long).
+  # An arena a job, side by side: all four
+  # in one took over an hour.
   balance:
-    name: Balance
+    name: Balance (${{ matrix.arena }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arena: [open, pillars, fen, ramparts]
     steps:
     - uses: actions/checkout@v7
 
     - name: Balance the units
-      run: .github/scripts/balance.sh
+      run: >-
+        .github/scripts/balance.sh
+        ${{ matrix.arena }}
 
   # Every screen must be in the screen list
   # (ScreenID / ScreenHost), so snapshot

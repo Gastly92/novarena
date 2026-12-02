@@ -1,11 +1,13 @@
 #!/bin/bash
 # Balance: BalanceTests, every team of one
-# to three against every other, in the
-# open arena and among the pillars, with
-# an optimised build (a debug one takes
-# several times as long). CI's Balance job
-# runs this; rules-tests.sh skips them.
-# Runs in Docker like rules-tests.sh.
+# to three against every other, with an
+# optimised build (a debug one takes
+# several times as long), in the arena
+# named as the argument (open, pillars,
+# fen, ramparts), else in all of them.
+# CI's Balance jobs run this, an arena
+# each; rules-tests.sh skips them. Runs
+# in Docker like rules-tests.sh.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -20,8 +22,11 @@ if ! docker info >/dev/null 2>&1; then
   done
 fi
 
-echo "Balancing with $image"
+arena="${1:-}"
+echo "Balancing ${arena:-every arena}" \
+  "with $image"
 docker run --rm -v "$root:/work" \
+  -e BALANCE_ARENA="$arena" \
   -w /work/Packages/RuleSteward \
   "$image" \
   swift test -c release \

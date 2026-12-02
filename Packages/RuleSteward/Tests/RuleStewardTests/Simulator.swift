@@ -19,6 +19,15 @@ struct Simulator {
   /// Where every battle is fought.
   var arena = Arena.open
 
+  /// Every arena, by the name the scripts
+  /// use.
+  static let arenas: [String: Arena] = [
+    "open": .open,
+    "pillars": .pillars,
+    "fen": .fen,
+    "ramparts": .ramparts,
+  ]
+
   /// What a run of battles came to.
   struct Result {
     /// Battles won by teams with each unit

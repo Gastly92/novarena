@@ -88,10 +88,12 @@ uploading) runs in CI.
   in the fen and on the ramparts, and
   fails unless each unit
   wins 33-66% one on one and 40-60% in
-  teams. `.github/scripts/balance.sh`
-  runs them in an optimised build (a
-  debug one takes several times as
-  long); CI's `Balance` job runs it. To
+  teams. `.github/scripts/balance.sh
+  [arena]` runs them in an optimised
+  build (a debug one takes several times
+  as long); CI's `Balance` jobs run it,
+  one per arena side by side (all four
+  in one took over an hour). To
   see
   the numbers while tuning, run
   `.github/scripts/simulate.sh`
