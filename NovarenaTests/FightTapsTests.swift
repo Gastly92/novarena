@@ -171,9 +171,17 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// On the commander's turn, tapping a
-  /// foe picks nothing to walk toward.
+  /// foe with the move open picks nothing
+  /// to walk toward. Once the battle is
+  /// over, picking a unit does nothing.
   func testNoApproachCommanding() {
+    let over = Fight(stage: .end)
+    over.panel = .move
+    over.select(0)
+    XCTAssertNil(over.approached)
+    XCTAssertNil(over.note)
     let fight = Fight(stage: .commanding)
+    fight.panel = .move
     let foe = fight.units(.foes)[0]
     fight.tap(foe.place)
     XCTAssertNil(fight.approached)
