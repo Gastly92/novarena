@@ -72,6 +72,11 @@ extension Fight {
     /// move planned up onto it: the climb
     /// cuts his range short.
     case ramparts
+    /// The commander's turn (as
+    /// `commanding`), Restore picked and
+    /// aimed at worn Oswin: what it would
+    /// mend, and the button to give it.
+    case ordering
     /// Gerald's first turn, Oswin tapped
     /// with the move open: a walk planned
     /// to touch him, arrows circling round
@@ -98,8 +103,9 @@ extension Fight {
     /// the walk goes round it.
     case walled
     /// The same, a move planned beside the
-    /// top left pillar and Sword Cut aimed
-    /// at it.
+    /// top left pillar and Pommel Strike
+    /// (crush: a blade can't chip stone)
+    /// aimed at it.
     case breaking
   }
 }
@@ -135,6 +141,7 @@ extension Fight.Stage {
       .battleFen: .fen,
       .battleFocus: .focused,
       .battleRamparts: .ramparts,
+      .battleOrdering: .ordering,
     ]
     guard let stage = stages[screen] else {
       return nil
@@ -208,7 +215,8 @@ extension Fight.Stage {
   /// only on its own screens, so the
   /// others keep the sample's timeline.
   private var commands: Bool {
-    self == .commanding || self == .warded
+    [.commanding, .warded, .ordering]
+      .contains(self)
   }
 
   /// The battle it starts from: who
@@ -259,7 +267,8 @@ extension Fight.Stage {
       .lastStep, .approaching,
       .edge, .circling, .commanding, .warded,
       .dodging, .countering, .walled,
-      .breaking, .fen, .focused, .ramparts:
+      .breaking, .fen, .focused, .ramparts,
+      .ordering:
       0
     case .planned, .acted:
       4
@@ -297,7 +306,7 @@ extension Fight.Stage {
       fight.tap(fight.battle.units[1].place)
     case .dodging, .countering:
       reactions(fight)
-    case .commanding, .warded:
+    case .commanding, .warded, .ordering:
       commander(fight)
     case .zones:
       fight.showsZones = true
@@ -325,12 +334,14 @@ extension Fight.Stage {
   }
 
   /// The commander's stages: its second
-  /// turn, two rounds on (Oswin worn), or
-  /// Gerald warded on its first.
+  /// turn, two rounds on (Oswin worn),
+  /// there Restore picked and aimed at
+  /// Oswin; or Gerald warded on its
+  /// first.
   @MainActor
   private func commander(_ fight: Fight) {
     fight.endTurn()
-    guard self == .commanding else {
+    guard self != .warded else {
       fight.command(.ward(0))
       return
     }
@@ -338,6 +349,10 @@ extension Fight.Stage {
     for _ in 0..<2 {
       fight.skip()
       fight.endTurn()
+    }
+    if self == .ordering {
+      fight.pick(.restore)
+      fight.select(1)
     }
   }
 
@@ -347,7 +362,7 @@ extension Fight.Stage {
   private func breaking(_ fight: Fight) {
     fight.panel = .skills
     fight.place(Point(x: 505, y: 200))
-    fight.choose(0)
+    fight.choose(2)
     let pillar = fight.battle.target(wall: 0)
     fight.target(pillar)
   }

@@ -64,7 +64,9 @@ extension Fight {
   }
 
   /// Unit `id` picked, by a tap on it in
-  /// the arena or on its portrait: with a
+  /// the arena or on its portrait: on the
+  /// commander's turn, the order picked is
+  /// aimed at it (`aimOrder`); with a
   /// skill picked that can be used on it,
   /// aims it (`aim(at:)`); the unit on
   /// turn, with the move open, clears the
@@ -77,6 +79,10 @@ extension Fight {
     approached = nil
     note = nil
     guard let actor else {
+      return
+    }
+    guard !isCommanding else {
+      aimOrder(at: id)
       return
     }
     let unit = battle.units[id]

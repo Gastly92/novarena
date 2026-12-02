@@ -27,8 +27,10 @@ public extension Battle {
 extension Battle {
   /// `chosen`, if `mover` can use it on
   /// wall `index` from `spot`: an attack
-  /// on a wall still standing, reaching
-  /// its nearest spot, in sight of it.
+  /// that can wear the wall down
+  /// (`matchup(wall:_:)`), still standing,
+  /// reaching its nearest spot, in sight
+  /// of it.
   func check(
     _ chosen: Ability,
     wall index: Int,
@@ -37,7 +39,10 @@ extension Battle {
   ) throws(Mistake) -> Ability {
     let wall = arena.walls[index]
     guard wall.isStanding,
-      !chosen.kind.heals
+      !chosen.kind.heals,
+      Rules.matchup(
+        wall: chosen.kind, wall.material
+      ).percent > 0
     else { throw .badTarget }
     guard mover.affords(chosen) else {
       throw .cantAfford
@@ -66,7 +71,7 @@ extension Battle {
     let wall = arena.walls[index]
     let amount = damage(ability, from: actor)
     let matchup = Rules.matchup(
-      ability.kind, wall.material
+      wall: ability.kind, wall.material
     )
     let lost = min(
       amount * matchup.percent / 100,
@@ -80,5 +85,24 @@ extension Battle {
     if left == 0 {
       log.append(.breaks(wall.name))
     }
+  }
+}
+
+extension Rules {
+  /// How `kind` meets a wall of
+  /// `material`: as a layer of it does,
+  /// but blades and points do nothing to
+  /// stone (a sword doesn't chip a pillar;
+  /// a hammer or fire does).
+  static func matchup(
+    wall kind: Kind,
+    _ material: Material
+  ) -> Matchup {
+    let blades: Set<Kind> = [.slash, .pierce]
+    if material == .stone,
+      blades.contains(kind) {
+      return .immune
+    }
+    return matchup(kind, material)
   }
 }

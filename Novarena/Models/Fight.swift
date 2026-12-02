@@ -55,6 +55,11 @@ final class Fight {
   /// the move open: up close or in range
   /// (`upClose()`, `inRange()`).
   var approached: Int?
+  /// The order picked on the commander's
+  /// turn, and the ally it's aimed at
+  /// (`FightOrders.swift`).
+  var ordered: OrderKind?
+  var orderTarget: Int?
   /// The part of the turn on show: the
   /// skills at a turn's start, so a stray
   /// tap never plans a walk; taps and
@@ -347,6 +352,8 @@ final class Fight {
   /// then, if a foe is up, its turn
   /// begins.
   func command(_ order: Order) {
+    ordered = nil
+    orderTarget = nil
     let mark = battle.log.count
     try? battle.command(order)
     approached = nil
