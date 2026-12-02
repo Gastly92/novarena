@@ -573,10 +573,13 @@ starts.
     movement to cross. Battle info said
     so; now a tap on it does too.)
   - Swords chipping pillars doesn't make
-    sense. (Walls use the layers'
+    sense. (Walls used the layers'
     matchups, where slash and pierce do
-    half to stone. Next: walls their own
-    table, slash and pierce nothing.)
+    half to stone. Now walls have their
+    own: slash and pierce do nothing to
+    stone, so a sword can't be aimed at
+    a pillar; crush and fire still
+    break it.)
   - A planned move left about 0.2 steps,
     and after committing, another tap
     got closer. (The plan round what's
@@ -590,9 +593,13 @@ starts.
   - The commander's restore should
     always be there, and its rows don't
     scale to many actions and units.
-    (Next: its actions as a list like a
-    unit's skills; pick one, then tap a
-    unit or its portrait.)
+    (Now its actions are a list, like a
+    unit's skills: pick one, tap an ally
+    in the arena or its portrait, then
+    give the order. Restore mends the
+    most worn layer, not only the outer,
+    so it's there whenever any layer is
+    worn.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1792,14 +1799,17 @@ Free movement, as in `brainstorm-2.md`
     platforms, the ramparts, a random
     arena at Home; with the 0.0.28
     fix (Undo drops the foe).
-  - **Taps** (this PR, 0.0.30, from
+  - **Taps** (done, #46, 0.0.30, from
     0.0.29): the Move tab as the move's
     toggle, portraits pick units, a tap
     shows what's there, plans carried
     on past the grid.
-  - **The commander and walls** (next):
-    the commander's actions picked then
-    aimed; walls' own matchups.
+  - **The commander and walls** (this
+    PR, 0.0.31): the commander's actions
+    picked then aimed; restore on the
+    most worn layer; walls' own
+    matchups; Balance only on rules
+    changes, in shards.
   - Then towers (ladders), biomes, pan
     and zoom, and the
     camera; then fields generated from
