@@ -176,7 +176,7 @@ hook says so):
    removes what only the template needs,
    and draws an icon from the name's first
    letter.
-3. Fill in CLAUDE.md's "This app" section
+3. Fill in AGENTS.md's "This app" section
    and the support page (`site/`) with
    what the app is for. Offer to redraw
    the icon (`app-icon.sh`). Run
