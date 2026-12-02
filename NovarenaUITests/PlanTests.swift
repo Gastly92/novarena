@@ -100,6 +100,26 @@ final class PlanTests: XCTestCase {
     )
   }
 
+  /// With Sword Cut picked and a move
+  /// planned that puts Ashka in reach, tap
+  /// her portrait in the turn order: the
+  /// strike is planned, as a tap on her in
+  /// the arena would.
+  @MainActor
+  func testPicksByPortrait() {
+    let app = App.show(.battlePlanned)
+    let names = (0..<5).map {
+      app.text("data-order-\($0)")
+    }
+    let ashka = names.first {
+      $0.label == "Ashka"
+    }
+    XCTAssertNotNil(ashka)
+    ashka?.tap()
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(use.appears())
+  }
+
   /// Taps the arena there, as fractions of
   /// its width and height.
   @MainActor

@@ -76,6 +76,12 @@ struct BattleView: View {
         .font(.caption)
       }
       ArenaView(fight: fight)
+      if let note = fight.note {
+        Text(note)
+          .font(.caption)
+          .fullWidth(.leading)
+          .testID("note")
+      }
       subtitle
     }
     .padding(.horizontal)

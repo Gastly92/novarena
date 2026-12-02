@@ -55,8 +55,16 @@ final class Fight {
   /// the move open: up close or in range
   /// (`upClose()`, `inRange()`).
   var approached: Int?
-  /// The part of the turn on show.
-  var panel = Panel.move
+  /// The part of the turn on show: the
+  /// skills at a turn's start, so a stray
+  /// tap never plans a walk; taps and
+  /// drags plan moves only with the move
+  /// open.
+  var panel = Panel.skills
+  /// What a tap outside the move showed
+  /// of what's there (`inspect`); none
+  /// until one.
+  var note: String?
   /// Whether zones are on: taps on units
   /// turn theirs on or off.
   var zoning = false
@@ -150,22 +158,6 @@ final class Fight {
     ) {
       ghost = spot == actor?.place
         ? nil : spot
-    }
-  }
-
-  /// A touch on the arena at `point`: a
-  /// drag (once it has `moved`) moves the
-  /// plan there; a tap counts once
-  /// `lifted`.
-  func touch(
-    _ point: Point,
-    moved: Bool,
-    lifted: Bool
-  ) {
-    if moved {
-      place(point)
-    } else if lifted {
-      tap(point)
     }
   }
 
@@ -327,7 +319,8 @@ final class Fight {
     lastTarget = nil
     approached = nil
     chosen = nil
-    panel = .move
+    panel = .skills
+    note = nil
     shown = []
     foesGo()
   }
@@ -342,7 +335,8 @@ final class Fight {
     approached = nil
     chosen = nil
     ghost = nil
-    panel = .move
+    panel = .skills
+    note = nil
     steps = []
     shown = []
     foesGo()

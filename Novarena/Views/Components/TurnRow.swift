@@ -91,7 +91,11 @@ struct TurnRow: View {
   }
 
   /// A unit's initial in its side's color,
-  /// with its name under it.
+  /// with its name under it. A tap picks
+  /// the unit, as a tap on it in the arena
+  /// does (`Fight.select`), so units
+  /// crowded together are easy to tell
+  /// apart.
   private func portrait(
     _ unit: BattleUnit,
     at place: Int,
@@ -116,6 +120,11 @@ struct TurnRow: View {
         .font(.caption2)
         .lineLimit(1)
         .testID("data-order-\(place)")
+    }
+    .contentShape(.rect)
+    .accessibilityAddTraits(.isButton)
+    .onTapGesture {
+      fight.select(unit.id)
     }
   }
 }

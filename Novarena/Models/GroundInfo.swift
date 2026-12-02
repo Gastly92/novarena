@@ -40,3 +40,33 @@ extension Footing {
     }
   }
 }
+
+extension Fight {
+  /// What a tap shows of wall `target` (a
+  /// wall's target id): its name,
+  /// material and points left.
+  func says(wall target: Int) -> String? {
+    battle.wall(of: target).map {
+      let wall = battle.arena.walls[$0]
+      let stuff = wall.material.name
+      return String(localized: """
+        \(wall.name): \(stuff), \
+        \(wall.left) of \(wall.points) left
+        """)
+    }
+  }
+
+  /// What a tap shows of the ground at
+  /// `point`: its name and what it does;
+  /// none on plain ground.
+  func says(ground point: Point) -> String? {
+    battle.arena.grounds.first {
+      $0.contains(point)
+    }
+    .map {
+      String(localized: """
+        \($0.name): \($0.footing.says)
+        """)
+    }
+  }
+}

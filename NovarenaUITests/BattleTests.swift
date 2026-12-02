@@ -14,6 +14,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testMovesAndEndsTheTurn() {
     let app = App.show(.battle)
+    app.buttons["Move"].tap()
     tap(app, x: 0.3, y: 0.25)
     let status = app.text("move-status")
     let planned = status.label
@@ -96,10 +97,13 @@ final class BattleTests: XCTestCase {
     XCTAssertNotEqual(status.label, planned)
   }
 
-  /// Drag from Gerald to plan a move there.
+  /// Open the move (a turn opens on the
+  /// skills), then drag from Gerald to
+  /// plan a move there.
   @MainActor
   func testDragsAMove() {
     let app = App.show(.battle)
+    app.buttons["Move"].tap()
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
     spot(app, x: 0.2667, y: 0.25)
