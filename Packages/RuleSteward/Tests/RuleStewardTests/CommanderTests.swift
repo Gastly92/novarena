@@ -90,7 +90,7 @@ final class CommanderTests: XCTestCase {
   /// to the inner one if it's the more
   /// worn (from 0.0.29: only the outer
   /// could be restored).
-  func testRestoresTheMostWorn() throws {
+  func testRestoresTheWornestLayer() throws {
     var inner = battle()
     let layered = Fixtures.unit(
       "A",
