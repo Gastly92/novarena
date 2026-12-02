@@ -224,9 +224,18 @@ final class Fight {
     }
   }
 
-  /// Forgets the planned move.
+  /// Forgets the planned move, and the foe
+  /// picked to walk toward.
   func undo() {
     ghost = nil
+    approached = nil
+  }
+
+  /// Whether Undo has anything to forget:
+  /// a planned move, or a foe picked to
+  /// walk toward.
+  var canUndo: Bool {
+    ghost != nil || approached != nil
   }
 
   /// Walks the planned move. It can't be

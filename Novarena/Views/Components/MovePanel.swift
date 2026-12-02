@@ -24,12 +24,13 @@ struct MovePanel: View {
           Button("Commit move") {
             fight.commit()
           }
+          .disabled(fight.ghost == nil)
           Button("Undo") {
             fight.undo()
           }
+          .disabled(!fight.canUndo)
         }
         .buttonStyle(.borderless)
-        .disabled(fight.ghost == nil)
       }
       status
         .foregroundStyle(.secondary)

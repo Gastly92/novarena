@@ -34,6 +34,10 @@ final class LineupTests: XCTestCase {
     XCTAssertTrue(all.allSatisfy {
       units.indices.contains($0)
     })
+    XCTAssertTrue(
+      Lineup.fields.indices
+        .contains(dealt.field)
+    )
     var lineup = Lineup()
     lineup.mind = .basic
     lineup.shuffle()

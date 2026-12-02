@@ -266,6 +266,9 @@ extension Battle {
 struct Obstacles {
   private let arena: Arena
   private let radius: Int
+  /// Whether the unit can climb onto
+  /// raised ground.
+  private let climbs: Bool
   private let circles: [(Point, Int)]
 
   /// What's in `mover`'s way in `battle`,
@@ -277,6 +280,7 @@ struct Obstacles {
   ) {
     arena = battle.arena
     radius = mover.unit.size.radius
+    climbs = mover.unit.size.climbs
     let size = radius
     circles = battle.units.filter {
       $0.id != mover.id && $0.isUp
@@ -289,19 +293,28 @@ struct Obstacles {
 
   /// Whether the unit fits at `spot`:
   /// inside the arena, clear of its walls
-  /// and everyone.
+  /// and everyone, and off raised ground
+  /// if it can't climb.
   func fits(_ spot: Point) -> Bool {
     arena.holds(spot, radius: radius)
+      && (climbs
+        || arena.rise(at: spot) == 0)
       && !circles.contains {
         $0.0.squared(to: spot) < $0.1 * $0.1
       }
   }
 
-  /// What walking across `spot` costs the
-  /// unit, in percent (`Arena.pace`);
-  /// none where it doesn't fit.
-  func pace(_ spot: Point) -> Int? {
-    fits(spot) ? arena.pace(at: spot) : nil
+  /// What walking onto `spot` costs the
+  /// unit (`Arena.pace`, and its height to
+  /// climb); none where it doesn't fit.
+  func pace(_ spot: Point) -> Footstep? {
+    guard fits(spot) else {
+      return nil
+    }
+    return Footstep(
+      pace: arena.pace(at: spot),
+      rise: arena.rise(at: spot)
+    )
   }
 
   /// Whether the unit could walk straight

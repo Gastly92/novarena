@@ -25,8 +25,9 @@ final class PlanTests: XCTestCase {
   /// move is planned up close at once, so
   /// up close greys (and in range, no
   /// skill of Gerald's getting Ashka in
-  /// reach this turn). Undone, up close
-  /// plans one again.
+  /// reach this turn). Undo forgets the
+  /// walk and Ashka both (her row goes,
+  /// and Undo greys).
   @MainActor
   func testApproaches() {
     let app = App.show(.battleApproaching)
@@ -39,10 +40,9 @@ final class PlanTests: XCTestCase {
     XCTAssertFalse(close.isEnabled)
     XCTAssertFalse(range.isEnabled)
     app.buttons["Undo"].tap()
-    XCTAssertTrue(close.isEnabled)
-    close.tap()
-    XCTAssertTrue(
-      status.label.hasPrefix("Moves")
+    XCTAssertFalse(close.exists)
+    XCTAssertFalse(
+      app.buttons["Undo"].isEnabled
     )
   }
 
@@ -50,7 +50,8 @@ final class PlanTests: XCTestCase {
   /// with Sword Cut unpicked and the move
   /// open, tap her (at 867, 333 cm), then
   /// In range, which can get her in reach
-  /// this turn: a move is planned.
+  /// this turn: a move is planned; then
+  /// Up close, which plans another.
   @MainActor
   func testInRange() {
     let app = App.show(.battlePlanned)
@@ -65,6 +66,10 @@ final class PlanTests: XCTestCase {
     XCTAssertTrue(
       status.label.hasPrefix("Moves")
     )
+    let close = app.buttons["up-close"]
+    XCTAssertTrue(close.isEnabled)
+    close.tap()
+    XCTAssertFalse(close.isEnabled)
   }
 
   /// Tapping the picked skill again unpicks
