@@ -122,6 +122,9 @@ struct TurnRow: View {
         .testID("data-order-\(place)")
     }
     .contentShape(.rect)
+    // Its initial and name stay elements
+    // of their own, for the tests.
+    .accessibilityElement(children: .contain)
     .accessibilityAddTraits(.isButton)
     .onTapGesture {
       fight.select(unit.id)

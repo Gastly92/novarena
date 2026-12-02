@@ -202,8 +202,9 @@ final class BattleTests: XCTestCase {
   func testFightsAgain() {
     let app = App.show(.battleEnd)
     app.buttons["Fight again"].tap()
-    let arrow = app.buttons["nudge-east"]
-    XCTAssertTrue(arrow.appears())
+    // A fresh turn opens on the skills.
+    let skill = app.buttons["data-ability-0"]
+    XCTAssertTrue(skill.appears())
   }
 
   /// The info button opens the battle
