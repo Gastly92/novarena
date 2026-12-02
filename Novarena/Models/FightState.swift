@@ -11,6 +11,14 @@ extension Fight {
     battle.next.map { battle.units[$0] }
   }
 
+  /// Whether the arena shades where the
+  /// unit on turn can move: only with the
+  /// move open, the cue that taps plan a
+  /// walk.
+  var showsRange: Bool {
+    actor != nil && panel == .move
+  }
+
   /// The unit ringed as on turn: none
   /// while the commander acts.
   var ringed: Int? {

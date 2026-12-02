@@ -45,7 +45,8 @@ struct ArenaView: View {
   /// Everything in the arena, back to
   /// front: the floor, its ground, the
   /// zones, the walls, the unit on turn's
-  /// range, the units, the planned move
+  /// range (with the move open), the
+  /// units, the planned move
   /// and the skill's reach.
   private func drawing(
     on map: ArenaMap
@@ -61,7 +62,7 @@ struct ArenaView: View {
       )
       zones(on: map)
       walls(on: map)
-      if fight.actor != nil {
+      if fight.showsRange {
         range(on: map)
       }
       ForEach(fight.battle.units) {

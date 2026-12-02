@@ -1,25 +1,42 @@
 import RuleSteward
 
 /// Taps on the arena, by what's selected:
-/// a skill, the zones, the move.
+/// a skill, the zones, the move; outside
+/// those, a tap shows what's there.
 extension Fight {
+  /// A touch on the arena at `point`: a
+  /// drag (once it has `moved`) moves the
+  /// plan there, with the move open; a
+  /// tap counts once `lifted`.
+  func touch(
+    _ point: Point,
+    moved: Bool,
+    lifted: Bool
+  ) {
+    if moved {
+      if panel == .move {
+        place(point)
+      }
+    } else if lifted {
+      tap(point)
+    }
+  }
+
   /// A tap on the arena at `point`. On a
   /// unit (or within 30 cm of another: the
   /// unit on turn's own circle is exact,
   /// so a tap just beside it plans a short
-  /// move), or on a wall: with a skill
-  /// picked that can be used on it, aims
-  /// it (`aim(at:)`); on the unit on turn,
-  /// clears the plan; with zones on, turns
-  /// its zone on or off; with the move
-  /// open, a foe is picked to walk toward
-  /// (`approach`), an ally walked to; else
-  /// nothing yet (later: its details).
-  /// Anywhere else it can reach is
-  /// planned. Any tap drops the foe
-  /// picked to walk toward.
+  /// move), it's picked (`select`). On a
+  /// wall, a skill picked that can be used
+  /// on it aims at it; else it's shown
+  /// (`note`). Anywhere else, with the
+  /// move open, it's planned; without, the
+  /// ground there is shown. Any tap drops
+  /// the foe picked to walk toward and
+  /// what the last showed.
   func tap(_ point: Point) {
     approached = nil
+    note = nil
     guard let actor else {
       return
     }
@@ -31,20 +48,52 @@ extension Fight {
       actor, point, by: 0
     )
     let unit = other ?? (mine ? actor : nil)
-    if let unit, canAim(at: unit.id) {
-      aim(at: unit.id)
-    } else if unit?.id == actor.id {
-      undo()
-    } else if let unit, zoning {
-      watch(unit.id)
-    } else if let unit, panel == .move {
-      approach(unit, from: actor)
-    } else if unit == nil, let wall = wall(
-      at: point
-    ), canAim(at: wall) {
-      aim(at: wall)
-    } else if unit == nil {
+    if let unit {
+      select(unit.id)
+    } else if let wall = wall(at: point) {
+      if canAim(at: wall) {
+        aim(at: wall)
+      } else {
+        note = says(wall: wall)
+      }
+    } else if panel == .move {
       place(point)
+    } else {
+      note = says(ground: point)
+    }
+  }
+
+  /// Unit `id` picked, by a tap on it in
+  /// the arena or on its portrait: with a
+  /// skill picked that can be used on it,
+  /// aims it (`aim(at:)`); the unit on
+  /// turn, with the move open, clears the
+  /// plan; with zones on, turns its zone
+  /// on or off; with the move open, a foe
+  /// is picked to walk toward
+  /// (`approach`), an ally walked to; else
+  /// it's shown (`note`).
+  func select(_ id: Int) {
+    approached = nil
+    note = nil
+    guard let actor else {
+      return
+    }
+    let unit = battle.units[id]
+    let moving = panel == .move
+    if canAim(at: id) {
+      aim(at: id)
+    } else if id == actor.id, moving {
+      undo()
+    } else if zoning {
+      watch(id)
+    } else if moving {
+      approach(unit, from: actor)
+    } else {
+      note = String(localized: """
+        \(unit.unit.name), \
+        \(unit.unit.kind)
+        """)
     }
   }
 

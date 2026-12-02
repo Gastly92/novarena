@@ -15,7 +15,7 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertNil(fight.chosen)
     XCTAssertNil(fight.ghost)
-    XCTAssertEqual(fight.panel, .move)
+    XCTAssertEqual(fight.panel, .skills)
     XCTAssertEqual(fight.moveLeft, 350)
     XCTAssertNil(fight.outcome)
     let foes = fight.units(.foes)
@@ -81,7 +81,7 @@ final class FightTests: XCTestCase {
     XCTAssertTrue(fight.isFoesTurn)
     fight.skip()
     XCTAssertEqual(fight.actor?.id, 1)
-    XCTAssertEqual(fight.panel, .move)
+    XCTAssertEqual(fight.panel, .skills)
   }
 
   /// From the planned spot, Sword Cut
@@ -174,26 +174,6 @@ final class FightTests: XCTestCase {
     )
   }
 
-  /// A touch that moves drags the plan; one
-  /// that doesn't is a tap once lifted.
-  func testTouches() {
-    let fight = Fight()
-    let spot = Point(x: 400, y: 300)
-    fight.touch(
-      spot, moved: false, lifted: false
-    )
-    XCTAssertNil(fight.ghost)
-    fight.touch(
-      spot, moved: false, lifted: true
-    )
-    XCTAssertEqual(fight.ghost, spot)
-    let next = Point(x: 410, y: 300)
-    fight.touch(
-      next, moved: true, lifted: false
-    )
-    XCTAssertEqual(fight.ghost, next)
-  }
-
   /// Holding an arrow nudges again and
   /// again until it's let go.
   func testHoldingNudges() async {
@@ -254,7 +234,7 @@ final class FightTests: XCTestCase {
     XCTAssertNil(fight.outcome)
     XCTAssertTrue(fight.battle.log.isEmpty)
     XCTAssertEqual(fight.actor?.id, 0)
-    XCTAssertEqual(fight.panel, .move)
+    XCTAssertEqual(fight.panel, .skills)
   }
 
   /// Maren's Mend Wounds (30 × 120% = 36,

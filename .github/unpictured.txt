@@ -91,3 +91,8 @@ ArenaView.swift
   map.spot(at: touch.location),
   moved: moved,
   lifted: lifted
+
+# Tap: a portrait picks its unit
+# (Fight.select, unit tested).
+TurnRow.swift
+  fight.select(unit.id)

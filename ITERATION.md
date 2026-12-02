@@ -552,6 +552,47 @@ starts.
     (Up close, In range) stayed. (Now
     Undo forgets both, and is there
     while either is.)
+  - Moving shouldn't be what a tap does
+    by default: it should be a state
+    you turn on, clear at a glance, and
+    taps elsewhere should later show
+    what's there. (Now the Move tab is
+    that toggle: taps and drags plan a
+    walk only while it's open, and a
+    turn opens on the skills. Outside
+    it, a tap on a unit, a wall or a
+    patch of ground shows what it is
+    under the arena. Later, a unit's
+    own move button, once sprites come.)
+  - Foes close together are hard to
+    pick between. (Now tapping a
+    portrait in the turn order picks
+    that unit, as a tap on it in the
+    arena does.)
+  - What does the bog do? (Slows: double
+    movement to cross. Battle info said
+    so; now a tap on it does too.)
+  - Swords chipping pillars doesn't make
+    sense. (Walls use the layers'
+    matchups, where slash and pierce do
+    half to stone. Next: walls their own
+    table, slash and pierce nothing.)
+  - A planned move left about 0.2 steps,
+    and after committing, another tap
+    got closer. (The plan round what's
+    in the way stopped on the move
+    area's 20 cm grid; now it carries on
+    toward the target as far as the
+    movement goes.)
+  - Conjured terrain, not just walls: a
+    unit leaving a trail of flowery
+    grass that heals (see After that).
+  - The commander's restore should
+    always be there, and its rows don't
+    scale to many actions and units.
+    (Next: its actions as a list like a
+    unit's skills; pick one, then tap a
+    unit or its portrait.)
 ## Decisions
 
 - **The turn order is a row of
@@ -1747,10 +1788,18 @@ Free movement, as in `brainstorm-2.md`
     the bog and the vents, the fen;
     with the 0.0.26 fixes (plans round
     pillars, the commander's log).
-  - **C7, height** (this PR, 0.0.29):
+  - **C7, height** (done, #45, 0.0.29):
     platforms, the ramparts, a random
     arena at Home; with the 0.0.28
     fix (Undo drops the foe).
+  - **Taps** (this PR, 0.0.30, from
+    0.0.29): the Move tab as the move's
+    toggle, portraits pick units, a tap
+    shows what's there, plans carried
+    on past the grid.
+  - **The commander and walls** (next):
+    the commander's actions picked then
+    aimed; walls' own matchups.
   - Then towers (ladders), biomes, pan
     and zoom, and the
     camera; then fields generated from
@@ -1858,6 +1907,17 @@ reordered by how each build feels:
   arena's list once broken, at 0, and
   new ones join its end, so each keeps
   its target id.
+- **Ground conjured** (from 0.0.29,
+  owner's call): patches laid mid-fight
+  as walls are (a trail of flowery
+  grass behind a unit, ice from a
+  frost spell), some for a number of
+  turns. Needs the arena's ground to
+  change during a battle (it's fixed
+  as it starts), a healing footing
+  (whoever ends a turn on it mends,
+  as vents burn), and patches that
+  overlap (the newest on top).
 - **Pickups**: items on the field with a
   number of uses; one-time charms
   (asked for again in 0.0.10).

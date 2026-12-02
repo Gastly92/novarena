@@ -269,6 +269,7 @@ final class FightPlanTests: XCTestCase {
   /// spent too, so a tap plans nothing.
   func testCrumbsOfMovement() {
     let fight = Fight()
+    fight.panel = .move
     fight.place(Point(x: 746, y: 200))
     XCTAssertEqual(fight.planned, 350)
     fight.commit()

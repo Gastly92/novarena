@@ -66,9 +66,11 @@ extension Fight {
     /// skills open: each previewed against
     /// Ashka, the foe walked toward.
     case focused
-    /// Gerald's first turn on the ramparts,
-    /// a move planned up onto the upper
-    /// one: the climb cuts his range short.
+    /// Gerald's first turn on the ramparts:
+    /// the upper one tapped with the skills
+    /// open (what it does shown), then a
+    /// move planned up onto it: the climb
+    /// cuts his range short.
     case ramparts
     /// Gerald's first turn, Oswin tapped
     /// with the move open: a walk planned
@@ -140,13 +142,51 @@ extension Fight.Stage {
     self = stage
   }
 
-  /// Where the ground stages plan a move
-  /// to: the fen's bog, or up on the
-  /// upper rampart.
-  private var groundSpot: Point {
-    self == .fen
-      ? Point(x: 750, y: 400)
-      : Point(x: 750, y: 135)
+  /// Whether it shows the move open: the
+  /// stages about planning a walk.
+  private var moves: Bool {
+    [
+      .moving, .edge, .walled, .fen,
+      .ramparts, .approaching, .circling,
+    ].contains(self)
+  }
+
+  /// Where the stages about moving plan a
+  /// move to, before anything else: the
+  /// east edge of Gerald's range, the
+  /// fen's bog, up on the upper rampart,
+  /// or just right of him; none for the
+  /// others.
+  private var planned: Point? {
+    switch self {
+    case .edge, .walled:
+      Point(x: 750, y: 200)
+    case .fen:
+      Point(x: 750, y: 400)
+    case .ramparts:
+      Point(x: 750, y: 135)
+    case .moving:
+      Point(x: 450, y: 200)
+    default:
+      nil
+    }
+  }
+
+  /// Opens the move on the stages about
+  /// moving (the ramparts' tapped with the
+  /// skills open first, to show it), and
+  /// plans their move.
+  @MainActor
+  private func prepare(_ fight: Fight) {
+    if self == .ramparts {
+      fight.tap(Point(x: 750, y: 135))
+    }
+    if moves {
+      fight.panel = .move
+    }
+    if let planned {
+      fight.place(planned)
+    }
   }
 
   /// Where it's fought: among the
@@ -236,22 +276,21 @@ extension Fight.Stage {
   /// with, once the foes have acted.
   @MainActor
   func setUp(_ fight: Fight) {
+    prepare(fight)
     switch self {
-    case .start, .middle, .end:
+    case .start, .middle, .end, .edge,
+      .walled, .fen, .ramparts, .moving:
       break
     case .exposed:
       fight.panel = .actions
     case .foes, .lastStep:
       foes(fight)
-    case .edge, .walled:
-      fight.place(Point(x: 750, y: 200))
-    case .fen, .ramparts:
-      fight.place(groundSpot)
     case .breaking:
       breaking(fight)
     case .approaching:
       fight.tap(fight.battle.units[2].place)
     case .focused:
+      fight.panel = .move
       fight.tap(fight.battle.units[2].place)
       fight.panel = .skills
     case .circling:
@@ -262,8 +301,6 @@ extension Fight.Stage {
       commander(fight)
     case .zones:
       fight.showsZones = true
-    case .moving:
-      fight.place(Point(x: 450, y: 200))
     case .aiming:
       fight.panel = .skills
       fight.choose(0)

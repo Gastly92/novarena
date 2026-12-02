@@ -37,14 +37,45 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// With no skill picked, zones off and
-  /// the actions open, tapping a unit does
-  /// nothing yet.
-  func testTapWithoutAMode() {
+  /// the move shut, tapping shows what's
+  /// there: a unit, its name and kind; a
+  /// wall, its material and points; a
+  /// patch of ground, what it does; plain
+  /// ground, nothing. Nothing is planned.
+  func testTapShows() {
     let fight = Fight()
     fight.panel = .actions
     fight.tap(fight.battle.units[2].place)
+    XCTAssertEqual(
+      fight.note, "Ashka, fire demon"
+    )
     XCTAssertNil(fight.ghost)
     XCTAssertTrue(fight.watched.isEmpty)
+    fight.tap(Point(x: 750, y: 600))
+    XCTAssertNil(fight.note)
+    let walled = Fight(stage: .walled)
+    walled.panel = .actions
+    walled.tap(Point(x: 600, y: 200))
+    XCTAssertEqual(
+      walled.note,
+      "Pillar: stone, 300 of 300 left"
+    )
+    let fen = Fight(stage: .fen)
+    fen.panel = .skills
+    fen.tap(Point(x: 750, y: 700))
+    let vents = fen.note?
+      .hasPrefix("Vents: Burns")
+    XCTAssertTrue(vents ?? false)
+  }
+
+  /// A portrait picks its unit as a tap on
+  /// it does: with the move open, a foe to
+  /// walk toward.
+  func testSelects() {
+    let fight = Fight()
+    fight.panel = .move
+    fight.select(2)
+    XCTAssertEqual(fight.approached, 2)
   }
 
   /// With the move open, tapping a foe
@@ -56,6 +87,7 @@ final class FightTapsTests: XCTestCase {
   /// a unit counts as on it.
   func testWalksToAUnit() {
     let fight = Fight()
+    fight.panel = .move
     fight.tap(fight.battle.units[2].place)
     XCTAssertEqual(fight.approached, 2)
     XCTAssertEqual(
@@ -129,6 +161,7 @@ final class FightTapsTests: XCTestCase {
       settings: .manual,
       pause: Fight.sleep
     )
+    fight.panel = .move
     fight.tap(Point(x: 900, y: 400))
     let edge = try XCTUnwrap(fight.rangeSpot)
     fight.inRange()
@@ -138,9 +171,17 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// On the commander's turn, tapping a
-  /// foe picks nothing to walk toward.
+  /// foe with the move open picks nothing
+  /// to walk toward. Once the battle is
+  /// over, picking a unit does nothing.
   func testNoApproachCommanding() {
+    let over = Fight(stage: .end)
+    over.panel = .move
+    over.select(0)
+    XCTAssertNil(over.approached)
+    XCTAssertNil(over.note)
     let fight = Fight(stage: .commanding)
+    fight.panel = .move
     let foe = fight.units(.foes)[0]
     fight.tap(foe.place)
     XCTAssertNil(fight.approached)
@@ -233,5 +274,38 @@ final class FightTapsTests: XCTestCase {
     fight.press(nil)
     let x = fight.ghost?.x ?? 0
     XCTAssertGreaterThan(x, 250)
+  }
+
+  /// With the move open, a touch that
+  /// moves drags the plan; one that
+  /// doesn't is a tap once lifted. With
+  /// the skills open (a turn's start), a
+  /// drag plans nothing.
+  func testTouches() {
+    let fight = Fight()
+    XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.showsRange)
+    fight.touch(
+      Point(x: 420, y: 300),
+      moved: true,
+      lifted: false
+    )
+    XCTAssertNil(fight.ghost)
+    fight.panel = .move
+    XCTAssertTrue(fight.showsRange)
+    let spot = Point(x: 400, y: 300)
+    fight.touch(
+      spot, moved: false, lifted: false
+    )
+    XCTAssertNil(fight.ghost)
+    fight.touch(
+      spot, moved: false, lifted: true
+    )
+    XCTAssertEqual(fight.ghost, spot)
+    let next = Point(x: 410, y: 300)
+    fight.touch(
+      next, moved: true, lifted: false
+    )
+    XCTAssertEqual(fight.ghost, next)
   }
 }

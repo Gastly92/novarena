@@ -94,9 +94,10 @@ final class PlanTests: XCTestCase {
       field.reachable(toward: aim)
     )
     // The spot touching T toward W is in
-    // the pillar: below it, by T.
+    // the pillar: below it, by T, carried
+    // on as close as it goes.
     XCTAssertEqual(
-      spot, Point(x: 940, y: 680)
+      spot, Point(x: 937, y: 677)
     )
   }
 }
