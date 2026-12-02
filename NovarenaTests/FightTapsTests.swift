@@ -180,6 +180,10 @@ final class FightTapsTests: XCTestCase {
     over.select(0)
     XCTAssertNil(over.approached)
     XCTAssertNil(over.note)
+    let foes = Fight(stage: .foes)
+    foes.panel = .move
+    foes.select(2)
+    XCTAssertNil(foes.approached)
     let fight = Fight(stage: .commanding)
     fight.panel = .move
     let foe = fight.units(.foes)[0]

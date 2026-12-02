@@ -81,6 +81,14 @@ CommandPanel.swift
   fight.giveOrder()
   fight.pick(kind)
 
+# Once an order is picked, before an ally
+# is: the ordering stage shows one aimed.
+  Text("""
+  Tap an ally, in the arena or the \
+  turn order
+  .font(.caption)
+  .foregroundStyle(.secondary)
+
 # Touches on the arena, as they move and
 # when they lift.
 ArenaView.swift

@@ -53,7 +53,9 @@ final class BattleTests: XCTestCase {
     }
     names.first { $0.label == "Oswin" }?
       .tap()
-    app.buttons["give-order"].tap()
+    let give = app.buttons["give-order"]
+    XCTAssertTrue(give.appears())
+    give.tap()
     XCTAssertTrue(
       title.waitForNonExistence(timeout: 5)
     )

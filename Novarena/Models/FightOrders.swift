@@ -66,6 +66,22 @@ extension Fight {
     return restoreSays(orderTarget)
   }
 
+  /// The planned order's button: "Restore
+  /// Oswin", "Ward Gerald"; none until an
+  /// order is aimed.
+  var orderTitle: String? {
+    guard let ordered, let orderTarget
+    else { return nil }
+    let name = battle.units[orderTarget]
+      .unit.name
+    guard ordered == .ward else {
+      return String(
+        localized: "Restore \(name)"
+      )
+    }
+    return String(localized: "Ward \(name)")
+  }
+
   /// Gives the planned order, if there is
   /// one.
   func giveOrder() {

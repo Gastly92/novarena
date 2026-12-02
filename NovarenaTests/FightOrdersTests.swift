@@ -29,7 +29,11 @@ final class FightOrdersTests: XCTestCase {
       fight.plannedOrder, .restore(1)
     )
     XCTAssertNotNil(fight.orderSays)
+    XCTAssertEqual(
+      fight.orderTitle, "Restore Oswin"
+    )
     fight.pick(.restore)
+    XCTAssertNil(fight.orderTitle)
     XCTAssertNil(fight.ordered)
     XCTAssertNil(fight.orderTarget)
   }
@@ -45,6 +49,9 @@ final class FightOrdersTests: XCTestCase {
     XCTAssertEqual(
       fight.orderSays,
       "Soaks its next 3 hits"
+    )
+    XCTAssertEqual(
+      fight.orderTitle, "Ward Gerald"
     )
     fight.giveOrder()
     XCTAssertFalse(fight.isCommanding)

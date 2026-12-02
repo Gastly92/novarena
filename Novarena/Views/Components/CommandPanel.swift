@@ -27,8 +27,8 @@ struct CommandPanel: View {
         }
         .buttonStyle(.bordered)
       }
-      if let id = fight.orderTarget {
-        planned(fight.battle.units[id])
+      if let title = fight.orderTitle {
+        planned(title)
       } else if fight.ordered != nil {
         Text("""
           Tap an ally, in the arena or the \
@@ -45,21 +45,15 @@ struct CommandPanel: View {
     }
   }
 
-  /// The order aimed at `ally`: a button
-  /// giving it, and what it would do.
+  /// The order aimed at an ally: a button
+  /// giving it (`title`), and what it
+  /// would do.
   private func planned(
-    _ ally: BattleUnit
+    _ title: String
   ) -> some View {
-    let name = ally.unit.name
-    return VStack(alignment: .leading) {
-      Button {
+    VStack(alignment: .leading) {
+      Button(title) {
         fight.giveOrder()
-      } label: {
-        if fight.ordered == .ward {
-          Text("Ward \(name)")
-        } else {
-          Text("Restore \(name)")
-        }
       }
       .testID("give-order")
       if let says = fight.orderSays {
