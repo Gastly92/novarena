@@ -36,8 +36,10 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }
 
-  /// On the commander's turn, restore
-  /// Oswin: the commander's turn is over.
+  /// On the commander's turn, pick
+  /// Restore, tap Oswin's portrait, and
+  /// give the order: the commander's turn
+  /// is over.
   @MainActor
   func testCommands() {
     let app = App.show(.battleCommanding)
@@ -45,7 +47,15 @@ final class BattleTests: XCTestCase {
       "Your commander's turn"
     )
     XCTAssertTrue(title.appears())
-    app.buttons["restore-1"].tap()
+    app.buttons["order-restore"].tap()
+    let names = (0..<5).map {
+      app.text("data-order-\($0)")
+    }
+    names.first { $0.label == "Oswin" }?
+      .tap()
+    let give = app.buttons["give-order"]
+    XCTAssertTrue(give.appears())
+    give.tap()
     XCTAssertTrue(
       title.waitForNonExistence(timeout: 5)
     )

@@ -74,11 +74,20 @@ NudgePad.swift
   fight.press(way)
   fight.press(nil)
 
-# The commander's orders: restore, ward
-# or pass.
+# The commander's taps: pick an order,
+# give it, or pass.
 CommandPanel.swift
   fight.command(.pass)
-  fight.command(order)
+  fight.giveOrder()
+  fight.pick(kind)
+
+# Once an order is picked, before an ally
+# is: the ordering stage shows one aimed.
+  Text("""
+  Tap an ally, in the arena or the \
+  turn order
+  .font(.caption)
+  .foregroundStyle(.secondary)
 
 # Touches on the arena, as they move and
 # when they lift.

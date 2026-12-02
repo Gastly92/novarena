@@ -27,8 +27,8 @@ public struct Commander: Sendable,
 /// What a commander does on its turn.
 public enum Order: Sendable, Equatable {
   /// Gives back a quarter of the unit's
-  /// outermost standing layer (not a
-  /// broken one), up to whole.
+  /// most worn layer (not a broken one),
+  /// up to whole.
   case restore(Int)
   /// A ward for the unit: its next three
   /// hits soaked whole. Once a unit a
@@ -152,24 +152,27 @@ extension Battle {
       && units[id].side == side
   }
 
-  /// Unit `id`'s outermost standing layer,
-  /// if it's short of whole.
+  /// Unit `id`'s most worn layer, worn but
+  /// not broken: the lowest share left,
+  /// the outer on a tie; none if every
+  /// standing layer is whole.
   private func restorable(
     _ id: Int
   ) -> Int? {
-    let unit = units[id]
-    let left = unit.layers
-    let standing = left.indices.first {
-      left[$0] > 0
+    let left = units[id].layers
+    let full = units[id].unit.layers
+      .map(\.points)
+    return left.indices.filter {
+      left[$0] > 0 && left[$0] < full[$0]
     }
-    return standing.flatMap {
-      let whole = unit.unit.layers[$0].points
-      return left[$0] < whole ? $0 : nil
+    .min {
+      left[$0] * full[$1]
+        < left[$1] * full[$0]
     }
   }
 
   /// Gives back a quarter of unit `id`'s
-  /// outermost standing layer, up to whole.
+  /// most worn layer, up to whole.
   private mutating func restore(_ id: Int) {
     if let index = restorable(id) {
       let layer = units[id].unit

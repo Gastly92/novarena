@@ -39,6 +39,11 @@ jobs:
         'pull_request' ||
         steps.filter.outputs.code ==
         'true' }}
+      rules: >-
+        ${{ github.event_name !=
+        'pull_request' ||
+        steps.rules.outputs.rules ==
+        'true' }}
     steps:
     # Anything but docs counts, so new code
     # paths never need adding here.
@@ -53,6 +58,19 @@ jobs:
             - '!**/*.md'
             - '!docs/**'
             - '!site/**'
+    # What can change who wins: the rules
+    # and how Balance runs (`every` needs
+    # all, so this filter is its own).
+    - uses: dorny/paths-filter@v4
+      id: rules
+      if: github.event_name == 'pull_request'
+      with:
+        filters: |
+          rules:
+            - 'Packages/RuleSteward/**'
+            - '.github/swift/**'
+            - '.github/scripts/balance*'
+            - '.github/workflows/ios-*'
 
   # Docs, YAML and scripts fit in 45
   # characters too (Swift is SwiftLint's).
@@ -144,24 +162,53 @@ jobs:
   # other, in both arenas, optimised (a
   # debug build, as coverage needs, takes
   # several times as long).
-  # An arena a job, side by side: all four
-  # in one took over an hour.
+  # Only when the rules (or how Balance
+  # runs) change: nothing else changes who
+  # wins. Four shards an arena, side by
+  # side (one job an arena took 45 min in
+  # the fen), their counts added up and
+  # checked by the Balance job.
   balance:
-    name: Balance (${{ matrix.arena }})
+    name: >-
+      Balance (${{ matrix.arena }}
+      ${{ matrix.shard }}/4)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.rules == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         arena: [open, pillars, fen, ramparts]
+        shard: [0, 1, 2, 3]
     steps:
     - uses: actions/checkout@v7
 
-    - name: Balance the units
+    - name: Play the shard
       run: >-
         .github/scripts/balance.sh
         ${{ matrix.arena }}
+        ${{ matrix.shard }}/4
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: >-
+          balance-${{ matrix.arena
+          }}-${{ matrix.shard }}
+        path: balance-*.json
+
+  balance-check:
+    name: Balance
+    needs: balance
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: balance-*
+
+    - name: Add up and check
+      run: .github/scripts/balance-check.py
 
   # Every screen must be in the screen list
   # (ScreenID / ScreenHost), so snapshot
@@ -546,6 +593,7 @@ jobs:
     - lint
     - rules
     - balance
+    - balance-check
     - screens
     - build
     - test
@@ -566,6 +614,8 @@ jobs:
         LINT: ${{ needs.lint.result }}
         RULES: ${{ needs.rules.result }}
         BALANCE: ${{ needs.balance.result }}
+        TALLY: >-
+          ${{ needs.balance-check.result }}
         SCREENS: ${{ needs.screens.result }}
         BUILD: ${{ needs.build.result }}
         TEST: ${{ needs.test.result }}
@@ -573,7 +623,7 @@ jobs:
         RELEASE: ${{ needs.release.result }}
       run: |
         for job in CHANGES LINES STRINGS \
-          SCRIPTS LINT RULES BALANCE \
+          SCRIPTS LINT RULES BALANCE TALLY \
           SCREENS BUILD TEST COVER \
           RELEASE; do
           echo "$job: ${!job}"
@@ -583,7 +633,8 @@ jobs:
         [ "$STRINGS" = success ] || exit 1
         [ "$SCRIPTS" = success ] || exit 1
         for result in "$LINT" "$RULES" \
-          "$BALANCE" "$SCREENS" "$BUILD" \
+          "$BALANCE" "$TALLY" "$SCREENS" \
+          "$BUILD" \
           "$TEST" \
           "$COVER" "$RELEASE"; do
           case "$result" in

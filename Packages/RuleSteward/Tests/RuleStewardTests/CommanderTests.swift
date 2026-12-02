@@ -52,9 +52,9 @@ final class CommanderTests: XCTestCase {
   }
 
   /// A restore gives back a quarter of the
-  /// outermost standing layer, up to whole;
-  /// not to a whole layer, a foe, or a unit
-  /// with nothing standing.
+  /// most worn layer, up to whole; not to
+  /// a unit with nothing worn, a foe, or a
+  /// unit with nothing standing.
   func testRestores() throws {
     var fight = battle()
     XCTAssertFalse(
@@ -84,6 +84,40 @@ final class CommanderTests: XCTestCase {
       bare.canCommand(.restore(0))
     )
     XCTAssertEqual(bare.plainOrder, .pass)
+  }
+
+  /// With two layers worn, a restore goes
+  /// to the inner one if it's the more
+  /// worn (from 0.0.29: only the outer
+  /// could be restored).
+  func testRestoresTheWornestLayer() throws {
+    var inner = battle()
+    let layered = Fixtures.unit(
+      "A",
+      layers: [
+        Layer(
+          "Shell",
+          material: .metal,
+          points: 100
+        ),
+        Layer(
+          "Core",
+          material: .flesh,
+          points: 100
+        ),
+      ]
+    )
+    inner.units[0] = BattleUnit(
+      id: 0,
+      side: .party,
+      unit: layered,
+      place: inner.units[0].place
+    )
+    inner.units[0].layers = [60, 40]
+    try inner.command(.restore(0))
+    XCTAssertEqual(
+      inner.units[0].layers, [60, 65]
+    )
   }
 
   /// A ward soaks the next three hits whole,

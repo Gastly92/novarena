@@ -149,8 +149,9 @@ final class FightPlanTests: XCTestCase {
     XCTAssertEqual(Fight().route, [])
   }
 
-  /// Among the pillars, Sword Cut aimed at
-  /// the top left one: it says what it
+  /// Among the pillars, Pommel Strike
+  /// aimed at the top left one: it says
+  /// what it
   /// would do, and used, chips it; a tap
   /// on a pillar with a skill picked aims
   /// at it.
@@ -158,7 +159,7 @@ final class FightPlanTests: XCTestCase {
     let fight = Fight(stage: .breaking)
     let wall = fight.battle.target(wall: 0)
     XCTAssertEqual(
-      fight.aimed, Action(0, on: wall)
+      fight.aimed, Action(2, on: wall)
     )
     XCTAssertTrue(fight.canUse)
     let says = fight.preview(of: wall).first
@@ -169,18 +170,20 @@ final class FightPlanTests: XCTestCase {
     let left = fight.battle.arena.walls[0]
       .left
     XCTAssertLessThan(left, 300)
-    let hit = "Gerald: Sword Cut → Pillar"
+    let hit = """
+      Gerald: Pommel Strike → Pillar
+      """
     XCTAssertTrue(fight.latest.contains(hit))
     let tapped = Fight(stage: .breaking)
     tapped.cancel()
     tapped.tap(Point(x: 600, y: 200))
     XCTAssertEqual(
-      tapped.aimed, Action(0, on: wall)
+      tapped.aimed, Action(2, on: wall)
     )
   }
 
   /// A wall of 1 point beside Gerald: his
-  /// Sword Cut would break it.
+  /// Pommel Strike would break it.
   func testWallBreaks() {
     let wall = Wall(
       x: 450,
@@ -207,7 +210,7 @@ final class FightPlanTests: XCTestCase {
       settings: .manual,
       pause: Fight.sleep
     )
-    fight.choose(0)
+    fight.choose(2)
     XCTAssertEqual(
       fight.preview(of: 2),
       ["Wall −1, 0 left", "Breaks"]

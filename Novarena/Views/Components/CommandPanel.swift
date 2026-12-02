@@ -1,11 +1,14 @@
 import RuleSteward
 import SwiftUI
 
-/// The party's commander's turn: an order
-/// for one ally (restore a quarter of its
-/// outer layer, or ward it), or a pass.
-/// Names come from the rules, so they
-/// carry a `data-` identifier.
+/// The party's commander's turn, like a
+/// unit's skills: pick an order (restore
+/// or ward), then tap an ally in the arena
+/// or its portrait; the order, what it
+/// would do, and the button to give it
+/// show on top. Or pass. Names come from
+/// the rules, so they carry a `data-`
+/// identifier.
 struct CommandPanel: View {
   let fight: Fight
 
@@ -24,65 +27,87 @@ struct CommandPanel: View {
         }
         .buttonStyle(.bordered)
       }
-      ForEach(fight.standing(.party)) {
-        orders(for: $0)
-      }
-      Text("""
-        Restore gives back a quarter of an \
-        ally's outer layer. A ward soaks \
-        its next 3 hits, once a battle \
-        each.
-        """)
-        .font(.caption)
-        .foregroundStyle(.secondary)
-    }
-  }
-
-  /// An ally's name and what restoring it
-  /// would mend, then its orders, each off
-  /// when it can't be given.
-  private func orders(
-    for unit: BattleUnit
-  ) -> some View {
-    HStack {
-      label(of: unit)
-      Spacer()
-      order("Restore", .restore(unit.id))
-        .testID("restore-\(unit.id)")
-      order("Ward", .ward(unit.id))
-        .testID("ward-\(unit.id)")
-    }
-    .buttonStyle(.bordered)
-  }
-
-  /// An ally's name, and under it what
-  /// restoring it would mend.
-  private func label(
-    of unit: BattleUnit
-  ) -> some View {
-    let id = unit.id
-    return VStack(alignment: .leading) {
-      Text(verbatim: unit.unit.name)
-        .testID("data-commanded-\(id)")
-      if let mends = fight.restoreSays(id) {
-        Text(verbatim: mends)
+      if let title = fight.orderTitle {
+        planned(title)
+      } else if fight.ordered != nil {
+        Text("""
+          Tap an ally, in the arena or the \
+          turn order
+          """)
           .font(.caption)
           .foregroundStyle(.secondary)
-          .testID("data-restores-\(id)")
+      }
+      ForEach(
+        OrderKind.allCases, id: \.self
+      ) {
+        order($0)
       }
     }
   }
 
-  /// A button giving `order`.
-  private func order(
-    _ title: LocalizedStringKey,
-    _ order: Order
+  /// The order aimed at an ally: a button
+  /// giving it (`title`), and what it
+  /// would do.
+  private func planned(
+    _ title: String
   ) -> some View {
-    Button(title) {
-      fight.command(order)
+    VStack(alignment: .leading) {
+      Button(title) {
+        fight.giveOrder()
+      }
+      .testID("give-order")
+      if let says = fight.orderSays {
+        Text(says)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .testID("order-says")
+      }
     }
-    .disabled(
-      !fight.battle.canCommand(order)
-    )
+  }
+
+  /// An order to pick, with what it does;
+  /// the picked one is checked.
+  private func order(
+    _ kind: OrderKind
+  ) -> some View {
+    Button {
+      fight.pick(kind)
+    } label: {
+      HStack {
+        VStack(alignment: .leading) {
+          kind.title
+          kind.says
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        Spacer()
+        if fight.ordered == kind {
+          Image(systemName: "checkmark")
+            .accessibilityHidden(true)
+        }
+      }
+    }
+    .testID("order-\(kind)")
+  }
+}
+
+extension OrderKind {
+  /// Its name.
+  var title: Text {
+    self == .restore
+      ? Text("Restore") : Text("Ward")
+  }
+
+  /// What it does.
+  var says: Text {
+    self == .restore
+      ? Text("""
+        Gives back a quarter of an ally's \
+        most worn layer
+        """)
+      : Text("""
+        Soaks an ally's next 3 hits, once \
+        a battle each
+        """)
   }
 }

@@ -258,13 +258,15 @@ struct ArenaView: View {
 
   /// A ring on units the picked ability
   /// reaches (the unit on turn too, healing
-  /// itself), else on the unit on turn
-  /// (none on the commander's).
+  /// itself) or the commander's picked
+  /// order can go to, else on the unit on
+  /// turn (none on the commander's).
   @ViewBuilder
   private func ring(
     _ unit: BattleUnit
   ) -> some View {
-    if fight.inReach(unit.id) {
+    if fight.inReach(unit.id)
+      || fight.canOrder(unit.id) {
       Circle().stroke(.orange, lineWidth: 3)
     } else if unit.id == fight.ringed {
       Circle().stroke(.primary, lineWidth: 2)

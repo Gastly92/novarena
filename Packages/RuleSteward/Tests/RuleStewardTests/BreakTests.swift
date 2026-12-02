@@ -117,16 +117,40 @@ final class BreakTests: XCTestCase {
       battle(points: 5)
     )
     XCTAssertTrue(breaks.knocksOut)
-    let cut = Fixtures.hit(
-      "Cut", power: 10, kind: .slash
+    let fire = Fixtures.hit(
+      "Fire", power: 10, kind: .burn
     )
-    let slashed = try strike(
-      battle(abilities: [cut])
+    let burned = try strike(
+      battle(abilities: [fire])
     )
     let crushed = try strike(battle())
     XCTAssertLessThan(
-      slashed.losses.first?.lost ?? 0,
+      burned.losses.first?.lost ?? 0,
       crushed.losses.first?.lost ?? 0
+    )
+  }
+
+  /// Blades and points can't be aimed at
+  /// stone (a sword doesn't chip a
+  /// pillar); on other walls they meet the
+  /// material as on a layer of it.
+  func testBladesDontChipStone() {
+    let cut = Fixtures.hit(
+      "Cut", power: 10, kind: .slash
+    )
+    let stab = Fixtures.hit(
+      "Stab", power: 10, kind: .pierce
+    )
+    let bad = Mistake.badTarget
+    XCTAssertEqual(mistake([cut]), bad)
+    XCTAssertEqual(mistake([stab]), bad)
+    XCTAssertEqual(
+      Rules.matchup(wall: .slash, .wood),
+      Rules.matchup(.slash, .wood)
+    )
+    XCTAssertEqual(
+      Rules.matchup(wall: .crush, .stone),
+      Rules.matchup(.crush, .stone)
     )
   }
 

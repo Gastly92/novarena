@@ -180,6 +180,12 @@ final class FightTapsTests: XCTestCase {
     over.select(0)
     XCTAssertNil(over.approached)
     XCTAssertNil(over.note)
+    // Ashka's turn: picking Kestrel-9
+    // walks toward nobody.
+    let foes = Fight(stage: .foes)
+    foes.panel = .move
+    foes.select(3)
+    XCTAssertNil(foes.approached)
     let fight = Fight(stage: .commanding)
     fight.panel = .move
     let foe = fight.units(.foes)[0]

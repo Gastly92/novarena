@@ -11,3 +11,6 @@ DerivedData/
 .DS_Store
 xcuserdata/
 __pycache__/
+
+# Balance shards' counts (balance.sh).
+balance-*.json
