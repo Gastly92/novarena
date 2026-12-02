@@ -79,10 +79,16 @@ extension Fight {
 
   /// What just happened, under the arena:
   /// the lines the last foe step added,
-  /// else the newest log line.
+  /// else the newest log line, in the
+  /// same words (a turn's start as
+  /// "Gerald's turn begins", not its log
+  /// line, "[180] Gerald").
   var subtitle: [String] {
-    shown.isEmpty
-      ? Array(latest.prefix(1)) : shown
+    guard shown.isEmpty else {
+      return shown
+    }
+    return battle.log.suffix(1)
+      .map(Self.says)
   }
 
   /// What the commander restoring ally
