@@ -276,6 +276,7 @@ final class FightTapsTests: XCTestCase {
   func testTouches() {
     let fight = Fight()
     XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.showsRange)
     fight.touch(
       Point(x: 420, y: 300),
       moved: true,
@@ -283,6 +284,7 @@ final class FightTapsTests: XCTestCase {
     )
     XCTAssertNil(fight.ghost)
     fight.panel = .move
+    XCTAssertTrue(fight.showsRange)
     let spot = Point(x: 400, y: 300)
     fight.touch(
       spot, moved: false, lifted: false
