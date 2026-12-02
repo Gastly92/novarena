@@ -1617,6 +1617,23 @@ starts.
     spots to strike from being on them,
     so the AI now strikes from burning
     ground when nothing else reaches.
+- **Balance in CI, as run** (from 0.0.29,
+  owner's call, option A of three): it
+  caught stalls (by the vents, on the
+  ramparts) and lopsided units (Tamsin
+  77%, Gorrum 37%), so it stays, but only
+  when the rules change (app changes
+  can't change who wins), each arena in
+  four shards side by side, their counts
+  added up and checked together (a unit
+  at a bound can't fail on one shard's
+  chance). One job an arena took 7
+  minutes in the open, 12 on the
+  ramparts, 29 among the pillars and 45
+  in the fen; in shards, about 3, 4, 8
+  and 15. Not chosen: teams of three
+  only after merging (B), or dropping it
+  from CI (C).
 - **Height, as built** (C7): raised
   ground (a platform, a rampart) lifts
   those on it. A unit's height is its
@@ -1804,8 +1821,8 @@ Free movement, as in `brainstorm-2.md`
     toggle, portraits pick units, a tap
     shows what's there, plans carried
     on past the grid.
-  - **The commander and walls** (this
-    PR, 0.0.31): the commander's actions
+  - **The commander and walls** (done,
+    #47, 0.0.31): the commander's actions
     picked then aimed; restore on the
     most worn layer; walls' own
     matchups; Balance only on rules
@@ -1931,6 +1948,17 @@ reordered by how each build feels:
 - **Pickups**: items on the field with a
   number of uses; one-time charms
   (asked for again in 0.0.10).
+- **A faster route search for the AI**
+  (from Balance's slowness, 0.0.29):
+  round a wall, the AI tries spots every
+  5 cm along its way and runs a fresh
+  grid search for each, which is why
+  battles among walls play several times
+  slower than in the open. One search
+  reused for all of them would speed up
+  every battle (and Balance) without
+  changing a choice; check the balance
+  numbers stay the same.
 - **A picker for long ability lists**:
   grouped by kind, what's affordable
   first.
