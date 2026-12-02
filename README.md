@@ -1,3 +1,3 @@
 # Novarena
 
-An iPhone app. See CLAUDE.md.
+An iPhone app. See AGENTS.md.
