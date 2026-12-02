@@ -8,7 +8,9 @@ for Claude-specific tools and hooks.
 For any pull request work, follow
 [REVIEWING.md](REVIEWING.md):
 @REVIEWING.md
-This is the agent-city master copy.
+It is an identical copy of the master in
+`Gastly92/agent-city`. Change it there
+first, then copy it to every repo.
 
 Use your agent's default branch prefix
 and target main. Push to your own branch.
