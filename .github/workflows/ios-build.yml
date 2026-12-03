@@ -183,7 +183,11 @@ jobs:
     # `Balance shard (fen, 2)`.
     name: Balance shard
     needs: changes
-    if: needs.changes.outputs.rules == 'true'
+    # Not in a recording: the push's own
+    # run plays it.
+    if: >-
+      needs.changes.outputs.rules == 'true'
+      && !inputs.record
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
