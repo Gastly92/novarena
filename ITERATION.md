@@ -1837,6 +1837,10 @@ Free movement, as in `brainstorm-2.md`
     Large units walk around the towers.
     Home can deal this field; tapping
     the roof explains the ladders.
+    With basic minds, all 51,240 battles
+    finished. Unit win rates were 33-66%
+    in duels, 42-56% in pairs and 45-56%
+    in trios.
   - Then biomes, pan and zoom, and the
     camera; then fields generated from
     a seed. Traps join here: an event
