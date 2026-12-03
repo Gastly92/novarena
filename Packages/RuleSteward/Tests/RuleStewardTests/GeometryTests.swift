@@ -27,7 +27,7 @@ final class GeometryTests: XCTestCase {
     ]
     for spot in inside {
       XCTAssertTrue(
-        arena.holds(spot, radius: 40)
+        arena.holds(spot, size: .medium)
       )
       XCTAssertEqual(
         arena.clamp(spot, radius: 40), spot
@@ -35,7 +35,7 @@ final class GeometryTests: XCTestCase {
     }
     let corner = Point(x: 60, y: 100)
     XCTAssertFalse(
-      arena.holds(corner, radius: 40)
+      arena.holds(corner, size: .medium)
     )
     XCTAssertEqual(
       arena.clamp(
@@ -46,7 +46,7 @@ final class GeometryTests: XCTestCase {
     let tiny = Arena(width: 200, height: 200)
     XCTAssertFalse(
       tiny.holds(
-        Point(x: 100, y: 100), radius: 120
+        Point(x: 100, y: 100), size: .huge
       )
     )
   }

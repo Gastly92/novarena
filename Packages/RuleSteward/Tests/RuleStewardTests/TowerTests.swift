@@ -75,7 +75,7 @@ final class TowerTests: XCTestCase {
     }
   }
 
-  /// A straight climb would cost 260;
+  /// A straight climb would cost 261;
   /// the detour does not fit in 300.
   func testMoveArea() {
     let short = fight(at: foot, move: 300)

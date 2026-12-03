@@ -206,16 +206,14 @@ public struct Arena: Sendable {
     )
   }
 
-  /// Whether a circle of `radius` at
-  /// `point` is wholly inside, clear of
-  /// the walls.
+  /// Whether a unit of this size fits at
+  /// the point, clear of all solid faces.
   func holds(
     _ point: Point,
-    radius: Int
+    size: Size
   ) -> Bool {
-    encloses(point, radius: radius)
-      && wall(at: point, radius: radius)
-        == nil
+    encloses(point, radius: size.radius)
+      && wall(at: point, size: size) == nil
   }
 
   /// The walls still standing.
@@ -225,20 +223,18 @@ public struct Arena: Sendable {
 
   /// Everything solid to a walking unit.
   /// Tower faces never block sight.
-  func barriers(radius: Int) -> [Wall] {
-    let climbs = radius < Size.large.radius
-    return standing + (climbs ? ledges
-      : bases)
+  func barriers(for size: Size) -> [Wall] {
+    standing + (size.climbs ? ledges : bases)
   }
 
-  /// The first solid face a circle of
-  /// `radius` at `point` overlaps.
+  /// The first solid face a unit of this
+  /// size overlaps at the point.
   func wall(
     at point: Point,
-    radius: Int
+    size: Size
   ) -> Wall? {
-    barriers(radius: radius).first {
-      $0.overlaps(point, radius: radius)
+    barriers(for: size).first {
+      $0.overlaps(point, radius: size.radius)
     }
   }
 

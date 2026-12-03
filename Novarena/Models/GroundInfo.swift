@@ -30,11 +30,13 @@ extension Footing {
         """)
     case let .tower(height):
       String(localized: """
-        Use the left or right ladder to \
-        reach the roof. Climbing costs \
-        \(height) extra cm. Large units \
-        stay below. Ranged skills reach \
-        further from the roof.
+        Only small and medium units can \
+        climb the left or right ladder for \
+        \(height) more movement, and from \
+        the roof ranged skills reach that \
+        much further down while melee \
+        reaches up or down only from close \
+        by
         """)
     case let .raised(height):
       String(localized: """

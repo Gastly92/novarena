@@ -102,7 +102,7 @@ final class BreakTests: XCTestCase {
     let arena = battle.arena
     XCTAssertTrue(arena.standing.isEmpty)
     XCTAssertTrue(arena.holds(
-      Point(x: 550, y: 400), radius: 40
+      Point(x: 550, y: 400), size: .medium
     ))
     XCTAssertTrue(battle.sees(
       from: Point(x: 400, y: 400),

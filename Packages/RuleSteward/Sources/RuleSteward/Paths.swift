@@ -280,16 +280,18 @@ struct Obstacles {
     besides target: Int? = nil
   ) {
     arena = battle.arena
-    radius = mover.unit.size.radius
-    climbs = mover.unit.size.climbs
-    barriers = arena.barriers(radius: radius)
-    let size = radius
+    let size = mover.unit.size
+    radius = size.radius
+    climbs = size.climbs
+    barriers = arena.barriers(for: size)
     circles = battle.units.filter {
       $0.id != mover.id && $0.isUp
         && $0.id != target
     }
     .map {
-      ($0.place, size + $0.unit.size.radius)
+      let apart = size.radius
+        + $0.unit.size.radius
+      return ($0.place, apart)
     }
   }
 
