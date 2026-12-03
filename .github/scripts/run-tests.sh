@@ -254,6 +254,69 @@ if [ "$status" -ne 0 ]; then
   fi
 fi
 
+# Recording every image (RECORD_ALL) fails
+# each snapshot test by design ("Record
+# mode is on"): that's the run's job, so
+# it passes if the tests ran to the end
+# (xcodebuild's test failure, 65, and its
+# closing line) and every error is such a
+# notice, in every test that failed, and
+# every bundle asked for finished with no
+# test runner error. A run cut short keeps
+# its status.
+recorded() {
+  local arg suite
+  if grep -qE "$runner" "$1"; then
+    echo "::error::A test runner failed;" \
+      "the recording isn't complete."
+    return 1
+  fi
+  for arg in "${only[@]}"; do
+    suite=${arg#-only-testing:}
+    [ "$suite" != "$arg" ] || continue
+    suite="Test Suite '${suite%%/*}.xctest'"
+    if ! grep -qF "$suite passed" "$1" \
+      && ! grep -qF "$suite failed" "$1"
+    then
+      echo "::error::$suite didn't" \
+        "finish; the recording isn't" \
+        "complete."
+      return 1
+    fi
+  done
+  awk '
+    /: error: / {
+      errors++
+      if ($0 !~ /Record mode is on/) other++
+      else if (match($0, /-\[[^]]*\]/))
+        rec[substr($0, RSTART, RLENGTH)] = 1
+    }
+    /Test Case .* failed/ {
+      if (match($0, /-\[[^]]*\]/))
+        failed[substr($0, RSTART,
+          RLENGTH)] = 1
+    }
+    END {
+      if (errors == 0 || other) exit 1
+      for (t in failed)
+        if (!(t in rec)) exit 1
+    }' "$1"
+}
+# A test runner that never ran its tests.
+runner='encountered an error'
+runner+="|$stuck"
+runner+='|Early unexpected exit'
+runner+='|Test runner never began executing'
+if [ "$status" -eq 65 ] \
+  && [ "$record" = all ] \
+  && grep -qF '** TEST EXECUTE FAILED **' \
+    "$log" \
+  && recorded "$log"; then
+  echo "::notice::Recorded every" \
+    "snapshot; no other test failed."
+  status=0
+fi
+
 # Each test's result and errors, and any
 # long-press retried after a stall (see
 # `menuItem` in the UI tests).
