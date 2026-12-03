@@ -1827,8 +1827,17 @@ Free movement, as in `brainstorm-2.md`
     most worn layer; walls' own
     matchups; Balance only on rules
     changes, in shards.
-  - Then towers (ladders), biomes, pan
-    and zoom, and the
+  - **C8, towers** (0.0.32): two lookout
+    towers, one by each long side. A
+    walker can climb from the left or
+    right for a metre of movement on top
+    of the walk. Going down costs only
+    the walk. The other faces stop
+    movement and leave sight clear.
+    Large units walk around the towers.
+    Home can deal this field; tapping
+    the roof explains the ladders.
+  - Then biomes, pan and zoom, and the
     camera; then fields generated from
     a seed. Traps join here: an event
     on the way stops and commits a

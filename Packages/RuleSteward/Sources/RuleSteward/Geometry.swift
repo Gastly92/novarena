@@ -134,6 +134,10 @@ public struct Arena: Sendable {
   /// Its patches of ground.
   public let grounds: [Ground]
 
+  /// Solid tower faces for each size.
+  private let ledges: [Wall]
+  private let bases: [Wall]
+
   /// An arena.
   public init(
     width: Int,
@@ -145,6 +149,12 @@ public struct Arena: Sendable {
     self.height = height
     self.walls = walls
     self.grounds = grounds
+    ledges = grounds.flatMap {
+      $0.barriers(climbs: true)
+    }
+    bases = grounds.flatMap {
+      $0.barriers(climbs: false)
+    }
   }
 
   /// 15 by 8 metres: a 7 m straight
@@ -213,13 +223,21 @@ public struct Arena: Sendable {
     walls.filter(\.isStanding)
   }
 
-  /// The first standing wall a circle of
+  /// Everything solid to a walking unit.
+  /// Tower faces never block sight.
+  func barriers(radius: Int) -> [Wall] {
+    let climbs = radius < Size.large.radius
+    return standing + (climbs ? ledges
+      : bases)
+  }
+
+  /// The first solid face a circle of
   /// `radius` at `point` overlaps.
   func wall(
     at point: Point,
     radius: Int
   ) -> Wall? {
-    standing.first {
+    barriers(radius: radius).first {
       $0.overlaps(point, radius: radius)
     }
   }

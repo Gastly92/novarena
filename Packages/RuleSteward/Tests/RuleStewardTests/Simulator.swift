@@ -26,6 +26,7 @@ struct Simulator {
     "pillars": .pillars,
     "fen": .fen,
     "ramparts": .ramparts,
+    "towers": .towers,
   ]
 
   /// What a run of battles came to.

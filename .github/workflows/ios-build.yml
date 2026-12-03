@@ -178,7 +178,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arena: [open, pillars, fen, ramparts]
+        arena:
+          - open
+          - pillars
+          - fen
+          - ramparts
+          - towers
         shard: [0, 1, 2, 3]
     steps:
     - uses: actions/checkout@v7

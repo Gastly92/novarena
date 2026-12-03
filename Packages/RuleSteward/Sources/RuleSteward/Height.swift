@@ -6,10 +6,13 @@ extension Ground {
   /// How far up it raises those on it, in
   /// centimetres; 0 unless raised.
   public var rise: Int {
-    if case let .raised(height) = footing {
-      return height
+    switch footing {
+    case let .raised(height),
+      let .tower(height):
+      height
+    case .rough, .burning:
+      0
     }
-    return 0
   }
 
   /// What the straight line from `start`

@@ -72,6 +72,8 @@ extension Fight {
     /// move planned up onto it: the climb
     /// cuts his range short.
     case ramparts
+    /// Gerald inspecting the upper tower.
+    case towers
     /// The commander's turn (as
     /// `commanding`), Restore picked and
     /// aimed at worn Oswin: what it would
@@ -141,6 +143,7 @@ extension Fight.Stage {
       .battleFen: .fen,
       .battleFocus: .focused,
       .battleRamparts: .ramparts,
+      .battleTowers: .towers,
       .battleOrdering: .ordering,
     ]
     guard let stage = stages[screen] else {
@@ -149,8 +152,7 @@ extension Fight.Stage {
     self = stage
   }
 
-  /// Whether it shows the move open: the
-  /// stages about planning a walk.
+  /// Whether it starts on Move.
   private var moves: Bool {
     [
       .moving, .edge, .walled, .fen,
@@ -179,13 +181,11 @@ extension Fight.Stage {
     }
   }
 
-  /// Opens the move on the stages about
-  /// moving (the ramparts' tapped with the
-  /// skills open first, to show it), and
-  /// plans their move.
+  /// Inspects the terrain, then plans
+  /// the walk for stages that show one.
   @MainActor
   private func prepare(_ fight: Fight) {
-    if self == .ramparts {
+    if self == .ramparts || self == .towers {
       fight.tap(Point(x: 750, y: 135))
     }
     if moves {
@@ -196,14 +196,15 @@ extension Fight.Stage {
     }
   }
 
-  /// Where it's fought: among the
-  /// pillars, in the fen, or in the open.
+  /// The field for this stage.
   private var arena: Arena {
     switch self {
     case .walled, .breaking:
       .pillars
     case .fen:
       .fen
+    case .towers:
+      .towers
     case .ramparts:
       .ramparts
     default:
@@ -268,7 +269,7 @@ extension Fight.Stage {
       .edge, .circling, .commanding, .warded,
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
-      .ordering:
+      .ordering, .towers:
       0
     case .planned, .acted:
       4
@@ -288,7 +289,8 @@ extension Fight.Stage {
     prepare(fight)
     switch self {
     case .start, .middle, .end, .edge,
-      .walled, .fen, .ramparts, .moving:
+      .walled, .fen, .ramparts, .moving,
+      .towers:
       break
     case .exposed:
       fight.panel = .actions
