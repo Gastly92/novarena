@@ -27,9 +27,9 @@ struct Lineup: Equatable {
 
   /// The arenas a fight can be in: among
   /// the pillars, in the fen, on the
-  /// ramparts.
+  /// ramparts or at the towers.
   static let fields = [
-    Arena.pillars, .fen, .ramparts,
+    Arena.pillars, .fen, .ramparts, .towers,
   ]
 
   /// A lineup; the sample battle's unless

@@ -97,7 +97,7 @@ public extension Battle {
         )
       }
       if let wall = arena.wall(
-        at: stop, radius: radius
+        at: stop, size: mover.unit.size
       ) {
         stop = wall.pushed(
           stop, radius: radius

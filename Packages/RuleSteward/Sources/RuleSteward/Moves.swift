@@ -10,9 +10,7 @@ extension Battle {
     at spot: Point
   ) -> Bool {
     let size = mover.unit.size
-    let room = arena.holds(
-      spot, radius: size.radius
-    )
+    let room = arena.holds(spot, size: size)
     let climbs = size.climbs
       || arena.rise(at: spot) == 0
     return room && climbs

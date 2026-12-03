@@ -99,15 +99,15 @@ final class WallTests: XCTestCase {
     )
     for spot in spots {
       XCTAssertTrue(
-        arena.holds(spot, radius: 120)
+        arena.holds(spot, size: .huge)
       )
     }
     XCTAssertFalse(arena.holds(
-      place(600, 200), radius: 40
+      place(600, 200), size: .medium
     ))
     XCTAssertEqual(
       arena.wall(
-        at: place(600, 200), radius: 40
+        at: place(600, 200), size: .medium
       ),
       arena.walls[0]
     )

@@ -134,6 +134,10 @@ public struct Arena: Sendable {
   /// Its patches of ground.
   public let grounds: [Ground]
 
+  /// Solid tower faces for each size.
+  private let ledges: [Wall]
+  private let bases: [Wall]
+
   /// An arena.
   public init(
     width: Int,
@@ -145,6 +149,12 @@ public struct Arena: Sendable {
     self.height = height
     self.walls = walls
     self.grounds = grounds
+    ledges = grounds.flatMap {
+      $0.barriers(climbs: true)
+    }
+    bases = grounds.flatMap {
+      $0.barriers(climbs: false)
+    }
   }
 
   /// 15 by 8 metres: a 7 m straight
@@ -196,16 +206,14 @@ public struct Arena: Sendable {
     )
   }
 
-  /// Whether a circle of `radius` at
-  /// `point` is wholly inside, clear of
-  /// the walls.
+  /// Whether a unit of this size fits at
+  /// the point, clear of all solid faces.
   func holds(
     _ point: Point,
-    radius: Int
+    size: Size
   ) -> Bool {
-    encloses(point, radius: radius)
-      && wall(at: point, radius: radius)
-        == nil
+    encloses(point, radius: size.radius)
+      && wall(at: point, size: size) == nil
   }
 
   /// The walls still standing.
@@ -213,14 +221,20 @@ public struct Arena: Sendable {
     walls.filter(\.isStanding)
   }
 
-  /// The first standing wall a circle of
-  /// `radius` at `point` overlaps.
+  /// Everything solid to a walking unit.
+  /// Tower faces never block sight.
+  func barriers(for size: Size) -> [Wall] {
+    standing + (size.climbs ? ledges : bases)
+  }
+
+  /// The first solid face a unit of this
+  /// size overlaps at the point.
   func wall(
     at point: Point,
-    radius: Int
+    size: Size
   ) -> Wall? {
-    standing.first {
-      $0.overlaps(point, radius: radius)
+    barriers(for: size).first {
+      $0.overlaps(point, radius: size.radius)
     }
   }
 

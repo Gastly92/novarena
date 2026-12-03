@@ -28,6 +28,16 @@ extension Footing {
         Burns whoever ends a turn on it: \
         \(power) fire damage, before layers
         """)
+    case let .tower(height):
+      String(localized: """
+        Only small and medium units can \
+        climb the left or right ladder for \
+        \(height) more movement, and from \
+        the roof ranged skills reach that \
+        much further down while melee \
+        reaches up or down only from close \
+        by
+        """)
     case let .raised(height):
       String(localized: """
         Raised \(height) cm: climbing on \

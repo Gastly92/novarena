@@ -14,6 +14,9 @@ public enum Footing: Sendable, Equatable {
   /// costs that much more movement, and
   /// large units can't (`Height.swift`).
   case raised(Int)
+  /// A roof at this height. Walkers use
+  /// ladders on its west and east sides.
+  case tower(Int)
 }
 
 /// A patch of ground: a rectangle in whole
