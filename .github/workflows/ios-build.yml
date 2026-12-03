@@ -195,9 +195,9 @@ jobs:
   # the fen), their counts added up and
   # checked by the Balance job.
   balance:
-    name: >-
-      Balance (${{ matrix.arena }}
-      ${{ matrix.shard }}/4)
+    # GitHub appends the matrix values:
+    # `Balance (fen, 0)` (see Test).
+    name: Balance
     needs: changes
     if: needs.changes.outputs.rules == 'true'
     runs-on: ubuntu-latest
@@ -354,7 +354,10 @@ jobs:
   # parallel on separate runners (one
   # simulator each). See run-tests.sh.
   test:
-    name: Test (${{ matrix.shard }})
+    # No matrix values in the name: GitHub
+    # appends them, `Test (main)`, and a
+    # skipped job reads `Test`, not raw.
+    name: Test
     needs: build
     runs-on: xcode-27
     timeout-minutes: 25
@@ -610,16 +613,16 @@ jobs:
   # always reports, passing when the build
   # was skipped (docs-only PR) or succeeded.
   gate:
-    # A skipped job keeps its name
-    # unevaluated, so another label's
-    # skipped Gate is listed as this
-    # expression, never as the required
-    # `CI Gate`. Run, it's `CI Gate`.
+    # Another label's run passes a Gate
+    # named apart, so it never stands in
+    # for the required `CI Gate`. It runs
+    # rather than skips: GitHub leaves a
+    # skipped job's name unevaluated.
     name: >-
       ${{ github.event.action == 'labeled'
       && github.event.label.name
       != 'record-snapshots'
-      && 'Label' || 'CI Gate' }}
+      && 'Label (no CI)' || 'CI Gate' }}
     needs:
     - changes
     - lines
@@ -637,15 +640,20 @@ jobs:
     # Not on a run cancelled by a newer
     # push: a failed Gate there looked like
     # a real failure. The newer run reports.
-    # Nor on another label's run.
-    if: >-
-      !cancelled()
-      && (github.event.action != 'labeled'
-      || github.event.label.name
-      == 'record-snapshots')
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    env:
+      LABEL_RUN: >-
+        ${{ github.event.action == 'labeled'
+        && github.event.label.name
+        != 'record-snapshots' }}
     steps:
+    - name: Not a CI run
+      if: env.LABEL_RUN == 'true'
+      run: echo "Label added; CI skipped."
+
     - name: Check results
+      if: env.LABEL_RUN != 'true'
       env:
         CHANGES: ${{ needs.changes.result }}
         LINES: ${{ needs.lines.result }}
