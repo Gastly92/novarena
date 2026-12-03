@@ -33,10 +33,13 @@ starts.
   owner's notes go under
   [Builds](#builds), and the plan below
   changes to match.
-- **The screen is a placeholder** until the
-  sprites. How it looks, or how readable
-  its text is, doesn't matter yet; what the
-  player can know and decide does.
+- **The art is a placeholder, not the
+  feedback.** Sprites and animation can
+  wait. Show enough to tell what's
+  possible, why a move or skill is blocked,
+  and what committing will do. If that's
+  unclear, it's hard to tell whether the
+  rule or the screen needs fixing.
 - **Decisions made while iterating go
   here**, under [Decisions](#decisions).
 
