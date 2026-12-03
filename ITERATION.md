@@ -1890,6 +1890,21 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
+- **Large-text battle layout**: the
+  Ramparts snapshot on main and the Towers
+  snapshot in #50 clip the battle screen
+  on both sides, even with Skills open on
+  Towers. Reproduce on an iPhone 13 at
+  normal screen height with Accessibility
+  Extra Large. First check whether the
+  scaled turn-order portraits and the
+  Zones button make the shared header
+  wider than the screen.
+- **Minimum range**: some ranged attacks
+  need a minimum distance as well as a
+  maximum. Tamsin can't use her longbow
+  at point-blank range. She has to step
+  back or choose another action.
 - **How a shot travels** (from 0.0.24,
   owner's call): each ranged skill says
   what it needs to reach. A straight
