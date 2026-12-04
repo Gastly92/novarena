@@ -100,15 +100,14 @@ only_pr() {
     exit 1
   fi
 }
-checked=""
 while :; do
   find_run
   line=$mine
+  # Checked on every poll, whichever run it
+  # picks: a PR can open from that head
+  # while this waits.
   if [ -z "$line" ] && [ -n "$bare" ]; then
-    if [ -z "$checked" ]; then
-      only_pr
-      checked=1
-    fi
+    only_pr
     line=$bare
   fi
   if [ -z "$line" ]; then
