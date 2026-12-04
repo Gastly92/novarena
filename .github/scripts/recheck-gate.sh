@@ -10,7 +10,7 @@
 # be re-run until it ends. No run yet: its
 # gate will read the label itself.
 # If GitHub won't re-run it (too old),
-# starts a new run on the branch instead.
+# fails, saying to push a commit.
 # Needs PR and GH_TOKEN (actions: write).
 set -euo pipefail
 
@@ -48,15 +48,34 @@ if [ -z "$job" ]; then
   echo "Run $run has no CI Gate."
   exit 0
 fi
-if gh api -X POST \
+if out=$(gh api -X POST \
   "repos/$repo/actions/jobs/$job/rerun" \
-  > /dev/null; then
+  2>&1); then
   echo "Re-running CI Gate of run $run."
   exit 0
 fi
+echo "$out"
 # GitHub re-runs a job only up to 30 days
-# after its run started: a new run on the
-# branch has a gate that reads the label.
-gh workflow run ios-build.yml --ref "$branch"
-echo "Run $run can't be re-run; started a" \
-  "new iOS Build run on $branch."
+# after its run was first made (a re-run
+# doesn't extend it, so not the latest
+# attempt's run_started_at), and a run
+# started by hand (or by CI's token)
+# doesn't count as the PR's required
+# check: only a push starts a run that
+# does.
+made=$(gh api \
+  "repos/$repo/actions/runs/$run" \
+  --jq .created_at)
+made=$(date -d "$made" +%s)
+age=$(( ($(date +%s) - made) / 86400 ))
+if [ "$age" -ge 30 ]; then
+  echo "::error::Run $run is $age days" \
+    "old, too old to re-run, so CI Gate" \
+    "can't read the label: push a commit" \
+    "to $branch to run CI again."
+else
+  echo "::error::Couldn't re-run CI Gate" \
+    "of run $run (above). Re-run this job" \
+    "to try again."
+fi
+exit 1
