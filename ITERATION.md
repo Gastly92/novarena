@@ -1775,17 +1775,22 @@ Each part is one pull request:
   is drawn as a smoothed outline, not
   cells, and the ghost stops anywhere
   inside it, to the centimetre.
-  - The outline is only a guide. The
-    ghost and the committed walk use
-    the same check, the rules'
-    `reachable(toward:)`, as now.
+  - The outline is only a guide. As
+    now, `reachable(toward:)` places
+    the ghost, and may pick a nearer
+    spot than the one dragged to. The
+    commit then walks to that exact
+    spot with `move(to:)`, which checks
+    the unit fits there and has the
+    movement, and walks nowhere else.
   - Smoothed across a wall's corner,
     the outline can take in a spot the
     unit can't stand on or can't reach
     with its movement. A drag that ends
-    there snaps the ghost to the
-    nearest spot it can reach on the
-    way, as a plan does now.
+    there snaps the ghost, in the
+    preview, to the nearest spot it can
+    reach on the way, so the unit lands
+    where the player saw it.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show
