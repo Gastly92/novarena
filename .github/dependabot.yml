@@ -31,9 +31,14 @@ updates:
       actions:
         patterns: ["*"]
   # Swift for the rules package's Linux
-  # tests, pinned in this Dockerfile.
+  # tests, pinned in this Dockerfile. Not
+  # under .github: GitHub refuses a
+  # Dependabot PR changing a file there,
+  # but for github-actions ("400 invalid
+  # or unauthorized changes";
+  # dependabot-core issue 15237).
   - package-ecosystem: docker
-    directory: /.github/swift
+    directory: /docker/swift
     schedule:
       interval: weekly
     assignees: [Gastly92]
