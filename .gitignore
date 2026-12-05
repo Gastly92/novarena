@@ -14,3 +14,8 @@ __pycache__/
 
 # Balance shards' counts (balance.sh).
 balance-*.json
+# The template's .github, at the release
+# CI is pinned to (setup-ci.sh).
+.ci/
+# Links to the template's scripts in .ci.
+/.github/scripts

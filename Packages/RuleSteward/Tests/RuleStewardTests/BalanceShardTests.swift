@@ -7,7 +7,7 @@ import XCTest
 /// of shard `BALANCE_SHARD` ("1/4": the
 /// second of four), at every team size,
 /// written as JSON to `BALANCE_OUT` for
-/// `.github/scripts/balance-check.py` to
+/// `.github/rules/balance-check.py` to
 /// add up and check against the bounds
 /// `BalanceTests` holds a whole run to.
 /// Skipped without `BALANCE_OUT`.

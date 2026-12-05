@@ -12,7 +12,7 @@ import XCTest
 /// about half the battles it's in, at
 /// every size, in each. Slow in a debug
 /// build: CI runs it optimised, an arena
-/// a job (`.github/scripts/balance.sh`).
+/// a job (`.github/rules/balance.sh`).
 final class BalanceTests: XCTestCase {
   /// Each unit's share of wins, in
   /// percent, over every battle of teams

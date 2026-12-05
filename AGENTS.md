@@ -17,13 +17,12 @@ and target main. Push to your own branch.
 CI can push snapshots to PR branches,
 so fetch the head before pushing.
 
-If the session hook is unavailable,
-install the pinned checkers with:
+If the session hook is unavailable, get
+the shared scripts and the pinned
+checkers with:
 
 ```sh
-python3 -m venv ~/.cache/app-venv
-~/.cache/app-venv/bin/pip install \
-  -r .github/checkers/requirements.txt
+bash .github/setup-ci.sh
 export PATH="$HOME/.cache/app-venv/bin:$PATH"
 ```
 
@@ -96,7 +95,7 @@ uploading) runs in CI.
   rounded down; no random numbers, clock
   or floating point. The same choices
   always give the same battle.
-- Tests: `.github/scripts/rules-tests.sh`
+- Tests: `.github/rules/rules-tests.sh`
   runs them on Linux in Docker (Swift
   pinned in `.github/swift/Dockerfile`),
   all but `BalanceTests`, and fails
@@ -115,7 +114,7 @@ uploading) runs in CI.
   in the fen and on the ramparts, and
   fails unless each unit
   wins 33-66% one on one and 40-60% in
-  teams. `.github/scripts/balance.sh
+  teams. `.github/rules/balance.sh
   [arena [shard]]` runs them in an
   optimised build (a debug one takes
   several times as long). CI runs it
@@ -127,7 +126,7 @@ uploading) runs in CI.
   took 45 minutes in the fen. To
   see
   the numbers while tuning, run
-  `.github/scripts/simulate.sh`
+  `.github/rules/simulate.sh`
   (`Simulator`, `SimulateTests`):
   settings `SIMULATE_SIZES`,
   `SIMULATE_UNITS`,
@@ -153,21 +152,42 @@ uploading) runs in CI.
 - This container is Linux: nothing
   Swift/Xcode builds locally. CI is the
   compiler.
+- CI comes from `gastly92/ios-template`
+  (its docs, e.g. `docs/NEW-APP.md`, are
+  the setup guides for this app too):
+  `ios-build.yml` and
+  `record-snapshots.yml` call its
+  `app-ci.yml`, and `testflight.yml` its
+  `app-upload.yml`, pinned to a release
+  (`@v1.0.0`), with its
+  `.github/scripts` at that release
+  (`.ci`, which `.github/setup-ci.sh`
+  fetches and `.github/scripts` links to;
+  neither is committed). A CI or script
+  fix is made there and reaches here as a
+  Dependabot PR moving every pin to the
+  new release: check its CI and the
+  release notes; the user merges. The
+  shared workflows' settings (their
+  inputs) are off here: turn on
+  `compiled-strings` in both callers once
+  the app gets translated. The rules'
+  jobs (`Rule tests`, `Balance`) stay in
+  `ios-build.yml`, with their scripts in
+  `.github/rules/`, and `CI Gate` needs
+  them too.
 - `.github/workflows/ios-build.yml` runs
   on every PR and push to `main` (macOS
   runners: GitHub's `xcode-27` image, as
   App Store Connect refuses builds from
   an older SDK from April 2027, and
   `macos-26` jobs sat queued until GitHub
-  cancelled them; for the next Xcode,
-  change every `runs-on` in both
-  workflows, list the label in
-  `.github/actionlint.yaml` if actionlint
-  doesn't know it, and re-record the
-  snapshots). It generates the project and
-  builds the tests once, then runs them in
-  two shards on separate runners in
-  parallel (`.github/scripts/run-tests.sh`;
+  cancelled them; the next Xcode comes
+  with a template release). It generates
+  the project and builds the tests once,
+  then runs them in two shards on
+  separate runners in parallel
+  (`.github/scripts/run-tests.sh`;
   `main`, and `localization` for
   `LocalizationTests` alone), and a
   `Coverage` job merges the shards'
@@ -177,8 +197,9 @@ uploading) runs in CI.
   PRs (`*.md`, `docs/`, `site/`) skip the
   macOS jobs. `CI Gate` is the single
   pass/fail check for a PR; the repo's
-  `main` ruleset requires it (see
-  `docs/NEW-APP.md`), so keep its name.
+  `main` ruleset requires it (see the
+  template's `docs/NEW-APP.md`), so keep
+  its name.
 - Tests: `NovarenaTests/` (unit tests for
   logic in `Novarena/Models/`) and
   `NovarenaUITests/` (XCTest UI tests that
@@ -252,9 +273,9 @@ uploading) runs in CI.
   Run `.github/scripts/swiftlint.sh`
   before pushing Swift changes: CI's
   SwiftLint job runs the same script, in
-  Docker with the version pinned in
-  `.github/swiftlint/Dockerfile` (the
-  session start hook prepares it).
+  Docker with the version the template
+  pins (the session start hook prepares
+  it).
 - Lines max 45 chars, so a diff line fits
   a phone in portrait without wrapping.
   This covers docs, YAML and scripts too:
@@ -384,7 +405,8 @@ uploading) runs in CI.
   branch (pull before pushing again),
   pushing with the snapshot app's token so
   CI runs on the new commit
-  (`docs/SNAPSHOT-APP.md`). Without the
+  (the template's `docs/SNAPSHOT-APP.md`).
+  Without the
   app's secrets (e.g. Dependabot PRs) it
   pushes with CI's own token and starts
   the run itself; GitHub then also holds a
@@ -457,7 +479,8 @@ uploading) runs in CI.
   controls, e.g. the date picker's
   format). On `main`, a newer iOS opens a
   PR moving to it, assigned to the owner
-  (`docs/IOS-UPDATES.md`). Tests run in
+  (the template's `docs/IOS-UPDATES.md`).
+  Tests run in
   US English and UTC whatever the
   simulator's settings (`project.yml`
   scheme, `App.start`).
@@ -466,8 +489,7 @@ uploading) runs in CI.
   (pinned with `exact:`), which tests
   `import TestSupport` to get. Dependabot
   opens weekly PRs for them, and for the
-  GitHub Actions, SwiftLint and the
-  workflow checkers' versions:
+  GitHub Actions and the Swift image:
   check CI and summarize what changed
   (release notes); the user merges. If
   snapshots change, re-record them before
@@ -475,15 +497,10 @@ uploading) runs in CI.
 - CI's `Workflows & scripts` job runs
   actionlint on `.github/workflows/` and
   ShellCheck on every `*.sh`. The session
-  start hook installs both (versions in
-  `.github/checkers/requirements.txt`,
-  which Dependabot bumps), so run them
-  before pushing workflow or script
-  changes. Runner labels actionlint
-  doesn't know yet go in
-  `.github/actionlint.yaml`;
-  `runner-labels.sh` fails once it knows
-  one, so the entry gets dropped.
+  start hook installs both (at the
+  versions the template pins), so run
+  them before pushing workflow or script
+  changes.
 - Periphery (CI step after the build)
   fails on unused code. Delete it rather
   than ignore it; no `periphery:ignore`
@@ -542,8 +559,9 @@ uploading) runs in CI.
   Connect app, an API key, and the repo
   secrets `APPLE_TEAM_ID`,
   `ASC_ISSUER_ID`, `ASC_KEY_ID` and
-  `ASC_KEY_P8`): the steps are in
-  `docs/NEW-APP.md`; walk the user through
+  `ASC_KEY_P8`): the steps are in the
+  template's `docs/NEW-APP.md`; walk the
+  user through
   them. Never print, log, or ask for the
   secrets.
 - When asked to ship or test on the
@@ -574,11 +592,12 @@ uploading) runs in CI.
   need extra signing setup: a
   `.entitlements` file via `project.yml`,
   the capability enabled on the App ID,
-  and changes to the TestFlight workflow
-  (it archives with
-  `CODE_SIGNING_ALLOWED=NO`). iCloud sync
-  step by step, with what was learned
-  building it: `docs/ICLOUD.md`.
+  and the file named in `testflight.yml`
+  (`entitlements:`), which signs them in
+  and checks the signed app has each.
+  iCloud sync step by step, with what was
+  learned building it: the template's
+  `docs/ICLOUD.md`.
 - Keep the privacy manifest
   (`Novarena/PrivacyInfo.xcprivacy`) and
   the privacy page (`site/privacy.html`)

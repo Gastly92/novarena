@@ -5,7 +5,7 @@ import XCTest
 /// Prints win rates from `Simulator`, for
 /// balancing by hand; skipped unless
 /// `SIMULATE` is set. Run it with
-/// `.github/scripts/simulate.sh`, which
+/// `.github/rules/simulate.sh`, which
 /// passes these on:
 /// - `SIMULATE_SIZES`: team sizes, e.g.
 ///   "1,2,3" (default "1,2").
