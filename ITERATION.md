@@ -1782,13 +1782,32 @@ Each part is one pull request:
   sense. For the rest, losing the last
   layer knocks them out. The sample
   battle's log changes with it.
-- **D4, facing** (4): each unit faces a
-  way, set by its last walk or skill.
-  A hit from the side or behind can do
-  more, and a dagger's backstab more
-  still. Open questions for the owner:
-  does turning cost movement, and are
-  there four sides or a front arc?
+- **D4, facing** (4; owner's call, from
+  0.0.32):
+  - Each unit faces a way. A small
+    arrow on each unit shows which.
+  - Turning costs no movement and can
+    happen at any point in a turn.
+  - No fixed sides. Each skill says how
+    the way the target faces changes
+    what it does, by a formula over the
+    spot on the target's circle that the
+    blow lands on:
+    - A sword swing does more the
+      further that spot is from where
+      the target faces, rising smoothly
+      with no regions.
+    - A backstab works out which part
+      of the circle, opposite the
+      target's facing, counts as its
+      back, and needs to land there or
+      does more there.
+  - Still whole numbers only. Angles
+    come from positions (as reach
+    does), with no floating point.
+    Previews show the difference, and
+    the sample battle's log changes
+    with it.
 - **D5, many skills and passives** (9):
   a picker for long lists (grouped,
   affordable first), passives listed on
