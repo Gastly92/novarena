@@ -53,6 +53,48 @@ final class StandoffTests: XCTestCase {
     )
   }
 
+  /// From a planned spot above B, A backs
+  /// away along the line through that
+  /// spot, not through where it stands.
+  func testFromAPlannedSpot() {
+    let near = battle(
+      foe: Point(x: 500, y: 400)
+    )
+    XCTAssertEqual(
+      near.standoff(
+        on: 1,
+        with: 1,
+        from: Point(x: 500, y: 300)
+      ),
+      Point(x: 500, y: 162)
+    )
+  }
+
+  /// How far short the shot falls: none
+  /// with B 100 cm off, 360 cm with it
+  /// 600 off (240 reach); none for a unit
+  /// it doesn't know.
+  func testShortfall() {
+    let spot = Point(x: 400, y: 400)
+    let near = battle(
+      foe: Point(x: 500, y: 400)
+    )
+    XCTAssertEqual(
+      near.shortfall(1, from: spot, to: 1),
+      0
+    )
+    let far = battle(
+      foe: Point(x: 1000, y: 400)
+    )
+    XCTAssertEqual(
+      far.shortfall(1, from: spot, to: 1),
+      360
+    )
+    XCTAssertNil(
+      far.shortfall(1, from: spot, to: 5)
+    )
+  }
+
   /// With no ability picked, the longest
   /// reach is kept: the shot's, not the
   /// jab's.

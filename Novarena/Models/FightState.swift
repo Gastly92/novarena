@@ -12,11 +12,12 @@ extension Fight {
   }
 
   /// Whether the arena shades where the
-  /// unit on turn can move: only with the
-  /// move open, the cue that taps plan a
-  /// walk.
+  /// unit on turn can move: with Move on
+  /// (the cue that taps plan a walk), or
+  /// a skill picked (drags move the ghost
+  /// into reach).
   var showsRange: Bool {
-    actor != nil && panel == .move
+    actor != nil && (moving || chosen != nil)
   }
 
   /// The unit ringed as on turn: none
@@ -144,6 +145,44 @@ extension Fight {
   var canUse: Bool {
     aimed.map { inReach($0.target) }
       ?? false
+  }
+
+  /// Whether the planned skill reaches its
+  /// target from the planned spot: "In
+  /// reach", or how far short it falls in
+  /// the unit's own measure, and whether
+  /// no walk this turn gets there. None
+  /// without a plan, or when it's in
+  /// range but can't reach (out of
+  /// sight, or a wall: the target's row
+  /// says why).
+  var reachSays: String? {
+    guard let aimed, let actor else {
+      return nil
+    }
+    guard !canUse else {
+      return String(localized: "In reach")
+    }
+    guard let short = battle.shortfall(
+      aimed.ability,
+      from: ghost ?? actor.place,
+      to: aimed.target
+    ), short > 0 else { return nil }
+    let measure = actor.unit.pools.first {
+      $0.kind == .movement
+    }?.measure ?? .step
+    let gap = measure.says(short)
+    let later = battle.approach(
+      aimed.ability, on: aimed.target
+    )?.action == nil
+    guard later else {
+      return String(localized: """
+        Out of reach: \(gap) short
+        """)
+    }
+    return String(localized: """
+      Out of reach this turn: \(gap) short
+      """)
   }
 
   /// Ends the turn, if the settings say so

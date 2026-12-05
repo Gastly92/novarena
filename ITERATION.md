@@ -1749,7 +1749,8 @@ Each part is one pull request:
   `simulate.sh` stay for running by
   hand. AGENTS.md changes with it.
 - **D1, one turn, plainly** (1, 2, 5,
-  8): no Move, Skills and Actions tabs.
+  8; 0.0.33): no Move, Skills and
+  Actions tabs.
   A turn is a list of what the unit can
   do: its skills, and Move for a walk
   with no skill.
@@ -1770,6 +1771,23 @@ Each part is one pull request:
     go.
   - Back away moves along the line from
     the target through the planned spot.
+  - As built: the plan on top (Use, a
+    line saying In reach, Out of reach:
+    N short, or Out of reach this turn:
+    N short, and the target's row), then
+    Move and End turn in one row, the
+    move's buttons while Move is on,
+    then the skills, each with three
+    dots for strength (its power against
+    the unit's strongest, in thirds,
+    rounded up). A skill aims at a
+    target out of reach too: Use greys,
+    and the target gets a dashed red
+    ring. With a skill picked, the move
+    area shows and drags move the ghost;
+    taps plan a walk only with Move on.
+    The rules gained `shortfall` and a
+    standoff through a planned spot.
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not

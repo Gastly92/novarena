@@ -3,8 +3,8 @@ import SwiftUI
 
 /// A battle: the turn order and the arena
 /// on top, then the unit on turn's turn
-/// (move, skills, actions), both sides,
-/// and the log.
+/// (the plan, Move and End turn, its
+/// skills), both sides, and the log.
 /// Text from the rules isn't translated
 /// yet, so it carries a `data-`
 /// identifier.
@@ -155,10 +155,11 @@ struct BattleView: View {
   }
 }
 
-/// The parts of the unit on turn's turn,
-/// one at a time (moving, its skills,
-/// other actions), or the outcome once
-/// the battle is over.
+/// The unit on turn's turn, all in one
+/// list: the planned skill, Move and End
+/// turn side by side (with Move on, the
+/// move's buttons), then its skills; or
+/// the outcome once the battle is over.
 private struct Controls: View {
   @Bindable var fight: Fight
 
@@ -179,28 +180,36 @@ private struct Controls: View {
       let foe = fight.actor {
       foeTurn(foe)
     } else if let actor = fight.actor {
-      Picker(
-        "Turn", selection: $fight.panel
-      ) {
-        Text("Move").tag(Fight.Panel.move)
-        Text("Skills")
-          .tag(Fight.Panel.skills)
-        Text("Actions")
-          .tag(Fight.Panel.actions)
-      }
-      .pickerStyle(.segmented)
-      switch fight.panel {
-      case .move:
+      plan
+      turn
+      if fight.moving {
         MovePanel(fight: fight)
-      case .skills:
-        plan
-        SkillList(fight: fight, actor: actor)
-      case .actions:
-        Button("End turn") {
-          fight.endTurn()
-        }
+      }
+      SkillList(fight: fight, actor: actor)
+    }
+  }
+
+  /// Move, a toggle (checked while on),
+  /// and End turn, in one row.
+  private var turn: some View {
+    HStack {
+      Button {
+        fight.moving.toggle()
+      } label: {
+        Label(
+          "Move",
+          systemImage: fight.moving
+            ? "checkmark.circle.fill"
+            : "figure.walk"
+        )
+      }
+      .testID("move")
+      Spacer()
+      Button("End turn") {
+        fight.endTurn()
       }
     }
+    .buttonStyle(.borderless)
   }
 
   /// A foe's turn, a step at a time: what
@@ -264,7 +273,8 @@ private struct Controls: View {
 
   /// The planned skill and its target,
   /// with a button to use it (off while it
-  /// doesn't reach), one to back away to
+  /// doesn't reach) and whether it
+  /// reaches, one to back away to
   /// the edge of its reach, and one to
   /// cancel it; under them, its target's
   /// row with what it would do (a wall's,
@@ -280,6 +290,14 @@ private struct Controls: View {
       }
       .disabled(!fight.canUse)
       .testID("use-skill")
+      if let says = fight.reachSays {
+        Text(says)
+          .font(.caption.bold())
+          .foregroundStyle(
+            fight.canUse ? Color.green : .red
+          )
+          .testID("reach")
+      }
       TargetRow(
         fight: fight, target: aimed.target
       )

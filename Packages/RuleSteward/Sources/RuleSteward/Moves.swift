@@ -75,6 +75,26 @@ extension Battle {
     by mover: BattleUnit,
     to target: BattleUnit
   ) -> Bool {
+    let measured = span(
+      ability,
+      from: spot,
+      by: mover,
+      to: target
+    )
+    return measured.apart
+      <= measured.limit * measured.limit
+  }
+
+  /// What `inRange` compares: the
+  /// distance between the two, squared,
+  /// with the height that counts, and how
+  /// far `ability` reaches.
+  private func span(
+    _ ability: Ability,
+    from spot: Point,
+    by mover: BattleUnit,
+    to target: BattleUnit
+  ) -> (apart: Int, limit: Int) {
     let rise = arena.rise(at: spot)
       - arena.rise(at: target.place)
     var limit = ability.reach.limit(
@@ -87,8 +107,38 @@ extension Battle {
     } else {
       height = max(height - Self.stretch, 0)
     }
-    return spot.squared(to: target.place)
-      + height * height <= limit * limit
+    let level = spot.squared(
+      to: target.place
+    )
+    return (level + height * height, limit)
+  }
+
+  /// How many centimetres the unit on
+  /// turn, standing at `spot`, is short of
+  /// having unit `target` in range of its
+  /// ability `ability` (as `inRange`
+  /// measures, rounded up); 0 in range,
+  /// seen or not. None if nobody is on
+  /// turn, or `target` is no unit (a
+  /// wall).
+  public func shortfall(
+    _ ability: Int,
+    from spot: Point,
+    to target: Int
+  ) -> Int? {
+    guard let mover = try? ready(),
+      units.indices.contains(target)
+    else { return nil }
+    let measured = span(
+      mover.unit.abilities[ability],
+      from: spot,
+      by: mover,
+      to: units[target]
+    )
+    let apart = Geometry.rootUp(
+      measured.apart
+    )
+    return max(apart - measured.limit, 0)
   }
 
   /// How far up or down, in centimetres,

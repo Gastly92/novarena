@@ -15,7 +15,7 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertNil(fight.chosen)
     XCTAssertNil(fight.ghost)
-    XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.moving)
     XCTAssertEqual(fight.moveLeft, 350)
     XCTAssertNil(fight.outcome)
     let foes = fight.units(.foes)
@@ -23,7 +23,7 @@ final class FightTests: XCTestCase {
   }
 
   /// A planned move can go anywhere Gerald
-  /// can reach, be nudged, and be undone;
+  /// can reach, and be undone;
   /// a spot out of reach plans the edge of
   /// his range on the way (round
   /// Kestrel-9, in the way); his own spot
@@ -34,10 +34,6 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(fight.ghost, spot)
     XCTAssertEqual(fight.planned, 50)
     XCTAssertFalse(fight.queueAfter.isEmpty)
-    fight.nudge(.east, by: 1)
-    XCTAssertEqual(
-      fight.ghost, Point(x: 451, y: 200)
-    )
     fight.place(Point(x: 1150, y: 700))
     XCTAssertEqual(
       fight.ghost, Point(x: 678, y: 411)
@@ -46,7 +42,7 @@ final class FightTests: XCTestCase {
     fight.place(Point(x: 400, y: 200))
     XCTAssertNil(fight.ghost)
     XCTAssertNil(fight.planned)
-    fight.nudge(.south, by: 10)
+    fight.place(Point(x: 400, y: 210))
     XCTAssertEqual(
       fight.ghost, Point(x: 400, y: 210)
     )
@@ -81,7 +77,7 @@ final class FightTests: XCTestCase {
     XCTAssertTrue(fight.isFoesTurn)
     fight.skip()
     XCTAssertEqual(fight.actor?.id, 1)
-    XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.moving)
   }
 
   /// From the planned spot, Sword Cut
@@ -92,7 +88,6 @@ final class FightTests: XCTestCase {
   func testPlannedSpot() {
     let fight = Fight(stage: .planned)
     XCTAssertEqual(fight.actor?.id, 0)
-    XCTAssertEqual(fight.panel, .skills)
     XCTAssertTrue(fight.inReach(2))
     XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
@@ -111,16 +106,25 @@ final class FightTests: XCTestCase {
     XCTAssertNotEqual(after, now)
   }
 
-  /// A foe out of reach can't be targeted;
-  /// one in reach, tapped in the arena, is
-  /// planned, then hit after the walk once
-  /// used. The skills stay open for the
-  /// Pommel Strike bonus; once it's used,
-  /// the actions open.
+  /// A foe out of reach is planned, but
+  /// can't be used on (no walk this turn
+  /// gets there); one in reach, tapped in
+  /// the arena, is planned, then hit after
+  /// the walk once used. Then the Pommel
+  /// Strike bonus.
   func testActs() {
     let fight = Fight(stage: .planned)
     let count = fight.battle.log.count
     fight.target(3)
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: 3)
+    )
+    XCTAssertFalse(fight.canUse)
+    let far = fight.reachSays ?? ""
+    XCTAssertTrue(
+      far.hasPrefix("Out of reach this turn")
+    )
+    fight.use()
     XCTAssertEqual(
       fight.battle.log.count, count
     )
@@ -132,13 +136,11 @@ final class FightTests: XCTestCase {
     XCTAssertNil(fight.aimed)
     XCTAssertNil(fight.chosen)
     XCTAssertNil(fight.ghost)
-    XCTAssertEqual(fight.panel, .skills)
     XCTAssertTrue(fight.battle.hasActed)
     XCTAssertFalse(fight.battle.canUse(0))
     fight.choose(2)
     fight.target(2)
     fight.use()
-    XCTAssertEqual(fight.panel, .actions)
     XCTAssertFalse(fight.battle.canUse(2))
     let hit = "Gerald: Sword Cut → Ashka"
     XCTAssertTrue(fight.latest.contains(hit))
@@ -150,7 +152,6 @@ final class FightTests: XCTestCase {
   /// Pommel Strike done, the turn to end.
   func testActedStage() {
     let fight = Fight(stage: .acted)
-    XCTAssertEqual(fight.panel, .actions)
     XCTAssertFalse(fight.battle.canUse(2))
     XCTAssertTrue(fight.battle.hasActed)
     fight.endTurn()
@@ -174,24 +175,27 @@ final class FightTests: XCTestCase {
     )
   }
 
-  /// Holding an arrow nudges again and
-  /// again until it's let go.
-  func testHoldingNudges() async {
-    let ticks = expectation(
-      description: "three waits"
+  /// The plan's line: in reach from the
+  /// planned spot; from where Gerald
+  /// stands, out of reach by so much,
+  /// though a walk this turn gets there;
+  /// nothing for a pillar out of reach
+  /// (its row says), nor without a plan.
+  func testReachSays() {
+    let fight = Fight(stage: .planned)
+    XCTAssertEqual(
+      fight.reachSays, "In reach"
     )
-    ticks.expectedFulfillmentCount = 3
-    ticks.assertForOverFulfill = false
-    let fight = Fight { _ in
-      ticks.fulfill()
-      await Task.yield()
-    }
-    fight.press(.east)
-    fight.press(.east)
-    await fulfillment(of: [ticks])
-    fight.press(nil)
-    let x = fight.ghost?.x ?? 0
-    XCTAssertGreaterThanOrEqual(x, 253)
+    fight.undo()
+    let near = fight.reachSays ?? ""
+    XCTAssertTrue(
+      near.hasPrefix("Out of reach: ")
+    )
+    let pillar = Fight(stage: .breaking)
+    pillar.place(Point(x: 300, y: 600))
+    XCTAssertNotNil(pillar.aimed)
+    XCTAssertNil(pillar.reachSays)
+    XCTAssertNil(Fight().reachSays)
   }
 
   /// Tapping a foe before picking does
@@ -205,7 +209,11 @@ final class FightTests: XCTestCase {
   func testStagesForTheScreens() {
     let aiming = Fight(stage: .aiming)
     XCTAssertEqual(aiming.chosen, 0)
-    XCTAssertEqual(aiming.panel, .skills)
+    let short = Fight(stage: .short)
+    XCTAssertEqual(
+      short.aimed, Action(1, on: 3)
+    )
+    XCTAssertFalse(short.canUse)
     let middle = Fight(stage: .middle)
     let tick = middle.battle.tick
     XCTAssertGreaterThan(tick, 0)
@@ -217,12 +225,11 @@ final class FightTests: XCTestCase {
     XCTAssertNil(end.actor)
   }
 
-  /// Once it's over, taps and nudges do
+  /// Once it's over, taps do
   /// nothing and nothing is planned.
   func testOverIgnoresTouches() {
     let fight = Fight(stage: .end)
     fight.tap(Point(x: 450, y: 200))
-    fight.nudge(.north, by: 1)
     XCTAssertNil(fight.ghost)
     fight.choose(0)
     XCTAssertTrue(fight.queueAfter.isEmpty)
@@ -234,7 +241,7 @@ final class FightTests: XCTestCase {
     XCTAssertNil(fight.outcome)
     XCTAssertTrue(fight.battle.log.isEmpty)
     XCTAssertEqual(fight.actor?.id, 0)
-    XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.moving)
   }
 
   /// Maren's Mend Wounds (30 × 120% = 36,
@@ -261,7 +268,6 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(
       fight.battle.units[0].layers, [25, 60]
     )
-    XCTAssertEqual(fight.panel, .skills)
     XCTAssertNil(fight.chosen)
   }
 

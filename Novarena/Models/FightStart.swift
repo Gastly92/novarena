@@ -5,13 +5,11 @@ import RuleSteward
 extension Fight {
   /// The sample battle at `stage`.
   convenience init(
-    stage: Stage = .start,
-    pause: @escaping Pause = Fight.sleep
+    stage: Stage = .start
   ) {
     self.init(
       stage.battle,
-      settings: .manual,
-      pause: pause
+      settings: .manual
     )
     play(stage.turns)
     stage.setUp(self)
@@ -27,8 +25,7 @@ extension Fight {
     foes: [Unit],
     arena: Arena = .open,
     mind: Mind = .tactical,
-    settings: Settings = Settings(),
-    pause: @escaping Pause = Fight.sleep
+    settings: Settings = Settings()
   ) {
     self.init(
       Battle(
@@ -38,8 +35,7 @@ extension Fight {
         commander: .party
       ),
       settings: settings,
-      mind: mind,
-      pause: pause
+      mind: mind
     )
     foesGo()
   }

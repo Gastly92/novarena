@@ -15,13 +15,14 @@
 enum ScreenID: String, CaseIterable {
   case home
   case battle, battleMoving, battleAiming
+  case battleShort
   case battlePlanned, battleActed
   case battleMiddle, battleZones
   case battleEnd, battleInfo
   case battleHealing, battleExposed
   case battleFallen, battleFoes
   case battleLastStep, battleApproaching
-  case battleEdge, battleCircling
+  case battleEdge
   case battleCommanding, battleWarded
   case battleDodging, battleCountering
   case battleWalls, battleBreaking

@@ -133,6 +133,20 @@ extension Measure {
 }
 
 extension Ability {
+  /// How strong it is beside `all` (its
+  /// unit's skills), 1 to 3: its power
+  /// against the strongest's, in thirds,
+  /// rounded up; 1 for no power.
+  func strength(
+    among all: [Ability]
+  ) -> Int {
+    let most = max(
+      all.map(\.power).max() ?? 0, power, 1
+    )
+    let thirds = power * 3 + most - 1
+    return max(1, thirds / most)
+  }
+
   /// What it costs, a line per pool, by
   /// the pools' names.
   var costLines: [String] {

@@ -34,7 +34,7 @@ extension Fight {
     guard let planned else {
       return String(localized: """
         \(now) of movement left. Drag in \
-        the arena, or use the arrows.
+        the arena, or tap where to go.
         """)
     }
     let after = measure.says(left - planned)
@@ -105,36 +105,6 @@ extension Fight {
         side: unit.side,
         heals: heals
       )
-    }
-  }
-
-  /// Whether the planned spot (or the
-  /// unit's own) touches another unit on
-  /// the party's turn, so the circling
-  /// arrows show.
-  var circling: Bool {
-    guard !isFoesTurn, !isCommanding,
-      let actor
-    else { return false }
-    let from = ghost ?? actor.place
-    return battle.touching(from) != nil
-  }
-
-  /// Moves the planned spot `from` `step`
-  /// centimetres round the unit it touches
-  /// (`Battle.circle`): clockwise on
-  /// screen, or not.
-  func circle(
-    _ way: Nudge,
-    from: Point,
-    by step: Int
-  ) {
-    if let spot = battle.circle(
-      from: from,
-      clockwise: way == .clockwise,
-      by: step
-    ) {
-      place(spot)
     }
   }
 

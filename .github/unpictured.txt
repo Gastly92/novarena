@@ -9,8 +9,10 @@
 
 # Taps: tap a unit, use,
 # back away with or cancel the planned
-# skill, end the turn, and start again.
+# skill, turn Move on or off, end the
+# turn, and start again.
 BattleView.swift
+  fight.moving.toggle()
   fight.target(unit.id)
   fight.use()
   fight.backAway()
@@ -68,11 +70,6 @@ MovePanel.swift
   fight.undo()
   fight.upClose()
   fight.inRange()
-
-# Pressing and letting go of an arrow.
-NudgePad.swift
-  fight.press(way)
-  fight.press(nil)
 
 # The commander's taps: pick an order,
 # give it, or pass.
