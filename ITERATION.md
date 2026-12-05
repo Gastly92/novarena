@@ -603,6 +603,57 @@ starts.
     most worn layer, not only the outer,
     so it's there whenever any layer is
     worn.)
+- **0.0.32, towers** (the owner's notes,
+  numbered as given):
+  1. The turn is confusing. Wren's turn
+     opens on three tabs, Move, Skills
+     and Actions, but moving and using a
+     skill are both things she does with
+     her turn. Picking Shortsword and
+     tapping a foe draws the move ghost,
+     and then nothing says whether she
+     is in reach or not.
+  2. Back away sometimes moves the unit
+     a little upward rather than away.
+     (The edge it goes to lies on the
+     line from the target through where
+     the unit stood when the turn began,
+     not through the planned spot. A
+     plan off that line makes it jump
+     sideways.)
+  3. The move area's edges are steps of
+     small squares: the field reads as a
+     grid, not free movement. Before
+     walls, its edge was curved. (Since
+     C5 the area is what walks on the
+     20 cm grid reach, drawn cell by
+     cell.)
+  4. Units should face a direction, and
+     damage and skills could change with
+     the side a unit is hit from (a
+     dagger's backstab).
+  5. A skill's power doesn't help. The
+     damage preview and the share of the
+     foe it takes away should be enough.
+     How strong a skill is needs some
+     other sign.
+  6. Layers shouldn't all be shown all
+     the time. Think of a boss with
+     several health bars.
+  7. Not every unit should be exposed
+     when it loses its last layer. That
+     should be a passive, where it makes
+     sense for the unit.
+  8. The arrow pad and the circling
+     control feel finicky; moving needs
+     a better way.
+  9. Units will have many skills and
+     passives.
+  10. Balance is slow, and checking it
+      doesn't make sense yet. Working
+      out the battle system matters
+      more.
+
 ## Decisions
 
 - **The turn order is a row of
@@ -737,7 +788,9 @@ starts.
     the unit is exposed: the next hit
     that does any damage knocks it out.
     Breaking the last layer never knocks
-    out in the same hit.
+    out in the same hit. (Until D3,
+    under Next, which makes this a
+    passive for some units only.)
   - No physical/special split. A hit
     has a damage kind (slash, pierce,
     crush, burn, shock, …); a layer has
@@ -1673,6 +1726,121 @@ starts.
     step, enough on the level, and
     still couldn't reach.
 
+- **From 0.0.32** (owner's call): the
+  battle system comes before more
+  fields. Biomes, pan and zoom and the
+  rest of C wait (see
+  [Next](#next-the-turn-from-0032)).
+  Balance stops being a check: it's
+  slow, and win rates mean little
+  while the system is still changing.
+  The simulator stays for tuning by
+  hand, and the check comes back when
+  the system settles.
+
+## Next: the turn, from 0.0.32
+
+Proposed order; the owner picks.
+Each part is one pull request:
+
+- **D0, Balance off CI** (10): the
+  `Balance` jobs leave `ios-build.yml`
+  and `CI Gate`. `balance.sh` and
+  `simulate.sh` stay for running by
+  hand. AGENTS.md changes with it.
+- **D1, one turn, plainly** (1, 2, 5,
+  8): no Move, Skills and Actions tabs.
+  A turn is a list of what the unit can
+  do: its skills, and Move for a walk
+  with no skill.
+  - Pick a skill, then tap a target.
+    The ghost walks to the nearest spot
+    in reach. A line under the arena,
+    and a mark on the target, then say
+    In reach, Out of reach (short by
+    so many steps) or Not this turn.
+  - The preview gives the damage and the
+    share of the target it takes away,
+    not power. Strength shows as pips
+    or a short bar against the unit's
+    other skills.
+  - Moving is by dragging the ghost.
+    It snaps to the edge of reach. The
+    arrow pad and the circling control
+    go.
+  - Back away moves along the line from
+    the target through the planned spot.
+- **D2, a smooth move area** (3): walks
+  still search the fine grid. The area
+  is drawn as a smoothed outline, not
+  cells, and the ghost stops anywhere
+  inside it, to the centimetre.
+  - The outline is only a guide. As
+    now, `reachable(toward:)` places
+    the ghost, and may pick a nearer
+    spot than the one dragged to. The
+    commit then walks to that exact
+    spot with `move(to:)`, which checks
+    the unit fits there and has the
+    movement, and walks nowhere else.
+  - Smoothed across a wall's corner,
+    the outline can take in a spot the
+    unit can't stand on or can't reach
+    with its movement. A drag that ends
+    there snaps the ghost, in the
+    preview, to the nearest spot it can
+    reach on the way, so the unit lands
+    where the player saw it.
+- **D3, layers like a boss's bars** (6,
+  7): a foe shows the layer being worn
+  down in full. The layers under it show
+  as a count until reached, or until the
+  party has seen them. Exposure becomes
+  a passive for units where it makes
+  sense. For the rest, losing the last
+  layer knocks them out. The sample
+  battle's log changes with it.
+  - This replaces the exposure rule in
+    "Layers, not health" (Decisions),
+    where every unit is exposed and the
+    hit that breaks the last layer
+    never knocks out. That passage
+    stays as the rule until D3 lands,
+    and then says D3 replaced it.
+- **D4, facing** (4; owner's call, from
+  0.0.32):
+  - Each unit faces a way. A small
+    arrow on each unit shows which.
+  - Turning costs no movement and can
+    happen at any point in a turn.
+  - No fixed sides. Each skill says how
+    the way the target faces changes
+    what it does, by a formula over the
+    spot on the target's circle that the
+    blow lands on:
+    - A sword swing does more the
+      further that spot is from where
+      the target faces, rising smoothly
+      with no regions.
+    - A backstab works out which part
+      of the circle, opposite the
+      target's facing, counts as its
+      back, and needs to land there or
+      does more there.
+  - Still whole numbers only. Angles
+    come from positions (as reach
+    does), with no floating point.
+    Previews show the difference, and
+    the sample battle's log changes
+    with it.
+- **D5, many skills and passives** (9):
+  a picker for long lists (grouped,
+  affordable first), passives listed on
+  a unit's own screen, and traits
+  (from [After that](#after-that)).
+  More skills for the units come with
+  it.
+
 ## Next: movement
 
 Free movement, as in `brainstorm-2.md`
@@ -1844,12 +2012,12 @@ Free movement, as in `brainstorm-2.md`
     finished. Unit win rates were 33-66%
     in duels, 42-56% in pairs and 45-56%
     in trios.
-  - Then biomes, pan and zoom, and the
-    camera; then fields generated from
-    a seed. Traps join here: an event
-    on the way stops and commits a
-    walk. Then the planner and
-    omniscient AI.
+  - Waiting for D (from 0.0.32): biomes,
+    pan and zoom, and the camera; then
+    fields generated from a seed. Traps
+    join here: an event on the way
+    stops and commits a walk. Then the
+    planner and omniscient AI.
 
 ## After that
 
