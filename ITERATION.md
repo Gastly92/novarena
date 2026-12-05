@@ -788,7 +788,9 @@ starts.
     the unit is exposed: the next hit
     that does any damage knocks it out.
     Breaking the last layer never knocks
-    out in the same hit.
+    out in the same hit. (Until D3,
+    under Next, which makes this a
+    passive for some units only.)
   - No physical/special split. A hit
     has a damage kind (slash, pierce,
     crush, burn, shock, …); a layer has
@@ -1773,6 +1775,17 @@ Each part is one pull request:
   is drawn as a smoothed outline, not
   cells, and the ghost stops anywhere
   inside it, to the centimetre.
+  - The outline is only a guide. The
+    ghost and the committed walk use
+    the same check, the rules'
+    `reachable(toward:)`, as now.
+  - Smoothed across a wall's corner,
+    the outline can take in a spot the
+    unit can't stand on or can't reach
+    with its movement. A drag that ends
+    there snaps the ghost to the
+    nearest spot it can reach on the
+    way, as a plan does now.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show
@@ -1782,6 +1795,13 @@ Each part is one pull request:
   sense. For the rest, losing the last
   layer knocks them out. The sample
   battle's log changes with it.
+  - This replaces the exposure rule in
+    "Layers, not health" (Decisions),
+    where every unit is exposed and the
+    hit that breaks the last layer
+    never knocks out. That passage
+    stays as the rule until D3 lands,
+    and then says D3 replaced it.
 - **D4, facing** (4; owner's call, from
   0.0.32):
   - Each unit faces a way. A small
