@@ -6,7 +6,7 @@ name: Pages
 # .../privacy.html, on each push to main
 # that changes them. Needs Settings → Pages
 # → Source set to "GitHub Actions" once
-# (docs/NEW-APP.md).
+# (the template's docs/NEW-APP.md).
 on:
   push:
     branches: [main]

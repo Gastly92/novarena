@@ -152,7 +152,9 @@ uploading) runs in CI.
 - This container is Linux: nothing
   Swift/Xcode builds locally. CI is the
   compiler.
-- CI comes from `gastly92/ios-template`:
+- CI comes from `gastly92/ios-template`
+  (its docs, e.g. `docs/NEW-APP.md`, are
+  the setup guides for this app too):
   `ios-build.yml` and
   `record-snapshots.yml` call its
   `app-ci.yml`, and `testflight.yml` its
@@ -195,8 +197,9 @@ uploading) runs in CI.
   PRs (`*.md`, `docs/`, `site/`) skip the
   macOS jobs. `CI Gate` is the single
   pass/fail check for a PR; the repo's
-  `main` ruleset requires it (see
-  `docs/NEW-APP.md`), so keep its name.
+  `main` ruleset requires it (see the
+  template's `docs/NEW-APP.md`), so keep
+  its name.
 - Tests: `NovarenaTests/` (unit tests for
   logic in `Novarena/Models/`) and
   `NovarenaUITests/` (XCTest UI tests that
@@ -402,7 +405,8 @@ uploading) runs in CI.
   branch (pull before pushing again),
   pushing with the snapshot app's token so
   CI runs on the new commit
-  (`docs/SNAPSHOT-APP.md`). Without the
+  (the template's `docs/SNAPSHOT-APP.md`).
+  Without the
   app's secrets (e.g. Dependabot PRs) it
   pushes with CI's own token and starts
   the run itself; GitHub then also holds a
@@ -475,7 +479,8 @@ uploading) runs in CI.
   controls, e.g. the date picker's
   format). On `main`, a newer iOS opens a
   PR moving to it, assigned to the owner
-  (`docs/IOS-UPDATES.md`). Tests run in
+  (the template's `docs/IOS-UPDATES.md`).
+  Tests run in
   US English and UTC whatever the
   simulator's settings (`project.yml`
   scheme, `App.start`).
@@ -554,8 +559,9 @@ uploading) runs in CI.
   Connect app, an API key, and the repo
   secrets `APPLE_TEAM_ID`,
   `ASC_ISSUER_ID`, `ASC_KEY_ID` and
-  `ASC_KEY_P8`): the steps are in
-  `docs/NEW-APP.md`; walk the user through
+  `ASC_KEY_P8`): the steps are in the
+  template's `docs/NEW-APP.md`; walk the
+  user through
   them. Never print, log, or ask for the
   secrets.
 - When asked to ship or test on the
@@ -586,11 +592,12 @@ uploading) runs in CI.
   need extra signing setup: a
   `.entitlements` file via `project.yml`,
   the capability enabled on the App ID,
-  and changes to the TestFlight workflow
-  (it archives with
-  `CODE_SIGNING_ALLOWED=NO`). iCloud sync
-  step by step, with what was learned
-  building it: `docs/ICLOUD.md`.
+  and the file named in `testflight.yml`
+  (`entitlements:`), which signs them in
+  and checks the signed app has each.
+  iCloud sync step by step, with what was
+  learned building it: the template's
+  `docs/ICLOUD.md`.
 - Keep the privacy manifest
   (`Novarena/PrivacyInfo.xcprivacy`) and
   the privacy page (`site/privacy.html`)
