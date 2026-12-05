@@ -7,13 +7,8 @@
 #   balance.sh             BalanceTests in
 #                          every arena
 #   balance.sh fen         in the fen
-#   balance.sh fen 1/4     the fen's
-#     second shard of four
-#     (BalanceShardTests), its counts
-#     written to balance-fen-1of4.json
-#     for balance-check.py
-# CI's Balance jobs run shards, four an
-# arena, side by side, then add them up.
+# Not in CI while the battle system
+# changes (from 0.0.32): run by hand.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -29,21 +24,12 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 arena="${1:-}"
-shard="${2:-}"
-tests=BalanceTests
-out=""
-if [ -n "$shard" ]; then
-  tests=BalanceShardTests
-  out="/work/balance-$arena-${shard/\//of}.json"
-fi
 echo "Balancing ${arena:-every arena}" \
-  "${shard:+(shard $shard)} with $image"
+  "with $image"
 docker run --rm -v "$root:/work" \
   -e BALANCE_ARENA="$arena" \
-  -e BALANCE_SHARD="$shard" \
-  -e BALANCE_OUT="$out" \
   -w /work/Packages/RuleSteward \
   "$image" \
   swift test -c release \
   --scratch-path /tmp/build \
-  --filter "$tests"
+  --filter BalanceTests

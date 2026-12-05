@@ -1743,7 +1743,7 @@ starts.
 Proposed order; the owner picks.
 Each part is one pull request:
 
-- **D0, Balance off CI** (10): the
+- **D0, Balance off CI** (10, #65): the
   `Balance` jobs leave `ios-build.yml`
   and `CI Gate`. `balance.sh` and
   `simulate.sh` stay for running by
