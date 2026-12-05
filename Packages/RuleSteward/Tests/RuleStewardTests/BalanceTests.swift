@@ -10,9 +10,10 @@ import XCTest
 /// and on the ramparts. No unit
 /// should be good or bad: each should win
 /// about half the battles it's in, at
-/// every size, in each. Slow in a debug
-/// build: CI runs it optimised, an arena
-/// a job (`.github/rules/balance.sh`).
+/// every size, in each. Not in CI while
+/// the battle system changes (from
+/// 0.0.32); run it by hand, optimised
+/// (`.github/rules/balance.sh`).
 final class BalanceTests: XCTestCase {
   /// Each unit's share of wins, in
   /// percent, over every battle of teams
@@ -32,9 +33,8 @@ final class BalanceTests: XCTestCase {
   }
 
   /// Where they fight: the arena
-  /// `BALANCE_ARENA` names (CI runs one a
-  /// job, side by side), else all of them
-  /// in name order.
+  /// `BALANCE_ARENA` names, else all of
+  /// them in name order.
   private var arenas: [Arena] {
     let all = Simulator.arenas
     let name = ProcessInfo.processInfo

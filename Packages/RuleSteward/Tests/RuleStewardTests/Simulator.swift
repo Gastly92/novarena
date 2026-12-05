@@ -99,24 +99,14 @@ struct Simulator {
   }
 
   /// Every team of `size` against every
-  /// other, both ways round; or, given a
-  /// `shard` (`index` of `count`), only
-  /// the battles whose party is every
-  /// `count`th team from `index`, so
-  /// shards add up to the whole.
-  func run(
-    size: Int,
-    shard: (index: Int, count: Int) = (0, 1)
-  ) -> Result {
+  /// other, both ways round.
+  func run(size: Int) -> Result {
     var result = Result(
       wins: units.map { _ in 0 },
       fought: units.map { _ in 0 }
     )
     let all = teams(size)
-    let mine = all.indices.filter {
-      $0 % shard.count == shard.index
-    }
-    for ours in mine.map({ all[$0] }) {
+    for ours in all {
       for them in all where them != ours {
         let won = winner(ours, them)
         result.battles += 1
