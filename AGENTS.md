@@ -97,7 +97,9 @@ uploading) runs in CI.
   always give the same battle.
 - Tests: `.github/rules/rules-tests.sh`
   runs them on Linux in Docker (Swift
-  pinned in `.github/swift/Dockerfile`),
+  pinned in `docker/swift/Dockerfile`,
+  outside `.github`, where Dependabot
+  can't open PRs but for actions),
   all but `BalanceTests`, and fails
   unless they run every line and region
   of `Sources/`. CI's `Rule tests` job

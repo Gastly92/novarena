@@ -92,7 +92,7 @@ jobs:
         filters: |
           rules:
             - 'Packages/RuleSteward/**'
-            - '.github/swift/**'
+            - 'docker/swift/**'
             - '.github/rules/balance*'
             - '.github/workflows/ios-*'
 

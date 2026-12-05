@@ -2,7 +2,7 @@
 # Tests the rules package
 # (Packages/RuleSteward) on Linux, in
 # Docker with the Swift version pinned in
-# .github/swift/Dockerfile, and fails
+# docker/swift/Dockerfile, and fails
 # unless the tests run every line and
 # region of its sources. CI's Rule tests
 # job runs this too. Starts the Docker
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
-pin="$root/.github/swift/Dockerfile"
+pin="$root/docker/swift/Dockerfile"
 image="$(sed -n 's/^FROM //p' "$pin")"
 
 if ! docker info >/dev/null 2>&1; then
