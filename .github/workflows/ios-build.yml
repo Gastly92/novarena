@@ -29,9 +29,9 @@ permissions:
 # Steps sit at the same indent as `steps:`
 # (valid YAML), so lines fit in 45.
 jobs:
-  # Checks read `iOS / Test (main)`.
+  # Checks read `Checks / Test (main)`.
   ios:
-    name: iOS
+    name: Checks
     # What app-ci.yml's jobs need: the test
     # job commits snapshot images.
     permissions:
