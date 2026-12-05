@@ -32,8 +32,15 @@ build=/tmp/build
 swift test --enable-code-coverage \
   --scratch-path "$build" \
   --skip BalanceTests
-bin="$build/debug/RuleStewardPackageTests.xctest"
-prof="$build/debug/codecov/default.profdata"
+# Where this Swift puts the tests: the
+# build system of Swift 6.4 makes a .so
+# where 6.3 made an .xctest.
+out=$(swift build --scratch-path "$build" \
+  --show-bin-path)
+bin="$out/RuleStewardTests.so"
+[ -e "$bin" ] \
+  || bin="$out/RuleStewardPackageTests.xctest"
+prof="$out/codecov/default.profdata"
 skip="(Tests|/tmp)/"
 llvm-cov report "$bin" \
   -instr-profile="$prof" \
