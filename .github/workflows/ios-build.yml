@@ -170,10 +170,14 @@ jobs:
   # Not on a run cancelled by a newer push:
   # a failed gate there looked like a real
   # failure. The newer run reports.
+  # `changes` too: if it fails, the rules'
+  # jobs are skipped, which alone would
+  # pass.
   gate:
     name: CI Gate
     needs:
       - ios
+      - changes
       - rules
       - balance
       - balance-check
