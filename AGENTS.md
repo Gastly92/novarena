@@ -159,9 +159,10 @@ uploading) runs in CI.
   the setup guides for this app too):
   `ios-build.yml` and
   `record-snapshots.yml` call its
-  `app-ci.yml`, and `testflight.yml` its
-  `app-upload.yml`, pinned to a release
-  (`@v1.0.0`), with its
+  `app-ci.yml`, `testflight.yml` its
+  `app-upload.yml` and `pages.yml` its
+  `app-pages.yml`, pinned to a release
+  (`@v1.1.0`), with its
   `.github/scripts` at that release
   (`.ci`, which `.github/setup-ci.sh`
   fetches and `.github/scripts` links to;
@@ -611,7 +612,8 @@ uploading) runs in CI.
   manifest.
 - `site/` holds the App Store support and
   privacy pages; `pages.yml` publishes
-  them to GitHub Pages on each push to
+  them to GitHub Pages (the template's
+  `app-pages.yml`) on each push to
   `main` that changes them, at
   `https://<owner>.github.io/<repo>/` and
   `.../privacy.html` (the URLs App Store
