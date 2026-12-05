@@ -16,7 +16,7 @@
 #     ramparts or towers,
 #     else open
 # e.g. SIMULATE_COMMANDER=party \
-#   .github/scripts/simulate.sh
+#   .github/rules/simulate.sh
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"

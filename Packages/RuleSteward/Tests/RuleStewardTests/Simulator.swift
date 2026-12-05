@@ -4,7 +4,7 @@ import RuleSteward
 /// both sides and counts who wins, for
 /// balancing: `BalanceTests` checks its
 /// numbers, and
-/// `.github/scripts/simulate.sh` prints
+/// `.github/rules/simulate.sh` prints
 /// them (`SimulateTests`).
 struct Simulator {
   /// Who can be in a team.
