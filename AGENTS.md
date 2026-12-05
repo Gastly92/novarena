@@ -117,16 +117,14 @@ uploading) runs in CI.
   fails unless each unit
   wins 33-66% one on one and 40-60% in
   teams. `.github/rules/balance.sh
-  [arena [shard]]` runs them in an
-  optimised build (a debug one takes
-  several times as long). CI runs it
-  only when the rules change: four shards
-  an arena side by side
-  (`BalanceShardTests`), which the
-  `Balance` job adds up and checks
-  (`balance-check.py`); one job an arena
-  took 45 minutes in the fen. To
-  see
+  [arena]` runs them in an optimised
+  build (a debug one takes several
+  times as long). Not in CI while the
+  battle system changes (owner's call,
+  from 0.0.32: slow, and win rates
+  mean little yet); run it by hand
+  when tuning, and bring the check
+  back once the system settles. To see
   the numbers while tuning, run
   `.github/rules/simulate.sh`
   (`Simulator`, `SimulateTests`):
@@ -175,10 +173,10 @@ uploading) runs in CI.
   inputs) are off here: turn on
   `compiled-strings` in both callers once
   the app gets translated. The rules'
-  jobs (`Rule tests`, `Balance`) stay in
-  `ios-build.yml`, with their scripts in
+  job (`Rule tests`) stays in
+  `ios-build.yml`, with its scripts in
   `.github/rules/`, and `CI Gate` needs
-  them too.
+  it too.
 - `.github/workflows/ios-build.yml` runs
   on every PR and push to `main` (macOS
   runners: GitHub's `xcode-27` image, as
