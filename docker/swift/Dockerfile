@@ -5,4 +5,4 @@
 # Dependabot opens a PR when a new version
 # is out. Never built: only this line is
 # read.
-FROM swift:6.3.3
+FROM swift:6.4.3
