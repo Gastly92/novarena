@@ -670,6 +670,26 @@ starts.
      passives and a second "Out of
      reach"), Back away and Cancel, a
      row each, before Move.
+- **0.0.34, a calmer turn** (D1b; the
+  owner's notes, numbered as given):
+  1. Move feels apart from the skills.
+     Drawn as sprites, the unit on turn
+     should have its own card at the
+     bottom of the screen: its portrait,
+     so it's plain whose turn it is, its
+     layers, and its commands, all in
+     one place. Move and Skills are both
+     top-level choices in a tree, as in
+     the command menus of tactics games.
+  2. Nothing says Move can walk toward
+     a foe by tapping it. A left and
+     right picker could choose the
+     target (a foe, an ally, even one
+     knocked out), which also helps
+     accessibility: then pick what to
+     get in reach of, walk toward, or
+     back away from, even from more
+     than one unit at once.
 
 ## Decisions
 
@@ -1975,6 +1995,55 @@ Each part is one pull request:
     layers stay in its row under Foes
     (or Party). The move's status is
     small text.
+- **D1c, the turn card** (0.0.34's
+  note 1): the unit on turn gets a card
+  at the bottom of the battle screen,
+  under the arena: its portrait and
+  name, its layers and pools, and its
+  commands. The commands are a short
+  tree:
+  - Top level: Move, Skills, End turn.
+  - Skills opens the list; picking one
+    asks for a target (in the arena, in
+    the turn order, or with the picker,
+    D1d), and the plan shows on the card
+    (Use, the reach line, Back away).
+  - Move opens the move: drag or tap in
+    the arena, Commit and Undo.
+  - Back goes up a level; Cancel leaves
+    the plan.
+
+  The card replaces the list's turn
+  section; the sides and the log stay
+  below. It's drawn as a game panel
+  once the shared game style exists
+  (Decisions: Visuals), placeholder
+  until then.
+- **D1d, a target picker** (0.0.34's
+  note 2): left and right arrows on the
+  card step through targets: foes,
+  allies and the knocked out, nearest
+  first, the one picked ringed in the
+  arena. With VoiceOver they're one
+  adjustable control (swipe up or
+  down). With a target picked:
+  - With a skill, the plan aims at it,
+    as a tap does now.
+  - Move offers Walk toward (up
+    close), Get in reach (of a skill
+    picked from its list) and Back
+    away. Move's hint says a tap on a
+    unit picks it too.
+  - Back away from several: the picker
+    can mark more than one unit, and
+    the walk goes to the spot in reach
+    furthest from the nearest of them.
+    A rules change: a standoff from a
+    set of units, in whole numbers,
+    like today's from one.
+  - The knocked out are targets only
+    for walking toward or away until a
+    skill works on them (a revive).
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not
