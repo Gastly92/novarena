@@ -2079,16 +2079,13 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
-- **Large-text battle layout**: the
-  Ramparts snapshot on main and the Towers
-  snapshot in #50 clip the battle screen
-  on both sides, even with Skills open on
-  Towers. Reproduce on an iPhone 13 at
-  normal screen height with Accessibility
-  Extra Large. First check whether the
-  scaled turn-order portraits and the
-  Zones button make the shared header
-  wider than the screen.
+- **Large-text battle layout** (done,
+  #66, 0.0.33): the battle screen was
+  clipped on both sides at large text
+  sizes, End turn too (Codex's review).
+  The scaled turn-order portraits made
+  the shared header wider than the
+  screen; they now scroll sideways.
 - **Minimum range**: some ranged attacks
   need a minimum distance as well as a
   maximum. Tamsin can't use her longbow
