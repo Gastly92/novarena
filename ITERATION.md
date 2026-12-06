@@ -1797,12 +1797,22 @@ starts.
     styles) used by both layers keeps
     them looking like one game.
   - Tests: the arena loses snapshot
-    diffs. Menus keep them, and the
-    rules tests, the sample battle's
-    pinned log and the model tests
-    don't change. An animation runs on a
-    clock tests can set, if a still of
-    the arena is ever wanted.
+    diffs, but the battle screens keep
+    theirs. Each battle snapshot is the
+    whole screen, so the first SpriteKit
+    PR draws a still placeholder in the
+    arena's place under snapshot tests
+    (no SpriteKit drawn), and every
+    battle screen state still pictures
+    its panels: the turn order (open
+    too), the plan and its preview, the
+    skills, the sides and the log. Menus
+    keep their snapshots, and the rules
+    tests, the sample battle's pinned
+    log and the model tests don't
+    change. An animation runs on a clock
+    tests can set, if a still of the
+    arena is ever wanted.
   - Open: frame-by-frame art (pixel or
     hand-drawn) or skeletal (rigged, as
     in Spine). It's decided with the art
