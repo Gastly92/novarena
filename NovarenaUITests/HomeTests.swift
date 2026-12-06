@@ -47,6 +47,11 @@ final class HomeTests: XCTestCase {
         .tap()
     }
     app.buttons["start-fight"].tap()
+    // More seats than fit in a row: open
+    // the whole order.
+    let more = app.buttons["order-more"]
+    XCTAssertTrue(more.appears())
+    more.tap()
     let first = app.text("data-order-0")
     XCTAssertTrue(first.appears())
     let names = (0..<5).map {
