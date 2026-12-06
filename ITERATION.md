@@ -1755,6 +1755,148 @@ starts.
   hand, and the check comes back when
   the system settles.
 
+- **Visuals, from 0.0.34** (owner's
+  call: quality over screen diffs). The
+  whole game looks like a game, with no
+  iOS-looking menus, lists or controls.
+  - The arena is drawn in SpriteKit,
+    shown in the screen as a
+    `SpriteView`. It brings sprite
+    sheets, particles, shaders, lighting,
+    a camera for pan and zoom, and timed
+    actions. It's built into iOS, so CI
+    builds and signs it as now.
+  - Menus and panels stay SwiftUI, drawn
+    as game art: framed panels, game
+    fonts, sprite buttons, no system
+    controls. To the player it's one
+    game. This is the usual way to build
+    a SpriteKit game, since SpriteKit has
+    no UI toolkit of its own.
+  - Why not all SpriteKit: we'd build
+    text layout, scrolling, buttons,
+    translation and VoiceOver by hand,
+    and lose the UI tests, translation
+    checks and menu snapshots, at the
+    stage where menus change every
+    build.
+  - Why not Unity or Godot: better
+    editors, but the interface would be
+    rebuilt, the Swift rules called
+    across a bridge, and CI builds made
+    much harder.
+  - What it costs: two drawing systems
+    to keep matched; effects crossing
+    from arena to panel (a damage number
+    flying to the turn order) need a thin
+    overlay above both; which layer takes
+    a touch must be clear; pixel-crisp
+    text and art need care in SwiftUI.
+  - One shared game style (fonts,
+    colours, panel frames, button
+    styles) used by both layers keeps
+    them looking like one game.
+  - Tests: the arena loses snapshot
+    diffs. Menus keep them, and the
+    rules tests, the sample battle's
+    pinned log and the model tests
+    don't change. An animation runs on a
+    clock tests can set, if a still of
+    the arena is ever wanted.
+  - Open: frame-by-frame art (pixel or
+    hand-drawn) or skeletal (rigged, as
+    in Spine). It's decided with the art
+    direction.
+  - AGENTS.md changes with the first PR
+    that draws game art, not before:
+    system colors and text styles give
+    way to the game style (text still
+    scales where it matters), and light
+    and dark mode go, so snapshots are
+    one image per screen. Until then
+    the battle stays placeholder shapes.
+
+- **The battle's numbers, from 0.0.34**
+  (talked through with the owner; what's
+  settled says so, the rest is open):
+  - **Intensity: settled.** Damage
+    scales by the battle's intensity,
+    92% in the first round and 1 more
+    each round, uncapped, so fights end.
+    Planned: skills and passives that
+    raise or lower it for the whole
+    battle (a calming aura, a frenzied
+    roar), so it becomes a battle-wide
+    value that rounds add to and skills
+    push.
+  - **Layers instead of health: kept.**
+    They read better than hit points.
+    The owner asked whether layers need
+    points at all, since points must
+    then be balanced against power.
+    Ideas, none chosen:
+    1. Toughness: each layer has one,
+       and a hit's strength against it
+       decides what happens: below it a
+       scuff (or nothing), at it a
+       crack, at twice it a break; two
+       cracks break. A matchup moves the
+       strength a step. The preview
+       becomes a word ("cracks it").
+    2. Pips: a layer is a few marks
+       (Plate: 3), and a hit takes 0 to
+       3 by how it meets the material.
+       D3's boss bars, as rows of marks.
+    3. Coverage: layers cover parts of
+       the unit's circle, not amounts.
+       Plate covers the front, the back
+       is open, so where a blow lands
+       (D4) decides what it meets. Goes
+       with either of the others.
+
+       Claude leans to toughness, with
+       coverage once facing lands.
+  - **Power on a scale: proposed.**
+    Powers grew skill by skill (Sword
+    Cut 80, Lunge 100 heavy, Fireball 90
+    heavy). A scale like Pokémon's, but
+    priced by time, since a heavy
+    skill's wait is 150% and a light
+    one's 75%: 100 is a normal skill
+    with no cost or effect; a heavy one
+    needs about 150 to break even, and
+    more pays for the wait; a light one
+    about 75. A cost or an extra effect
+    (ranged, carrying through a layer,
+    piercing, a cast no dodge stops) each
+    take a set share off. Bonus actions
+    get a small scale of their own.
+    Tuning every skill to it is a rules
+    PR. If toughness or pips replace
+    layer points, the scale is set
+    against those instead.
+  - **Expertise as levels: questioned.**
+    The owner asked why levels (1 to 5,
+    60% to 140%) and not a multiplier.
+    While every skill is made for one
+    unit, expertise only scales its
+    power, so it can fold into power. It
+    matters once skills move between
+    units (learned in a run, granted by
+    a commander); then it comes back as
+    a percentage per discipline, 100
+    when not listed, with no level
+    names.
+  - **The wait after moving: as now,
+    for now.** The owner expected the
+    wait to follow the share of movement
+    used. It does: 90% of the usual for
+    no movement, 1 more per twentieth
+    used, 110% for all of it. Only the
+    ends (±10%) are a choice: the spread
+    could widen, vary by unit, or start
+    at 100% so resting gains nothing.
+
 ## Next: the turn, from 0.0.32
 
 Proposed order; the owner picks.
