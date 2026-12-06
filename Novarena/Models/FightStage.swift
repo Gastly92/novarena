@@ -105,49 +105,18 @@ extension Fight {
     /// (crush: a blade can't chip stone)
     /// aimed at it.
     case breaking
+    /// Three a side, with the commander:
+    /// more seats in the turn order than
+    /// fit in a row.
+    case crowded
+    /// The same, the whole order open.
+    case order
   }
 }
 
 /// How each stage of the sample battle is
 /// set up for its screen.
 extension Fight.Stage {
-  /// The stage battle screen `screen`
-  /// shows; none for other screens.
-  init?(screen: ScreenID) {
-    let stages: [ScreenID: Self] = [
-      .battle: .start,
-      .battleMoving: .moving,
-      .battleAiming: .aiming,
-      .battleShort: .short,
-      .battlePlanned: .planned,
-      .battleActed: .acted,
-      .battleMiddle: .middle,
-      .battleZones: .zones,
-      .battleEnd: .end,
-      .battleHealing: .healing,
-      .battleExposed: .exposed,
-      .battleFoes: .foes,
-      .battleLastStep: .lastStep,
-      .battleApproaching: .approaching,
-      .battleEdge: .edge,
-      .battleCommanding: .commanding,
-      .battleWarded: .warded,
-      .battleDodging: .dodging,
-      .battleCountering: .countering,
-      .battleWalls: .walled,
-      .battleBreaking: .breaking,
-      .battleFen: .fen,
-      .battleFocus: .focused,
-      .battleRamparts: .ramparts,
-      .battleTowers: .towers,
-      .battleOrdering: .ordering,
-    ]
-    guard let stage = stages[screen] else {
-      return nil
-    }
-    self = stage
-  }
-
   /// Whether it starts with Move on.
   private var moves: Bool {
     [
@@ -212,8 +181,10 @@ extension Fight.Stage {
   /// only on its own screens, so the
   /// others keep the sample's timeline.
   private var commands: Bool {
-    [.commanding, .warded, .ordering]
-      .contains(self)
+    [
+      .commanding, .warded, .ordering,
+      .crowded, .order,
+    ].contains(self)
   }
 
   /// The battle it starts from: who
@@ -222,8 +193,7 @@ extension Fight.Stage {
   var battle: Battle {
     Battle(
       party: party,
-      foes: reacts ? [.ashka, .wren]
-        : [.ashka, .kestrel],
+      foes: foes,
       arena: arena,
       places: reacts ? Self.near : nil,
       commander: commands ? .party : nil
@@ -244,9 +214,23 @@ extension Fight.Stage {
     Point(x: 1100, y: 600),
   ]
 
+  /// Who fights against the party.
+  private var foes: [Unit] {
+    switch self {
+    case .dodging, .countering:
+      [.ashka, .wren]
+    case .crowded, .order:
+      [.ashka, .kestrel, .wren]
+    default:
+      [.ashka, .kestrel]
+    }
+  }
+
   /// Who fights for the party.
   private var party: [Unit] {
     switch self {
+    case .crowded, .order:
+      [.gerald, .oswin, .maren]
     case .healing:
       [.gerald, .maren]
     case .dodging, .countering:
@@ -265,7 +249,8 @@ extension Fight.Stage {
       .edge, .commanding, .warded,
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
-      .ordering, .towers:
+      .ordering, .towers, .crowded,
+      .order:
       0
     case .planned, .acted:
       4
@@ -286,8 +271,10 @@ extension Fight.Stage {
     switch self {
     case .start, .middle, .end, .edge,
       .walled, .fen, .ramparts, .moving,
-      .towers, .exposed:
+      .towers, .exposed, .crowded:
       break
+    case .order:
+      fight.showsOrder = true
     case .foes, .lastStep:
       foes(fight)
     case .breaking:

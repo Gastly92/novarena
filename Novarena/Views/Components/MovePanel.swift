@@ -27,6 +27,7 @@ struct MovePanel: View {
       }
       .buttonStyle(.borderless)
       status
+        .font(.caption)
         .foregroundStyle(.secondary)
         .testID("move-status")
       if let id = fight.approached {
