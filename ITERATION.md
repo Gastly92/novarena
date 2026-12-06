@@ -941,7 +941,9 @@ starts.
 - **Pan and zoom** the arena: pinch and
   two-finger drag, the one-finger drag
   still moving the ghost; with bigger
-  arenas and terrain.
+  arenas and terrain. (From 0.0.34: pan
+  comes with D1c's full-screen arena;
+  no zoom.)
 - **Zones and percentages** (from
   0.0.6):
   - Each foe's danger zone toggles on
@@ -1995,13 +1997,36 @@ Each part is one pull request:
     layers stay in its row under Foes
     (or Party). The move's status is
     small text.
-- **D1c, the turn card** (0.0.34's
-  note 1): the unit on turn gets a card
-  at the bottom of the battle screen,
-  under the arena: its portrait and
-  name, its layers and pools, and its
-  commands. The commands are a short
-  tree:
+- **D1c, the full-screen arena and the
+  turn card** (0.0.34's note 1, and the
+  owner's call that the arena fills the
+  screen, as in most tactics games):
+  - The arena fills the screen behind
+    everything, at one fixed scale with
+    units big enough to tap. No zoom;
+    the camera pans. It centres on the
+    unit on turn, follows a foe as it
+    acts, and moves to a picked target
+    (D1d); a drag pans it by hand. To
+    settle in this PR: a drag starting
+    on the unit or its ghost moves the
+    ghost and any other pans (Claude's
+    pick), or two fingers pan, as the
+    plan in After that had it.
+  - Drawn over it: the turn order
+    across the top, the turn card across
+    the bottom, the info button.
+  - The list below the arena goes: a
+    unit's row (layers, pools,
+    passives) becomes a card opened by
+    inspecting it, and the log a panel
+    opened on demand, the subtitle lines
+    staying.
+
+  The turn card: the unit on turn's
+  portrait and name, its layers and
+  pools, and its commands. The commands
+  are a short tree:
   - Top level: Move, Skills, End turn.
   - Skills opens the list; picking one
     asks for a target (in the arena, in
@@ -2012,19 +2037,29 @@ Each part is one pull request:
     the arena, Commit and Undo.
   - Back goes up a level; Cancel leaves
     the plan.
+  - A tap on a unit in the arena works
+    at any level (with a skill picked it
+    aims; otherwise it picks the target),
+    and the card remembers the last
+    skill used, so a repeated attack
+    skips the Skills step. Picking a
+    skill against a foe out of reach
+    still plans the walk into reach.
 
-  The card replaces the list's turn
-  section; the sides and the log stay
-  below. It's drawn as a game panel
-  once the shared game style exists
-  (Decisions: Visuals), placeholder
-  until then.
+  All of it is placeholder shapes until
+  the shared game style exists
+  (Decisions: Visuals); the layout is
+  built now so nothing is thrown away
+  when the art comes.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,
   allies and the knocked out, nearest
-  first, the one picked ringed in the
-  arena. With VoiceOver they're one
+  first (from where the unit stood when
+  the turn began, so the order holds
+  still while the ghost moves), the one
+  picked ringed in the arena and the
+  camera moved to it. With VoiceOver they're one
   adjustable control (swipe up or
   down). With a target picked:
   - With a skill, the plan aims at it,
@@ -2036,8 +2071,10 @@ Each part is one pull request:
     unit picks it too.
   - Back away from several: the picker
     can mark more than one unit, and
-    the walk goes to the spot in reach
-    furthest from the nearest of them.
+    the walk goes to the first spot out
+    of all their reach (as Back away
+    from one does now), not as far as it
+    can, which would end in a corner.
     A rules change: a standoff from a
     set of units, in whole numbers,
     like today's from one.
@@ -2286,8 +2323,9 @@ Free movement, as in `brainstorm-2.md`
     finished. Unit win rates were 33-66%
     in duels, 42-56% in pairs and 45-56%
     in trios.
-  - Waiting for D (from 0.0.32): biomes,
-    pan and zoom, and the camera; then
+  - Waiting for D (from 0.0.32): biomes
+    (pan and the camera move to D1c);
+    then
     fields generated from a seed. Traps
     join here: an event on the way
     stops and commits a walk. Then the
