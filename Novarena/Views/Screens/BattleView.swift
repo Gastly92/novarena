@@ -190,26 +190,44 @@ private struct Controls: View {
   }
 
   /// Move, a toggle (checked while on),
-  /// and End turn, in one row.
+  /// and End turn, in one row, or one
+  /// over the other when a row won't fit
+  /// (large text sizes).
   private var turn: some View {
-    HStack {
-      Button {
-        fight.moving.toggle()
-      } label: {
-        Label(
-          "Move",
-          systemImage: fight.moving
-            ? "checkmark.circle.fill"
-            : "figure.walk"
-        )
+    ViewThatFits(in: .horizontal) {
+      HStack {
+        move
+        Spacer()
+        end
       }
-      .testID("move")
-      Spacer()
-      Button("End turn") {
-        fight.endTurn()
+      VStack(alignment: .leading) {
+        move
+        end
       }
     }
     .buttonStyle(.borderless)
+  }
+
+  /// Turns Move on or off.
+  private var move: some View {
+    Button {
+      fight.moving.toggle()
+    } label: {
+      Label(
+        "Move",
+        systemImage: fight.moving
+          ? "checkmark.circle.fill"
+          : "figure.walk"
+      )
+    }
+    .testID("move")
+  }
+
+  /// Ends the turn.
+  private var end: some View {
+    Button("End turn") {
+      fight.endTurn()
+    }
   }
 
   /// A foe's turn, a step at a time: what
