@@ -29,5 +29,6 @@ enum ScreenID: String, CaseIterable {
   case battleFen, battleFocus
   case battleRamparts, battleOrdering
   case battleTowers
+  case battleCrowded, battleOrder
   case picker, settings
 }

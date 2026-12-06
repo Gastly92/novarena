@@ -224,6 +224,20 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(skill.appears())
   }
 
+  /// Three a side and the commander:
+  /// More opens the whole turn order,
+  /// Less folds it again.
+  @MainActor
+  func testOpensTheOrder() {
+    let app = App.show(.battleCrowded)
+    app.buttons["order-more"].tap()
+    let less = app.buttons["order-less"]
+    XCTAssertTrue(less.appears())
+    less.tap()
+    let more = app.buttons["order-more"]
+    XCTAssertTrue(more.appears())
+  }
+
   /// The info button opens the battle
   /// info sheet; Done closes it.
   @MainActor

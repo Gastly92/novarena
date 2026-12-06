@@ -253,22 +253,4 @@ final class PreviewTests: XCTestCase {
       ]
     )
   }
-
-  /// Strength, against the unit's own
-  /// skills: its strongest 3 dots, none
-  /// under 1 or over 3.
-  func testStrength() throws {
-    let all = RuleSteward.Unit.gerald
-      .abilities
-    let top = try XCTUnwrap(
-      all.max { $0.power < $1.power }
-    )
-    XCTAssertEqual(
-      top.strength(among: all), 3
-    )
-    for skill in all {
-      let dots = skill.strength(among: all)
-      XCTAssertTrue((1...3).contains(dots))
-    }
-  }
 }

@@ -7,7 +7,9 @@ import SwiftUI
 /// with where it lands circled (or, on the
 /// commander's or a foe's turn, as it
 /// stands), the commander's turn among
-/// them. Names
+/// them. What won't fit in a row folds
+/// behind a button that opens it all,
+/// over as many rows as it takes. Names
 /// come from the rules, so they carry a
 /// `data-` identifier.
 struct TurnRow: View {
@@ -19,11 +21,9 @@ struct TurnRow: View {
   }
 
   var body: some View {
-    let after = fight.queueAfter
     VStack(alignment: .leading, spacing: 4) {
       Group {
-        if let actor = fight.actor,
-          !after.isEmpty {
+        if let actor = fight.actor, lands {
           Text("""
             Turn order after \
             \(actor.unit.name)'s turn
@@ -35,32 +35,107 @@ struct TurnRow: View {
       .testID("turn-title")
       .font(.caption)
       .foregroundStyle(.secondary)
-      ScrollView(
-        .horizontal, showsIndicators: false
-      ) {
-        seats(lands: !after.isEmpty)
+      if fight.showsOrder {
+        Flow {
+          seats(fight.seats[...])
+          fold
+        }
+      } else {
+        row
       }
     }
     .fullWidth(.leading)
   }
 
-  /// The portraits, side by side. They
-  /// scroll sideways, so at large text
-  /// sizes they never make the screen
-  /// wider than the phone (from 0.0.32:
-  /// they pushed the whole battle, End
-  /// turn too, past its edges).
-  private func seats(
-    lands: Bool
-  ) -> some View {
-    HStack(alignment: .top, spacing: 8) {
+  /// Whether the order is the one after
+  /// the turn being planned, so where the
+  /// unit on turn lands is circled.
+  private var lands: Bool {
+    !fight.queueAfter.isEmpty
+  }
+
+  /// As many seats as fit in one row,
+  /// with a button for the rest when they
+  /// don't all fit (from 0.0.33: a row
+  /// that scrolled cut the last seat in
+  /// half, and the ring round the unit on
+  /// turn top and bottom).
+  private var row: some View {
+    let count = fight.seats.count
+    return ViewThatFits(in: .horizontal) {
       ForEach(
-        Array(fight.seats.enumerated()),
-        id: \.offset
-      ) {
-        seat($0.element, lands: lands)
+        Array(
+          stride(from: count, to: 0, by: -1)
+        ),
+        id: \.self
+      ) { shown in
+        HStack(alignment: .top, spacing: 8) {
+          seats(fight.seats.prefix(shown))
+          if shown < count {
+            more(count - shown)
+          }
+        }
       }
     }
+  }
+
+  /// The portraits `list` holds, side by
+  /// side.
+  private func seats(
+    _ list: ArraySlice<Seat>
+  ) -> some View {
+    ForEach(
+      Array(list.enumerated()),
+      id: \.offset
+    ) {
+      seat($0.element, lands: lands)
+    }
+  }
+
+  /// Opens the whole order: a seat
+  /// saying how many more there are.
+  private func more(
+    _ hidden: Int
+  ) -> some View {
+    toggle("More") {
+      fight.showsOrder = true
+    } mark: {
+      Text("+\(hidden)")
+    }
+    .testID("order-more")
+  }
+
+  /// Folds the order back into a row.
+  private var fold: some View {
+    toggle("Less") {
+      fight.showsOrder = false
+    } mark: {
+      Image(systemName: "chevron.up")
+        .accessibilityHidden(true)
+    }
+    .testID("order-less")
+  }
+
+  /// A seat-sized button: `mark` in a grey
+  /// circle, `says` under it.
+  private func toggle<Mark: View>(
+    _ says: LocalizedStringKey,
+    action: @escaping @MainActor () -> Void,
+    mark: () -> Mark
+  ) -> some View {
+    Button(action: action) {
+      VStack(spacing: 2) {
+        mark()
+          .font(.headline)
+          .foregroundStyle(.white)
+          .frame(width: size, height: size)
+          .background(Circle().fill(.gray))
+        Text(says)
+          .font(.caption2)
+          .lineLimit(1)
+      }
+    }
+    .buttonStyle(.plain)
   }
 
   /// A seat's portrait: a unit's (circled

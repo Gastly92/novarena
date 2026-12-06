@@ -98,7 +98,12 @@ ArenaView.swift
   moved: moved,
   lifted: lifted
 
-# Tap: a portrait picks its unit
-# (Fight.select, unit tested).
+# Taps: a portrait picks its unit
+# (Fight.select, unit tested); More and
+# Less open and fold the order
+# (battleCrowded and battleOrder show
+# each).
 TurnRow.swift
   fight.select(unit.id)
+  fight.showsOrder = true
+  fight.showsOrder = false
