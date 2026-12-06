@@ -2059,9 +2059,9 @@ Each part is one pull request:
   the turn began, so the order holds
   still while the ghost moves), the one
   picked ringed in the arena and the
-  camera moved to it. With VoiceOver they're one
-  adjustable control (swipe up or
-  down). With a target picked:
+  camera moved to it. With VoiceOver
+  they're one adjustable control (swipe
+  up or down). With a target picked:
   - With a skill, the plan aims at it,
     as a tap does now.
   - Move offers Walk toward (up
