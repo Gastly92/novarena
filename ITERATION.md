@@ -653,6 +653,23 @@ starts.
       doesn't make sense yet. Working
       out the battle system matters
       more.
+- **0.0.33, one turn, plainly** (D1; the
+  owner's notes, numbered as given):
+  1. The turn order is cut off: the
+     ring round the unit on turn loses
+     its top and bottom, and the last
+     portrait shows by half. Rather than
+     scroll, it should end in a button
+     that opens the rest.
+  2. The strength dots aren't worth
+     having yet. The damage preview's
+     range says enough.
+  3. The planned skill is too much at
+     once: Use, the reach line, the
+     target's whole row (its layers,
+     passives and a second "Out of
+     reach"), Back away and Cancel, a
+     row each, before Move.
 
 ## Decisions
 
@@ -1780,7 +1797,8 @@ Each part is one pull request:
     then the skills, each with three
     dots for strength (its power against
     the unit's strongest, in thirds,
-    rounded up). A skill aims at a
+    rounded up; gone in D1b). A skill
+    aims at a
     target out of reach too: Use greys,
     and the target gets a dashed red
     ring. With a skill picked, the move
@@ -1788,6 +1806,23 @@ Each part is one pull request:
     taps plan a walk only with Move on.
     The rules gained `shortfall` and a
     standoff through a planned spot.
+- **D1b, calmer turn** (from 0.0.33's
+  notes; 0.0.34):
+  - The turn order shows the seats that
+    fit in one row, then a "+N" seat,
+    More, that opens the whole order over
+    as many rows as it takes, with Less
+    to fold it. Nothing scrolls, so
+    nothing is cut.
+  - No strength dots.
+  - The plan is three rows: Use, one
+    line saying In reach (and what the
+    skill would do) or how far out of
+    reach it is, then Back away and
+    Cancel side by side. The target's
+    layers stay in its row under Foes
+    (or Party). The move's status is
+    small text.
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not

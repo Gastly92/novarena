@@ -2,7 +2,7 @@ import RuleSteward
 import SwiftUI
 
 /// The unit on turn's skills, a button
-/// each (its strength and numbers, then,
+/// each (its numbers, then,
 /// with a target
 /// in focus, what it would do to it from
 /// the planned spot), under a line naming
@@ -50,7 +50,7 @@ struct SkillList: View {
   }
 
   /// One button per skill, with its
-  /// strength, cost, reach and weight;
+  /// cost, reach and weight;
   /// the picked one is checked.
   private var skills: some View {
     let all = actor.unit.abilities
@@ -77,7 +77,7 @@ struct SkillList: View {
     }
   }
 
-  /// A skill's name and strength, then its
+  /// A skill's name, then its
   /// reach and weight, then its kind of
   /// damage
   /// and discipline (from the rules, so a
@@ -87,11 +87,8 @@ struct SkillList: View {
     _ ability: Ability
   ) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      HStack {
-        Text(verbatim: ability.name)
-          .testID("data-ability-name")
-        strength(ability)
-      }
+      Text(verbatim: ability.name)
+        .testID("data-ability-name")
       Group {
         numbers(ability)
         sources(ability)
@@ -99,31 +96,6 @@ struct SkillList: View {
       .font(.caption)
       .foregroundStyle(.secondary)
     }
-  }
-
-  /// How strong it is beside the unit's
-  /// other skills (`Ability.strength`),
-  /// as three dots, that many filled.
-  private func strength(
-    _ ability: Ability
-  ) -> some View {
-    let level = ability.strength(
-      among: actor.unit.abilities
-    )
-    return HStack(spacing: 2) {
-      ForEach(1...3, id: \.self) {
-        Image(
-          systemName: $0 <= level
-            ? "circle.fill" : "circle"
-        )
-      }
-    }
-    .imageScale(.small)
-    .foregroundStyle(.orange)
-    .accessibilityElement()
-    .accessibilityLabel(
-      "Strength \(level) of 3"
-    )
   }
 
   /// Its reach and weight, and whether

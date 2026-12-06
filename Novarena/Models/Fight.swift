@@ -59,6 +59,10 @@ final class Fight {
   /// a stray tap never plans one), and
   /// drags too while no skill is picked.
   var moving = false
+  /// Whether the whole turn order shows,
+  /// over as many rows as it takes,
+  /// rather than what fits in one.
+  var showsOrder = false
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.
