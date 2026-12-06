@@ -185,6 +185,23 @@ final class BattleTests: XCTestCase {
     )
   }
 
+  /// With Mend Wounds picked, scroll down
+  /// to Gerald's row and tap it: the heal
+  /// is planned, its Use button at the
+  /// top of the list.
+  @MainActor
+  func testHealsFromTheRow() {
+    let app = App.show(.battleHealing)
+    scrollUp(app)
+    let gerald = app.buttons["data-unit-0"]
+    XCTAssertTrue(gerald.appears())
+    gerald.tap()
+    app.collectionViews.firstMatch
+      .swipeDown()
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(use.appears())
+  }
+
   /// The knocked-out section, below the
   /// foes, opens to show who fell.
   @MainActor
