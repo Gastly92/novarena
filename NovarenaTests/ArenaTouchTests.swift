@@ -1,0 +1,139 @@
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+/// A finger on the arena: drags that pan
+/// or move the ghost, taps, and long
+/// presses.
+@MainActor
+final class ArenaTouchTests: XCTestCase {
+  /// The open arena, in a view 402 by 400
+  /// points.
+  private let camera = ArenaCamera(
+    .open,
+    size: CGSize(width: 402, height: 400)
+  )
+  /// When each touch goes down.
+  private let down = Date(
+    timeIntervalSince1970: 0
+  )
+
+  /// Where spot `spot` is in the view,
+  /// for `fight`.
+  private func location(
+    of spot: Point,
+    in fight: Fight
+  ) -> CGPoint {
+    let centre = camera.clamp(fight.centre)
+    return ArenaScale.location(
+      x: spot.x,
+      y: spot.y,
+      centre: (centre.x, centre.y),
+      size: camera.size
+    )
+  }
+
+  /// A drag off the unit on turn pans the
+  /// arena with the finger; under 10
+  /// points, nothing moves.
+  func testPans() {
+    let fight = Fight()
+    let start = CGPoint(x: 10, y: 10)
+    let touch = ArenaTouch(
+      at: start,
+      time: down,
+      camera: camera,
+      fight: fight
+    )
+    XCTAssertFalse(touch.grabs)
+    let before = fight.centre
+    touch.moved(
+      to: CGPoint(x: 14, y: 10),
+      by: CGSize(width: 4, height: 0),
+      on: fight
+    )
+    XCTAssertEqual(fight.centre, before)
+    touch.moved(
+      to: CGPoint(x: 70, y: -20),
+      by: CGSize(width: 60, height: -30),
+      on: fight
+    )
+    let from = touch.centre
+    XCTAssertEqual(
+      fight.centre,
+      camera.clamp(Point(
+        x: from.x - 100, y: from.y + 50
+      ))
+    )
+  }
+
+  /// With Move on, a drag from the unit
+  /// on turn moves its ghost.
+  func testMovesTheGhost() throws {
+    let fight = Fight(stage: .moving)
+    let actor = try XCTUnwrap(fight.actor)
+    let ghost = fight.ghost
+    let start = location(
+      of: actor.place, in: fight
+    )
+    let touch = ArenaTouch(
+      at: start,
+      time: down,
+      camera: camera,
+      fight: fight
+    )
+    XCTAssertTrue(touch.grabs)
+    touch.moved(
+      to: CGPoint(
+        x: start.x + 60, y: start.y + 60
+      ),
+      by: CGSize(width: 60, height: 60),
+      on: fight
+    )
+    XCTAssertNotEqual(fight.ghost, ghost)
+  }
+
+  /// A tap picks the unit there; held
+  /// half a second, it opens the unit's
+  /// card. A drag lifted does neither.
+  func testTapsAndHolds() {
+    let fight = Fight()
+    let ashka = fight.battle.units[2]
+    let there = location(
+      of: ashka.place, in: fight
+    )
+    let tap = ArenaTouch(
+      at: there,
+      time: down,
+      camera: camera,
+      fight: fight
+    )
+    tap.lifted(
+      at: there,
+      by: CGSize(width: 60, height: 0),
+      time: down,
+      on: fight
+    )
+    XCTAssertNil(fight.inspected)
+    tap.lifted(
+      at: there,
+      by: .zero,
+      time: down.addingTimeInterval(0.4),
+      on: fight
+    )
+    XCTAssertEqual(fight.inspected, 2)
+    XCTAssertFalse(fight.showsCard)
+    let oswin = fight.battle.units[1]
+    let held = location(
+      of: oswin.place, in: fight
+    )
+    tap.lifted(
+      at: held,
+      by: .zero,
+      time: down.addingTimeInterval(0.5),
+      on: fight
+    )
+    XCTAssertEqual(fight.inspected, 1)
+    XCTAssertTrue(fight.showsCard)
+  }
+}

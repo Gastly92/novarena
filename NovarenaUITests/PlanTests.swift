@@ -12,7 +12,7 @@ final class PlanTests: XCTestCase {
   @MainActor
   func testBacksAway() {
     let app = App.show(.battleDodging)
-    tapArena(app, x: 0.5867, y: 0.475)
+    app.spot(x: 880, y: 380).tap()
     let back = app.buttons["back-away"]
     XCTAssertTrue(back.isEnabled)
     back.tap()
@@ -57,7 +57,7 @@ final class PlanTests: XCTestCase {
     let app = App.show(.battlePlanned)
     app.buttons["data-ability-0"].tap()
     app.buttons["move"].tap()
-    tapArena(app, x: 0.578, y: 0.416)
+    app.spot(x: 867, y: 333).tap()
     let range = app.buttons["in-range"]
     XCTAssertTrue(range.appears())
     XCTAssertTrue(range.isEnabled)
@@ -82,7 +82,7 @@ final class PlanTests: XCTestCase {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-0"].tap()
     app.buttons["move"].tap()
-    tapArena(app, x: 0.7333, y: 0.25)
+    app.spot(x: 1100, y: 200).tap()
     let picked = app.text("data-approached")
     XCTAssertTrue(picked.appears())
   }
@@ -118,22 +118,5 @@ final class PlanTests: XCTestCase {
     ashka?.tap()
     let use = app.buttons["use-skill"]
     XCTAssertTrue(use.appears())
-  }
-
-  /// Taps the arena there, as fractions of
-  /// its width and height.
-  @MainActor
-  private func tapArena(
-    _ app: XCUIApplication,
-    x: Double,
-    y: Double
-  ) {
-    let arena = app.buttons["arena"]
-    let spot = arena.coordinate(
-      withNormalizedOffset: CGVector(
-        dx: x, dy: y
-      )
-    )
-    spot.tap()
   }
 }

@@ -63,6 +63,17 @@ final class Fight {
   /// over as many rows as it takes,
   /// rather than what fits in one.
   var showsOrder = false
+  /// The unit whose card the Info button
+  /// opens: the last one picked (`select`)
+  /// or inspected.
+  var inspected: Int?
+  /// Whether that unit's card is up.
+  var showsCard = false
+  /// Where the arena was panned to by
+  /// hand, and where the unit on turn
+  /// stood then (`centre`).
+  private(set) var panned: Point?
+  private(set) var pannedFrom: Point?
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.

@@ -49,15 +49,19 @@ struct ScreenHost: View {
       BattleInfoView(
         battle: Fight(stage: .fen).battle
       )
-    case .battleFallen:
-      BattleView(
-        fight: Fight(stage: .end),
-        showsFallen: true
-      )
+    case .battleLog:
+      LogView(fight: Fight(stage: .middle))
     case .picker:
       PickerView(defaults: defaults)
     default:
-      if let stage = Fight.Stage(
+      if let card = Fight.Stage.card(
+        screen
+      ) {
+        UnitCardView(
+          fight: Fight(stage: card.stage),
+          id: card.id
+        )
+      } else if let stage = Fight.Stage(
         screen: screen
       ) {
         BattleView(

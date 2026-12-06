@@ -1,9 +1,8 @@
 import XCTest
 
-/// Taking turns on the battle screen. The
-/// log is at the bottom, off screen, so
-/// its rows don't exist to check;
-/// `FightTests` checks the log instead.
+/// Taking turns on the battle screen;
+/// panning the arena, and opening a
+/// unit's card and the log.
 final class BattleTests: XCTestCase {
   /// Turn Move on and tap the arena at
   /// (450, 200) cm, half a metre right of
@@ -15,7 +14,7 @@ final class BattleTests: XCTestCase {
   func testMovesAndEndsTheTurn() {
     let app = App.show(.battle)
     app.buttons["move"].tap()
-    tap(app, x: 0.3, y: 0.25)
+    app.spot(x: 450, y: 200).tap()
     let status = app.text("move-status")
     let planned = status.label
     XCTAssertTrue(planned.hasPrefix("Moves"))
@@ -98,13 +97,11 @@ final class BattleTests: XCTestCase {
     app.buttons["move"].tap()
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
-    spot(app, x: 0.2667, y: 0.25)
-      .press(
-        forDuration: 0.2,
-        thenDragTo: spot(
-          app, x: 0.34, y: 0.4
-        )
-      )
+    let gerald = app.spot(x: 400, y: 200)
+    let there = app.spot(x: 510, y: 320)
+    gerald.press(
+      forDuration: 0.2, thenDragTo: there
+    )
     XCTAssertTrue(commit.isEnabled)
   }
 
@@ -117,7 +114,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
-    tap(app, x: 0.578, y: 0.416)
+    app.spot(x: 867, y: 333).tap()
     app.buttons["use-skill"].tap()
     let pommel = app.buttons[
       "data-ability-2"
@@ -146,8 +143,9 @@ final class BattleTests: XCTestCase {
   func testOutOfReach() {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-1"].tap()
-    // Kestrel-9, at (1100, 600) cm.
-    tap(app, x: 0.7333, y: 0.75)
+    // Kestrel-9, at (1100, 600) cm, off
+    // the screen: the arena pans to it.
+    app.spot(x: 1100, y: 600).tap()
     let use = app.buttons["use-skill"]
     XCTAssertTrue(use.appears())
     XCTAssertFalse(use.isEnabled)
@@ -185,34 +183,87 @@ final class BattleTests: XCTestCase {
     )
   }
 
-  /// With Mend Wounds picked, scroll down
-  /// to Gerald's row and tap it: the heal
-  /// is planned, its Use button at the
-  /// top of the list.
+  /// A drag that starts off the unit on
+  /// turn pans the arena: its middle
+  /// moves, and stays put through a tap.
   @MainActor
-  func testHealsFromTheRow() {
-    let app = App.show(.battleHealing)
-    scrollUp(app)
-    let gerald = app.buttons["data-unit-0"]
-    XCTAssertTrue(gerald.appears())
-    gerald.tap()
-    app.collectionViews.firstMatch
-      .swipeDown()
-    let use = app.buttons["use-skill"]
-    XCTAssertTrue(use.appears())
+  func testPans() {
+    let app = App.show(.battle)
+    let before = app.arenaCentre
+    XCTAssertNotNil(before)
+    app.pan(right: -200, down: -100)
+    let after = app.arenaCentre
+    XCTAssertNotEqual(
+      after?.x, before?.x
+    )
+    app.arenaPoint(across: 0.9, down: 0.9)
+      .tap()
+    XCTAssertEqual(
+      app.arenaCentre?.x, after?.x
+    )
   }
 
-  /// The knocked-out section, below the
-  /// foes, opens to show who fell.
+  /// A long press on a unit in the arena
+  /// opens its card; Done closes it.
   @MainActor
-  func testOpensTheFallen() {
+  func testHoldsAUnit() {
+    let app = App.show(.battle)
+    app.spot(x: 400, y: 200)
+      .press(forDuration: 1)
+    let card = app.navigationBars["Unit"]
+    XCTAssertTrue(card.appears())
+    XCTAssertTrue(
+      app.text("data-name-0").exists
+    )
+    app.buttons["Done"].tap()
+    XCTAssertTrue(
+      card.waitForNonExistence(timeout: 5)
+    )
+  }
+
+  /// A long press on a portrait opens
+  /// that unit's card.
+  @MainActor
+  func testHoldsAPortrait() {
+    let app = App.show(.battle)
+    let names = (0..<5).map {
+      app.text("data-order-\($0)")
+    }
+    names.first { $0.label == "Ashka" }?
+      .press(forDuration: 1)
+    XCTAssertTrue(
+      app.text("data-name-2").appears()
+    )
+    app.buttons["Done"].tap()
+  }
+
+  /// Once the battle's over, Unit info
+  /// opens the card of the first unit:
+  /// Gerald, knocked out.
+  @MainActor
+  func testOpensACard() {
     let app = App.show(.battleEnd)
-    scrollUp(app)
-    app.buttons["Knocked out"].tap()
-    scrollUp(app)
-    // Gerald, the first who fell.
-    let gerald = app.text("data-name-0")
-    XCTAssertTrue(gerald.appears())
+    app.buttons["Unit info"].tap()
+    XCTAssertTrue(
+      app.text("data-name-0").appears()
+    )
+    XCTAssertTrue(
+      app.text("Knocked out").exists
+    )
+    app.buttons["Done"].tap()
+  }
+
+  /// The Log button opens the log.
+  @MainActor
+  func testOpensTheLog() {
+    let app = App.show(.battleMiddle)
+    app.buttons["Log"].tap()
+    let log = app.navigationBars["Log"]
+    XCTAssertTrue(log.appears())
+    XCTAssertTrue(
+      app.text("data-log").firstMatch.exists
+    )
+    app.buttons["Done"].tap()
   }
 
   @MainActor
@@ -264,54 +315,5 @@ final class BattleTests: XCTestCase {
     let title = app.text("turn-title")
     return title.appears()
       && title.label.contains(name)
-  }
-
-  /// Drags the list (not the arena) up,
-  /// held at the end so it doesn't coast:
-  /// a coasting list takes the next tap
-  /// to stop.
-  @MainActor
-  private func scrollUp(
-    _ app: XCUIApplication
-  ) {
-    let list = app.collectionViews.firstMatch
-    let point = { (down: Double) in
-      list.coordinate(
-        withNormalizedOffset: CGVector(
-          dx: 0.5, dy: down
-        )
-      )
-    }
-    point(0.9).press(
-      forDuration: 0.1,
-      thenDragTo: point(0.2),
-      withVelocity: .slow,
-      thenHoldForDuration: 0.3
-    )
-  }
-
-  /// A spot in the arena, as fractions of
-  /// its width and height.
-  @MainActor
-  private func spot(
-    _ app: XCUIApplication,
-    x: Double,
-    y: Double
-  ) -> XCUICoordinate {
-    app.buttons["arena"].coordinate(
-      withNormalizedOffset: CGVector(
-        dx: x, dy: y
-      )
-    )
-  }
-
-  /// Taps the arena there.
-  @MainActor
-  private func tap(
-    _ app: XCUIApplication,
-    x: Double,
-    y: Double
-  ) {
-    spot(app, x: x, y: y).tap()
   }
 }

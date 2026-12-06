@@ -48,9 +48,9 @@ extension Fight {
     battle.units.filter { !$0.isUp }
   }
 
-  /// The latest log lines, newest first.
+  /// The log's lines, newest first.
   var latest: [String] {
-    battle.log.suffix(12).reversed().map {
+    battle.log.reversed().map {
       $0.description.trimmingCharacters(
         in: .whitespaces
       )
