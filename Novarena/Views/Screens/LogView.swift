@@ -1,4 +1,3 @@
-import RuleSteward
 import SwiftUI
 
 /// The battle's log, newest first. Lines
