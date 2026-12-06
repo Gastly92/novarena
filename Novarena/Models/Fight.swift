@@ -72,8 +72,8 @@ final class Fight {
   /// Where the arena was panned to by
   /// hand, and where the unit on turn
   /// stood then (`centre`).
-  private(set) var panned: Point?
-  private(set) var pannedFrom: Point?
+  var panned: Point?
+  var pannedFrom: Point?
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.
