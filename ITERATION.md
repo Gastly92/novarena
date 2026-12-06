@@ -2007,12 +2007,11 @@ Each part is one pull request:
     the camera pans. It centres on the
     unit on turn, follows a foe as it
     acts, and moves to a picked target
-    (D1d); a drag pans it by hand. To
-    settle in this PR: a drag starting
-    on the unit or its ghost moves the
-    ghost and any other pans (Claude's
-    pick), or two fingers pan, as the
-    plan in After that had it.
+    (D1d); a drag pans it by hand. A
+    drag that starts on the unit on turn
+    or its ghost moves the ghost; any
+    other drag pans (owner's call, from
+    0.0.34, over two-finger panning).
   - Drawn over it: the turn order
     across the top, the turn card across
     the bottom, the info button.
