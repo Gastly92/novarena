@@ -670,6 +670,26 @@ starts.
      passives and a second "Out of
      reach"), Back away and Cancel, a
      row each, before Move.
+- **0.0.34, a calmer turn** (D1b; the
+  owner's notes, numbered as given):
+  1. Move feels apart from the skills.
+     Drawn as sprites, the unit on turn
+     should have its own card at the
+     bottom of the screen: its portrait,
+     so it's plain whose turn it is, its
+     layers, and its commands, all in
+     one place. Move and Skills are both
+     top-level choices in a tree, as in
+     the command menus of tactics games.
+  2. Nothing says Move can walk toward
+     a foe by tapping it. A left and
+     right picker could choose the
+     target (a foe, an ally, even one
+     knocked out), which also helps
+     accessibility: then pick what to
+     get in reach of, walk toward, or
+     back away from, even from more
+     than one unit at once.
 
 ## Decisions
 
@@ -921,7 +941,9 @@ starts.
 - **Pan and zoom** the arena: pinch and
   two-finger drag, the one-finger drag
   still moving the ghost; with bigger
-  arenas and terrain.
+  arenas and terrain. (From 0.0.34: pan
+  comes with D1c's full-screen arena;
+  no zoom.)
 - **Zones and percentages** (from
   0.0.6):
   - Each foe's danger zone toggles on
@@ -1975,6 +1997,127 @@ Each part is one pull request:
     layers stay in its row under Foes
     (or Party). The move's status is
     small text.
+- **D1c, the full-screen arena and the
+  turn card** (0.0.34's note 1, and the
+  owner's call that the arena fills the
+  screen, as in most tactics games):
+  - The arena fills the screen behind
+    everything, at one fixed scale with
+    units big enough to tap. No zoom;
+    the camera pans. It centres on the
+    unit on turn, follows a foe as it
+    acts, and moves to a picked target
+    (D1d); a drag pans it by hand. A
+    drag that starts on the unit on turn
+    or its ghost moves the ghost; any
+    other drag pans (owner's call, from
+    0.0.34, over two-finger panning).
+  - Drawn over it: the turn order
+    across the top, the turn card across
+    the bottom, the info button.
+  - The list below the arena goes: a
+    unit's row (layers, pools,
+    passives) becomes a card opened by
+    inspecting it, and the log a panel
+    opened on demand, the subtitle lines
+    staying.
+  - Inspecting: the turn card shows the
+    picked target (D1d; until then, the
+    last unit tapped) by name, with an
+    Info button that opens its card. A
+    long press on a unit in the arena or
+    its portrait in the turn order opens
+    it too. With VoiceOver, each unit in
+    the arena and the turn order has an
+    Inspect action (the actions rotor),
+    and Info is a plain button.
+  - The bottom card belongs to whoever
+    acts, so the other states keep a
+    home there: on the commander's turn
+    it shows the crown and the orders
+    (today's command panel); on a foe's
+    turn, the foe's portrait, what its
+    step did, Next and Skip, and when a
+    party unit can counter, the question
+    with Counter and Let it through; at
+    the end, the outcome and Fight
+    again.
+
+  The turn card: the unit on turn's
+  portrait and name, its layers and
+  pools, and its commands. The commands
+  are a short tree:
+  - Top level: Move, Skills, End turn.
+  - Skills opens the list; picking one
+    asks for a target (in the arena, in
+    the turn order, or with the picker,
+    D1d), and the plan shows on the card
+    (Use, the reach line, Back away).
+  - Move opens the move: drag or tap in
+    the arena, Commit and Undo.
+  - Back goes up a level; Cancel leaves
+    the plan.
+  - A tap on a unit in the arena works
+    at any level (with a skill picked it
+    aims; otherwise it picks the target),
+    and the card remembers the last
+    skill used, so a repeated attack
+    skips the Skills step. Picking a
+    skill against a foe out of reach
+    still plans the walk into reach.
+
+  All of it is placeholder shapes until
+  the shared game style exists
+  (Decisions: Visuals); the layout is
+  built now so nothing is thrown away
+  when the art comes.
+- **D1d, a target picker** (0.0.34's
+  note 2): left and right arrows on the
+  card step through targets: foes,
+  allies and the knocked out, nearest
+  first (from where the unit stood when
+  the turn began, so the order holds
+  still while the ghost moves), the one
+  picked ringed in the arena and the
+  camera moved to it. With VoiceOver
+  they're one adjustable control (swipe
+  up or down). With a target picked:
+  - With a skill, the plan aims at it,
+    as a tap does now.
+  - Move offers Walk toward (up
+    close) and Get in reach (of a skill
+    picked from its list). Move's hint
+    says a tap on a unit picks it too.
+  - Back away stays as now: with a
+    skill planned on the target, it
+    walks back along the line from the
+    target to the edge of that skill's
+    reach (kiting).
+  - Keep clear, a new move, is for
+    several: the picker marks units
+    still up (the knocked out can't be
+    marked), and the walk leaves their
+    threat. A unit's threat is its zone
+    as the Zones toggle draws it: its
+    movement plus its longest reach,
+    from what it has shown. Of the spots
+    the unit on turn can reach this
+    turn, it takes the one outside every
+    marked threat with the shortest
+    walk, not the furthest, which would
+    end in a corner (ties: the one
+    furthest from the nearest marked
+    unit, then the first found). If no
+    reachable spot clears them all, it
+    takes the one least deep inside the
+    threat it is deepest in, and says
+    "Can't clear all of them this
+    turn". A rules change:
+    threats and that search, in whole
+    numbers, from the move area.
+  - The knocked out are targets only
+    for walking toward until a skill
+    works on them (a revive).
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not
@@ -2217,8 +2360,9 @@ Free movement, as in `brainstorm-2.md`
     finished. Unit win rates were 33-66%
     in duels, 42-56% in pairs and 45-56%
     in trios.
-  - Waiting for D (from 0.0.32): biomes,
-    pan and zoom, and the camera; then
+  - Waiting for D (from 0.0.32): biomes
+    (pan and the camera move to D1c);
+    then
     fields generated from a seed. Traps
     join here: an event on the way
     stops and commits a walk. Then the
