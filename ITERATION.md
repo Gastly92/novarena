@@ -2021,6 +2021,27 @@ Each part is one pull request:
     inspecting it, and the log a panel
     opened on demand, the subtitle lines
     staying.
+  - Inspecting: the turn card shows the
+    picked target (D1d; until then, the
+    last unit tapped) by name, with an
+    Info button that opens its card. A
+    long press on a unit in the arena or
+    its portrait in the turn order opens
+    it too. With VoiceOver, each unit in
+    the arena and the turn order has an
+    Inspect action (the actions rotor),
+    and Info is a plain button.
+  - The bottom card belongs to whoever
+    acts, so the other states keep a
+    home there: on the commander's turn
+    it shows the crown and the orders
+    (today's command panel); on a foe's
+    turn, the foe's portrait, what its
+    step did, Next and Skip, and when a
+    party unit can counter, the question
+    with Counter and Let it through; at
+    the end, the outcome and Fight
+    again.
 
   The turn card: the unit on turn's
   portrait and name, its layers and
@@ -2064,22 +2085,40 @@ Each part is one pull request:
   - With a skill, the plan aims at it,
     as a tap does now.
   - Move offers Walk toward (up
-    close), Get in reach (of a skill
-    picked from its list) and Back
-    away. Move's hint says a tap on a
-    unit picks it too.
-  - Back away from several: the picker
-    can mark more than one unit, and
-    the walk goes to the first spot out
-    of all their reach (as Back away
-    from one does now), not as far as it
-    can, which would end in a corner.
-    A rules change: a standoff from a
-    set of units, in whole numbers,
-    like today's from one.
+    close) and Get in reach (of a skill
+    picked from its list). Move's hint
+    says a tap on a unit picks it too.
+  - Back away stays as now: with a
+    skill planned on the target, it
+    walks back along the line from the
+    target to the edge of that skill's
+    reach (kiting).
+  - Keep clear, a new move, is for
+    several: the picker marks units
+    still up (the knocked out can't be
+    marked), and the walk leaves their
+    threat. A unit's threat is its zone
+    as the Zones toggle draws it: its
+    movement plus its longest reach,
+    from what it has shown. Of the spots
+    the unit on turn can reach this
+    turn, it takes the one outside every
+    marked threat with the shortest
+    walk, not the furthest, which would
+    end in a corner (ties: the one
+    furthest from the nearest marked
+    unit, then the first found). If no
+    reachable spot clears them all, it
+    takes the one that stands furthest
+    outside the threat it is deepest in
+    (the worst one as small as it can
+    be), and says "Can't clear all of
+    them this turn". A rules change:
+    threats and that search, in whole
+    numbers, from the move area.
   - The knocked out are targets only
-    for walking toward or away until a
-    skill works on them (a revive).
+    for walking toward until a skill
+    works on them (a revive).
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not
