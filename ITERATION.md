@@ -2086,6 +2086,11 @@ reordered by how each build feels:
   The scaled turn-order portraits made
   the shared header wider than the
   screen; they now scroll sideways.
+  Then, owner's call: no more time on
+  large text sizes, and no large-text
+  snapshots, while the battle is
+  placeholder shapes (sprites will
+  replace them), to iterate faster.
 - **Minimum range**: some ranged attacks
   need a minimum distance as well as a
   maximum. Tamsin can't use her longbow
