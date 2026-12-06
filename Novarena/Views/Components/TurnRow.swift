@@ -21,7 +21,13 @@ struct TurnRow: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    // Each forecasts the turn: once here,
+    // not per row tried or per portrait.
+    let all = fight.seats
+    let lands = !fight.queueAfter.isEmpty
+    return VStack(
+      alignment: .leading, spacing: 4
+    ) {
       Group {
         if let actor = fight.actor, lands {
           Text("""
@@ -37,31 +43,30 @@ struct TurnRow: View {
       .foregroundStyle(.secondary)
       if fight.showsOrder {
         Flow {
-          seats(fight.seats[...])
+          seats(all[...], lands: lands)
           fold
         }
       } else {
-        row
+        row(all, lands: lands)
       }
     }
     .fullWidth(.leading)
   }
 
-  /// Whether the order is the one after
-  /// the turn being planned, so where the
-  /// unit on turn lands is circled.
-  private var lands: Bool {
-    !fight.queueAfter.isEmpty
-  }
-
-  /// As many seats as fit in one row,
+  /// As many of `all` as fit in one row,
   /// with a button for the rest when they
   /// don't all fit (from 0.0.33: a row
   /// that scrolled cut the last seat in
   /// half, and the ring round the unit on
-  /// turn top and bottom).
-  private var row: some View {
-    let count = fight.seats.count
+  /// turn top and bottom). `lands`: the
+  /// order is the one after the turn being
+  /// planned, so where the unit on turn
+  /// lands is circled.
+  private func row(
+    _ all: [Seat],
+    lands: Bool
+  ) -> some View {
+    let count = all.count
     return ViewThatFits(in: .horizontal) {
       ForEach(
         Array(
@@ -70,7 +75,9 @@ struct TurnRow: View {
         id: \.self
       ) { shown in
         HStack(alignment: .top, spacing: 8) {
-          seats(fight.seats.prefix(shown))
+          seats(
+            all.prefix(shown), lands: lands
+          )
           if shown < count {
             more(count - shown)
           }
@@ -82,7 +89,8 @@ struct TurnRow: View {
   /// The portraits `list` holds, side by
   /// side.
   private func seats(
-    _ list: ArraySlice<Seat>
+    _ list: ArraySlice<Seat>,
+    lands: Bool
   ) -> some View {
     ForEach(
       Array(list.enumerated()),

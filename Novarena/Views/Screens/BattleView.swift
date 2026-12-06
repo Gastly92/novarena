@@ -329,24 +329,38 @@ private struct Controls: View {
   /// Whether the plan reaches `target`
   /// and, if so (or if nothing says,
   /// e.g. out of sight), what it would
-  /// do, a line each.
+  /// do: on one line when it fits, else
+  /// a line each.
   private func outcome(
     _ target: Int
   ) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      if let says = fight.reachSays {
-        Text(says)
-          .foregroundStyle(
-            fight.canUse ? Color.green : .red
-          )
-          .testID("reach")
-      }
-      if fight.canUse
-        || fight.reachSays == nil {
-        effects(target)
+    ViewThatFits(in: .horizontal) {
+      HStack { said(target) }
+      VStack(
+        alignment: .leading, spacing: 2
+      ) {
+        said(target)
       }
     }
     .font(.caption.bold())
+  }
+
+  /// What `outcome` says, a view each.
+  @ViewBuilder
+  private func said(
+    _ target: Int
+  ) -> some View {
+    if let says = fight.reachSays {
+      Text(says)
+        .foregroundStyle(
+          fight.canUse ? Color.green : .red
+        )
+        .testID("reach")
+    }
+    if fight.canUse
+      || fight.reachSays == nil {
+      effects(target)
+    }
   }
 
   /// What the plan would do to `target`, a
