@@ -2109,11 +2109,10 @@ Each part is one pull request:
     furthest from the nearest marked
     unit, then the first found). If no
     reachable spot clears them all, it
-    takes the one that stands furthest
-    outside the threat it is deepest in
-    (the worst one as small as it can
-    be), and says "Can't clear all of
-    them this turn". A rules change:
+    takes the one least deep inside the
+    threat it is deepest in, and says
+    "Can't clear all of them this
+    turn". A rules change:
     threats and that search, in whole
     numbers, from the move area.
   - The knocked out are targets only
