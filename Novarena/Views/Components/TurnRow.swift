@@ -35,19 +35,32 @@ struct TurnRow: View {
       .testID("turn-title")
       .font(.caption)
       .foregroundStyle(.secondary)
-      HStack(alignment: .top, spacing: 8) {
-        ForEach(
-          Array(fight.seats.enumerated()),
-          id: \.offset
-        ) {
-          seat(
-            $0.element,
-            lands: !after.isEmpty
-          )
-        }
+      ScrollView(
+        .horizontal, showsIndicators: false
+      ) {
+        seats(lands: !after.isEmpty)
       }
     }
     .fullWidth(.leading)
+  }
+
+  /// The portraits, side by side. They
+  /// scroll sideways, so at large text
+  /// sizes they never make the screen
+  /// wider than the phone (from 0.0.32:
+  /// they pushed the whole battle, End
+  /// turn too, past its edges).
+  private func seats(
+    lands: Bool
+  ) -> some View {
+    HStack(alignment: .top, spacing: 8) {
+      ForEach(
+        Array(fight.seats.enumerated()),
+        id: \.offset
+      ) {
+        seat($0.element, lands: lands)
+      }
+    }
   }
 
   /// A seat's portrait: a unit's (circled

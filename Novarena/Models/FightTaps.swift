@@ -6,15 +6,17 @@ import RuleSteward
 extension Fight {
   /// A touch on the arena at `point`: a
   /// drag (once it has `moved`) moves the
-  /// plan there, with the move open; a
-  /// tap counts once `lifted`.
+  /// plan there, with Move on or a skill
+  /// picked (into reach, or not: the
+  /// plan's line says); a tap counts once
+  /// `lifted`.
   func touch(
     _ point: Point,
     moved: Bool,
     lifted: Bool
   ) {
     if moved {
-      if panel == .move {
+      if moving || chosen != nil {
         place(point)
       }
     } else if lifted {
@@ -56,7 +58,7 @@ extension Fight {
       } else {
         note = says(wall: wall)
       }
-    } else if panel == .move {
+    } else if moving {
       place(point)
     } else {
       note = says(ground: point)
@@ -86,7 +88,6 @@ extension Fight {
       return
     }
     let unit = battle.units[id]
-    let moving = panel == .move
     if canAim(at: id) {
       aim(at: id)
     } else if id == actor.id, moving {
@@ -288,7 +289,10 @@ extension Fight {
 
   /// Where backing away goes: the edge of
   /// the planned skill's reach on its
-  /// target (`Battle.standoff`), only if
+  /// target, on the line from it through
+  /// the planned spot (`Battle.standoff`;
+  /// from 0.0.32: through where the unit
+  /// stood, it went sideways), only if
   /// that's further from it than the plan
   /// (never closer: the edge on the
   /// straight line can be nearer, when the
@@ -298,7 +302,8 @@ extension Fight {
     guard let aimed, let actor,
       let spot = battle.standoff(
         on: aimed.target,
-        with: aimed.ability
+        with: aimed.ability,
+        from: ghost
       )
     else { return nil }
     let foe = battle.units[aimed.target]

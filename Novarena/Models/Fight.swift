@@ -4,8 +4,8 @@ import RuleSteward
 
 /// A battle on screen, a step at a time.
 /// On the party's turn the player plans a
-/// move (dragging or nudging a ghost,
-/// which can be moved and undone freely),
+/// move (dragging a ghost, which can be
+/// moved and undone freely),
 /// commits it, picks a skill and a foe in
 /// reach, and ends the turn; acting or
 /// ending the turn commits a planned move.
@@ -16,12 +16,6 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
-  /// The parts of a turn, one shown at a
-  /// time.
-  enum Panel {
-    case move, skills, actions
-  }
-
   private(set) var battle: Battle
   /// The battle as it began, to fight
   /// again.
@@ -60,12 +54,11 @@ final class Fight {
   /// (`FightOrders.swift`).
   var ordered: OrderKind?
   var orderTarget: Int?
-  /// The part of the turn on show: the
-  /// skills at a turn's start, so a stray
-  /// tap never plans a walk; taps and
-  /// drags plan moves only with the move
-  /// open.
-  var panel = Panel.skills
+  /// Whether Move is on: taps plan a walk
+  /// only then (off at a turn's start, so
+  /// a stray tap never plans one), and
+  /// drags too while no skill is picked.
+  var moving = false
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.
@@ -82,18 +75,6 @@ final class Fight {
   /// shades: where each could hit next
   /// turn, as far as the party knows.
   var watched: Set<Int> = []
-  /// Waits between nudges of a held arrow.
-  @ObservationIgnored private let wait: Pause
-  /// Nudges while an arrow is held.
-  @ObservationIgnored private var hold: Hold?
-  /// The arrow held, if any.
-  @ObservationIgnored private var way: Nudge?
-
-  /// Waits a while, for a held arrow.
-  typealias Pause = @Sendable (Duration)
-    async -> Void
-  /// Nudging while an arrow is held.
-  typealias Hold = Task<Void, Never>
 
   /// `battle`, as it stands, played as
   /// `settings` say, the foes choosing by
@@ -101,10 +82,8 @@ final class Fight {
   init(
     _ battle: Battle,
     settings: Settings,
-    mind: Mind = .basic,
-    pause: @escaping Pause
+    mind: Mind = .basic
   ) {
-    wait = pause
     self.mind = mind
     start = battle
     self.battle = battle
@@ -117,11 +96,6 @@ final class Fight {
   func play(_ turns: Int) {
     battle.playPlainly(turns: turns)
     skip()
-  }
-
-  /// Waits for a while, really.
-  nonisolated static let sleep: Pause = {
-    _ = try? await Task.sleep(for: $0)
   }
 
   /// Picks a skill for the unit on turn;
@@ -166,61 +140,6 @@ final class Fight {
     }
   }
 
-  /// Moves the planned spot (or, with none,
-  /// the unit's own) `step` centimetres
-  /// `way`, if it can go there
-  /// (`Battle.nudged`): not into a unit it
-  /// touches, and never jumping further.
-  func nudge(_ way: Nudge, by step: Int) {
-    guard let from = ghost ?? actor?.place
-    else { return }
-    guard !way.circles else {
-      circle(way, from: from, by: step)
-      return
-    }
-    let spot = Point(
-      x: from.x + way.offset.x * step,
-      y: from.y + way.offset.y * step
-    )
-    if let landing = battle.nudged(
-      from: from, to: spot, by: step
-    ) {
-      place(landing)
-    }
-  }
-
-  /// An arrow pressed (nudging now, then
-  /// faster and faster while held), or
-  /// released (`nil`). Pressing the arrow
-  /// already held changes nothing.
-  func press(_ way: Nudge?) {
-    guard way != self.way else {
-      return
-    }
-    self.way = way
-    hold?.cancel()
-    hold = nil
-    guard let way else {
-      return
-    }
-    hold = Task { [self, wait] in
-      var tick = 0
-      while !Task.isCancelled {
-        // A circling arrow with nothing to
-        // circle lets go, so its next press
-        // starts again.
-        guard !way.circles || circling
-        else {
-          self.way = nil
-          return
-        }
-        nudge(way, by: Nudge.step(tick))
-        await wait(way.delay(after: tick))
-        tick += 1
-      }
-    }
-  }
-
   /// Forgets the planned move, and the foe
   /// picked to walk toward.
   func undo() {
@@ -252,12 +171,13 @@ final class Fight {
   }
 
   /// Plans the picked skill on `target`,
-  /// if it reaches from the planned spot;
-  /// `use()` carries it out.
+  /// if it can be used on it, in reach or
+  /// not (`reachSays` says which);
+  /// `use()` carries it out once it
+  /// reaches.
   func target(_ target: Int) {
-    guard let chosen, inReach(target) else {
-      return
-    }
+    guard let chosen, canAim(at: target)
+    else { return }
     aimed = Action(chosen, on: target)
   }
 
@@ -291,10 +211,8 @@ final class Fight {
   }
 
   /// Walks the planned move, then uses the
-  /// planned skill. The skills stay open
-  /// while one can still be used (a bonus),
-  /// else the actions open. Nothing happens
-  /// if it can't reach.
+  /// planned skill. Nothing happens if it
+  /// can't reach.
   private func carryOut() {
     guard let aimed, canUse else {
       return
@@ -307,9 +225,6 @@ final class Fight {
     self.aimed = nil
     aimMoved = false
     chosen = nil
-    let left = actor?.unit.abilities.indices
-      .contains(where: battle.canUse)
-    panel = left == true ? .skills : .actions
   }
 
   /// Carries out the plan (the planned
@@ -324,7 +239,7 @@ final class Fight {
     lastTarget = nil
     approached = nil
     chosen = nil
-    panel = .skills
+    moving = false
     note = nil
     shown = []
     foesGo()
@@ -340,7 +255,7 @@ final class Fight {
     approached = nil
     chosen = nil
     ghost = nil
-    panel = .skills
+    moving = false
     note = nil
     steps = []
     shown = []

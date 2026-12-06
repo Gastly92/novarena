@@ -66,13 +66,14 @@ final class FightPlanTests: XCTestCase {
 
   /// Backing away moves the planned spot to
   /// the edge of the planned skill's reach,
-  /// still planned and in reach; with no
-  /// plan, nothing moves.
+  /// on the line through the planned spot
+  /// (from 0.0.32), still planned and in
+  /// reach; with no plan, nothing moves.
   func testBacksAway() {
     let fight = Fight(stage: .planned)
     let plan = fight.aimed
     let edge = fight.battle.standoff(
-      on: 2, with: 0
+      on: 2, with: 0, from: fight.ghost
     )
     fight.backAway()
     XCTAssertEqual(fight.ghost, edge)
@@ -93,8 +94,7 @@ final class FightPlanTests: XCTestCase {
     )
     let fight = Fight(
       battle,
-      settings: .manual,
-      pause: Fight.sleep
+      settings: .manual
     )
     fight.choose(2)
     XCTAssertEqual(
@@ -207,8 +207,7 @@ final class FightPlanTests: XCTestCase {
     )
     let fight = Fight(
       battle,
-      settings: .manual,
-      pause: Fight.sleep
+      settings: .manual
     )
     fight.choose(2)
     XCTAssertEqual(
@@ -232,8 +231,7 @@ final class FightPlanTests: XCTestCase {
     )
     let fight = Fight(
       battle,
-      settings: .manual,
-      pause: Fight.sleep
+      settings: .manual
     )
     fight.choose(1)
     XCTAssertEqual(
@@ -272,7 +270,7 @@ final class FightPlanTests: XCTestCase {
   /// spent too, so a tap plans nothing.
   func testCrumbsOfMovement() {
     let fight = Fight()
-    fight.panel = .move
+    fight.moving = true
     fight.place(Point(x: 746, y: 200))
     XCTAssertEqual(fight.planned, 350)
     fight.commit()

@@ -1,12 +1,11 @@
 import RuleSteward
 import SwiftUI
 
-/// Planning a move: the arrows to nudge
-/// it and buttons to commit or undo it,
-/// then how far it goes and what's left
-/// (below, so the arrows stay put as it
-/// changes), then, with a foe tapped, how
-/// to walk toward it.
+/// Planning a move (dragged or tapped in
+/// the arena): buttons to commit or undo
+/// it, then how far it goes and what's
+/// left, then, with a foe tapped, how to
+/// walk toward it.
 struct MovePanel: View {
   let fight: Fight
 
@@ -17,21 +16,16 @@ struct MovePanel: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 16) {
-        NudgePad(fight: fight)
-        VStack(
-          alignment: .leading, spacing: 16
-        ) {
-          Button("Commit move") {
-            fight.commit()
-          }
-          .disabled(fight.ghost == nil)
-          Button("Undo") {
-            fight.undo()
-          }
-          .disabled(!fight.canUndo)
+        Button("Commit move") {
+          fight.commit()
         }
-        .buttonStyle(.borderless)
+        .disabled(fight.ghost == nil)
+        Button("Undo") {
+          fight.undo()
+        }
+        .disabled(!fight.canUndo)
       }
+      .buttonStyle(.borderless)
       status
         .foregroundStyle(.secondary)
         .testID("move-status")

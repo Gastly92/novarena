@@ -5,25 +5,21 @@ import XCTest
 /// its rows don't exist to check;
 /// `FightTests` checks the log instead.
 final class BattleTests: XCTestCase {
-  /// Tap the arena at (450, 200) cm, half
-  /// a metre right of Gerald, to plan a
-  /// move; hold the right arrow to nudge
-  /// it; commit it, then end the turn.
+  /// Turn Move on and tap the arena at
+  /// (450, 200) cm, half a metre right of
+  /// Gerald, to plan a move; commit it,
+  /// then end the turn.
   /// Ashka's turn plays a step at a time;
   /// skip the rest, to Oswin's turn.
   @MainActor
   func testMovesAndEndsTheTurn() {
     let app = App.show(.battle)
-    app.buttons["Move"].tap()
+    app.buttons["move"].tap()
     tap(app, x: 0.3, y: 0.25)
     let status = app.text("move-status")
     let planned = status.label
     XCTAssertTrue(planned.hasPrefix("Moves"))
-    app.buttons["nudge-east"]
-      .press(forDuration: 0.6)
-    XCTAssertNotEqual(status.label, planned)
     app.buttons["Commit move"].tap()
-    app.buttons["Actions"].tap()
     app.buttons["End turn"].tap()
     // Ashka's turn, a step at a time:
     // it has begun; next, she moves.
@@ -93,27 +89,13 @@ final class BattleTests: XCTestCase {
     }
   }
 
-  /// Touching Oswin, hold the clockwise
-  /// arrow beside the pad: Gerald's
-  /// planned spot circles round him, so
-  /// the move changes.
-  @MainActor
-  func testCircles() {
-    let app = App.show(.battleCircling)
-    let status = app.text("move-status")
-    let planned = status.label
-    app.buttons["nudge-clockwise"]
-      .press(forDuration: 0.6)
-    XCTAssertNotEqual(status.label, planned)
-  }
-
-  /// Open the move (a turn opens on the
-  /// skills), then drag from Gerald to
-  /// plan a move there.
+  /// Turn Move on (a turn opens with it
+  /// off), then drag from Gerald to plan
+  /// a move there.
   @MainActor
   func testDragsAMove() {
     let app = App.show(.battle)
-    app.buttons["Move"].tap()
+    app.buttons["move"].tap()
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
     spot(app, x: 0.2667, y: 0.25)
@@ -130,9 +112,8 @@ final class BattleTests: XCTestCase {
   /// planned, tap Ashka in the arena (at
   /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
-  /// The skills stay open for his Pommel
-  /// Strike; open the actions and end the
-  /// turn instead.
+  /// His Pommel Strike is still there;
+  /// end the turn instead.
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
@@ -142,7 +123,6 @@ final class BattleTests: XCTestCase {
       "data-ability-2"
     ]
     XCTAssertTrue(pommel.appears())
-    app.buttons["Actions"].tap()
     app.buttons["End turn"].tap()
     app.buttons["Skip to your turn"].tap()
     XCTAssertTrue(isTurn(of: "Oswin", app))
@@ -159,40 +139,67 @@ final class BattleTests: XCTestCase {
   }
 
   /// Gerald's first turn: pick Lunge, then
-  /// tap Kestrel-9, out of reach: the move
-  /// toward it is planned (not struck
-  /// yet), and the skills stay open.
+  /// tap Kestrel-9, out of reach this
+  /// turn: Lunge is planned on it, but
+  /// can't be used, and the plan says so.
   @MainActor
-  func testOutOfReachDoesNothing() {
+  func testOutOfReach() {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-1"].tap()
     // Kestrel-9, at (1100, 600) cm.
     tap(app, x: 0.7333, y: 0.75)
-    let end = app.buttons["End turn"]
-    XCTAssertFalse(end.exists)
-    let skills = app.buttons["Skills"]
-    XCTAssertTrue(skills.isSelected)
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(use.appears())
+    XCTAssertFalse(use.isEnabled)
+    let reach = app.text("reach")
+    XCTAssertTrue(
+      reach.label.hasPrefix(
+        "Out of reach this turn"
+      )
+    )
   }
 
   /// With Mend Wounds picked, tapping
-  /// Gerald's row plans the heal; ending
-  /// the turn uses it: his plate, 7 to
-  /// 25.
+  /// Gerald's portrait plans the heal: his
+  /// plate, 7 to 25, in reach; using it
+  /// clears the plan.
+  @MainActor
+  func testHealsByPortrait() {
+    let app = App.show(.battleHealing)
+    let names = (0..<5).map {
+      app.text("data-order-\($0)")
+    }
+    names.first { $0.label == "Gerald" }?
+      .tap()
+    let mend = app.text(
+      "Plate +18: 7 → 25 of 190"
+    )
+    XCTAssertTrue(mend.appears())
+    let reach = app.text("reach")
+    XCTAssertTrue(reach.appears())
+    XCTAssertEqual(reach.label, "In reach")
+    let use = app.buttons["use-skill"]
+    use.tap()
+    XCTAssertTrue(
+      use.waitForNonExistence(timeout: 5)
+    )
+  }
+
+  /// With Mend Wounds picked, scroll down
+  /// to Gerald's row and tap it: the heal
+  /// is planned, its Use button at the
+  /// top of the list.
   @MainActor
   func testHealsFromTheRow() {
     let app = App.show(.battleHealing)
-    // The short actions panel brings the
-    // party's rows into view; Mend Wounds
-    // stays picked.
-    app.buttons["Actions"].tap()
+    scrollUp(app)
     let gerald = app.buttons["data-unit-0"]
     XCTAssertTrue(gerald.appears())
     gerald.tap()
-    app.buttons["End turn"].tap()
-    let healed = gerald.label
-    XCTAssertTrue(
-      healed.contains("25 of 190")
-    )
+    app.collectionViews.firstMatch
+      .swipeDown()
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(use.appears())
   }
 
   /// The knocked-out section, below the

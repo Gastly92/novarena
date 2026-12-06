@@ -50,8 +50,7 @@ final class FightSettingsTests: XCTestCase {
     )
     return Fight(
       battle,
-      settings: settings,
-      pause: Fight.sleep
+      settings: settings
     )
   }
 
@@ -120,8 +119,7 @@ final class FightSettingsTests: XCTestCase {
     settings.counters = answer
     let fight = Fight(
       Fight.Stage.countering.battle,
-      settings: settings,
-      pause: Fight.sleep
+      settings: settings
     )
     fight.play(0)
     fight.endTurn()
@@ -164,8 +162,7 @@ final class FightSettingsTests: XCTestCase {
     settings.stepsFoes = false
     let fight = Fight(
       Fight.Stage.countering.battle,
-      settings: settings,
-      pause: Fight.sleep
+      settings: settings
     )
     fight.play(0)
     fight.endTurn()
@@ -196,8 +193,7 @@ final class FightSettingsTests: XCTestCase {
           ],
           foes: [self.unit("B", speed: 90)]
         ),
-        settings: settings,
-        pause: Fight.sleep
+        settings: settings
       )
     }
     let ends = far(Settings())

@@ -59,8 +59,7 @@ final class FightClarityTests: XCTestCase {
     )
     let fight = Fight(
       battle,
-      settings: .manual,
-      pause: Fight.sleep
+      settings: .manual
     )
     fight.play(1)
     XCTAssertNil(fight.useTitle)

@@ -238,8 +238,11 @@ uploading) runs in CI.
   custom sizes) so text scales and both
   light and dark mode work; the
   `fixed_font_size` lint rule flags fixed
-  sizes. Large text snapshots show every
-  screen scaled. Check on the phone too
+  sizes. No large text snapshots, and no
+  time spent on large text sizes, while
+  the battle is placeholder shapes
+  (owner's call, from 0.0.32: sprites
+  will replace them). Check on the phone
   before a release.
 - All user-facing text must be
   translatable:
@@ -403,10 +406,9 @@ uploading) runs in CI.
   queries a screen timed out when a runner
   stalled.
 - Snapshot tests take a picture of every
-  `ScreenID` with `Looks.check` in light,
-  dark and large text (on a screen three
-  phones tall, so long screens show in
-  full). Once screens show dates, fix the
+  `ScreenID` with `Looks.check` in light
+  and dark, phone-sized. Once screens
+  show dates, fix the
   day too (the template's `\.now`
   environment value). Images live in
   `NovarenaTests/__Snapshots__/`. CI records

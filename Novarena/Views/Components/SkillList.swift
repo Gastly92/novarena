@@ -2,7 +2,8 @@ import RuleSteward
 import SwiftUI
 
 /// The unit on turn's skills, a button
-/// each (its numbers, then, with a target
+/// each (its strength and numbers, then,
+/// with a target
 /// in focus, what it would do to it from
 /// the planned spot), under a line naming
 /// that target and why (`focusSays`).
@@ -48,9 +49,9 @@ struct SkillList: View {
     }
   }
 
-  /// One button per skill, with its power,
-  /// cost, reach and weight; the picked
-  /// one is checked.
+  /// One button per skill, with its
+  /// strength, cost, reach and weight;
+  /// the picked one is checked.
   private var skills: some View {
     let all = actor.unit.abilities
     return ForEach(
@@ -76,8 +77,9 @@ struct SkillList: View {
     }
   }
 
-  /// A skill's name, then its power, reach
-  /// and weight, then its kind of damage
+  /// A skill's name and strength, then its
+  /// reach and weight, then its kind of
+  /// damage
   /// and discipline (from the rules, so a
   /// `data-` identifier) and what it costs
   /// from which pools.
@@ -85,8 +87,11 @@ struct SkillList: View {
     _ ability: Ability
   ) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(verbatim: ability.name)
-        .testID("data-ability-name")
+      HStack {
+        Text(verbatim: ability.name)
+          .testID("data-ability-name")
+        strength(ability)
+      }
       Group {
         numbers(ability)
         sources(ability)
@@ -96,13 +101,37 @@ struct SkillList: View {
     }
   }
 
-  /// Its power, reach and weight, and
-  /// whether it's a bonus.
+  /// How strong it is beside the unit's
+  /// other skills (`Ability.strength`),
+  /// as three dots, that many filled.
+  private func strength(
+    _ ability: Ability
+  ) -> some View {
+    let level = ability.strength(
+      among: actor.unit.abilities
+    )
+    return HStack(spacing: 2) {
+      ForEach(1...3, id: \.self) {
+        Image(
+          systemName: $0 <= level
+            ? "circle.fill" : "circle"
+        )
+      }
+    }
+    .imageScale(.small)
+    .foregroundStyle(.orange)
+    .accessibilityElement()
+    .accessibilityLabel(
+      "Strength \(level) of 3"
+    )
+  }
+
+  /// Its reach and weight, and whether
+  /// it's a bonus.
   private func numbers(
     _ ability: Ability
   ) -> some View {
     HStack {
-      Text("Power \(ability.power)")
       Text(ability.reachLabel)
       if let note = ability.weight.label {
         Text(note)

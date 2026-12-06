@@ -56,7 +56,7 @@ final class PlanTests: XCTestCase {
   func testInRange() {
     let app = App.show(.battlePlanned)
     app.buttons["data-ability-0"].tap()
-    app.buttons["Move"].tap()
+    app.buttons["move"].tap()
     tapArena(app, x: 0.578, y: 0.416)
     let range = app.buttons["in-range"]
     XCTAssertTrue(range.appears())
@@ -81,7 +81,7 @@ final class PlanTests: XCTestCase {
   func testUnpicks() {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-0"].tap()
-    app.buttons["Move"].tap()
+    app.buttons["move"].tap()
     tapArena(app, x: 0.7333, y: 0.25)
     let picked = app.text("data-approached")
     XCTAssertTrue(picked.appears())

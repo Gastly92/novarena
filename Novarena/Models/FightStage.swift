@@ -10,9 +10,12 @@ extension Fight {
     /// The same, with a move planned to
     /// (450, 200).
     case moving
-    /// The same, skills open, Sword Cut
-    /// picked: no foe in reach.
+    /// The same, Sword Cut picked: no foe
+    /// in reach.
     case aiming
+    /// The same, Lunge picked and aimed at
+    /// Kestrel-9, out of reach this turn.
+    case short
     /// Gerald's second turn, with a move
     /// planned that puts Ashka in Sword
     /// Cut's reach, but not Kestrel-9 (no
@@ -28,9 +31,7 @@ extension Fight {
     /// The same, with every zone on.
     case zones
     /// Eleven turns in: Oswin exposed (by
-    /// Ashka's claw), his turn, the
-    /// actions open (short, so his row
-    /// shows).
+    /// Ashka's claw), his turn.
     case exposed
     /// Played to the end.
     case end
@@ -62,13 +63,13 @@ extension Fight {
     /// move planned toward the bog: its
     /// mud cuts his range short.
     case fen
-    /// The approaching stage with the
-    /// skills open: each previewed against
+    /// The approaching stage with Move off
+    /// again: each skill previewed against
     /// Ashka, the foe walked toward.
     case focused
     /// Gerald's first turn on the ramparts:
-    /// the upper one tapped with the skills
-    /// open (what it does shown), then a
+    /// the upper one tapped with Move off
+    /// (what it does shown), then a
     /// move planned up onto it: the climb
     /// cuts his range short.
     case ramparts
@@ -79,11 +80,6 @@ extension Fight {
     /// aimed at worn Oswin: what it would
     /// mend, and the button to give it.
     case ordering
-    /// Gerald's first turn, Oswin tapped
-    /// with the move open: a walk planned
-    /// to touch him, arrows circling round
-    /// him.
-    case circling
     /// Gerald and Maren against the same
     /// foes, six turns in: Maren's turn,
     /// Mend Wounds picked, Gerald's plate
@@ -122,6 +118,7 @@ extension Fight.Stage {
       .battle: .start,
       .battleMoving: .moving,
       .battleAiming: .aiming,
+      .battleShort: .short,
       .battlePlanned: .planned,
       .battleActed: .acted,
       .battleMiddle: .middle,
@@ -133,7 +130,6 @@ extension Fight.Stage {
       .battleLastStep: .lastStep,
       .battleApproaching: .approaching,
       .battleEdge: .edge,
-      .battleCircling: .circling,
       .battleCommanding: .commanding,
       .battleWarded: .warded,
       .battleDodging: .dodging,
@@ -152,11 +148,11 @@ extension Fight.Stage {
     self = stage
   }
 
-  /// Whether it starts on Move.
+  /// Whether it starts with Move on.
   private var moves: Bool {
     [
       .moving, .edge, .walled, .fen,
-      .ramparts, .approaching, .circling,
+      .ramparts, .approaching,
     ].contains(self)
   }
 
@@ -189,7 +185,7 @@ extension Fight.Stage {
       fight.tap(Point(x: 750, y: 135))
     }
     if moves {
-      fight.panel = .move
+      fight.moving = true
     }
     if let planned {
       fight.place(planned)
@@ -265,8 +261,8 @@ extension Fight.Stage {
   var turns: Int {
     switch self {
     case .start, .moving, .aiming, .foes,
-      .lastStep, .approaching,
-      .edge, .circling, .commanding, .warded,
+      .lastStep, .approaching, .short,
+      .edge, .commanding, .warded,
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
       .ordering, .towers:
@@ -290,10 +286,8 @@ extension Fight.Stage {
     switch self {
     case .start, .middle, .end, .edge,
       .walled, .fen, .ramparts, .moving,
-      .towers:
+      .towers, .exposed:
       break
-    case .exposed:
-      fight.panel = .actions
     case .foes, .lastStep:
       foes(fight)
     case .breaking:
@@ -301,11 +295,9 @@ extension Fight.Stage {
     case .approaching:
       fight.tap(fight.battle.units[2].place)
     case .focused:
-      fight.panel = .move
+      fight.moving = true
       fight.tap(fight.battle.units[2].place)
-      fight.panel = .skills
-    case .circling:
-      fight.tap(fight.battle.units[1].place)
+      fight.moving = false
     case .dodging, .countering:
       reactions(fight)
     case .commanding, .warded, .ordering:
@@ -313,10 +305,11 @@ extension Fight.Stage {
     case .zones:
       fight.showsZones = true
     case .aiming:
-      fight.panel = .skills
       fight.choose(0)
+    case .short:
+      fight.choose(1)
+      fight.select(3)
     case .planned:
-      fight.panel = .skills
       fight.place(Point(x: 820, y: 250))
       fight.choose(0)
       fight.target(2)
@@ -329,7 +322,6 @@ extension Fight.Stage {
       fight.target(2)
       fight.use()
     case .healing:
-      fight.panel = .skills
       fight.choose(2)
       fight.showsZones = true
     }
@@ -362,7 +354,6 @@ extension Fight.Stage {
   /// left pillar, Sword Cut aimed at it.
   @MainActor
   private func breaking(_ fight: Fight) {
-    fight.panel = .skills
     fight.place(Point(x: 505, y: 200))
     fight.choose(2)
     let pillar = fight.battle.target(wall: 0)
@@ -379,7 +370,6 @@ extension Fight.Stage {
       fight.advance()
       return
     }
-    fight.panel = .skills
     fight.place(Point(x: 840, y: 340))
     fight.choose(3)
   }

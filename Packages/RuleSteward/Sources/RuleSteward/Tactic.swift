@@ -31,10 +31,13 @@ public extension Battle {
   /// way that reaches (`approach`), if it
   /// gets to one this turn. None if
   /// nobody is on turn, nothing reaches,
-  /// or they stand on one spot.
+  /// or they stand on one spot. The line
+  /// runs through `start` (a planned
+  /// spot), else where the unit stands.
   func standoff(
     on target: Int,
-    with ability: Int? = nil
+    with ability: Int? = nil,
+    from start: Point? = nil
   ) -> Point? {
     guard let mover = try? ready(),
       units.indices.contains(target)
@@ -56,7 +59,7 @@ public extension Battle {
       }
       .max { reach($0) < reach($1) }
     guard let best,
-      let edge = mover.place.away(
+      let edge = (start ?? mover.place).away(
         from: foe.place, by: reach(best) - 2
       )
     else { return nil }

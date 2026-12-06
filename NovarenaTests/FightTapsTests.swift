@@ -2,8 +2,7 @@
 import RuleSteward
 import XCTest
 
-/// Taps on the arena, by what's selected,
-/// and circling round a unit.
+/// Taps on the arena, by what's selected.
 @MainActor
 final class FightTapsTests: XCTestCase {
   /// Zones on show the foes' (Ashka's and
@@ -44,7 +43,6 @@ final class FightTapsTests: XCTestCase {
   /// ground, nothing. Nothing is planned.
   func testTapShows() {
     let fight = Fight()
-    fight.panel = .actions
     fight.tap(fight.battle.units[2].place)
     XCTAssertEqual(
       fight.note, "Ashka, fire demon"
@@ -54,14 +52,14 @@ final class FightTapsTests: XCTestCase {
     fight.tap(Point(x: 750, y: 600))
     XCTAssertNil(fight.note)
     let walled = Fight(stage: .walled)
-    walled.panel = .actions
+    walled.moving = false
     walled.tap(Point(x: 600, y: 200))
     XCTAssertEqual(
       walled.note,
       "Pillar: stone, 300 of 300 left"
     )
     let fen = Fight(stage: .fen)
-    fen.panel = .skills
+    fen.moving = false
     fen.tap(Point(x: 750, y: 700))
     let vents = fen.note?
       .hasPrefix("Vents: Burns")
@@ -73,7 +71,7 @@ final class FightTapsTests: XCTestCase {
   /// walk toward.
   func testSelects() {
     let fight = Fight()
-    fight.panel = .move
+    fight.moving = true
     fight.select(2)
     XCTAssertEqual(fight.approached, 2)
   }
@@ -87,7 +85,7 @@ final class FightTapsTests: XCTestCase {
   /// a unit counts as on it.
   func testWalksToAUnit() {
     let fight = Fight()
-    fight.panel = .move
+    fight.moving = true
     fight.tap(fight.battle.units[2].place)
     XCTAssertEqual(fight.approached, 2)
     XCTAssertEqual(
@@ -158,10 +156,9 @@ final class FightTapsTests: XCTestCase {
     )
     let fight = Fight(
       battle,
-      settings: .manual,
-      pause: Fight.sleep
+      settings: .manual
     )
-    fight.panel = .move
+    fight.moving = true
     fight.tap(Point(x: 900, y: 400))
     let edge = try XCTUnwrap(fight.rangeSpot)
     fight.inRange()
@@ -176,18 +173,18 @@ final class FightTapsTests: XCTestCase {
   /// over, picking a unit does nothing.
   func testNoApproachCommanding() {
     let over = Fight(stage: .end)
-    over.panel = .move
+    over.moving = true
     over.select(0)
     XCTAssertNil(over.approached)
     XCTAssertNil(over.note)
     // Ashka's turn: picking Kestrel-9
     // walks toward nobody.
     let foes = Fight(stage: .foes)
-    foes.panel = .move
+    foes.moving = true
     foes.select(3)
     XCTAssertNil(foes.approached)
     let fight = Fight(stage: .commanding)
-    fight.panel = .move
+    fight.moving = true
     let foe = fight.units(.foes)[0]
     fight.tap(foe.place)
     XCTAssertNil(fight.approached)
@@ -227,69 +224,15 @@ final class FightTapsTests: XCTestCase {
     XCTAssertTrue(fight.inReach(0))
   }
 
-  /// Touching Oswin from above, the
-  /// circling arrows show; clockwise goes
-  /// right round him. A nudge down, into
-  /// him, doesn't go; one up leaves him.
-  func testCircles() throws {
-    let fight = Fight(stage: .circling)
-    let start = try XCTUnwrap(fight.ghost)
-    XCTAssertEqual(
-      start, Point(x: 400, y: 535)
-    )
-    let oswin = fight.battle.units[1].place
-    XCTAssertTrue(fight.circling)
-    fight.nudge(.south, by: 5)
-    XCTAssertEqual(fight.ghost, start)
-    let away = Fight(stage: .circling)
-    away.nudge(.north, by: 5)
-    XCTAssertFalse(away.circling)
-    fight.nudge(.clockwise, by: 10)
-    let moved = try XCTUnwrap(fight.ghost)
-    XCTAssertGreaterThan(moved.x, 250)
-    let apart = (moved.x - oswin.x)
-      * (moved.x - oswin.x)
-      + (moved.y - oswin.y)
-      * (moved.y - oswin.y)
-    XCTAssertGreaterThanOrEqual(
-      apart, 65 * 65
-    )
-    let free = Fight()
-    free.nudge(.clockwise, by: 10)
-    XCTAssertNil(free.ghost)
-  }
-
-  /// A circling arrow held with nothing to
-  /// circle lets go at once, so pressing
-  /// it again, once touching Oswin,
-  /// circles.
-  func testCirclingLetsGo() async {
-    let nudged = expectation(
-      description: "a nudge"
-    )
-    nudged.assertForOverFulfill = false
-    let fight = Fight { _ in
-      nudged.fulfill()
-      await Task.yield()
-    }
-    fight.press(.clockwise)
-    await Task.yield()
-    fight.place(Point(x: 400, y: 535))
-    fight.press(.clockwise)
-    await fulfillment(of: [nudged])
-    fight.press(nil)
-    let x = fight.ghost?.x ?? 0
-    XCTAssertGreaterThan(x, 250)
-  }
-
-  /// With the move open, a touch that
-  /// moves drags the plan; one that
-  /// doesn't is a tap once lifted. With
-  /// the skills open (a turn's start), a
-  /// drag plans nothing.
+  /// With Move on, a touch that moves
+  /// drags the plan; one that doesn't is
+  /// a tap once lifted. With Move off and
+  /// no skill picked (a turn's start), a
+  /// drag plans nothing; with a skill
+  /// picked, it drags the plan.
   func testTouches() {
     let fight = Fight()
-    XCTAssertEqual(fight.panel, .skills)
+    XCTAssertFalse(fight.moving)
     XCTAssertFalse(fight.showsRange)
     fight.touch(
       Point(x: 420, y: 300),
@@ -297,7 +240,7 @@ final class FightTapsTests: XCTestCase {
       lifted: false
     )
     XCTAssertNil(fight.ghost)
-    fight.panel = .move
+    fight.moving = true
     XCTAssertTrue(fight.showsRange)
     let spot = Point(x: 400, y: 300)
     fight.touch(
@@ -313,5 +256,12 @@ final class FightTapsTests: XCTestCase {
       next, moved: true, lifted: false
     )
     XCTAssertEqual(fight.ghost, next)
+    let picked = Fight()
+    picked.choose(0)
+    XCTAssertTrue(picked.showsRange)
+    picked.touch(
+      next, moved: true, lifted: false
+    )
+    XCTAssertEqual(picked.ghost, next)
   }
 }

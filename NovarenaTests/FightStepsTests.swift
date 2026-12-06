@@ -3,7 +3,7 @@ import RuleSteward
 import XCTest
 
 /// Foes' turns a step at a time, and
-/// nudges at an edge.
+/// planning at an edge.
 @MainActor
 final class FightStepsTests: XCTestCase {
   /// After Gerald waits, Ashka's turn plays
@@ -56,34 +56,13 @@ final class FightStepsTests: XCTestCase {
   }
 
   /// At the east edge of Gerald's range,
-  /// down slides along it; no circling
-  /// arrows there, nor away from a unit,
-  /// on a foe's turn or once it's over.
+  /// a spot further right and down slides
+  /// along it.
   func testEdge() throws {
     let edge = Fight(stage: .edge)
-    XCTAssertFalse(edge.circling)
-    edge.nudge(.south, by: 10)
+    edge.place(Point(x: 800, y: 260))
     let moved = try XCTUnwrap(edge.ghost)
     XCTAssertGreaterThan(moved.y, 200)
-    XCTAssertFalse(Fight().circling)
-    let foes = Fight(stage: .foes)
-    XCTAssertFalse(foes.circling)
-    let over = Fight(stage: .end)
-    XCTAssertFalse(over.circling)
-  }
-
-  /// Arrows' icons: chevrons, and turning
-  /// arrows for circling.
-  func testSymbols() {
-    XCTAssertEqual(
-      Nudge.allCases.map(\.symbol),
-      [
-        "chevron.up", "chevron.left",
-        "chevron.right", "chevron.down",
-        "arrow.clockwise",
-        "arrow.counterclockwise",
-      ]
-    )
   }
 
   /// At the last step of the foes' turns

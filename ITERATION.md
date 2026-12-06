@@ -1749,7 +1749,8 @@ Each part is one pull request:
   `simulate.sh` stay for running by
   hand. AGENTS.md changes with it.
 - **D1, one turn, plainly** (1, 2, 5,
-  8): no Move, Skills and Actions tabs.
+  8; 0.0.33): no Move, Skills and
+  Actions tabs.
   A turn is a list of what the unit can
   do: its skills, and Move for a walk
   with no skill.
@@ -1770,6 +1771,23 @@ Each part is one pull request:
     go.
   - Back away moves along the line from
     the target through the planned spot.
+  - As built: the plan on top (Use, a
+    line saying In reach, Out of reach:
+    N short, or Out of reach this turn:
+    N short, and the target's row), then
+    Move and End turn in one row, the
+    move's buttons while Move is on,
+    then the skills, each with three
+    dots for strength (its power against
+    the unit's strongest, in thirds,
+    rounded up). A skill aims at a
+    target out of reach too: Use greys,
+    and the target gets a dashed red
+    ring. With a skill picked, the move
+    area shows and drags move the ghost;
+    taps plan a walk only with Move on.
+    The rules gained `shortfall` and a
+    standoff through a planned spot.
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not
@@ -2061,16 +2079,18 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
-- **Large-text battle layout**: the
-  Ramparts snapshot on main and the Towers
-  snapshot in #50 clip the battle screen
-  on both sides, even with Skills open on
-  Towers. Reproduce on an iPhone 13 at
-  normal screen height with Accessibility
-  Extra Large. First check whether the
-  scaled turn-order portraits and the
-  Zones button make the shared header
-  wider than the screen.
+- **Large-text battle layout** (done,
+  #66, 0.0.33): the battle screen was
+  clipped on both sides at large text
+  sizes, End turn too (Codex's review).
+  The scaled turn-order portraits made
+  the shared header wider than the
+  screen; they now scroll sideways.
+  Then, owner's call: no more time on
+  large text sizes, and no large-text
+  snapshots, while the battle is
+  placeholder shapes (sprites will
+  replace them), to iterate faster.
 - **Minimum range**: some ranged attacks
   need a minimum distance as well as a
   maximum. Tamsin can't use her longbow
