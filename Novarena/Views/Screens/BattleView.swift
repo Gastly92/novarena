@@ -7,10 +7,10 @@ import SwiftUI
 /// panels drawn over it (from 0.0.36: the
 /// arena should take all the screen, as
 /// in Final Fantasy Tactics Advance).
-/// Over the top: Leave, Zones, the log
-/// and the battle's info; the turn order;
-/// what the last tap showed and the unit
-/// picked. Over the foot, the turn
+/// Over the top: Leave, the log and the
+/// battle's info; the turn order with
+/// Zones; what the last tap showed and
+/// the unit picked. Over the foot, the turn
 /// (`TurnCard`). The camera keeps the unit
 /// on turn in what they leave clear. The
 /// log, a unit's card and the battle's
@@ -85,8 +85,7 @@ struct BattleView: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: 6) {
       buttons
-      TurnRow(fight: fight)
-        .panel()
+      order
       HStack(alignment: .top) {
         lines
         Spacer(minLength: 8)
@@ -100,8 +99,8 @@ struct BattleView: View {
     }
   }
 
-  /// Leave on the left; Zones, the log
-  /// and the battle's info on the right.
+  /// Leave on the left; the log and the
+  /// battle's info on the right.
   private var buttons: some View {
     HStack {
       icon("Leave", "chevron.left") {
@@ -109,17 +108,6 @@ struct BattleView: View {
       }
       .testID("leave")
       Spacer()
-      Toggle(
-        "Zones",
-        systemImage: "scope",
-        isOn: $fight.showsZones
-      )
-      .toggleStyle(.button)
-      .labelStyle(.iconOnly)
-      .buttonBorderShape(.circle)
-      .background(
-        .regularMaterial, in: .circle
-      )
       icon("Log", "list.bullet.rectangle") {
         showsLog = true
       }
@@ -127,6 +115,22 @@ struct BattleView: View {
         showsInfo = true
       }
     }
+  }
+
+  /// The turn order, with the zones'
+  /// toggle beside it.
+  private var order: some View {
+    HStack(alignment: .bottom) {
+      TurnRow(fight: fight)
+      Toggle(
+        "Zones",
+        systemImage: "scope",
+        isOn: $fight.showsZones
+      )
+      .toggleStyle(.button)
+      .font(.caption)
+    }
+    .panel()
   }
 
   /// A round button showing `image`,

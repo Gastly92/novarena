@@ -2266,10 +2266,11 @@ Each part is one pull request:
     edge to edge, with no navigation
     bar. Small frosted panels are drawn
     over it:
-    - Top: Leave on the left; Zones,
-      the log and the battle's info as
-      round buttons on the right; the
-      turn order under them; then what
+    - Top: Leave on the left; the log
+      and the battle's info as round
+      buttons on the right; the turn
+      order under them, with Zones
+      beside it as before; then what
       the last tap showed and, on the
       right, the unit picked with Info.
     - Foot, on a party unit's commands:
