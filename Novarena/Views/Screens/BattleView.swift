@@ -109,27 +109,38 @@ struct BattleView: View {
   }
 
   /// The turn card, at most `most` high:
-  /// it scrolls when it won't fit.
+  /// it scrolls when it won't fit, and is
+  /// only as high as it needs below that.
   private func card(
     _ most: Double
   ) -> some View {
     ViewThatFits(in: .vertical) {
-      TurnCard(fight: fight)
-      ScrollView {
+      framed(TurnCard(fight: fight))
+      framed(ScrollView {
         TurnCard(fight: fight)
-      }
+      })
     }
-    .frame(maxHeight: most)
-    .background(
-      .regularMaterial,
-      in: .rect(cornerRadius: 16)
+    .frame(
+      maxHeight: most, alignment: .bottom
     )
     .padding(.horizontal, 8)
     .padding(.bottom, 8)
-    .onGeometryChange(for: Double.self) {
-      $0.size.height
-    } action: {
-      bottom = $0
-    }
+  }
+
+  /// `content` on the card's background,
+  /// its height measured (`bottom`).
+  private func framed(
+    _ content: some View
+  ) -> some View {
+    content
+      .background(
+        .regularMaterial,
+        in: .rect(cornerRadius: 16)
+      )
+      .onGeometryChange(for: Double.self) {
+        $0.size.height + 8
+      } action: {
+        bottom = $0
+      }
   }
 }
