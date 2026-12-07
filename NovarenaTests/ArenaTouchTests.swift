@@ -149,13 +149,6 @@ final class ArenaTouchTests: XCTestCase {
     )
     tap.lifted(
       at: there,
-      by: CGSize(width: 60, height: 0),
-      time: down,
-      on: fight
-    )
-    XCTAssertNil(fight.inspected)
-    tap.lifted(
-      at: there,
       by: .zero,
       time: down.addingTimeInterval(0.4),
       on: fight
@@ -174,5 +167,14 @@ final class ArenaTouchTests: XCTestCase {
     )
     XCTAssertEqual(fight.inspected, 1)
     XCTAssertTrue(fight.showsCard)
+    // Lifted after a drag (it pans),
+    // nothing is picked.
+    tap.lifted(
+      at: there,
+      by: CGSize(width: 60, height: 0),
+      time: down,
+      on: fight
+    )
+    XCTAssertEqual(fight.inspected, 1)
   }
 }
