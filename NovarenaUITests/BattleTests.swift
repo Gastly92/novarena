@@ -192,7 +192,7 @@ final class BattleTests: XCTestCase {
     let app = App.show(.battle)
     let before = app.arenaCentre
     XCTAssertNotNil(before)
-    app.pan(right: -200, down: -100)
+    app.pan(right: -200, down: 100)
     let after = app.arenaCentre
     XCTAssertNotEqual(
       after?.x, before?.x

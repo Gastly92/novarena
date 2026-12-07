@@ -7,14 +7,17 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
-# Taps on the turn card: open the move,
+# Taps on the commands: open the move,
 # the skills or the card of the unit on
-# turn, wait (end the turn), go back up.
-UnitTurn.swift
+# turn, or wait (end the turn).
+CommandMenu.swift
   fight.moving = true
   fight.showsSkills = true
   fight.endTurn()
   fight.status()
+
+# Tap: back up a level.
+UnitTurn.swift
   fight.back()
 
 # Tap: open the picked unit's card.
@@ -45,7 +48,11 @@ FoePanel.swift
 # (pictured as screens of their own:
 # battleInfo, battleLog and the
 # battleCard ones).
+# Leaving the battle goes back to where
+# it was opened from (a screen of its
+# own).
 BattleView.swift
+  dismiss()
   showsInfo = true
   showsLog = true
   NavigationStack {

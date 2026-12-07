@@ -21,7 +21,10 @@ enum ArenaScale {
   /// Where spot `x`, `y` (centimetres) is
   /// drawn in an area `size` points big
   /// whose middle shows `centre`, from the
-  /// area's top left corner.
+  /// area's top left corner. The arena is
+  /// turned a quarter turn
+  /// counter-clockwise: its x runs up the
+  /// screen, its y to the right.
   static func location(
     x: Int,
     y: Int,
@@ -30,9 +33,9 @@ enum ArenaScale {
   ) -> CGPoint {
     CGPoint(
       x: size.width / 2
-        + Double(x - centre.x) * points,
+        + Double(y - centre.y) * points,
       y: size.height / 2
-        + Double(y - centre.y) * points
+        - Double(x - centre.x) * points
     )
   }
 

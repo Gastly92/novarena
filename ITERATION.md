@@ -690,6 +690,23 @@ starts.
      get in reach of, walk toward, or
      back away from, even from more
      than one unit at once.
+- **0.0.35, the arena in SpriteKit**
+  (D1c-1).
+- **0.0.36, the turn card** (D1c-2).
+  - Felt like (owner): not right. As in
+    the FFTA screenshot, the arena
+    should take the whole screen, with
+    the other pieces drawn on top. The
+    game stays portrait; the owner
+    asked whether to turn the view a
+    quarter turn counter-clockwise.
+    Agreed, for the arena only (not the
+    text and buttons): it's 15 by 8 m,
+    900 by 480 points, so turned it
+    nearly fills a portrait phone, and
+    counter-clockwise puts the party
+    (starting on the left) at the
+    bottom, near the thumb. D1c-3.
 
 ## Decisions
 
@@ -2225,6 +2242,52 @@ Each part is one pull request:
   - Tests: the arena says the middle of
     its clear area and where that area
     is, so UI tests tap spots there.
+- **D1c-3, the arena turned and full
+  screen** (0.0.37; from 0.0.36's
+  feedback, both in one pull request,
+  owner's call):
+  - The arena is drawn a quarter turn
+    counter-clockwise: its length runs
+    up the screen, its right end at the
+    top, its left end (where the party
+    starts) at the bottom, its top edge
+    on the left. Only the drawing
+    turns: the rules, the log and the
+    positions stay as they were, and
+    the units' letters are turned back
+    upright. Taps, drags and the camera
+    go through the same turn
+    (`ArenaCamera`, `ArenaScale`).
+    Facing (D4) and anything that says
+    which way is up will need to say
+    whether they mean the arena's or
+    the screen's.
+  - The arena runs under everything,
+    edge to edge, with no navigation
+    bar. Small frosted panels are drawn
+    over it:
+    - Top: Leave on the left; Zones,
+      the log and the battle's info as
+      round buttons on the right; the
+      turn order under them; then what
+      the last tap showed and, on the
+      right, the unit picked with Info.
+    - Foot, on a party unit's commands:
+      the unit (initial, name, a bar
+      per layer) bottom left, and Move,
+      Skills, Wait and Status bottom
+      right, the middle left clear, as
+      in FFTA.
+    - Foot, otherwise (the skills or
+      the move, the commander's turn, a
+      foe's, the end): one panel across
+      it, only as high as it needs, up
+      to half the screen, then
+      scrolling.
+  - The camera keeps the unit on turn
+    in the middle of what the panels
+    leave clear, measured on the
+    screen as they change.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,

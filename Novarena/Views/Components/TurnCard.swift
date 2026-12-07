@@ -1,72 +1,97 @@
 import RuleSteward
 import SwiftUI
 
-/// The turn card at the foot of the
-/// battle: what the last tap showed and
-/// what just happened, the unit last
-/// picked (with Info), then whose turn it
-/// is: a party unit's (`UnitTurn`), the
-/// commander's, a foe's, or the outcome
-/// once the battle is over.
+/// The turn's panels at the foot of the
+/// battle, over the arena. With a party
+/// unit's commands up, two small ones in
+/// the corners: the unit (`UnitPanel`)
+/// bottom left, its commands
+/// (`CommandMenu`) bottom right, the
+/// middle left clear. Otherwise one panel
+/// across the foot, only as high as it
+/// needs up to `most`, then scrolling: a
+/// level below the commands
+/// (`UnitTurn`), the commander's turn, a
+/// foe's, or the outcome once the battle
+/// is over.
 struct TurnCard: View {
   let fight: Fight
+  /// The most the panel across the foot
+  /// may take up, in points.
+  let most: Double
+  /// Told where the panels' top edge is
+  /// on the screen, as it changes.
+  let edge: EdgeReport
 
-  init(fight: Fight) {
+  init(
+    fight: Fight,
+    most: Double,
+    edge: @escaping EdgeReport
+  ) {
     self.fight = fight
+    self.most = most
+    self.edge = edge
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      lines
-      if fight.outcome == nil,
-        let picked = fight.picked {
-        PickedRow(fight: fight, unit: picked)
-        Divider()
+    if let actor = corners {
+      HStack(alignment: .bottom) {
+        UnitPanel(unit: actor)
+          .panel()
+        Spacer(minLength: 8)
+        CommandMenu(fight: fight)
+          .panel()
       }
-      turn
+      .topEdge(edge)
+    } else {
+      ViewThatFits(in: .vertical) {
+        sheet
+          .panel()
+          .topEdge(edge)
+        ScrollView { sheet }
+          .panel()
+          .topEdge(edge)
+      }
+      .frame(
+        maxHeight: most, alignment: .bottom
+      )
+    }
+  }
+
+  /// The unit on turn while its commands
+  /// show, in the corners; none on any
+  /// other turn or level.
+  private var corners: BattleUnit? {
+    guard fight.outcome == nil,
+      !fight.isCommanding,
+      !fight.isFoesTurn,
+      fight.level == .commands
+    else {
+      return nil
+    }
+    return fight.actor
+  }
+
+  /// The panel across the foot: whose
+  /// turn it is, or the outcome.
+  private var sheet: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let outcome = fight.outcome {
+        Text(outcome)
+          .font(.headline)
+        Button("Fight again") {
+          fight.restart()
+        }
+        .buttonStyle(.borderedProminent)
+      } else if fight.isCommanding {
+        CommandPanel(fight: fight)
+      } else if fight.isFoesTurn,
+        let foe = fight.actor {
+        FoePanel(fight: fight, foe: foe)
+      } else if let actor = fight.actor {
+        UnitTurn(fight: fight, actor: actor)
+      }
     }
     .fullWidth(.leading)
-    .padding()
-  }
-
-  /// Whose turn it is, or the outcome.
-  @ViewBuilder
-  private var turn: some View {
-    if let outcome = fight.outcome {
-      Text(outcome)
-        .font(.headline)
-      Button("Fight again") {
-        fight.restart()
-      }
-      .buttonStyle(.borderedProminent)
-    } else if fight.isCommanding {
-      CommandPanel(fight: fight)
-    } else if fight.isFoesTurn,
-      let foe = fight.actor {
-      FoePanel(fight: fight, foe: foe)
-    } else if let actor = fight.actor {
-      UnitTurn(fight: fight, actor: actor)
-    }
-  }
-
-  /// What the last tap showed, and what
-  /// just happened, a line each (later,
-  /// the animation's subtitle).
-  @ViewBuilder
-  private var lines: some View {
-    if let note = fight.note {
-      Text(note)
-        .font(.caption)
-        .testID("note")
-    }
-    ForEach(
-      Array(fight.subtitle.enumerated()),
-      id: \.offset
-    ) {
-      Text(verbatim: $0.element)
-        .font(.caption.monospaced())
-        .foregroundStyle(.secondary)
-        .testID("data-subtitle")
-    }
   }
 }

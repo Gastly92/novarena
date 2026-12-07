@@ -34,8 +34,11 @@ final class ArenaTouchTests: XCTestCase {
   }
 
   /// A drag off the unit on turn pans the
-  /// arena with the finger; under 10
-  /// points, nothing moves.
+  /// arena with the finger (turned: 60
+  /// points right is 100 cm toward the
+  /// arena's top, 30 up 50 cm toward its
+  /// left); under 10 points, nothing
+  /// moves.
   func testPans() {
     let fight = Fight()
     let start = CGPoint(x: 10, y: 10)
@@ -62,7 +65,7 @@ final class ArenaTouchTests: XCTestCase {
     XCTAssertEqual(
       fight.centre,
       camera.clamp(Point(
-        x: from.x - 100, y: from.y + 50
+        x: from.x - 50, y: from.y - 100
       ))
     )
   }
