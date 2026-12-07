@@ -100,17 +100,18 @@ CommandPanel.swift
 # tested).
 ArenaView.swift
   var down = touch ?? ArenaTouch(
-  at: value.startLocation,
+  at: ArenaCamera.local(
+  area, value.startLocation
   time: value.time,
   camera: camera,
   fight: fight
   touch = down
   down.moved(
-  to: value.location,
+  to: ArenaCamera.local(
+  area, value.location
   by: value.translation,
   on: fight
   touch?.lifted(
-  at: value.location,
   touch = nil
 
 # The still arena snapshots draw in

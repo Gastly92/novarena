@@ -250,6 +250,20 @@ final class BattleTests: XCTestCase {
     app.buttons["Done"].tap()
   }
 
+  /// Skills opens the skills; Back
+  /// goes back to the commands.
+  @MainActor
+  func testOpensTheSkills() {
+    let app = App.show(.battle)
+    app.buttons["skills"].tap()
+    let skill = app.buttons["data-ability-0"]
+    XCTAssertTrue(skill.appears())
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["move"].appears()
+    )
+  }
+
   /// Status opens the card of the unit
   /// on turn.
   @MainActor
