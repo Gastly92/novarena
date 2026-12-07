@@ -49,11 +49,12 @@ extension Fight {
 
   /// The unit last picked (in the arena
   /// or the turn order), when it isn't
-  /// the one on turn: the card names it,
+  /// the one on turn (`ringed`; none on
+  /// the commander's): the card names it,
   /// with Info for its card.
   var picked: BattleUnit? {
     guard let inspected,
-      inspected != actor?.id
+      inspected != ringed
     else {
       return nil
     }

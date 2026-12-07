@@ -80,6 +80,17 @@ final class FightCardTests: XCTestCase {
     XCTAssertEqual(fight.picked?.id, 0)
   }
 
+  /// On the commander's turn no unit is
+  /// on turn: the head of the queue,
+  /// picked, is named too.
+  func testPickedOnCommand() throws {
+    let fight = Fight(stage: .commanding)
+    XCTAssertTrue(fight.isCommanding)
+    let head = try XCTUnwrap(fight.actor)
+    fight.select(head.id)
+    XCTAssertEqual(fight.picked?.id, head.id)
+  }
+
   /// The card names the unit picked, but
   /// not the one on turn.
   func testPicked() throws {
