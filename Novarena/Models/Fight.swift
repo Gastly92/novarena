@@ -16,7 +16,9 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
-  private(set) var battle: Battle
+  private(set) var battle: Battle {
+    didSet { follow() }
+  }
   /// The battle as it began, to fight
   /// again.
   private let start: Battle
@@ -264,6 +266,7 @@ final class Fight {
   /// foe first begins at once.
   func restart() {
     battle = start
+    forgetPan()
     aimed = nil
     aimMoved = false
     lastTarget = nil

@@ -39,7 +39,7 @@ final class ArenaTouchTests: XCTestCase {
   func testPans() {
     let fight = Fight()
     let start = CGPoint(x: 10, y: 10)
-    let touch = ArenaTouch(
+    var touch = ArenaTouch(
       at: start,
       time: down,
       camera: camera,
@@ -76,7 +76,7 @@ final class ArenaTouchTests: XCTestCase {
     let start = location(
       of: actor.place, in: fight
     )
-    let touch = ArenaTouch(
+    var touch = ArenaTouch(
       at: start,
       time: down,
       camera: camera,
@@ -91,6 +91,45 @@ final class ArenaTouchTests: XCTestCase {
       on: fight
     )
     XCTAssertNotEqual(fight.ghost, ghost)
+  }
+
+  /// A drag that comes back to where it
+  /// started still ends as a drag: the
+  /// ghost goes there, and nothing's
+  /// picked as a tap would.
+  func testOutAndBack() throws {
+    let fight = Fight(stage: .moving)
+    let actor = try XCTUnwrap(fight.actor)
+    let start = location(
+      of: actor.place, in: fight
+    )
+    var touch = ArenaTouch(
+      at: start,
+      time: down,
+      camera: camera,
+      fight: fight
+    )
+    touch.moved(
+      to: CGPoint(
+        x: start.x + 60, y: start.y
+      ),
+      by: CGSize(width: 60, height: 0),
+      on: fight
+    )
+    let out = fight.ghost
+    touch.moved(
+      to: start, by: .zero, on: fight
+    )
+    XCTAssertTrue(touch.drags)
+    XCTAssertNotEqual(fight.ghost, out)
+    touch.lifted(
+      at: start,
+      by: .zero,
+      time: down.addingTimeInterval(1),
+      on: fight
+    )
+    XCTAssertNil(fight.inspected)
+    XCTAssertFalse(fight.showsCard)
   }
 
   /// A tap picks the unit there; held

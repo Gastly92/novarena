@@ -4,21 +4,36 @@ import RuleSteward
 /// and opening a unit's card.
 extension Fight {
   /// The spot the arena shows in its
-  /// middle: where it was panned to, while
-  /// the unit on turn (a foe too, as it
-  /// acts) stands where it did then; else
-  /// that unit, so the camera follows it;
+  /// middle: where it was panned to, if
+  /// it still is (`follow`); else the
+  /// unit on turn (a foe too, as it
+  /// acts), so the camera follows it;
   /// with none, the arena's middle.
   var centre: Point {
-    let focus = actor?.place
-    if let panned, pannedFrom == focus {
-      return panned
-    }
     let arena = battle.arena
-    return focus ?? Point(
+    return panned ?? actor?.place ?? Point(
       x: arena.width / 2,
       y: arena.height / 2
     )
+  }
+
+  /// After any change to the battle: once
+  /// the unit on turn has moved, or
+  /// another's turn has begun, the camera
+  /// follows it again, and the pan is
+  /// forgotten, so it can't come back if
+  /// the unit returns to that spot.
+  func follow() {
+    if actor?.place != pannedFrom {
+      forgetPan()
+    }
+  }
+
+  /// Forgets where the arena was panned
+  /// to (on a fresh start too).
+  func forgetPan() {
+    panned = nil
+    pannedFrom = nil
   }
 
   /// Pans the arena to show `spot` in its
@@ -58,14 +73,20 @@ extension Fight {
   }
 
   /// Opens the card of the unit at
-  /// `point` (up or knocked out, give or
-  /// take 30 cm), if there's one there.
+  /// `point` (up or knocked out): the one
+  /// whose circle it's in, else one within
+  /// 30 cm, if there's one there. A hold
+  /// on a unit's circle opens its card,
+  /// though a neighbour's is within 30 cm.
   func inspect(at point: Point) {
-    let unit = battle.units.first {
+    let units = battle.units
+    let held = units.first {
+      Self.covers($0, point, by: 0)
+    } ?? units.first {
       Self.covers($0, point, by: 30)
     }
-    if let unit {
-      inspect(unit.id)
+    if let held {
+      inspect(held.id)
     }
   }
 }

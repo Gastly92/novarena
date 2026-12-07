@@ -86,7 +86,7 @@ CommandPanel.swift
 # when they lift (ArenaTouch, unit
 # tested).
 ArenaView.swift
-  let down = touch ?? ArenaTouch(
+  var down = touch ?? ArenaTouch(
   at: value.startLocation,
   time: value.time,
   camera: camera,

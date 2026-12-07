@@ -29,6 +29,51 @@ final class FightCameraTests: XCTestCase {
     )
   }
 
+  /// A pan is forgotten once the camera
+  /// follows the unit on turn again, and
+  /// on a fresh start, so it can't come
+  /// back when a unit stands there again.
+  func testForgetsThePan() throws {
+    let fight = Fight(stage: .moving)
+    let spot = Point(x: 900, y: 500)
+    fight.pan(to: spot)
+    fight.restart()
+    let actor = try XCTUnwrap(fight.actor)
+    XCTAssertEqual(fight.centre, actor.place)
+    fight.pan(to: spot)
+    fight.moving = true
+    fight.place(Point(x: 450, y: 200))
+    fight.commit()
+    XCTAssertNil(fight.panned)
+  }
+
+  /// A hold on a unit's circle opens its
+  /// card, though it touches another unit
+  /// listed first, within 30 cm of the
+  /// spot held.
+  func testInspectsTheUnitHeld() {
+    let gerald: RuleSteward.Unit = .gerald
+    let oswin: RuleSteward.Unit = .oswin
+    let near = gerald.size.radius
+    let far = oswin.size.radius
+    let battle = Battle(
+      party: [gerald, oswin],
+      foes: [.ashka],
+      places: [
+        Point(x: 400, y: 200),
+        Point(x: 400 + near + far, y: 200),
+        Point(x: 1100, y: 600),
+      ]
+    )
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    fight.inspect(at: Point(
+      x: 400 + near + 5, y: 200
+    ))
+    XCTAssertEqual(fight.inspected, 1)
+  }
+
   /// A drag grabs the ghost only while a
   /// move can be planned, from the unit on
   /// turn or its ghost (30 cm round them).

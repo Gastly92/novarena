@@ -83,18 +83,18 @@ struct ArenaView: View {
   ) -> some Gesture {
     DragGesture(minimumDistance: 0)
       .onChanged { value in
-        let down = touch ?? ArenaTouch(
+        var down = touch ?? ArenaTouch(
           at: value.startLocation,
           time: value.time,
           camera: camera,
           fight: fight
         )
-        touch = down
         down.moved(
           to: value.location,
           by: value.translation,
           on: fight
         )
+        touch = down
       }
       .onEnded { value in
         touch?.lifted(
