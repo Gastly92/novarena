@@ -7,7 +7,7 @@ final class BattleTests: XCTestCase {
   /// Turn Move on and tap the arena at
   /// (450, 200) cm, half a metre right of
   /// Gerald, to plan a move; commit it,
-  /// then end the turn.
+  /// then wait (end the turn).
   /// Ashka's turn plays a step at a time;
   /// skip the rest, to Oswin's turn.
   @MainActor
@@ -19,7 +19,7 @@ final class BattleTests: XCTestCase {
     let planned = status.label
     XCTAssertTrue(planned.hasPrefix("Moves"))
     app.buttons["Commit move"].tap()
-    app.buttons["End turn"].tap()
+    app.buttons["Wait"].tap()
     // Ashka's turn, a step at a time:
     // it has begun; next, she moves.
     app.buttons["Next"].tap()
@@ -110,7 +110,7 @@ final class BattleTests: XCTestCase {
   /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
   /// His Pommel Strike is still there;
-  /// end the turn instead.
+  /// go back and wait instead.
   @MainActor
   func testActsThenEnds() {
     let app = App.show(.battlePlanned)
@@ -120,7 +120,8 @@ final class BattleTests: XCTestCase {
       "data-ability-2"
     ]
     XCTAssertTrue(pommel.appears())
-    app.buttons["End turn"].tap()
+    app.buttons["back"].tap()
+    app.buttons["Wait"].tap()
     app.buttons["Skip to your turn"].tap()
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }
@@ -237,18 +238,26 @@ final class BattleTests: XCTestCase {
     app.buttons["Done"].tap()
   }
 
-  /// Once the battle's over, Unit info
-  /// opens the card of the first unit:
-  /// Gerald, knocked out.
+  /// With Kestrel-9 picked, the turn
+  /// card's Info opens its card.
   @MainActor
   func testOpensACard() {
-    let app = App.show(.battleEnd)
-    app.buttons["Unit info"].tap()
+    let app = App.show(.battleShort)
+    app.buttons["info"].tap()
+    XCTAssertTrue(
+      app.text("data-name-3").appears()
+    )
+    app.buttons["Done"].tap()
+  }
+
+  /// Status opens the card of the unit
+  /// on turn.
+  @MainActor
+  func testShowsStatus() {
+    let app = App.show(.battle)
+    app.buttons["status"].tap()
     XCTAssertTrue(
       app.text("data-name-0").appears()
-    )
-    XCTAssertTrue(
-      app.text("Knocked out").exists
     )
     app.buttons["Done"].tap()
   }
@@ -270,9 +279,10 @@ final class BattleTests: XCTestCase {
   func testFightsAgain() {
     let app = App.show(.battleEnd)
     app.buttons["Fight again"].tap()
-    // A fresh turn opens on the skills.
-    let skill = app.buttons["data-ability-0"]
-    XCTAssertTrue(skill.appears())
+    // A fresh turn opens on its
+    // commands.
+    let move = app.buttons["move"]
+    XCTAssertTrue(move.appears())
   }
 
   /// Three a side and the commander:

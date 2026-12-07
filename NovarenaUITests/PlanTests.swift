@@ -47,15 +47,16 @@ final class PlanTests: XCTestCase {
   }
 
   /// Gerald's second turn, Ashka near:
-  /// with Sword Cut unpicked and the move
-  /// open, tap her (at 867, 333 cm), then
-  /// In range, which can get her in reach
+  /// back out of the skills (Sword Cut
+  /// unpicked) and open the move, tap
+  /// her (at 867, 333 cm), then In
+  /// range, which can get her in reach
   /// this turn: a move is planned; then
   /// Up close, which plans another.
   @MainActor
   func testInRange() {
     let app = App.show(.battlePlanned)
-    app.buttons["data-ability-0"].tap()
+    app.buttons["back"].tap()
     app.buttons["move"].tap()
     app.spot(x: 867, y: 333).tap()
     let range = app.buttons["in-range"]
@@ -75,12 +76,13 @@ final class PlanTests: XCTestCase {
   /// Tapping the picked skill again unpicks
   /// it, so a tap on Ashka (at 1100, 200
   /// cm, where she starts) with the move
-  /// open picks her to walk toward, not
-  /// to aim at.
+  /// open (Back, then Move) picks her to
+  /// walk toward, not to aim at.
   @MainActor
   func testUnpicks() {
     let app = App.show(.battleAiming)
     app.buttons["data-ability-0"].tap()
+    app.buttons["back"].tap()
     app.buttons["move"].tap()
     app.spot(x: 1100, y: 200).tap()
     let picked = app.text("data-approached")

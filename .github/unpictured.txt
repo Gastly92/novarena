@@ -7,19 +7,32 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
+# Taps on the turn card: open the move,
+# the skills or the card of the unit on
+# turn, wait (end the turn), go back up,
+# open the picked unit's card.
+UnitTurn.swift
+  fight.moving = true
+  fight.showsSkills = true
+  fight.endTurn()
+  fight.status()
+  fight.back()
+  fight.openCard()
+
 # Taps: use, back away with or cancel
-# the planned skill, turn Move on or
-# off, end the turn, and start again.
-BattleView.swift
-  fight.moving.toggle()
+# the planned skill.
+PlanPanel.swift
   fight.use()
   fight.backAway()
   fight.cancel()
+
+# Tap: start again.
+TurnCard.swift
   fight.restart()
-  fight.endTurn()
 
 # Taps: the foes' next step, or all of
 # them; a counterspell, or not.
+FoePanel.swift
   fight.advance()
   fight.skip()
   fight.answer(true)
@@ -30,9 +43,9 @@ BattleView.swift
 # (pictured as screens of their own:
 # battleInfo, battleLog and the
 # battleCard ones).
+BattleView.swift
   showsInfo = true
   showsLog = true
-  fight.openCard()
   NavigationStack {
   BattleInfoView(battle: fight.battle)
   LogView(fight: fight)

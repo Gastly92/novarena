@@ -1,21 +1,41 @@
 import XCTest
 
 /// Spots in the arena, in centimetres: the
-/// arena says what its middle shows
-/// (`ArenaScale.says`), so a test finds a
-/// spot wherever the camera is.
+/// arena says what the middle of its
+/// clear area (between the turn order and
+/// the turn card) shows, and where that
+/// area is (`ArenaScale.says`), so a test
+/// finds a spot wherever the camera is.
 extension XCUIApplication {
   /// The arena.
   var arena: XCUIElement {
     buttons["arena"]
   }
 
-  /// The arena's middle, in centimetres.
+  /// What the arena says: its clear
+  /// area's middle (cm) and where that
+  /// area is (points, in the arena).
+  @MainActor
+  private var probe: ArenaScale.Probe? {
+    let said = arena.value as? String
+    return ArenaScale.probe(
+      from: said ?? ""
+    )
+  }
+
+  /// The clear area's middle, in
+  /// centimetres.
   @MainActor
   var arenaCentre: (x: Int, y: Int)? {
-    let said = arena.value as? String
-    return ArenaScale.centre(
-      from: said ?? ""
+    probe?.centre
+  }
+
+  /// The clear area, in the arena; the
+  /// whole arena if it doesn't say.
+  @MainActor
+  private var clear: CGRect {
+    probe?.area ?? CGRect(
+      origin: .zero, size: arena.frame.size
     )
   }
 
@@ -28,52 +48,57 @@ extension XCUIApplication {
     x: Int,
     y: Int
   ) -> CGPoint? {
-    arenaCentre.map {
-      ArenaScale.location(
+    probe.map {
+      let inArea = ArenaScale.location(
         x: x,
         y: y,
-        centre: $0,
-        size: arena.frame.size
+        centre: $0.centre,
+        size: $0.area.size
+      )
+      return CGPoint(
+        x: $0.area.minX + inArea.x,
+        y: $0.area.minY + inArea.y
       )
     }
   }
 
   /// A point `across` and `down` the
-  /// arena, as fractions of its size.
+  /// arena's clear area, as fractions of
+  /// its size.
   @MainActor
   func arenaPoint(
     across: Double,
     down: Double
   ) -> XCUICoordinate {
-    arena.coordinate(
-      withNormalizedOffset: CGVector(
-        dx: across, dy: down
-      )
+    let area = clear
+    return arena.coordinate(
+      withNormalizedOffset: .zero
     )
+    .withOffset(CGVector(
+      dx: area.minX + across * area.width,
+      dy: area.minY + down * area.height
+    ))
   }
 
   /// Spot `x`, `y` (cm) in the arena,
   /// panned into view first (by a drag
-  /// from a corner) if it's off the
-  /// screen or near its edge.
+  /// from a corner) if it's out of the
+  /// clear area or near its edge.
   @MainActor
   func spot(
     x: Int,
     y: Int
   ) -> XCUICoordinate {
-    let size = arena.frame.size
-    let inside = CGRect(
-      origin: .zero, size: size
-    )
-    .insetBy(
-      dx: size.width / 10,
-      dy: size.height / 10
+    let area = clear
+    let inside = area.insetBy(
+      dx: area.width / 10,
+      dy: area.height / 10
     )
     if let shown = point(x: x, y: y),
       !inside.contains(shown) {
       pan(
-        right: size.width / 2 - shown.x,
-        down: size.height / 2 - shown.y
+        right: area.midX - shown.x,
+        down: area.midY - shown.y
       )
     }
     let shown = point(x: x, y: y)
@@ -91,12 +116,12 @@ extension XCUIApplication {
 
   /// Drags the arena `right` and `down`
   /// points (as far as it fits), starting
-  /// near the corner the drag leads away
-  /// from, clear of the unit on turn in
-  /// the middle.
+  /// near the corner of the clear area
+  /// the drag leads away from, clear of
+  /// the unit on turn in the middle.
   @MainActor
   func pan(right: Double, down: Double) {
-    let size = arena.frame.size
+    let size = clear.size
     let fromX = right < 0 ? 0.95 : 0.05
     let fromY = down < 0 ? 0.95 : 0.05
     let start = arenaPoint(

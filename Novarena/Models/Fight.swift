@@ -61,6 +61,9 @@ final class Fight {
   /// a stray tap never plans one), and
   /// drags too while no skill is picked.
   var moving = false
+  /// Whether the turn card shows the
+  /// skills (a skill picked does too).
+  var showsSkills = false
   /// Whether the whole turn order shows,
   /// over as many rows as it takes,
   /// rather than what fits in one.
@@ -123,6 +126,7 @@ final class Fight {
   /// already picked is unpicked (its plan
   /// too), so taps move again.
   func choose(_ ability: Int) {
+    showsSkills = true
     guard chosen != ability else {
       chosen = nil
       aimed = nil
@@ -171,11 +175,14 @@ final class Fight {
     ghost != nil || approached != nil
   }
 
-  /// Walks the planned move. It can't be
-  /// undone after. The turn ends if that
-  /// leaves nothing to do (`endIfDone`).
+  /// Walks the planned move, and the turn
+  /// card goes back to its commands. It
+  /// can't be undone after. The turn ends
+  /// if that leaves nothing to do
+  /// (`endIfDone`).
   func commit() {
     walk()
+    moving = false
     endIfDone()
   }
 
@@ -257,6 +264,7 @@ final class Fight {
     approached = nil
     chosen = nil
     moving = false
+    showsSkills = false
     note = nil
     shown = []
     foesGo()
@@ -274,6 +282,7 @@ final class Fight {
     chosen = nil
     ghost = nil
     moving = false
+    showsSkills = false
     note = nil
     steps = []
     shown = []
