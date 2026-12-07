@@ -21,6 +21,39 @@ struct ArenaCamera {
     self.size = size
   }
 
+  /// The part of a view `size` points big
+  /// the overlays leave clear: all but
+  /// `top` points at the top (the turn
+  /// order) and `bottom` at the bottom
+  /// (the turn card); a point tall at
+  /// least.
+  static func area(
+    of size: CGSize,
+    top: Double,
+    bottom: Double
+  ) -> CGRect {
+    CGRect(
+      x: 0,
+      y: top,
+      width: size.width,
+      height: max(
+        size.height - top - bottom, 1
+      )
+    )
+  }
+
+  /// `point` (in the view) from `area`'s
+  /// top left corner.
+  static func local(
+    _ area: CGRect,
+    _ point: CGPoint
+  ) -> CGPoint {
+    CGPoint(
+      x: point.x - area.minX,
+      y: point.y - area.minY
+    )
+  }
+
   /// `centre` moved so the view stays over
   /// the arena (give or take `margin`); on
   /// an axis the arena doesn't fill, its

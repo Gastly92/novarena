@@ -1,0 +1,72 @@
+import RuleSteward
+
+/// The turn card's commands, a short tree:
+/// Move, Skills, Wait and Status at the
+/// top; Skills opens the skills (and a
+/// skill's plan), Move the move; Back goes
+/// up a level.
+extension Fight {
+  /// Where the turn card is in the tree.
+  enum Level: Equatable {
+    /// Move, Skills, Wait, Status.
+    case commands
+    /// The skills, and the plan once one
+    /// is picked.
+    case skills
+    /// The move: commit or undo it.
+    case move
+  }
+
+  /// The turn card's level: the move
+  /// while it's open, the skills while
+  /// they're open or one is picked, else
+  /// the commands.
+  var level: Level {
+    if moving {
+      return .move
+    }
+    return showsSkills || chosen != nil
+      ? .skills : .commands
+  }
+
+  /// Up a level: the move closes (a move
+  /// planned stays planned); the skills
+  /// close, the skill picked unpicked and
+  /// its plan cancelled (a walk it
+  /// planned forgotten, a move planned by
+  /// hand kept, as Cancel does).
+  func back() {
+    if moving {
+      moving = false
+      return
+    }
+    cancel()
+    if let chosen {
+      choose(chosen)
+    }
+    showsSkills = false
+  }
+
+  /// The unit last picked (in the arena
+  /// or the turn order), when it isn't
+  /// the one on turn (`ringed`; none on
+  /// the commander's): the card names it,
+  /// with Info for its card.
+  var picked: BattleUnit? {
+    guard let inspected,
+      inspected != ringed
+    else {
+      return nil
+    }
+    return battle.units[inspected]
+  }
+
+  /// Opens the card of the unit on turn
+  /// (Status), keeping the unit picked.
+  func status() {
+    if let actor {
+      carded = actor.id
+      showsCard = true
+    }
+  }
+}

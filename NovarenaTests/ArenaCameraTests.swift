@@ -102,17 +102,63 @@ final class ArenaCameraTests: XCTestCase {
   }
 
   /// What the arena tells UI tests of its
-  /// centre reads back; nothing else does.
+  /// clear area reads back; nothing else
+  /// does.
   func testSays() throws {
     let said = ArenaScale.says(
-      centre: (120, 340)
+      centre: (120, 340),
+      area: CGRect(
+        x: 0,
+        y: 80.4,
+        width: 390,
+        height: 500
+      )
     )
-    XCTAssertEqual(said, "120 340")
+    XCTAssertEqual(
+      said, "120 340 0 80 390 500"
+    )
     let back = try XCTUnwrap(
-      ArenaScale.centre(from: said)
+      ArenaScale.probe(from: said)
     )
-    XCTAssertEqual(back.x, 120)
-    XCTAssertEqual(back.y, 340)
-    XCTAssertNil(ArenaScale.centre(from: ""))
+    XCTAssertEqual(back.centre.x, 120)
+    XCTAssertEqual(back.centre.y, 340)
+    XCTAssertEqual(
+      back.area,
+      CGRect(
+        x: 0, y: 80, width: 390, height: 500
+      )
+    )
+    XCTAssertNil(ArenaScale.probe(from: ""))
+  }
+
+  /// The clear area: what's left between
+  /// the overlays, never less than a
+  /// point high; a point in it, from its
+  /// corner.
+  func testArea() {
+    let size = CGSize(
+      width: 390, height: 700
+    )
+    let area = ArenaCamera.area(
+      of: size, top: 80, bottom: 220
+    )
+    XCTAssertEqual(
+      area,
+      CGRect(
+        x: 0, y: 80, width: 390, height: 400
+      )
+    )
+    XCTAssertEqual(
+      ArenaCamera.area(
+        of: size, top: 400, bottom: 400
+      ).height,
+      1
+    )
+    XCTAssertEqual(
+      ArenaCamera.local(
+        area, CGPoint(x: 10, y: 100)
+      ),
+      CGPoint(x: 10, y: 20)
+    )
   }
 }

@@ -5,7 +5,10 @@ import SwiftUI
 /// The arena from above, at one scale
 /// (`ArenaScale`), filling its space: a
 /// SpriteKit scene (`ArenaPaint`) whose
-/// camera follows the unit on turn. A
+/// camera follows the unit on turn,
+/// keeping it in the middle of what the
+/// turn order and turn card leave clear
+/// (`clear`, their heights). A
 /// drag from that unit or its ghost moves
 /// the ghost; any other pans. A tap picks
 /// what's there (`Fight.tap`); held, it
@@ -13,6 +16,10 @@ import SwiftUI
 /// (`ArenaTouch`).
 struct ArenaView: View {
   let fight: Fight
+  /// How much of the arena the turn order
+  /// covers at the top, and the turn card
+  /// at the bottom, in points.
+  let clear: (top: Double, bottom: Double)
   @Environment(\.stillArena)
   private var still
   @Environment(\.arenaProbe)
@@ -21,8 +28,12 @@ struct ArenaView: View {
   /// The finger on the arena, if one is.
   @State private var touch: ArenaTouch?
 
-  init(fight: Fight) {
+  init(
+    fight: Fight,
+    clear: (top: Double, bottom: Double)
+  ) {
     self.fight = fight
+    self.clear = clear
     _scene = State(
       initialValue: ArenaPaint.scene()
     )
@@ -31,24 +42,32 @@ struct ArenaView: View {
 
   var body: some View {
     GeometryReader { space in
+      let area = ArenaCamera.area(
+        of: space.size,
+        top: clear.top,
+        bottom: clear.bottom
+      )
       let camera = ArenaCamera(
         fight.battle.arena,
-        size: space.size
+        size: area.size
       )
       let centre = camera.clamp(
         fight.centre
       )
       field(ArenaPaint.Shown(
         drawing: fight.drawing,
-        centre: centre
+        centre: centre,
+        shift: space.size.height / 2
+          - area.midY
       ))
       .contentShape(.rect)
-      .gesture(drag(camera))
+      .gesture(drag(camera, in: area))
       .accessibilityElement()
       .accessibilityLabel("Arena")
       .accessibilityValue(Text(
         verbatim: probe ? ArenaScale.says(
-          centre: (centre.x, centre.y)
+          centre: (centre.x, centre.y),
+          area: area
         ) : ""
       ))
       .accessibilityAddTraits(.isButton)
@@ -76,21 +95,27 @@ struct ArenaView: View {
   }
 
   /// A finger on the arena, through
-  /// `camera`: passed on as it moves and
-  /// when it lifts.
+  /// `camera` onto the clear `area`:
+  /// passed on as it moves and when it
+  /// lifts.
   private func drag(
-    _ camera: ArenaCamera
+    _ camera: ArenaCamera,
+    in area: CGRect
   ) -> some Gesture {
     DragGesture(minimumDistance: 0)
       .onChanged { value in
         var down = touch ?? ArenaTouch(
-          at: value.startLocation,
+          at: ArenaCamera.local(
+            area, value.startLocation
+          ),
           time: value.time,
           camera: camera,
           fight: fight
         )
         down.moved(
-          to: value.location,
+          to: ArenaCamera.local(
+            area, value.location
+          ),
           by: value.translation,
           on: fight
         )
@@ -98,7 +123,9 @@ struct ArenaView: View {
       }
       .onEnded { value in
         touch?.lifted(
-          at: value.location,
+          at: ArenaCamera.local(
+            area, value.location
+          ),
           by: value.translation,
           time: value.time,
           on: fight

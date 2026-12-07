@@ -65,8 +65,9 @@ extension Fight {
     /// mud cuts his range short.
     case fen
     /// The approaching stage with Move off
-    /// again: each skill previewed against
-    /// Ashka, the foe walked toward.
+    /// again and the skills open: each
+    /// previewed against Ashka, the foe
+    /// walked toward.
     case focused
     /// Gerald's first turn on the ramparts:
     /// the upper one tapped with Move off
@@ -286,6 +287,7 @@ extension Fight.Stage {
       fight.moving = true
       fight.tap(fight.battle.units[2].place)
       fight.moving = false
+      fight.showsSkills = true
     case .dodging, .countering:
       reactions(fight)
     case .commanding, .warded, .ordering:

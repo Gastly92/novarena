@@ -18,8 +18,12 @@ enum ArenaPaint {
   /// What a scene shows.
   struct Shown: Equatable {
     let drawing: ArenaDrawing
-    /// The spot in the view's middle.
+    /// The spot in the clear area's
+    /// middle.
     let centre: Point
+    /// How far below that the view's
+    /// middle is, in points.
+    let shift: Double
   }
 
   /// A scene for the arena, sized to its
@@ -43,8 +47,10 @@ enum ArenaPaint {
     _ scene: SKScene,
     _ shown: Shown
   ) {
-    scene.camera?.position = point(
-      shown.centre
+    let middle = point(shown.centre)
+    scene.camera?.position = CGPoint(
+      x: middle.x,
+      y: middle.y - shown.shift
     )
     scene.childNode(withName: world)?
       .removeFromParent()

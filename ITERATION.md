@@ -2170,6 +2170,61 @@ Each part is one pull request:
     its middle shows, so tests tap
     spots in centimetres and pan to
     those off the screen.
+
+  As built in D1c-2 (0.0.36):
+  - The arena fills the screen; the
+    turn order (and the Zones toggle)
+    is drawn over its top on a bar, the
+    turn card over its foot, rounded,
+    on a frosted background. The card
+    grows with what it holds, up to
+    half the screen, then scrolls. The
+    camera centres the unit on turn in
+    the part of the arena the two leave
+    clear, measured as they change.
+  - On the card: what the last tap
+    showed and the subtitle, on top;
+    then whose turn it is.
+  - A party unit's turn opens on its
+    commands: its initial, name and a
+    bar per layer on the left; Move,
+    Skills, Wait and Status on the
+    right. Skills opens the plan and
+    the skills, Move the move (Commit,
+    Undo, up close and in range), each
+    with Back. Back from the skills
+    unpicks the skill picked; from the
+    move, the move stays planned.
+    Commit goes back to the commands; a
+    skill used stays on the skills, so
+    a second skill (Pommel Strike after
+    a strike) is a tap away.
+  - Wait ends the turn, as End turn
+    did (a move planned is walked).
+    Status opens the card of the unit
+    on turn (the unit picked stays
+    picked); the Unit info button is
+    gone. The unit last picked, when
+    it isn't the one on turn, is named
+    on the card on any turn, over the
+    rest, with Info for its card.
+  - Back from the skills cancels the
+    plan as Cancel does: a walk the aim
+    planned is forgotten, a move
+    planned by hand kept.
+  - The commander's turn, a foe's
+    (Next and Skip side by side, or the
+    counter question) and the end (the
+    outcome and Fight again) show on
+    the same card.
+  - Not yet: a large portrait, pools
+    and when the unit acts next on the
+    card; ground info for the spot
+    pointed at; the panels in corners
+    rather than across the foot.
+  - Tests: the arena says the middle of
+    its clear area and where that area
+    is, so UI tests tap spots there.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,
