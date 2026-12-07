@@ -1,0 +1,44 @@
+import XCTest
+
+/// The turn card's commands: Skills and
+/// Back, Status, and the picked unit's
+/// Info.
+final class CardTests: XCTestCase {
+  /// With Kestrel-9 picked, the turn
+  /// card's Info opens its card.
+  @MainActor
+  func testOpensACard() {
+    let app = App.show(.battleShort)
+    app.buttons["info"].tap()
+    XCTAssertTrue(
+      app.text("data-name-3").appears()
+    )
+    app.buttons["Done"].tap()
+  }
+
+  /// Skills opens the skills; Back
+  /// goes back to the commands.
+  @MainActor
+  func testOpensTheSkills() {
+    let app = App.show(.battle)
+    app.buttons["skills"].tap()
+    let skill = app.buttons["data-ability-0"]
+    XCTAssertTrue(skill.appears())
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["move"].appears()
+    )
+  }
+
+  /// Status opens the card of the unit
+  /// on turn.
+  @MainActor
+  func testShowsStatus() {
+    let app = App.show(.battle)
+    app.buttons["status"].tap()
+    XCTAssertTrue(
+      app.text("data-name-0").appears()
+    )
+    app.buttons["Done"].tap()
+  }
+}
