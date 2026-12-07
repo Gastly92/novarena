@@ -16,6 +16,24 @@ final class CardTests: XCTestCase {
     app.buttons["Done"].tap()
   }
 
+  /// On a foe's turn, a tap on Gerald's
+  /// portrait names him on the card;
+  /// Info opens his card.
+  @MainActor
+  func testPicksOnAFoesTurn() {
+    let app = App.show(.battleFoes)
+    let names = (0..<5).map {
+      app.text("data-order-\($0)")
+    }
+    names.first { $0.label == "Gerald" }?
+      .tap()
+    app.buttons["info"].tap()
+    XCTAssertTrue(
+      app.text("data-name-0").appears()
+    )
+    app.buttons["Done"].tap()
+  }
+
   /// Skills opens the skills; Back
   /// goes back to the commands.
   @MainActor

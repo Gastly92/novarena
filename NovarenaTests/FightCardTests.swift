@@ -55,6 +55,31 @@ final class FightCardTests: XCTestCase {
     XCTAssertFalse(fight.showsSkills)
   }
 
+  /// Back from a skill aimed out of reach
+  /// forgets the walk the aim planned,
+  /// and keeps a move planned by hand.
+  func testBackForgetsTheWalk() {
+    let fight = Fight(stage: .aiming)
+    fight.aim(at: 2)
+    XCTAssertNotNil(fight.ghost)
+    fight.back()
+    XCTAssertNil(fight.ghost)
+    let planned = Fight(stage: .planned)
+    let spot = planned.ghost
+    XCTAssertNotNil(spot)
+    planned.back()
+    XCTAssertEqual(planned.ghost, spot)
+  }
+
+  /// A unit picked on a foe's turn is
+  /// named on the card too.
+  func testPickedOnAFoesTurn() {
+    let fight = Fight(stage: .foes)
+    XCTAssertTrue(fight.isFoesTurn)
+    fight.select(0)
+    XCTAssertEqual(fight.picked?.id, 0)
+  }
+
   /// The card names the unit picked, but
   /// not the one on turn.
   func testPicked() throws {
@@ -66,13 +91,20 @@ final class FightCardTests: XCTestCase {
   }
 
   /// Status opens the card of the unit on
-  /// turn; with nobody on turn, nothing.
+  /// turn, keeping the unit picked, whose
+  /// card Info opens after; with nobody
+  /// on turn, nothing.
   func testStatus() throws {
-    let fight = Fight()
+    let fight = Fight(stage: .short)
     fight.status()
     let actor = try XCTUnwrap(fight.actor)
     XCTAssertTrue(fight.showsCard)
     XCTAssertEqual(fight.card, actor.id)
+    XCTAssertEqual(fight.picked?.id, 3)
+    fight.showsCard = false
+    fight.openCard()
+    XCTAssertEqual(fight.card, 3)
+    XCTAssertTrue(fight.showsCard)
     let end = Fight(stage: .end)
     end.status()
     XCTAssertFalse(end.showsCard)

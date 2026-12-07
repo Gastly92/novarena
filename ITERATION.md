@@ -2202,11 +2202,16 @@ Each part is one pull request:
   - Wait ends the turn, as End turn
     did (a move planned is walked).
     Status opens the card of the unit
-    on turn; the Unit info button is
+    on turn (the unit picked stays
+    picked); the Unit info button is
     gone. The unit last picked, when
     it isn't the one on turn, is named
-    on the card, over the rest, with Info for
-    its card.
+    on the card on any turn, over the
+    rest, with Info for its card.
+  - Back from the skills cancels the
+    plan as Cancel does: a walk the aim
+    planned is forgotten, a move
+    planned by hand kept.
   - The commander's turn, a foe's
     (Next and Skip side by side, or the
     counter question) and the end (the

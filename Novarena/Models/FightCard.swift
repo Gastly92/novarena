@@ -31,12 +31,16 @@ extension Fight {
 
   /// Up a level: the move closes (a move
   /// planned stays planned); the skills
-  /// close, the skill picked unpicked.
+  /// close, the skill picked unpicked and
+  /// its plan cancelled (a walk it
+  /// planned forgotten, a move planned by
+  /// hand kept, as Cancel does).
   func back() {
     if moving {
       moving = false
       return
     }
+    cancel()
     if let chosen {
       choose(chosen)
     }
@@ -57,10 +61,11 @@ extension Fight {
   }
 
   /// Opens the card of the unit on turn
-  /// (Status).
+  /// (Status), keeping the unit picked.
   func status() {
     if let actor {
-      inspect(actor.id)
+      carded = actor.id
+      showsCard = true
     }
   }
 }

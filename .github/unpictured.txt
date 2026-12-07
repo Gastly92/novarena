@@ -9,14 +9,16 @@
 
 # Taps on the turn card: open the move,
 # the skills or the card of the unit on
-# turn, wait (end the turn), go back up,
-# open the picked unit's card.
+# turn, wait (end the turn), go back up.
 UnitTurn.swift
   fight.moving = true
   fight.showsSkills = true
   fight.endTurn()
   fight.status()
   fight.back()
+
+# Tap: open the picked unit's card.
+PickedRow.swift
   fight.openCard()
 
 # Taps: use, back away with or cancel

@@ -69,6 +69,7 @@ extension Fight {
   /// Opens unit `id`'s card.
   func inspect(_ id: Int) {
     inspected = id
+    carded = nil
     showsCard = true
   }
 
@@ -91,16 +92,21 @@ extension Fight {
   }
 }
 
-/// Which card Info opens.
+/// Which card is up, and which Info
+/// opens.
 extension Fight {
-  /// The unit last picked, else the unit
-  /// on turn, else the first.
+  /// The unit Status opened the card of,
+  /// else the unit last picked, else the
+  /// unit on turn, else the first.
   var card: Int {
-    inspected ?? actor?.id ?? 0
+    carded ?? inspected ?? actor?.id ?? 0
   }
 
-  /// Opens the card (`card`).
+  /// Opens the card of the unit last
+  /// picked, else the unit on turn's,
+  /// else the first's.
   func openCard() {
+    carded = nil
     inspect(card)
   }
 }

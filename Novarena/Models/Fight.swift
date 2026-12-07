@@ -74,6 +74,11 @@ final class Fight {
   var inspected: Int?
   /// Whether that unit's card is up.
   var showsCard = false
+  /// The unit whose card is up when it
+  /// isn't the one picked: the unit on
+  /// turn's, from Status (`status()`), so
+  /// the pick stays.
+  var carded: Int?
   /// Where the arena was panned to by
   /// hand, and where the unit on turn
   /// stood then (`centre`).

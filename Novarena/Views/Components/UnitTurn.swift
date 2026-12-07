@@ -6,15 +6,13 @@ import SwiftUI
 /// portrait and layers beside Move,
 /// Skills, Wait and Status; Skills opens
 /// the plan and the skills, Move the
-/// move, each with Back. Over it, the
-/// unit last picked, with Info for its
-/// card. Names come from the rules, so a
-/// `data-` identifier.
+/// move, each with Back. Names come
+/// from the rules, so a `data-`
+/// identifier.
 struct UnitTurn: View {
   let fight: Fight
   /// The unit on turn.
   let actor: BattleUnit
-  @ScaledMetric private var size = 36.0
 
   init(fight: Fight, actor: BattleUnit) {
     self.fight = fight
@@ -23,10 +21,6 @@ struct UnitTurn: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let picked = fight.picked {
-        pick(picked)
-        Divider()
-      }
       switch fight.level {
       case .commands:
         HStack(alignment: .top) {
@@ -49,7 +43,7 @@ struct UnitTurn: View {
   /// and a bar per layer.
   private var strip: some View {
     HStack(alignment: .top) {
-      initial(of: actor)
+      Initial(unit: actor)
       VStack(
         alignment: .leading, spacing: 4
       ) {
@@ -136,39 +130,5 @@ struct UnitTurn: View {
         .foregroundStyle(.secondary)
         .testID("data-actor")
     }
-  }
-
-  /// The unit last picked, with Info for
-  /// its card.
-  private func pick(
-    _ unit: BattleUnit
-  ) -> some View {
-    HStack {
-      initial(of: unit)
-      Text(verbatim: unit.unit.name)
-        .testID("data-picked")
-      Spacer()
-      Button(
-        "Info", systemImage: "info.circle"
-      ) {
-        fight.openCard()
-      }
-      .buttonStyle(.bordered)
-      .testID("info")
-    }
-  }
-
-  /// `unit`'s initial in its side's color.
-  private func initial(
-    of unit: BattleUnit
-  ) -> some View {
-    Text(verbatim: unit.initial)
-      .font(.headline)
-      .foregroundStyle(.white)
-      .testID("data-initial")
-      .frame(width: size, height: size)
-      .background(
-        Circle().fill(unit.side.color)
-      )
   }
 }

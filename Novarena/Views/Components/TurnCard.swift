@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The turn card at the foot of the
 /// battle: what the last tap showed and
-/// what just happened, then whose turn it
+/// what just happened, the unit last
+/// picked (with Info), then whose turn it
 /// is: a party unit's (`UnitTurn`), the
 /// commander's, a foe's, or the outcome
 /// once the battle is over.
@@ -17,6 +18,11 @@ struct TurnCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       lines
+      if fight.outcome == nil,
+        let picked = fight.picked {
+        PickedRow(fight: fight, unit: picked)
+        Divider()
+      }
       turn
     }
     .fullWidth(.leading)
