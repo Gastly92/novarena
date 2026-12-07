@@ -125,7 +125,10 @@ final class FightCameraTests: XCTestCase {
       .drawing
     XCTAssertFalse(towers.patches.isEmpty)
     let zones = Fight(stage: .zones).drawing
-    XCTAssertFalse(zones.zones.isEmpty)
+    let party = zones.zones.filter {
+      $0.side == .party
+    }
+    XCTAssertFalse(party.isEmpty)
     let end = Fight(stage: .end).drawing
     XCTAssertTrue(
       end.tokens.contains { !$0.isUp }

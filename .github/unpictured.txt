@@ -107,12 +107,11 @@ ArenaView.swift
   .secondarySystemGroupedBackground
 
 # Taps: a portrait picks its unit
-# (Fight.select, unit tested), or held,
-# opens its card; More and Less open and
-# fold the order (battleCrowded and
-# battleOrder show each).
+# (Fight.select, unit tested); More and
+# Less open and fold the order
+# (battleCrowded and battleOrder show
+# each).
 TurnRow.swift
   fight.select(unit.id)
-  { fight.inspect(id) }
   fight.showsOrder = true
   fight.showsOrder = false
