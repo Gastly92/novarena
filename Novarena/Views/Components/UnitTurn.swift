@@ -165,10 +165,10 @@ struct UnitTurn: View {
     Text(verbatim: unit.initial)
       .font(.headline)
       .foregroundStyle(.white)
+      .testID("data-initial")
       .frame(width: size, height: size)
       .background(
         Circle().fill(unit.side.color)
       )
-      .accessibilityHidden(true)
   }
 }
