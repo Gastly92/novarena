@@ -72,17 +72,22 @@ struct ScreenHost: View {
   }
 
   /// A button for each screen, invisible
-  /// and unlabelled, in two rows at the top
-  /// leading corner (6 pt buttons took
-  /// taps that didn't land). The shown
-  /// screen's has the value "shown", so a
-  /// test knows it changed.
+  /// and unlabelled, in rows of 12 at the
+  /// top leading corner (6 pt buttons took
+  /// taps that didn't land), clear of the
+  /// toolbar's buttons (rows of 18 covered
+  /// all but the last). The shown screen's
+  /// has the value "shown", so a test knows
+  /// it changed.
   private var jumpStrip: some View {
     let all = ScreenID.allCases
-    let half = (all.count + 1) / 2
+    let starts = stride(
+      from: 0, to: all.count, by: 12
+    )
     return VStack(spacing: 0) {
-      jumpRow(all.prefix(half))
-      jumpRow(all.dropFirst(half))
+      ForEach(Array(starts), id: \.self) {
+        jumpRow(all.dropFirst($0).prefix(12))
+      }
     }
   }
 
