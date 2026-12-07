@@ -16,7 +16,9 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
-  private(set) var battle: Battle
+  private(set) var battle: Battle {
+    didSet { follow() }
+  }
   /// The battle as it began, to fight
   /// again.
   private let start: Battle
@@ -63,6 +65,17 @@ final class Fight {
   /// over as many rows as it takes,
   /// rather than what fits in one.
   var showsOrder = false
+  /// The unit whose card the Info button
+  /// opens: the last one picked (`select`)
+  /// or inspected.
+  var inspected: Int?
+  /// Whether that unit's card is up.
+  var showsCard = false
+  /// Where the arena was panned to by
+  /// hand, and where the unit on turn
+  /// stood then (`centre`).
+  var panned: Point?
+  var pannedFrom: Point?
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.
@@ -253,6 +266,7 @@ final class Fight {
   /// foe first begins at once.
   func restart() {
     battle = start
+    forgetPan()
     aimed = nil
     aimMoved = false
     lastTarget = nil

@@ -1,44 +1,49 @@
 import RuleSteward
 import SwiftUI
 
-/// A battle: the turn order and the arena
-/// on top, then the unit on turn's turn
-/// (the plan, Move and End turn, its
-/// skills), both sides, and the log.
-/// Text from the rules isn't translated
-/// yet, so it carries a `data-`
-/// identifier.
+/// A battle: the turn order on top, the
+/// arena filling the middle (what just
+/// happened under it), and the unit on
+/// turn's turn below (the plan, Move and
+/// End turn, its skills). The log, a
+/// unit's card and the battle's info open
+/// as sheets. Text from the rules isn't
+/// translated yet, so it carries a
+/// `data-` identifier.
 struct BattleView: View {
   @State private var fight: Fight
   /// Whether the battle info sheet is up.
   @State private var showsInfo = false
-  /// Whether the knocked-out section is
-  /// open.
-  @State private var showsFallen: Bool
+  /// Whether the log is up.
+  @State private var showsLog = false
 
-  init(
-    fight: Fight,
-    showsFallen: Bool = false
-  ) {
+  init(fight: Fight) {
     _fight = State(initialValue: fight)
-    _showsFallen = State(
-      initialValue: showsFallen
-    )
   }
 
   var body: some View {
     VStack(spacing: 0) {
       header
+      ArenaView(fight: fight)
+        .sheet(
+          isPresented: $fight.showsCard
+        ) {
+          NavigationStack {
+            UnitCardView(
+              fight: fight, id: fight.card
+            )
+          }
+        }
+      lines
       List {
         Section {
           Controls(fight: fight)
         }
-        Section("Party") { side(.party) }
-        Section("Foes") { side(.foes) }
-        if !fight.fallen.isEmpty {
-          Section { fallen }
+      }
+      .sheet(isPresented: $showsLog) {
+        NavigationStack {
+          LogView(fight: fight)
         }
-        Section("Log") { log }
       }
     }
     .background(
@@ -46,14 +51,7 @@ struct BattleView: View {
     )
     .navigationTitle("Battle")
     .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      Button(
-        "Battle info",
-        systemImage: "info.circle"
-      ) {
-        showsInfo = true
-      }
-    }
+    .toolbar { tools }
     .sheet(isPresented: $showsInfo) {
       NavigationStack {
         BattleInfoView(battle: fight.battle)
@@ -61,97 +59,74 @@ struct BattleView: View {
     }
   }
 
-  /// The turn order and the arena, always
-  /// in view.
-  private var header: some View {
-    VStack(spacing: 8) {
-      HStack(alignment: .bottom) {
-        TurnRow(fight: fight)
-        Toggle(
-          "Zones",
-          systemImage: "scope",
-          isOn: $fight.showsZones
-        )
-        .toggleStyle(.button)
-        .font(.caption)
+  /// The log, the card of the unit last
+  /// picked (or on turn), and the battle's
+  /// info.
+  @ToolbarContentBuilder
+  private var tools: some ToolbarContent {
+    ToolbarItemGroup {
+      Button(
+        "Log",
+        systemImage: "list.bullet.rectangle"
+      ) {
+        showsLog = true
       }
-      ArenaView(fight: fight)
+      Button(
+        "Unit info",
+        systemImage: "person.text.rectangle"
+      ) {
+        fight.openCard()
+      }
+      Button(
+        "Battle info",
+        systemImage: "info.circle"
+      ) {
+        showsInfo = true
+      }
+    }
+  }
+
+  /// The turn order, with the zones'
+  /// toggle.
+  private var header: some View {
+    HStack(alignment: .bottom) {
+      TurnRow(fight: fight)
+      Toggle(
+        "Zones",
+        systemImage: "scope",
+        isOn: $fight.showsZones
+      )
+      .toggleStyle(.button)
+      .font(.caption)
+    }
+    .padding(.horizontal)
+    .padding(.vertical, 8)
+  }
+
+  /// What the last tap showed, and what
+  /// just happened, a line each (later,
+  /// the animation's subtitle).
+  private var lines: some View {
+    VStack(spacing: 2) {
       if let note = fight.note {
         Text(note)
           .font(.caption)
           .fullWidth(.leading)
           .testID("note")
       }
-      subtitle
+      ForEach(
+        Array(fight.subtitle.enumerated()),
+        id: \.offset
+      ) {
+        Text(verbatim: $0.element)
+          .font(.caption.monospaced())
+          .foregroundStyle(.secondary)
+          .fullWidth(.leading)
+          .testID("data-subtitle")
+      }
     }
     .padding(.horizontal)
-    .padding(.top, 8)
-  }
-
-  /// What just happened, a line each, under
-  /// the arena (later, the animation's
-  /// subtitle).
-  private var subtitle: some View {
-    ForEach(
-      Array(fight.subtitle.enumerated()),
-      id: \.offset
-    ) {
-      Text(verbatim: $0.element)
-        .font(.caption.monospaced())
-        .foregroundStyle(.secondary)
-        .fullWidth(.leading)
-        .testID("data-subtitle")
-    }
-  }
-
-  /// Everyone knocked out, folded away
-  /// until opened.
-  private var fallen: some View {
-    let open = Binding {
-      showsFallen
-    } set: {
-      showsFallen = $0
-    }
-    return DisclosureGroup(
-      "Knocked out", isExpanded: open
-    ) {
-      ForEach(fight.fallen) {
-        UnitRow(unit: $0)
-      }
-    }
-  }
-
-  /// One side's units still up, each a
-  /// button to tap once a skill that can
-  /// be used on it is picked (an attack on
-  /// a foe, a heal on an ally).
-  private func side(
-    _ side: Side
-  ) -> some View {
-    ForEach(fight.standing(side)) { unit in
-      Button {
-        fight.target(unit.id)
-      } label: {
-        UnitRow(
-          unit: unit,
-          preview: fight.preview(of: unit.id)
-        )
-      }
-      .disabled(!fight.canAim(at: unit.id))
-      .testID("data-unit-\(unit.id)")
-    }
-  }
-
-  /// The latest log lines, newest first.
-  private var log: some View {
-    ForEach(
-      Array(fight.latest.enumerated()),
-      id: \.offset
-    ) {
-      Text(verbatim: $0.element)
-        .font(.caption.monospaced())
-        .testID("data-log")
-    }
+    .padding(.top, 4)
   }
 }
 

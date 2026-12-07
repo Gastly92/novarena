@@ -40,3 +40,29 @@ extension Fight.Stage {
     self = stage
   }
 }
+
+/// Which unit's card each card screen
+/// shows, at which stage.
+extension Fight.Stage {
+  /// The stage and unit card screen
+  /// `screen` shows: the strike planned
+  /// on Ashka, Oswin exposed, Gerald
+  /// knocked out, or warded; none for
+  /// other screens.
+  static func card(
+    _ screen: ScreenID
+  ) -> (stage: Self, id: Int)? {
+    switch screen {
+    case .battleCard:
+      (.planned, 2)
+    case .battleCardExposed:
+      (.exposed, 1)
+    case .battleCardOut:
+      (.end, 0)
+    case .battleCardWard:
+      (.warded, 0)
+    default:
+      nil
+    }
+  }
+}

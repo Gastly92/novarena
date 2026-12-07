@@ -28,7 +28,8 @@ extension Fight {
     case acted
     /// Six turns in.
     case middle
-    /// The same, with every zone on.
+    /// The same, with the foes' zones on,
+    /// and Gerald's.
     case zones
     /// Eleven turns in: Oswin exposed (by
     /// Ashka's claw), his turn.
@@ -291,6 +292,7 @@ extension Fight.Stage {
       commander(fight)
     case .zones:
       fight.showsZones = true
+      fight.watch(0)
     case .aiming:
       fight.choose(0)
     case .short:

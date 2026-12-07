@@ -15,6 +15,38 @@ final class FightStageTests: XCTestCase {
     XCTAssertNil(Fight.Stage(screen: .home))
   }
 
+  /// Each card screen shows its unit:
+  /// Ashka with the strike planned on
+  /// her, Oswin exposed, Gerald knocked
+  /// out, Gerald warded.
+  func testCards() throws {
+    let card = try XCTUnwrap(
+      Fight.Stage.card(.battleCard)
+    )
+    XCTAssertEqual(card.stage, .planned)
+    let planned = Fight(stage: card.stage)
+    XCTAssertEqual(planned.aimed?.target, 2)
+    XCTAssertEqual(card.id, 2)
+    let bare = try unit(.battleCardExposed)
+    XCTAssertTrue(bare.isExposed)
+    let out = try unit(.battleCardOut)
+    XCTAssertFalse(out.isUp)
+    let ward = try unit(.battleCardWard)
+    XCTAssertGreaterThan(ward.wards, 0)
+    XCTAssertNil(Fight.Stage.card(.battle))
+  }
+
+  /// The unit card screen `screen` shows.
+  private func unit(
+    _ screen: ScreenID
+  ) throws -> BattleUnit {
+    let card = try XCTUnwrap(
+      Fight.Stage.card(screen)
+    )
+    let fight = Fight(stage: card.stage)
+    return fight.battle.units[card.id]
+  }
+
   /// Eleven turns in, Oswin is exposed
   /// (by Ashka's claw), and it's his
   /// turn.

@@ -5,7 +5,8 @@ import SwiftUI
 /// each as `ScreenHost` shows it.
 @MainActor
 enum TestScreens {
-  /// `screen`, with nothing animating.
+  /// `screen`, with nothing animating
+  /// (the arena a still placeholder).
   static func page(
     _ screen: ScreenID
   ) -> some View {
@@ -14,6 +15,7 @@ enum TestScreens {
       screen: screen,
       defaults: AppLaunch.clean(suite)
     )
+    .environment(\.stillArena, true)
     .transaction { $0.animation = nil }
   }
 }

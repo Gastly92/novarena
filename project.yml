@@ -11,7 +11,7 @@ options:
   usesTabs: false
 settings:
   base:
-    MARKETING_VERSION: "0.0.34"
+    MARKETING_VERSION: "0.0.35"
     CURRENT_PROJECT_VERSION: "1"
     # Swift 6: data races are compile errors
     # in every target, tests included.
@@ -87,6 +87,9 @@ targets:
       # The app's list of screens, so UI
       # tests loop over every one.
       - path: Novarena/Support/ScreenID.swift
+      # Spots in the arena in centimetres.
+      - path:
+          Novarena/Support/ArenaScale.swift
     dependencies:
       - target: Novarena
     settings:

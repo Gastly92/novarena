@@ -1,0 +1,119 @@
+import CoreGraphics
+import RuleSteward
+
+/// What an arena view shows: the arena at
+/// one scale (`ArenaScale`), a window
+/// `size` points big onto it, kept over
+/// the arena as it pans. Only drawing uses
+/// fractions; the rules never see them.
+struct ArenaCamera {
+  /// How far past its edge the arena may
+  /// pan, in centimetres.
+  static let margin = 50
+
+  /// The arena shown.
+  let arena: Arena
+  /// The view's size, in points.
+  let size: CGSize
+
+  init(_ arena: Arena, size: CGSize) {
+    self.arena = arena
+    self.size = size
+  }
+
+  /// `centre` moved so the view stays over
+  /// the arena (give or take `margin`); on
+  /// an axis the arena doesn't fill, its
+  /// middle.
+  func clamp(_ centre: Point) -> Point {
+    Point(
+      x: Self.clamp(
+        centre.x,
+        half: half(size.width),
+        length: arena.width
+      ),
+      y: Self.clamp(
+        centre.y,
+        half: half(size.height),
+        length: arena.height
+      )
+    )
+  }
+
+  /// `centre` dragged by `translation`
+  /// points: the arena follows the finger,
+  /// so the centre goes the other way.
+  func panned(
+    _ centre: Point,
+    by translation: CGSize
+  ) -> Point {
+    clamp(Point(
+      x: centre.x - centimetres(
+        translation.width
+      ),
+      y: centre.y - centimetres(
+        translation.height
+      )
+    ))
+  }
+
+  /// The spot at `location` (points from
+  /// the view's top left corner) while its
+  /// middle shows `centre`.
+  func spot(
+    at location: CGPoint,
+    centre: Point
+  ) -> Point {
+    Point(
+      x: centre.x + centimetres(
+        location.x - size.width / 2
+      ),
+      y: centre.y + centimetres(
+        location.y - size.height / 2
+      )
+    )
+  }
+
+  /// Whether a touch that moved by
+  /// `translation` is a tap rather than a
+  /// drag: under 10 points.
+  static func isTap(
+    _ translation: CGSize
+  ) -> Bool {
+    let across = translation.width
+    let down = translation.height
+    return across * across + down * down
+      < 100
+  }
+
+  /// Half of `points`, in centimetres.
+  private func half(
+    _ points: Double
+  ) -> Int {
+    centimetres(points / 2)
+  }
+
+  /// `points` in whole centimetres.
+  private func centimetres(
+    _ points: Double
+  ) -> Int {
+    let scale = ArenaScale.points
+    return Int((points / scale).rounded())
+  }
+
+  /// `value` kept so a view `half` each
+  /// way stays over `length`, or its
+  /// middle if it can't.
+  private static func clamp(
+    _ value: Int,
+    half: Int,
+    length: Int
+  ) -> Int {
+    let low = half - margin
+    let high = length - half + margin
+    guard low <= high else {
+      return length / 2
+    }
+    return min(max(value, low), high)
+  }
+}

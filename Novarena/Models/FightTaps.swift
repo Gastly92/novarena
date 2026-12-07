@@ -76,10 +76,12 @@ extension Fight {
   /// on or off; with the move open, a foe
   /// is picked to walk toward
   /// (`approach`), an ally walked to; else
-  /// it's shown (`note`).
+  /// it's shown (`note`). Either way it's
+  /// the unit Info opens (`inspected`).
   func select(_ id: Int) {
     approached = nil
     note = nil
+    inspected = id
     guard let actor else {
       return
     }
@@ -266,7 +268,7 @@ extension Fight {
 
   /// Whether `point` is on `unit`'s circle,
   /// or within `slack` cm of it.
-  private static func covers(
+  static func covers(
     _ unit: BattleUnit,
     _ point: Point,
     by slack: Int

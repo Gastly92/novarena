@@ -191,7 +191,7 @@ struct TurnRow: View {
   /// the unit, as a tap on it in the arena
   /// does (`Fight.select`), so units
   /// crowded together are easy to tell
-  /// apart.
+  /// apart; a long press opens its card.
   private func portrait(
     _ unit: BattleUnit,
     at place: Int,
@@ -225,6 +225,22 @@ struct TurnRow: View {
     .onTapGesture {
       fight.select(unit.id)
     }
+    .onLongPressGesture(
+      perform: inspecting(unit.id)
+    )
+    .accessibilityAction(
+      named: "Inspect",
+      inspecting(unit.id)
+    )
+  }
+
+  /// Opens unit `id`'s card: a long press
+  /// on its portrait, or VoiceOver's
+  /// Inspect.
+  private func inspecting(
+    _ id: Int
+  ) -> () -> Void {
+    { fight.inspect(id) }
   }
 }
 

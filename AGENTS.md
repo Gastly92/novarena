@@ -389,6 +389,15 @@ uploading) runs in CI.
   in one launch the same way. Tests that
   change settings (`HomeTests`) launch
   fresh with `App.start`.
+- The arena is a SpriteKit scene, which
+  snapshot tests can't draw: they show a
+  still placeholder (`stillArena`). Under
+  `-uiTesting` the arena's accessibility
+  value is the spot its middle shows, so
+  UI tests tap spots in centimetres:
+  `app.spot(x:y:)`
+  (`NovarenaUITests/Arena.swift`) pans
+  to one off the screen first.
 - Don't end a UI test, or a step of
   one, with `app.terminate()`: the next
   `App.start` closes the app anyway, and

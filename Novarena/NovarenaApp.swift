@@ -25,6 +25,9 @@ struct NovarenaApp: App {
         defaults: launch.defaults,
         jumpable: launch.jumpable
       )
+      .environment(
+        \.arenaProbe, launch.isUITesting
+      )
     }
   }
 }

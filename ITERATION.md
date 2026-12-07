@@ -1828,7 +1828,10 @@ starts.
     battle screen state still pictures
     its panels: the turn order (open
     too), the plan and its preview, the
-    skills, the sides and the log. Menus
+    skills, the sides and the log.
+    (From D1c-1, the sides are units'
+    cards and the log a panel, each
+    pictured as screens of their own.) Menus
     keep their snapshots, and the rules
     tests, the sample battle's pinned
     log and the model tests don't
@@ -2071,6 +2074,102 @@ Each part is one pull request:
   (Decisions: Visuals); the layout is
   built now so nothing is thrown away
   when the art comes.
+
+  The move to SpriteKit happens here,
+  in two pull requests:
+  - **D1c-1, the arena in SpriteKit**
+    (0.0.35): the arena a SpriteKit
+    scene of placeholder shapes, its
+    camera and the pan; the list goes;
+    inspecting by Unit info, a long
+    press and VoiceOver; the log a
+    panel.
+  - **D1c-2, the turn card**: the
+    command tree on a card across the
+    bottom, and the card's other
+    states. From the owner's reference
+    (a screenshot of Final Fantasy
+    Tactics Advance's battle screen),
+    after 0.0.34:
+    - The map fills the screen and the
+      panels are drawn over it, small,
+      in the corners, so the middle (the
+      unit on turn, where the camera
+      centres) stays clear.
+    - Bottom left, the unit on turn: a
+      large portrait spilling over its
+      frame, its name, its layers and
+      pools as bars, and when it acts
+      next.
+    - Bottom right, a short menu: Move,
+      Action, Wait, Status, the skills
+      one level down under Action.
+    - Ground info for the spot pointed
+      at (FFTA shows the tile's height).
+    - Status is a top-level command that
+      opens the unit on turn's card; the
+      Unit info toolbar button goes
+      (owner's call: the better UX). Any
+      other unit's card opens with a long
+      press, or the target's Info.
+    - End turn is called Wait (owner's
+      call), which fits choosing a facing
+      as the turn ends (D4).
+
+  As built in D1c-1:
+  - The screen is still stacked, not
+    drawn over the arena: the turn
+    order, the arena filling the middle
+    (what the last tap showed and the
+    subtitle under it), then the turn
+    in a short list below. The overlays
+    come with the turn card (D1c-2).
+  - The arena draws what the fight
+    gives it as plain values
+    (`ArenaDrawing`), at 0.6 points a
+    centimetre (a small unit is 30
+    points across). The camera stays
+    over the arena, up to half a metre
+    past its edges; on an axis the
+    arena doesn't fill, it shows the
+    middle. A pan holds until the unit
+    on turn moves or another's turn
+    begins; then the camera follows it
+    again and the pan is forgotten.
+  - A drag from the unit on turn or its
+    ghost (30 cm round them) moves the
+    ghost while a move can be planned
+    (Move on, or a skill picked); any
+    other drag pans. Once a touch has
+    moved 10 points it stays a drag,
+    even if it ends where it began. A
+    tap does what it did. A tap held
+    half a second opens the card of the
+    unit there (on
+    lifting, for now): the unit whose
+    circle it's in, before one only
+    within 30 cm.
+  - Unit info, in the toolbar beside
+    Log and Battle info, opens the card
+    of the unit last tapped (in the
+    arena or the turn order), else the
+    one on turn. A long press on a
+    portrait opens it too, and with
+    VoiceOver each portrait has an
+    Inspect action. The card is the
+    unit's old row, with what the
+    picked skill would do to it.
+  - Not yet: the arena's units as
+    VoiceOver elements of their own,
+    and the camera moving to a picked
+    target (D1d).
+  - Tests: snapshots draw a still
+    placeholder for the arena (the
+    `stillArena` environment value). In
+    UI tests the arena says the spot
+    its middle shows, so tests tap
+    spots in centimetres and pan to
+    those off the screen.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,

@@ -7,13 +7,11 @@
 # with a # comment saying why. Lines of
 # only brackets or quotes are skipped.
 
-# Taps: tap a unit, use,
-# back away with or cancel the planned
-# skill, turn Move on or off, end the
-# turn, and start again.
+# Taps: use, back away with or cancel
+# the planned skill, turn Move on or
+# off, end the turn, and start again.
 BattleView.swift
   fight.moving.toggle()
-  fight.target(unit.id)
   fight.use()
   fight.backAway()
   fight.cancel()
@@ -27,16 +25,19 @@ BattleView.swift
   fight.answer(true)
   fight.answer(false)
 
-# Tap: open or fold the knocked-out
-# section (battleFallen shows it open).
-  showsFallen = $0
-
-# Opening the battle info sheet, and what
-# it holds (pictured as its own screen,
-# battleInfo).
+# Opening the battle info sheet, the log
+# and a unit's card, and what they hold
+# (pictured as screens of their own:
+# battleInfo, battleLog and the
+# battleCard ones).
   showsInfo = true
+  showsLog = true
+  fight.openCard()
   NavigationStack {
   BattleInfoView(battle: fight.battle)
+  LogView(fight: fight)
+  UnitCardView(
+  fight: fight, id: fight.card
 
 # Tap: pick a skill.
 SkillList.swift
@@ -45,15 +46,10 @@ SkillList.swift
 # Tap: close the sheet.
 BattleInfoView.swift
   dismiss()
-
-# A knocked-out unit's row: battleFallen
-# opens the section, but below two
-# standing foes it's off the phone's
-# screen in the localization run (the
-# snapshots, three phones tall, show it).
-UnitRow.swift
-  Text("Knocked out")
-  .font(.caption.bold())
+UnitCardView.swift
+  dismiss()
+LogView.swift
+  dismiss()
 
 # Taps: take a pick off, add a unit to a
 # side, or shuffle (new picks at random).
@@ -87,16 +83,28 @@ CommandPanel.swift
   .foregroundStyle(.secondary)
 
 # Touches on the arena, as they move and
-# when they lift.
+# when they lift (ArenaTouch, unit
+# tested).
 ArenaView.swift
-  touched($0, on: map)
-  touched($0, on: map, lifted: true)
-  let moved = !ArenaMap.isTap(
-  touch.translation
-  fight.touch(
-  map.spot(at: touch.location),
-  moved: moved,
-  lifted: lifted
+  var down = touch ?? ArenaTouch(
+  at: value.startLocation,
+  time: value.time,
+  camera: camera,
+  fight: fight
+  touch = down
+  down.moved(
+  to: value.location,
+  by: value.translation,
+  on: fight
+  touch?.lifted(
+  at: value.location,
+  touch = nil
+
+# The still arena snapshots draw in
+# place of the SpriteKit scene, which
+# they can't picture.
+  Rectangle().fill(Color(
+  .secondarySystemGroupedBackground
 
 # Taps: a portrait picks its unit
 # (Fight.select, unit tested); More and

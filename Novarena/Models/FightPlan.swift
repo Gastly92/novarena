@@ -133,7 +133,7 @@ extension Fight {
 /// Where a unit could hit (or heal) on its
 /// next turn: a circle, whose it is, and
 /// which.
-struct Zone {
+struct Zone: Equatable {
   let center: Point
   let radius: Int
   let side: Side
