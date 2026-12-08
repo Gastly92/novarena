@@ -164,16 +164,33 @@ struct ArenaCamera {
     )
   }
 
-  /// The spot a touch at `location` is
-  /// on, as it's drawn: the place of the
-  /// front unit standing there (lowest on
-  /// the screen), if one is; else the
-  /// floor there.
-  func spot(
+  /// What a touch is on.
+  enum Hit: Equatable {
+    /// Unit `id`, standing at `place`.
+    case unit(Int, place: Point)
+    /// The floor, at a spot.
+    case floor(Point)
+
+    /// Where it is on the floor.
+    var spot: Point {
+      switch self {
+      case let .unit(_, place):
+        place
+      case let .floor(spot):
+        spot
+      }
+    }
+  }
+
+  /// What a touch at `location` is on, as
+  /// it's drawn: the front unit standing
+  /// there (lowest on the screen), if one
+  /// is; else the floor there.
+  func hit(
     at location: CGPoint,
     centre: Point,
     among tokens: [ArenaDrawing.Token]
-  ) -> Point {
+  ) -> Hit {
     let standing = tokens
       .filter {
         body(of: $0, centre: centre)
@@ -183,8 +200,13 @@ struct ArenaCamera {
         $0.place.y - $0.place.x
           < $1.place.y - $1.place.x
       }
-    return standing?.place ?? floor(
-      at: location, centre: centre
+    guard let standing else {
+      return .floor(floor(
+        at: location, centre: centre
+      ))
+    }
+    return .unit(
+      standing.id, place: standing.place
     )
   }
 

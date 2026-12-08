@@ -125,11 +125,10 @@ ArenaView.swift
 
 # A pinch zooms (ArenaCamera.zoomed, unit
 # tested; ArenaTests pinches).
-  let from = pinchedFrom ?? fight.zoom
-  pinchedFrom = from
+  let start = from ?? fight.zoom
+  from = start
   fight.zoom = ArenaCamera.zoomed(
-  from, by: value.magnification
-  pinchedFrom = nil
+  start, by: pinch.magnification
 
 # The still arena snapshots draw in
 # place of the SpriteKit scene, which

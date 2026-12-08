@@ -65,6 +65,21 @@ extension Fight {
     }
   }
 
+  /// A tap where unit `id` stands, at
+  /// `place`: it's picked (`select`),
+  /// though another unit's circle is
+  /// nearer. A knocked-out unit's, or one
+  /// with no unit on turn, is a tap on
+  /// the floor it stands on (`tap`).
+  func tap(unit id: Int, at place: Point) {
+    guard battle.units[id].isUp,
+      actor != nil else {
+      tap(place)
+      return
+    }
+    select(id)
+  }
+
   /// Unit `id` picked, by a tap on it in
   /// the arena or on its portrait: on the
   /// commander's turn, the order picked is

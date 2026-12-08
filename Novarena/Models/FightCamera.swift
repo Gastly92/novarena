@@ -66,6 +66,21 @@ extension Fight {
       <= reach * reach
   }
 
+  /// Whether a drag starting on `hit`
+  /// moves the planned spot: on where the
+  /// unit on turn stands, or on the floor
+  /// as `grabs(_:)` says.
+  func grabs(
+    _ hit: ArenaCamera.Hit
+  ) -> Bool {
+    switch hit {
+    case let .unit(id, place):
+      id == actor?.id && grabs(place)
+    case let .floor(spot):
+      grabs(spot)
+    }
+  }
+
   /// Opens unit `id`'s card.
   func inspect(_ id: Int) {
     inspected = id

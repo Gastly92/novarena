@@ -46,16 +46,16 @@ struct ArenaTouch {
   ) {
     self.camera = camera
     let middle = camera.clamp(fight.centre)
-    let spot = camera.spot(
+    let hit = camera.hit(
       at: location,
       centre: middle,
       among: fight.drawing.tokens
     )
     let drawn = camera.location(
-      of: spot, centre: middle
+      of: hit.spot, centre: middle
     )
     centre = middle
-    grabs = fight.grabs(spot)
+    grabs = fight.grabs(hit)
     hold = CGVector(
       dx: location.x - drawn.x,
       dy: location.y - drawn.y
@@ -115,7 +115,8 @@ struct ArenaTouch {
   /// The finger lifted at `location` at
   /// `time`: a drag ends there; a tap
   /// picks what's there, or held long
-  /// enough, opens a card.
+  /// enough, opens a card: on a unit
+  /// standing there, that unit's.
   func lifted(
     at location: CGPoint,
     by translation: CGSize,
@@ -131,15 +132,22 @@ struct ArenaTouch {
     guard !touch.drags else {
       return
     }
-    let spot = camera.spot(
+    let hit = camera.hit(
       at: location,
       centre: centre,
       among: fight.drawing.tokens
     )
-    if time.timeIntervalSince(began)
-      >= Self.long {
+    let held = time.timeIntervalSince(
+      began
+    ) >= Self.long
+    switch hit {
+    case let .unit(id, _) where held:
+      fight.inspect(id)
+    case let .floor(spot) where held:
       fight.inspect(at: spot)
-    } else {
+    case let .unit(id, place):
+      fight.tap(unit: id, at: place)
+    case let .floor(spot):
       fight.touch(
         spot, moved: false, lifted: true
       )

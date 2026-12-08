@@ -140,7 +140,7 @@ final class ArenaCameraTests: XCTestCase {
     )
     XCTAssertEqual(
       near.body(
-        of: token(750, 400),
+        of: token(0, 750, 400),
         centre: Point(x: 750, y: 400)
       ),
       CGRect(
@@ -153,59 +153,42 @@ final class ArenaCameraTests: XCTestCase {
   /// that unit (the front one, where two
   /// overlap); elsewhere, on the floor,
   /// below a unit's middle too.
-  func testSpot() {
-    let front = token(750, 400)
-    let back = token(800, 350)
+  func testHit() {
+    let front = token(0, 750, 400)
+    let back = token(1, 800, 350)
     let tokens = [back, front]
     let centre = Point(x: 750, y: 400)
-    XCTAssertEqual(
-      camera.spot(
-        at: CGPoint(x: 201, y: 205),
+    let hits = [
+      (201.0, 205.0), (201, 170), (201, 150),
+      (201, 120), (261, 170),
+    ]
+    .map {
+      camera.hit(
+        at: CGPoint(x: $0.0, y: $0.1),
         centre: centre,
         among: tokens
-      ),
-      Point(x: 743, y: 407)
-    )
+      )
+    }
+    XCTAssertEqual(hits, [
+      .floor(Point(x: 743, y: 407)),
+      .unit(0, place: front.place),
+      .unit(0, place: front.place),
+      .unit(1, place: back.place),
+      .floor(Point(x: 835, y: 400)),
+    ])
     XCTAssertEqual(
-      camera.spot(
-        at: CGPoint(x: 201, y: 170),
-        centre: centre,
-        among: tokens
-      ),
-      front.place
-    )
-    XCTAssertEqual(
-      camera.spot(
-        at: CGPoint(x: 201, y: 150),
-        centre: centre,
-        among: tokens
-      ),
-      front.place
-    )
-    XCTAssertEqual(
-      camera.spot(
-        at: CGPoint(x: 201, y: 120),
-        centre: centre,
-        among: tokens
-      ),
-      back.place
-    )
-    XCTAssertEqual(
-      camera.spot(
-        at: CGPoint(x: 261, y: 170),
-        centre: centre,
-        among: tokens
-      ),
-      Point(x: 835, y: 400)
+      hits.map(\.spot)[1], front.place
     )
   }
 
-  /// A small party unit at `x`, `y`.
+  /// Small party unit `id` at `x`, `y`.
   private func token(
+    _ id: Int,
     _ x: Int,
     _ y: Int
   ) -> ArenaDrawing.Token {
     ArenaDrawing.Token(
+      id: id,
       place: Point(x: x, y: y),
       radius: 25,
       initial: "A",

@@ -132,6 +132,68 @@ final class ArenaTouchTests: XCTestCase {
     )
   }
 
+  /// A tap where a unit stands picks that
+  /// unit, though its circle isn't under
+  /// the finger; held, it opens that
+  /// unit's card. A drag from where
+  /// another unit stands pans.
+  func testPicksWhereItStands() {
+    let fight = Fight()
+    let ashka = fight.battle.units[2]
+    let foot = location(
+      of: ashka.place, in: fight
+    )
+    let above = CGPoint(
+      x: foot.x, y: foot.y - 20
+    )
+    let tap = ArenaTouch(
+      at: above,
+      time: down,
+      camera: camera,
+      fight: fight
+    )
+    XCTAssertFalse(tap.grabs)
+    tap.lifted(
+      at: above,
+      by: .zero,
+      time: down,
+      on: fight
+    )
+    XCTAssertEqual(fight.inspected, 2)
+    XCTAssertFalse(fight.showsCard)
+    let oswin = fight.battle.units[1]
+    let held = location(
+      of: oswin.place, in: fight
+    )
+    tap.lifted(
+      at: CGPoint(
+        x: held.x, y: held.y - 20
+      ),
+      by: .zero,
+      time: down.addingTimeInterval(1),
+      on: fight
+    )
+    XCTAssertEqual(fight.inspected, 1)
+    XCTAssertTrue(fight.showsCard)
+  }
+
+  /// A tap where a knocked-out unit lies,
+  /// or with no unit on turn, is a tap on
+  /// the floor: once the battle's over,
+  /// nothing's picked.
+  func testTapsTheFallen() throws {
+    let fight = Fight(stage: .end)
+    let fallen = try XCTUnwrap(
+      fight.battle.units.first {
+        !$0.isUp
+      }
+    )
+    fight.tap(
+      unit: fallen.id, at: fallen.place
+    )
+    XCTAssertNil(fight.inspected)
+  }
+
   /// A drag that comes back to where it
   /// started still ends as a drag: the
   /// ghost goes there, and nothing's

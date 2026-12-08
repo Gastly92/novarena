@@ -31,8 +31,10 @@ struct ArenaView: View {
   /// The finger on the arena, if one is.
   @State private var touch: ArenaTouch?
   /// The zoom as a pinch began, while
-  /// one goes on.
-  @State private var pinchedFrom: Double?
+  /// one goes on: forgotten as it ends or
+  /// is cancelled.
+  @GestureState private var pinched:
+    Double?
 
   init(
     fight: Fight,
@@ -44,7 +46,9 @@ struct ArenaView: View {
       initialValue: ArenaPaint.scene()
     )
     _touch = State(initialValue: nil)
-    _pinchedFrom = State(initialValue: nil)
+    _pinched = GestureState(
+      initialValue: nil
+    )
   }
 
   var body: some View {
@@ -159,15 +163,12 @@ struct ArenaView: View {
   /// started at.
   private var pinch: some Gesture {
     MagnifyGesture()
-      .onChanged { value in
-        let from = pinchedFrom ?? fight.zoom
-        pinchedFrom = from
+      .updating($pinched) { pinch, from, _ in
+        let start = from ?? fight.zoom
+        from = start
         fight.zoom = ArenaCamera.zoomed(
-          from, by: value.magnification
+          start, by: pinch.magnification
         )
-      }
-      .onEnded { _ in
-        pinchedFrom = nil
       }
   }
 }
