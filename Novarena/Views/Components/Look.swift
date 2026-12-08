@@ -74,6 +74,21 @@ private struct GameButtonFace: View {
   let round: Bool
   @Environment(\.isEnabled)
   private var enabled
+  /// A round button's width and height,
+  /// the same whatever its icon.
+  @ScaledMetric private var side = 44.0
+
+  init(
+    label: ButtonStyleConfiguration.Label,
+    pressed: Bool,
+    main: Bool,
+    round: Bool
+  ) {
+    self.label = label
+    self.pressed = pressed
+    self.main = main
+    self.round = round
+  }
 
   var body: some View {
     let shape = round
@@ -83,8 +98,12 @@ private struct GameButtonFace: View {
       .foregroundStyle(
         main ? Look.ink : Look.gold
       )
-      .padding(.horizontal, round ? 10 : 14)
-      .padding(.vertical, 10)
+      .padding(.horizontal, round ? 0 : 14)
+      .padding(.vertical, round ? 0 : 10)
+      .frame(
+        width: round ? side : nil,
+        height: round ? side : nil
+      )
       .background(
         main ? Look.gold : Look.slate,
         in: shape
