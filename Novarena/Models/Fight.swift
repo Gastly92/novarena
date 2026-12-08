@@ -84,6 +84,10 @@ final class Fight {
   /// stood then (`centre`).
   var panned: Point?
   var pannedFrom: Point?
+  /// How close the arena is seen
+  /// (`ArenaCamera.zoom`); a pinch
+  /// changes it.
+  var zoom = 1.0
   /// What a tap outside the move showed
   /// of what's there (`inspect`); none
   /// until one.

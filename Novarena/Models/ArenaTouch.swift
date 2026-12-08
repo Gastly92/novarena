@@ -4,10 +4,13 @@ import RuleSteward
 
 /// A finger on the arena, from when it
 /// went down. A drag from the unit on
-/// turn or its ghost moves the planned
-/// spot (`Fight.grabs`); any other drag
-/// pans. Once it's moved 10 points, it
-/// stays a drag, wherever it ends. A tap
+/// turn (its circle or where it stands)
+/// or its ghost moves the planned spot
+/// (`Fight.grabs`), keeping the finger
+/// as far from it as it started; any
+/// other drag pans. Once it's moved 10
+/// points, it stays a drag, wherever it
+/// ends. A tap
 /// picks what's there; held half a
 /// second or more, it opens the card of
 /// the unit there.
@@ -23,6 +26,9 @@ struct ArenaTouch {
   let centre: Point
   /// Whether it moves the planned spot.
   let grabs: Bool
+  /// How far the finger is from where
+  /// what it grabbed is drawn, in points.
+  let hold: CGVector
   /// When it went down.
   let began: Date
   /// Whether it's moved 10 points or
@@ -39,10 +45,21 @@ struct ArenaTouch {
     fight: Fight
   ) {
     self.camera = camera
-    centre = camera.clamp(fight.centre)
-    grabs = fight.grabs(camera.spot(
-      at: location, centre: centre
-    ))
+    let middle = camera.clamp(fight.centre)
+    let spot = camera.spot(
+      at: location,
+      centre: middle,
+      among: fight.drawing.tokens
+    )
+    let drawn = camera.location(
+      of: spot, centre: middle
+    )
+    centre = middle
+    grabs = fight.grabs(spot)
+    hold = CGVector(
+      dx: location.x - drawn.x,
+      dy: location.y - drawn.y
+    )
     began = time
   }
 
@@ -78,8 +95,12 @@ struct ArenaTouch {
   ) {
     if grabs {
       fight.touch(
-        camera.spot(
-          at: location, centre: centre
+        camera.floor(
+          at: CGPoint(
+            x: location.x - hold.dx,
+            y: location.y - hold.dy
+          ),
+          centre: centre
         ),
         moved: true,
         lifted: false
@@ -111,7 +132,9 @@ struct ArenaTouch {
       return
     }
     let spot = camera.spot(
-      at: location, centre: centre
+      at: location,
+      centre: centre,
+      among: fight.drawing.tokens
     )
     if time.timeIntervalSince(began)
       >= Self.long {

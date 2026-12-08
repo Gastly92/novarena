@@ -707,6 +707,34 @@ starts.
     counter-clockwise puts the party
     (starting on the left) at the
     bottom, near the thumb. D1c-3.
+- **0.0.37, the arena turned and full
+  screen** (D1c-3).
+  - Felt like (owner): the turn is
+    right, and panning is good. Full
+    screen is better, but the arena
+    feels small. Seen from straight
+    above, every sprite would have to
+    be drawn from above too: a 2.5D
+    look suits this view best. Some
+    panels get cut off: the picked
+    unit's Info wraps to "Inf" and
+    "o". And the iOS look of the menus
+    isn't a game's: games style their
+    own.
+  - Agreed: the arena seen at a slant,
+    isometric as in FFTA, with units
+    standing upright on it, closer by
+    default and pinched to zoom (D1c-4,
+    first, owner's call); then the
+    game's own look for the panels and
+    buttons (D1c-5).
+  - Light and dark: games don't follow
+    the phone's setting; they set their
+    own look, and can change it with
+    what's on screen. The game will
+    choose each screen's look, not the
+    phone, with one snapshot a screen
+    (owner, with D1c-5).
 
 ## Decisions
 
@@ -2289,6 +2317,52 @@ Each part is one pull request:
     in the middle of what the panels
     leave clear, measured on the
     screen as they change.
+- **D1c-4, the arena at a slant**
+  (0.0.38; from 0.0.37's feedback):
+  - Isometric, as in FFTA: the floor
+    turned an eighth of a turn
+    counter-clockwise and squashed to
+    half its height, so the arena's
+    length runs up and to the right,
+    the party's end at the bottom
+    left. Only the drawing changes:
+    positions stay in centimetres, and
+    the rules don't know.
+  - Units stand upright on their
+    circles, a placeholder block in
+    their side's color with their
+    initial until sprites; the ring
+    shows on the circle and the block.
+    Drawn back to front, so the nearer
+    stands in front.
+  - A touch picks what's drawn there: a
+    unit standing there (the front one,
+    where two overlap), else the floor.
+    A drag from where the unit on turn
+    stands moves its ghost, the finger
+    kept as far above it as it started.
+  - Closer by default (a point a
+    centimetre, from 0.6), and a pinch
+    zooms from 0.4 to 2.5. The camera's
+    middle stays on the arena.
+  - Later: raised ground and towers
+    drawn higher (only the look: the
+    rules already have height).
+- **D1c-5, the game's own look** (from
+  0.0.37's feedback, after D1c-4):
+  - Panels, buttons and the cards in
+    the game's own style, not iOS's:
+    one button style for every command,
+    one panel style, and the sheets
+    (the battle's info, the log, a
+    unit's card) as panels in the game.
+    Text still scales, and VoiceOver
+    still reads it all.
+  - The game sets each screen's look,
+    light or dark, not the phone; one
+    snapshot a screen.
+  - The picked unit's row gets room:
+    Info no longer wraps.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,

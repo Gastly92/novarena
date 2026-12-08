@@ -2,18 +2,18 @@ import RuleSteward
 import SpriteKit
 import SwiftUI
 
-/// The arena from above, at one scale
+/// The arena seen at a slant
 /// (`ArenaScale`), filling its space: a
 /// SpriteKit scene (`ArenaPaint`) whose
 /// camera follows the unit on turn,
 /// keeping it in the middle of what the
 /// panels over it leave clear (`clear`).
-/// A
-/// drag from that unit or its ghost moves
-/// the ghost; any other pans. A tap picks
-/// what's there (`Fight.tap`); held, it
-/// opens the card of the unit there
-/// (`ArenaTouch`).
+/// A drag from that unit or its ghost
+/// moves the ghost; any other pans. A tap
+/// picks what's there (`Fight.tap`);
+/// held, it opens the card of the unit
+/// there (`ArenaTouch`). A pinch zooms
+/// (`Fight.zoom`).
 struct ArenaView: View {
   let fight: Fight
   /// Where the arena is clear on the
@@ -30,6 +30,9 @@ struct ArenaView: View {
   @State private var scene: SKScene
   /// The finger on the arena, if one is.
   @State private var touch: ArenaTouch?
+  /// The zoom as a pinch began, while
+  /// one goes on.
+  @State private var pinchedFrom: Double?
 
   init(
     fight: Fight,
@@ -41,6 +44,7 @@ struct ArenaView: View {
       initialValue: ArenaPaint.scene()
     )
     _touch = State(initialValue: nil)
+    _pinchedFrom = State(initialValue: nil)
   }
 
   var body: some View {
@@ -48,7 +52,8 @@ struct ArenaView: View {
       let area = clearArea(in: space)
       let camera = ArenaCamera(
         fight.battle.arena,
-        size: area.size
+        size: area.size,
+        zoom: fight.zoom
       )
       let centre = camera.clamp(
         fight.centre
@@ -57,16 +62,19 @@ struct ArenaView: View {
         drawing: fight.drawing,
         centre: centre,
         shift: space.size.height / 2
-          - area.midY
+          - area.midY,
+        zoom: fight.zoom
       ))
       .contentShape(.rect)
       .gesture(drag(camera, in: area))
+      .simultaneousGesture(pinch)
       .accessibilityElement()
       .accessibilityLabel("Arena")
       .accessibilityValue(Text(
         verbatim: probe ? ArenaScale.says(
           centre: (centre.x, centre.y),
-          area: area
+          area: area,
+          zoom: fight.zoom
         ) : ""
       ))
       .accessibilityAddTraits(.isButton)
@@ -143,6 +151,23 @@ struct ArenaView: View {
           on: fight
         )
         touch = nil
+      }
+  }
+
+  /// Two fingers pinching zoom the arena
+  /// in and out, from the zoom they
+  /// started at.
+  private var pinch: some Gesture {
+    MagnifyGesture()
+      .onChanged { value in
+        let from = pinchedFrom ?? fight.zoom
+        pinchedFrom = from
+        fight.zoom = ArenaCamera.zoomed(
+          from, by: value.magnification
+        )
+      }
+      .onEnded { _ in
+        pinchedFrom = nil
       }
   }
 }
