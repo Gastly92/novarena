@@ -760,6 +760,12 @@ starts.
     drawn back to front for that corner
     and sprites drawn facing each way.
     Not yet planned in.
+- **0.0.39, the arena holds still**
+  (D1c-4b).
+  - Felt like (owner): the arena no
+    longer jumps while picking a skill
+    and a target. Next: the game's own
+    look (D1c-5).
 
 ## Decisions
 
@@ -2387,8 +2393,9 @@ Each part is one pull request:
   again back on the commands. A pan, a
   zoom or the unit moving still moves
   it.
-- **D1c-5, the game's own look** (from
-  0.0.37's feedback, after D1c-4):
+- **D1c-5, the game's own look**
+  (0.0.40; from 0.0.37's feedback,
+  after D1c-4):
   - Panels, buttons and the cards in
     the game's own style, not iOS's:
     one button style for every command,
@@ -2402,6 +2409,19 @@ Each part is one pull request:
     snapshot a screen.
   - The picked unit's row gets room:
     Info no longer wraps.
+  - The first take: dark stone panels
+    edged in gold, gold buttons for the
+    main thing to do and slate ones
+    edged in gold for the rest, round
+    ones for Leave, the log and the
+    info. The log, the battle's info
+    and a unit's card open as panels
+    over the battle, which dims. Dark
+    on every screen for now (the game
+    can change a screen's look with
+    what's on it later). The picker's
+    and the settings' lists keep iOS's
+    rows, on the game's ground.
 - **D1d, a target picker** (0.0.34's
   note 2): left and right arrows on the
   card step through targets: foes,

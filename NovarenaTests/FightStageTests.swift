@@ -36,6 +36,18 @@ final class FightStageTests: XCTestCase {
     XCTAssertNil(Fight.Stage.card(.battle))
   }
 
+  /// A card screen's fight opens with its
+  /// unit's card up; other screens have
+  /// none.
+  func testCardFights() throws {
+    let fight = try XCTUnwrap(
+      Fight.withCard(.battleCardExposed)
+    )
+    XCTAssertTrue(fight.showsCard)
+    XCTAssertEqual(fight.card, 1)
+    XCTAssertNil(Fight.withCard(.battle))
+  }
+
   /// The unit card screen `screen` shows.
   private func unit(
     _ screen: ScreenID

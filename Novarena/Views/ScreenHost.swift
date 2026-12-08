@@ -1,4 +1,3 @@
-import RuleSteward
 import SwiftUI
 
 /// Shows one screen (`ScreenID`): where the
@@ -32,6 +31,8 @@ struct ScreenHost: View {
     // state carries over.
     NavigationStack { page }
       .id("\(screen.rawValue) \(jumps)")
+      .preferredColorScheme(Look.scheme)
+      .tint(Look.gold)
       .overlay(alignment: .topLeading) {
         if jumpable { jumpStrip }
       }
@@ -46,21 +47,20 @@ struct ScreenHost: View {
     case .settings:
       SettingsView(defaults: defaults)
     case .battleInfo:
-      BattleInfoView(
-        battle: Fight(stage: .fen).battle
+      BattleView(
+        fight: Fight(stage: .fen),
+        shown: .info
       )
     case .battleLog:
-      LogView(fight: Fight(stage: .middle))
+      BattleView(
+        fight: Fight(stage: .middle),
+        shown: .log
+      )
     case .picker:
       PickerView(defaults: defaults)
     default:
-      if let card = Fight.Stage.card(
-        screen
-      ) {
-        UnitCardView(
-          fight: Fight(stage: card.stage),
-          id: card.id
-        )
+      if let fight = Fight.withCard(screen) {
+        BattleView(fight: fight)
       } else if let stage = Fight.Stage(
         screen: screen
       ) {

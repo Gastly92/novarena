@@ -3,8 +3,10 @@ import SwiftUI
 
 /// The unit last picked (in the arena or
 /// the turn order), on any turn, with
-/// Info for its card. Its name comes from
-/// the rules, so a `data-` identifier.
+/// Info for its card, kept on one line
+/// (from 0.0.37, it wrapped to "Inf"
+/// and "o"). Its name comes from the
+/// rules, so a `data-` identifier.
 struct PickedRow: View {
   let fight: Fight
   /// The unit picked.
@@ -19,6 +21,7 @@ struct PickedRow: View {
     HStack {
       Initial(unit: unit)
       Text(verbatim: unit.unit.name)
+        .lineLimit(1)
         .testID("data-picked")
       Spacer()
       Button(
@@ -26,7 +29,8 @@ struct PickedRow: View {
       ) {
         fight.openCard()
       }
-      .buttonStyle(.bordered)
+      .buttonStyle(.game)
+      .fixedSize()
       .testID("info")
     }
   }

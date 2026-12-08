@@ -66,3 +66,21 @@ extension Fight.Stage {
     }
   }
 }
+
+/// The fights card screens show.
+extension Fight {
+  /// Card screen `screen`'s fight: its
+  /// stage, with its unit's card open;
+  /// none for other screens.
+  static func withCard(
+    _ screen: ScreenID
+  ) -> Fight? {
+    guard let card = Stage.card(screen)
+    else {
+      return nil
+    }
+    let fight = Fight(stage: card.stage)
+    fight.inspect(card.id)
+    return fight
+  }
+}

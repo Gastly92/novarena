@@ -43,35 +43,23 @@ FoePanel.swift
   fight.answer(true)
   fight.answer(false)
 
-# Opening the battle info sheet, the log
-# and a unit's card, and what they hold
-# (pictured as screens of their own:
-# battleInfo, battleLog and the
-# battleCard ones).
+# Opening and closing the battle's info,
+# the log and a unit's card (each
+# pictured open: battleInfo, battleLog
+# and the battleCard ones).
 # Leaving the battle goes back to where
 # it was opened from (a screen of its
 # own).
 BattleView.swift
   dismiss()
-  showsInfo = true
-  showsLog = true
-  NavigationStack {
-  BattleInfoView(battle: fight.battle)
-  LogView(fight: fight)
-  UnitCardView(
-  fight: fight, id: fight.card
+  shown = .info
+  shown = .log
+  fight.showsCard = false
+  shown = nil
 
 # Tap: pick a skill.
 SkillList.swift
   fight.choose(index)
-
-# Tap: close the sheet.
-BattleInfoView.swift
-  dismiss()
-UnitCardView.swift
-  dismiss()
-LogView.swift
-  dismiss()
 
 # Taps: take a pick off, add a unit to a
 # side, or shuffle (new picks at random).

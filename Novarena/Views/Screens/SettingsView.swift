@@ -37,6 +37,8 @@ struct SettingsView: View {
       foes
       counterspells
     }
+    .scrollContentBackground(.hidden)
+    .background(Look.ground)
     .navigationTitle("Settings")
   }
 

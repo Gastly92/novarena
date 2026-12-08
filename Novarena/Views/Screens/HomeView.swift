@@ -35,8 +35,21 @@ struct HomeView: View {
           )
         )
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.gameMain)
       .padding(.top)
+      more
+    }
+    .padding()
+    .fullWidth()
+    .frame(maxHeight: .infinity)
+    .background(Look.ground)
+    .testID("home")
+  }
+
+  /// Choosing who fights, and the
+  /// settings.
+  private var more: some View {
+    Group {
       NavigationLink("Choose who fights") {
         picker
       }
@@ -44,9 +57,7 @@ struct HomeView: View {
         SettingsView(defaults: defaults)
       }
     }
-    .padding()
-    .fullWidth()
-    .testID("home")
+    .buttonStyle(.game)
   }
 
   /// Choosing who fights, three a side at

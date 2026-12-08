@@ -14,15 +14,22 @@ import SwiftUI
 /// (`TurnCard`). The camera keeps the unit
 /// on turn in what they leave clear. The
 /// log, a unit's card and the battle's
-/// info open as sheets. Text from the
-/// rules isn't translated yet, so it
-/// carries a `data-` identifier.
+/// info open as panels over it all
+/// (`GameSheet`). Text from the rules
+/// isn't translated yet, so it carries a
+/// `data-` identifier.
 struct BattleView: View {
+  /// A panel opened over the battle (a
+  /// unit's card opens with the fight's
+  /// `showsCard`).
+  enum Shown {
+    case log, info
+  }
+
   @State private var fight: Fight
-  /// Whether the battle info sheet is up.
-  @State private var showsInfo = false
-  /// Whether the log is up.
-  @State private var showsLog = false
+  /// The panel open over the battle, if
+  /// any.
+  @State private var shown: Shown?
   /// Where the panels over the top end on
   /// the screen, and where those over the
   /// foot begin: the arena between is
@@ -32,8 +39,9 @@ struct BattleView: View {
   @Environment(\.dismiss)
   private var dismiss
 
-  init(fight: Fight) {
+  init(fight: Fight, shown: Shown? = nil) {
     _fight = State(initialValue: fight)
+    _shown = State(initialValue: shown)
   }
 
   var body: some View {
@@ -44,39 +52,65 @@ struct BattleView: View {
           clear: (top: top, bottom: bottom)
         )
         .ignoresSafeArea()
-        VStack(spacing: 8) {
-          header
-            .bottomEdge { top = $0 }
-          Spacer(minLength: 0)
-          TurnCard(
-            fight: fight,
-            most: space.size.height / 2
-          ) {
-            bottom = $0
-          }
+        .accessibilityHidden(isOpen)
+        if !isOpen {
+          panels(most: space.size.height / 2)
         }
-        .padding(.horizontal, 8)
-        .padding(.bottom, 4)
       }
     }
+    .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
-    .sheet(isPresented: $fight.showsCard) {
-      NavigationStack {
-        UnitCardView(
-          fight: fight, id: fight.card
-        )
+  }
+
+  /// Whether a panel is open over the
+  /// battle: VoiceOver then reads only
+  /// the panel, as with an iOS sheet, so
+  /// the battle's own panels go and the
+  /// arena is hidden from it (hiding the
+  /// panels left their buttons, Leave
+  /// and all, reachable).
+  private var isOpen: Bool {
+    fight.showsCard || shown != nil
+  }
+
+  /// The panel open over the battle: a
+  /// unit's card, the log or the battle's
+  /// info.
+  @ViewBuilder
+  private var opened: some View {
+    if fight.showsCard {
+      UnitCardView(
+        fight: fight, id: fight.card
+      ) {
+        fight.showsCard = false
+      }
+    } else if shown == .log {
+      LogView(fight: fight) {
+        shown = nil
+      }
+    } else if shown == .info {
+      BattleInfoView(battle: fight.battle) {
+        shown = nil
       }
     }
-    .sheet(isPresented: $showsLog) {
-      NavigationStack {
-        LogView(fight: fight)
+  }
+
+  /// The panels over the arena: the top
+  /// ones, and the turn's, which may take
+  /// up to `most` points.
+  private func panels(
+    most: Double
+  ) -> some View {
+    VStack(spacing: 8) {
+      header
+        .bottomEdge { top = $0 }
+      Spacer(minLength: 0)
+      TurnCard(fight: fight, most: most) {
+        bottom = $0
       }
     }
-    .sheet(isPresented: $showsInfo) {
-      NavigationStack {
-        BattleInfoView(battle: fight.battle)
-      }
-    }
+    .padding(.horizontal, 8)
+    .padding(.bottom, 4)
   }
 
   /// The panels over the top: the buttons,
@@ -109,10 +143,10 @@ struct BattleView: View {
       .testID("leave")
       Spacer()
       icon("Log", "list.bullet.rectangle") {
-        showsLog = true
+        shown = .log
       }
       icon("Battle info", "info.circle") {
-        showsInfo = true
+        shown = .info
       }
     }
   }
@@ -146,11 +180,7 @@ struct BattleView: View {
       action: action
     )
     .labelStyle(.iconOnly)
-    .buttonStyle(.bordered)
-    .buttonBorderShape(.circle)
-    .background(
-      .regularMaterial, in: .circle
-    )
+    .buttonStyle(.gameRound)
   }
 
   /// What the last tap showed, and what

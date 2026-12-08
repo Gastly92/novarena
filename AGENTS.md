@@ -233,17 +233,27 @@ uploading) runs in CI.
   snapshot. Lines that are never drawn
   (what a tap does, a sheet's contents) go
   in `.github/unpictured.txt` with why.
-- Accessibility: use system colors and
-  text styles (or `@ScaledMetric` for big
-  custom sizes) so text scales and both
-  light and dark mode work; the
-  `fixed_font_size` lint rule flags fixed
-  sizes. No large text snapshots, and no
+- Accessibility: use text styles (or
+  `@ScaledMetric` for big custom sizes)
+  so text scales; the `fixed_font_size`
+  lint rule flags fixed sizes.
+  No large text snapshots, and no
   time spent on large text sizes, while
   the battle is placeholder shapes
   (owner's call, from 0.0.32: sprites
   will replace them). Check on the phone
   before a release.
+- The look: the game styles its own
+  panels and buttons and sets light or
+  dark itself, not from the phone
+  (owner's call, from 0.0.37): colors,
+  `.panel()`, `GameButton` (`.game`,
+  `.gameMain`, `.gameRound`) and
+  `Look.scheme` are in
+  `Views/Components/Look.swift`. Panels
+  opened over the battle (the log, a
+  card) are `GameSheet`s, not iOS
+  sheets.
 - All user-facing text must be
   translatable:
   - In views, pass literals to `Text`,
@@ -415,11 +425,11 @@ uploading) runs in CI.
   queries a screen timed out when a runner
   stalled.
 - Snapshot tests take a picture of every
-  `ScreenID` with `Looks.check` in light
-  and dark, phone-sized. Once screens
-  show dates, fix the
-  day too (the template's `\.now`
-  environment value). Images live in
+  `ScreenID` with `Looks.check` in the
+  look the game sets, phone-sized. Once
+  screens show dates, fix the day too
+  (the template's `\.now` environment
+  value). Images live in
   `NovarenaTests/__Snapshots__/`. CI records
   missing ones and commits them to the PR
   branch (pull before pushing again),

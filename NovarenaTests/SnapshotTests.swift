@@ -2,7 +2,7 @@
 import XCTest
 
 /// A picture of every screen (`ScreenID`) in
-/// each look (see `Looks`), set up by
+/// the game's look (see `Looks`), set up by
 /// `TestScreens`.
 @MainActor
 final class SnapshotTests: XCTestCase {

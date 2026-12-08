@@ -63,7 +63,7 @@ struct MovePanel: View {
       )
       .testID("in-range")
     }
-    .buttonStyle(.bordered)
+    .buttonStyle(.game)
   }
 
   /// The planned move and what's left
