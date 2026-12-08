@@ -42,6 +42,8 @@ struct GameSheet<Content: View>: View {
       }
     }
     .panel()
+    .accessibilityElement(children: .contain)
+    .accessibilityAddTraits(.isModal)
     .padding(12)
     .frame(
       maxHeight: .infinity, alignment: .top

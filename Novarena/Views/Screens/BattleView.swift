@@ -67,6 +67,9 @@ struct BattleView: View {
         .padding(.bottom, 4)
       }
     }
+    .accessibilityElement(
+      children: isOpen ? .ignore : .contain
+    )
     .accessibilityHidden(isOpen)
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
@@ -75,6 +78,9 @@ struct BattleView: View {
   /// Whether a panel is open over the
   /// battle: VoiceOver then reads only
   /// the panel, as with an iOS sheet.
+  /// Hiding the battle alone left its
+  /// buttons reachable (Leave stayed),
+  /// so it also drops its children.
   private var isOpen: Bool {
     fight.showsCard || shown != nil
   }
