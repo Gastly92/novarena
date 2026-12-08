@@ -25,7 +25,7 @@ struct CommandPanel: View {
         Button("Pass") {
           fight.command(.pass)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.game)
       }
       if let title = fight.orderTitle {
         planned(title)

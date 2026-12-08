@@ -36,7 +36,7 @@ struct FoePanel: View {
           Button("Next") {
             fight.advance()
           }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(.gameMain)
           Spacer()
           skip
         }
@@ -74,11 +74,11 @@ struct FoePanel: View {
       Button("Counter") {
         fight.answer(true)
       }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(.gameMain)
       Button("Let it through") {
         fight.answer(false)
       }
-      .buttonStyle(.bordered)
+      .buttonStyle(.game)
     }
   }
 }

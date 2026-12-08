@@ -82,7 +82,7 @@ struct TurnCard: View {
         Button("Fight again") {
           fight.restart()
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.gameMain)
       } else if fight.isCommanding {
         CommandPanel(fight: fight)
       } else if fight.isFoesTurn,

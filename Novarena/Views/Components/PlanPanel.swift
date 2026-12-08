@@ -25,7 +25,7 @@ struct PlanPanel: View {
         Button(title) {
           fight.use()
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.gameMain)
         .disabled(!fight.canUse)
         .testID("use-skill")
         outcome(aimed.target)

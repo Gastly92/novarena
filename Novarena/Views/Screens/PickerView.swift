@@ -34,6 +34,8 @@ struct PickerView: View {
         }
       }
     }
+    .scrollContentBackground(.hidden)
+    .background(Look.ground)
     .navigationTitle("Who fights")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -140,6 +142,6 @@ struct PickerView: View {
       .disabled(!lineup.hasRoom(.foes))
       .testID("add-foes-\(index)")
     }
-    .buttonStyle(.bordered)
+    .buttonStyle(.game)
   }
 }

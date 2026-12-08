@@ -32,14 +32,21 @@ extension View {
     )
   }
 
-  /// A small panel over the arena: padded,
-  /// on a frosted, rounded background.
+  /// A small panel over the arena in the
+  /// game's look: padded, on dark stone
+  /// edged in gold.
   func panel() -> some View {
     padding(10)
       .background(
-        .regularMaterial,
-        in: .rect(cornerRadius: 14)
+        Look.stone.opacity(0.94),
+        in: .rect(cornerRadius: 12)
       )
+      .overlay {
+        RoundedRectangle(cornerRadius: 12)
+          .strokeBorder(
+            Look.gold.opacity(0.5)
+          )
+      }
   }
 
   /// Tells `report` where this view's top

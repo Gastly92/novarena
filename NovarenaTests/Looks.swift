@@ -1,9 +1,11 @@
+@testable import Novarena
 import SwiftUI
 import TestSupport
 
-/// Pictures of a screen in light and dark
-/// mode, compared with the
-/// committed images in `__Snapshots__/`
+/// A picture of a screen in the look the
+/// game sets (`Look.scheme`, not the
+/// phone's light or dark), compared with
+/// the committed images in `__Snapshots__/`
 /// next to the test file. A screen that
 /// looks different fails until its images
 /// are recorded again (see RULES.md).
@@ -20,13 +22,12 @@ enum Looks {
       config: .iPhone13
     )
 
-  /// Each look's name, traits and screen.
-  /// 2x scale keeps the images small but
-  /// readable.
-  private static let all = [
-    ("light", traits(.light), phone),
-    ("dark", traits(.dark), phone),
-  ]
+  /// The traits: the game's look, at 2x
+  /// scale, which keeps the images small
+  /// but readable.
+  private static let look = traits(
+    Look.scheme == .dark ? .dark : .light
+  )
 
   /// sRGB color: in the app's window images
   /// are otherwise wide color (Display P3),
@@ -49,9 +50,8 @@ enum Looks {
     }
   }
 
-  /// Compares `view` in every look with its
-  /// images, named `<name>-<look>` (e.g.
-  /// `counter-dark`). The source location
+  /// Compares `view` with its image, named
+  /// `name`. The source location
   /// arguments place the images next to the
   /// calling test.
   static func check(
@@ -63,28 +63,26 @@ enum Looks {
     line: UInt = #line,
     column: UInt = #column
   ) {
-    for (look, traits, layout) in all {
-      // Nearly every pixel must match:
-      // 0.01% (~130 on a phone) may differ,
-      // as runners now and then draw up to
-      // ~36 pixels a shade off. 1% (0.99)
-      // let a changed date format pass.
-      assertSnapshot(
-        of: view,
-        as: .image(
-          drawHierarchyInKeyWindow: true,
-          precision: 0.9999,
-          perceptualPrecision: 0.98,
-          layout: layout,
-          traits: traits
-        ),
-        named: "\(name)-\(look)",
-        fileID: fileID,
-        file: file,
-        testName: testName,
-        line: line,
-        column: column
-      )
-    }
+    // Nearly every pixel must match:
+    // 0.01% (~130 on a phone) may differ,
+    // as runners now and then draw up to
+    // ~36 pixels a shade off. 1% (0.99)
+    // let a changed date format pass.
+    assertSnapshot(
+      of: view,
+      as: .image(
+        drawHierarchyInKeyWindow: true,
+        precision: 0.9999,
+        perceptualPrecision: 0.98,
+        layout: phone,
+        traits: look
+      ),
+      named: name,
+      fileID: fileID,
+      file: file,
+      testName: testName,
+      line: line,
+      column: column
+    )
   }
 }

@@ -193,8 +193,9 @@ final class BattleTests: XCTestCase {
     let app = App.show(.battle)
     app.spot(x: 400, y: 200)
       .press(forDuration: 1)
-    let card = app.navigationBars["Unit"]
+    let card = app.text("sheet-title")
     XCTAssertTrue(card.appears())
+    XCTAssertEqual(card.label, "Unit")
     XCTAssertTrue(
       app.text("data-name-0").exists
     )
@@ -225,8 +226,9 @@ final class BattleTests: XCTestCase {
   func testOpensTheLog() {
     let app = App.show(.battleMiddle)
     app.buttons["Log"].tap()
-    let log = app.navigationBars["Log"]
+    let log = app.text("sheet-title")
     XCTAssertTrue(log.appears())
+    XCTAssertEqual(log.label, "Log")
     XCTAssertTrue(
       app.text("data-log").firstMatch.exists
     )
@@ -257,16 +259,17 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(more.appears())
   }
 
-  /// The info button opens the battle
-  /// info sheet; Done closes it.
+  /// The info button opens the battle's
+  /// info; Done closes it.
   @MainActor
   func testShowsBattleInfo() {
     let app = App.show(.battleMiddle)
     app.buttons["Battle info"].tap()
-    let sheet = app.navigationBars[
-      "Battle info"
-    ]
+    let sheet = app.text("sheet-title")
     XCTAssertTrue(sheet.appears())
+    XCTAssertEqual(
+      sheet.label, "Battle info"
+    )
     app.buttons["Done"].tap()
     XCTAssertTrue(
       sheet.waitForNonExistence(timeout: 5)
