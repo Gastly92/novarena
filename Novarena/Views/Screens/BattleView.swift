@@ -52,35 +52,23 @@ struct BattleView: View {
           clear: (top: top, bottom: bottom)
         )
         .ignoresSafeArea()
-        VStack(spacing: 8) {
-          header
-            .bottomEdge { top = $0 }
-          Spacer(minLength: 0)
-          TurnCard(
-            fight: fight,
-            most: space.size.height / 2
-          ) {
-            bottom = $0
-          }
+        .accessibilityHidden(isOpen)
+        if !isOpen {
+          panels(most: space.size.height / 2)
         }
-        .padding(.horizontal, 8)
-        .padding(.bottom, 4)
       }
     }
-    .accessibilityElement(
-      children: isOpen ? .ignore : .contain
-    )
-    .accessibilityHidden(isOpen)
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
   }
 
   /// Whether a panel is open over the
   /// battle: VoiceOver then reads only
-  /// the panel, as with an iOS sheet.
-  /// Hiding the battle alone left its
-  /// buttons reachable (Leave stayed),
-  /// so it also drops its children.
+  /// the panel, as with an iOS sheet, so
+  /// the battle's own panels go and the
+  /// arena is hidden from it (hiding the
+  /// panels left their buttons, Leave
+  /// and all, reachable).
   private var isOpen: Bool {
     fight.showsCard || shown != nil
   }
@@ -105,6 +93,24 @@ struct BattleView: View {
         shown = nil
       }
     }
+  }
+
+  /// The panels over the arena: the top
+  /// ones, and the turn's, which may take
+  /// up to `most` points.
+  private func panels(
+    most: Double
+  ) -> some View {
+    VStack(spacing: 8) {
+      header
+        .bottomEdge { top = $0 }
+      Spacer(minLength: 0)
+      TurnCard(fight: fight, most: most) {
+        bottom = $0
+      }
+    }
+    .padding(.horizontal, 8)
+    .padding(.bottom, 4)
   }
 
   /// The panels over the top: the buttons,
