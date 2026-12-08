@@ -90,9 +90,11 @@ extension XCUIApplication {
   }
 
   /// Spot `x`, `y` (cm) in the arena,
-  /// panned into view first (by a drag
-  /// from a corner) if it's out of the
-  /// clear area or near its edge.
+  /// panned into view first (by drags
+  /// from a corner, up to four, as one
+  /// moves it a clear area's size at
+  /// most) if it's out of the clear area
+  /// or near its edge.
   @MainActor
   func spot(
     x: Int,
@@ -103,8 +105,11 @@ extension XCUIApplication {
       dx: area.width / 10,
       dy: area.height / 10
     )
-    if let shown = point(x: x, y: y),
-      !inside.contains(shown) {
+    for _ in 0..<4 {
+      guard let shown = point(x: x, y: y),
+        !inside.contains(shown) else {
+        break
+      }
       pan(
         right: area.midX - shown.x,
         down: area.midY - shown.y
