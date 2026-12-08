@@ -160,7 +160,7 @@ uploading) runs in CI.
   `app-ci.yml`, `testflight.yml` its
   `app-upload.yml` and `pages.yml` its
   `app-pages.yml`, pinned to a release
-  (`@v1.2.0`), with its
+  (`@v2.0.1`), with its
   `.github/scripts` at that release
   (`.ci`, which `.github/setup-ci.sh`
   fetches and `.github/scripts` links to;
@@ -204,11 +204,11 @@ uploading) runs in CI.
   shows how long building and each shard
   took. Docs-only
   PRs (`*.md`, `docs/`, `site/`) skip the
-  macOS jobs. `CI Gate` is the single
-  pass/fail check for a PR; the repo's
-  `main` ruleset requires it (see the
-  template's `docs/NEW-APP.md`), so keep
-  its name.
+  macOS jobs. `CI Gate` reports whether
+  the checks passed. `Snapshots` holds
+  the merge while recording. Keep both
+  names for the `main` ruleset (see the
+  template's `docs/NEW-APP.md`).
 - Tests: `NovarenaTests/` (unit tests for
   logic in `Novarena/Models/`) and
   `NovarenaUITests/` (XCTest UI tests that
@@ -442,16 +442,13 @@ uploading) runs in CI.
   The label starts
   `record-snapshots.yml`, which runs the
   template's `app-ci.yml` with `record`
-  and `hold` (the build, the quick
-  checks and the app's unit and snapshot
-  tests; no UI tests, Release build or
-  Coverage) once its `Hold the merge`
-  step has re-run the push's gate
-  (after that run ends; neither run
-  cancels the other). iOS Build never
-  runs on labels: a PR shows only a
-  workflow's newest run,
-  so a label's run hid the push's
+  and `hold` (the build, the quick checks
+  and the `main` shard without UI tests:
+  the app's unit and snapshot tests; no
+  Release build or Coverage). iOS
+  Build never runs on labels: a PR shows
+  only a workflow's newest run, so a
+  label's run hid the push's
   `CI Gate`. Other labels (`lgtm:*`) just
   skip the jobs there. Don't delete
   images in the push the label follows:
@@ -464,16 +461,26 @@ uploading) runs in CI.
   that commit afresh. The label comes off
   when a recording finishes (images
   changed or not) and stays on if it
-  fails, so the merge stays held. While
-  it's on, the push's `CI Gate` fails;
-  the `Hold the merge` step and the
-  `Release the merge` job re-run that
-  gate when the
-  label goes on and when the recording
-  ends (`recheck-gate.sh`, after the run
-  ends). Removing the label by hand
-  cancels a recording and releases the
-  merge. Job names
+  fails, so the merge stays held. The
+  hold is the PR commit's `Snapshots`
+  status (`snapshot-status.sh`): pending
+  while the label is on, success once
+  it's off. `snapshot-status.yml` sets it
+  on PR open, reopen, push and changes
+  to the label. Fork PRs get no status:
+  their token is read-only. The
+  `Release the merge` job sets it when
+  a recording ends. A pending status
+  does not fail CI or send a "Run
+  failed" email. `CI Gate` does not read
+  labels. A push with CI's own token
+  starts no run, so `save-snapshots.sh`
+  starts CI and sets the status itself.
+  Each writer reads the labels again
+  after writing, so an older read can't
+  release a recording. Removing
+  the label by hand cancels a recording
+  and releases the merge. Job names
   hold no `${{ }}`: GitHub leaves a
   skipped job's name raw, and appends
   matrix values itself.
