@@ -10,7 +10,10 @@ import UIKit
 /// on turn's range, the units, the
 /// planned move and the skill's reach.
 /// A camera shows the spot the fight
-/// centres on. What to draw comes from the
+/// centres on. The whole arena is turned
+/// a quarter turn counter-clockwise
+/// (`ArenaCamera`), its letters turned
+/// back upright. What to draw comes from the
 /// fight (`ArenaDrawing`); this decides
 /// nothing.
 @MainActor
@@ -47,7 +50,7 @@ enum ArenaPaint {
     _ scene: SKScene,
     _ shown: Shown
   ) {
-    let middle = point(shown.centre)
+    let middle = turned(point(shown.centre))
     scene.camera?.position = CGPoint(
       x: middle.x,
       y: middle.y - shown.shift
@@ -56,6 +59,7 @@ enum ArenaPaint {
       .removeFromParent()
     let node = SKNode()
     node.name = world
+    node.zRotation = quarter
     let drawing = shown.drawing
     node.addChild(track(drawing))
     for patch in drawing.patches {
@@ -82,6 +86,19 @@ enum ArenaPaint {
 
   /// The name of the node holding it all.
   private static let world = "world"
+
+  /// A quarter turn counter-clockwise, in
+  /// radians: how the arena is turned.
+  static let quarter = Double.pi / 2
+
+  /// `point` in the scene, turned with the
+  /// arena a quarter turn
+  /// counter-clockwise.
+  static func turned(
+    _ point: CGPoint
+  ) -> CGPoint {
+    CGPoint(x: -point.y, y: point.x)
+  }
 
   /// Spot `spot` in the scene: x right, y
   /// up, so the arena's y goes down.

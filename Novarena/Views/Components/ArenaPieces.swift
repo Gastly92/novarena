@@ -187,7 +187,8 @@ extension ArenaPaint {
     return node
   }
 
-  /// A token's initial, white and bold.
+  /// A token's initial, white and bold,
+  /// turned back upright.
   private static func initial(
     _ token: ArenaDrawing.Token
   ) -> SKLabelNode {
@@ -202,6 +203,7 @@ extension ArenaPaint {
     label.verticalAlignmentMode = .center
     label.horizontalAlignmentMode = .center
     label.position = point(token.place)
+    label.zRotation = -quarter
     return label
   }
 

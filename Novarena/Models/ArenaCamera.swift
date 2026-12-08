@@ -4,8 +4,15 @@ import RuleSteward
 /// What an arena view shows: the arena at
 /// one scale (`ArenaScale`), a window
 /// `size` points big onto it, kept over
-/// the arena as it pans. Only drawing uses
-/// fractions; the rules never see them.
+/// the arena as it pans. The arena is
+/// drawn turned a quarter turn
+/// counter-clockwise, so its length runs
+/// up the portrait screen: its right end
+/// at the top, its left end (where the
+/// party starts) at the bottom, its top
+/// edge on the left (`ArenaScale`). Only
+/// drawing uses fractions; the rules
+/// never see them.
 struct ArenaCamera {
   /// How far past its edge the arena may
   /// pan, in centimetres.
@@ -22,22 +29,24 @@ struct ArenaCamera {
   }
 
   /// The part of a view `size` points big
-  /// the overlays leave clear: all but
-  /// `top` points at the top (the turn
-  /// order) and `bottom` at the bottom
-  /// (the turn card); a point tall at
-  /// least.
+  /// the panels over it leave clear: all
+  /// but `top` points at the top and
+  /// `bottom` at the bottom (none where
+  /// they're less than none); a point
+  /// tall at least.
   static func area(
     of size: CGSize,
     top: Double,
     bottom: Double
   ) -> CGRect {
-    CGRect(
+    let above = max(top, 0)
+    let below = max(bottom, 0)
+    return CGRect(
       x: 0,
-      y: top,
+      y: above,
       width: size.width,
       height: max(
-        size.height - top - bottom, 1
+        size.height - above - below, 1
       )
     )
   }
@@ -57,17 +66,19 @@ struct ArenaCamera {
   /// `centre` moved so the view stays over
   /// the arena (give or take `margin`); on
   /// an axis the arena doesn't fill, its
-  /// middle.
+  /// middle. The view's height spans the
+  /// arena's width, and its width the
+  /// arena's height.
   func clamp(_ centre: Point) -> Point {
     Point(
       x: Self.clamp(
         centre.x,
-        half: half(size.width),
+        half: half(size.height),
         length: arena.width
       ),
       y: Self.clamp(
         centre.y,
-        half: half(size.height),
+        half: half(size.width),
         length: arena.height
       )
     )
@@ -75,17 +86,19 @@ struct ArenaCamera {
 
   /// `centre` dragged by `translation`
   /// points: the arena follows the finger,
-  /// so the centre goes the other way.
+  /// so the centre goes the other way. Down
+  /// the screen is toward the arena's
+  /// left; right, toward its bottom.
   func panned(
     _ centre: Point,
     by translation: CGSize
   ) -> Point {
     clamp(Point(
-      x: centre.x - centimetres(
-        translation.width
+      x: centre.x + centimetres(
+        translation.height
       ),
       y: centre.y - centimetres(
-        translation.height
+        translation.width
       )
     ))
   }
@@ -98,11 +111,11 @@ struct ArenaCamera {
     centre: Point
   ) -> Point {
     Point(
-      x: centre.x + centimetres(
-        location.x - size.width / 2
+      x: centre.x - centimetres(
+        location.y - size.height / 2
       ),
       y: centre.y + centimetres(
-        location.y - size.height / 2
+        location.x - size.width / 2
       )
     )
   }

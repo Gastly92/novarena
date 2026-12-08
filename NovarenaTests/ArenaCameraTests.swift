@@ -6,9 +6,11 @@ import XCTest
 /// screen points, and the camera kept over
 /// the arena.
 final class ArenaCameraTests: XCTestCase {
-  /// The open arena, 1500 by 800 cm, in a
-  /// view 402 by 400 points: 335 by 333 cm
-  /// each way from the middle.
+  /// The open arena, 1500 by 800 cm,
+  /// turned a quarter turn, in a view 402
+  /// by 400 points: 333 cm each way along
+  /// its length (up the view), 335 across
+  /// it.
   private let camera = ArenaCamera(
     .open,
     size: CGSize(width: 402, height: 400)
@@ -19,11 +21,11 @@ final class ArenaCameraTests: XCTestCase {
   func testClamp() {
     XCTAssertEqual(
       camera.clamp(Point(x: 0, y: 0)),
-      Point(x: 285, y: 283)
+      Point(x: 283, y: 285)
     )
     XCTAssertEqual(
       camera.clamp(Point(x: 1500, y: 800)),
-      Point(x: 1215, y: 517)
+      Point(x: 1217, y: 515)
     )
     XCTAssertEqual(
       camera.clamp(Point(x: 700, y: 400)),
@@ -44,29 +46,32 @@ final class ArenaCameraTests: XCTestCase {
     )
   }
 
-  /// The arena follows the finger: a drag
-  /// 60 points right and 30 up moves the
-  /// centre 100 cm left and 50 cm down.
+  /// The arena follows the finger, turned:
+  /// a drag 60 points right and 30 up
+  /// moves the centre 100 cm toward the
+  /// arena's top and 50 cm toward its
+  /// left.
   func testPanned() {
     XCTAssertEqual(
       camera.panned(
         Point(x: 750, y: 400),
         by: CGSize(width: 60, height: -30)
       ),
-      Point(x: 650, y: 450)
+      Point(x: 700, y: 300)
     )
   }
 
-  /// The spot under a point: 60 points
-  /// right of the middle and 30 up is
-  /// 100 cm right and 50 cm up.
+  /// The spot under a point, turned: 60
+  /// points right of the middle is 100 cm
+  /// toward the arena's bottom, 30 up is
+  /// 50 cm toward its right.
   func testSpot() {
     XCTAssertEqual(
       camera.spot(
         at: CGPoint(x: 261, y: 170),
         centre: Point(x: 750, y: 400)
       ),
-      Point(x: 850, y: 350)
+      Point(x: 800, y: 500)
     )
   }
 
@@ -85,7 +90,9 @@ final class ArenaCameraTests: XCTestCase {
   }
 
   /// A spot's screen point, from the
-  /// view's middle at 0.6 points a cm.
+  /// view's middle at 0.6 points a cm,
+  /// turned: the arena's x up, its y
+  /// right.
   func testLocation() {
     let size = CGSize(
       width: 400, height: 300
@@ -97,7 +104,7 @@ final class ArenaCameraTests: XCTestCase {
         centre: (100, 200),
         size: size
       ),
-      CGPoint(x: 260, y: 120)
+      CGPoint(x: 170, y: 90)
     )
   }
 
@@ -132,7 +139,8 @@ final class ArenaCameraTests: XCTestCase {
   }
 
   /// The clear area: what's left between
-  /// the overlays, never less than a
+  /// the panels (none taken where they're
+  /// off the view), never less than a
   /// point high; a point in it, from its
   /// corner.
   func testArea() {
@@ -153,6 +161,14 @@ final class ArenaCameraTests: XCTestCase {
         of: size, top: 400, bottom: 400
       ).height,
       1
+    )
+    XCTAssertEqual(
+      ArenaCamera.area(
+        of: size, top: -20, bottom: -5000
+      ),
+      CGRect(
+        x: 0, y: 0, width: 390, height: 700
+      )
     )
     XCTAssertEqual(
       ArenaCamera.local(

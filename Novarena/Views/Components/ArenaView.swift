@@ -7,8 +7,8 @@ import SwiftUI
 /// SpriteKit scene (`ArenaPaint`) whose
 /// camera follows the unit on turn,
 /// keeping it in the middle of what the
-/// turn order and turn card leave clear
-/// (`clear`, their heights). A
+/// panels over it leave clear (`clear`).
+/// A
 /// drag from that unit or its ghost moves
 /// the ghost; any other pans. A tap picks
 /// what's there (`Fight.tap`); held, it
@@ -16,9 +16,12 @@ import SwiftUI
 /// (`ArenaTouch`).
 struct ArenaView: View {
   let fight: Fight
-  /// How much of the arena the turn order
-  /// covers at the top, and the turn card
-  /// at the bottom, in points.
+  /// Where the arena is clear on the
+  /// screen: below the panels over its
+  /// top (`top`, their bottom edge) and
+  /// above those over its foot (`bottom`,
+  /// their top edge), in points from the
+  /// screen's top.
   let clear: (top: Double, bottom: Double)
   @Environment(\.stillArena)
   private var still
@@ -42,11 +45,7 @@ struct ArenaView: View {
 
   var body: some View {
     GeometryReader { space in
-      let area = ArenaCamera.area(
-        of: space.size,
-        top: clear.top,
-        bottom: clear.bottom
-      )
+      let area = clearArea(in: space)
       let camera = ArenaCamera(
         fight.battle.arena,
         size: area.size
@@ -73,6 +72,19 @@ struct ArenaView: View {
       .accessibilityAddTraits(.isButton)
       .testID("arena")
     }
+  }
+
+  /// The part of the view `space` the
+  /// panels leave clear.
+  private func clearArea(
+    in space: GeometryProxy
+  ) -> CGRect {
+    let frame = space.frame(in: .global)
+    return ArenaCamera.area(
+      of: space.size,
+      top: clear.top - frame.minY,
+      bottom: frame.maxY - clear.bottom
+    )
   }
 
   /// The scene showing `shown`; for
