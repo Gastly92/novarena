@@ -24,19 +24,38 @@ final class ArenaTests: XCTestCase {
     )
   }
 
-  /// Opening the skills, which grows the
-  /// turn card, leaves the arena where it
-  /// was.
+  /// Opening the skills (which grows the
+  /// turn card), picking one and then a
+  /// target by its portrait (which adds
+  /// the picked unit's row to the top
+  /// panel) leaves the arena where it
+  /// was, give or take the probe's
+  /// rounding.
   @MainActor
-  func testHoldsForTheSkills() {
+  func testHoldsForTheSkills() throws {
     let app = App.show(.battle)
-    let before = app.arenaMiddle
-    XCTAssertNotNil(before)
-    app.buttons["skills"].tap()
-    XCTAssertTrue(
-      app.buttons["back"].appears()
+    let before = try XCTUnwrap(
+      app.arenaMiddle
     )
-    XCTAssertEqual(app.arenaMiddle, before)
+    app.buttons["skills"].tap()
+    app.buttons["data-ability-0"].tap()
+    XCTAssertEqual(
+      try XCTUnwrap(app.arenaMiddle),
+      before,
+      accuracy: 1
+    )
+    let ashka = (0..<5)
+      .map { app.text("data-order-\($0)") }
+      .first { $0.label == "Ashka" }
+    try XCTUnwrap(ashka).tap()
+    XCTAssertTrue(
+      app.text("data-picked").appears()
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(app.arenaMiddle),
+      before,
+      accuracy: 1
+    )
   }
 
   /// Pinching out zooms the arena in.
