@@ -1,7 +1,8 @@
 import XCTest
 
 /// Moving the arena's camera: a drag pans
-/// it, a pinch zooms it.
+/// it, a pinch zooms it, and opening the
+/// skills doesn't.
 final class ArenaTests: XCTestCase {
   /// A drag that starts off the unit on
   /// turn pans the arena: its middle
@@ -20,6 +21,40 @@ final class ArenaTests: XCTestCase {
       .tap()
     XCTAssertEqual(
       app.arenaCentre?.x, after?.x
+    )
+  }
+
+  /// Opening the skills (which grows the
+  /// turn card), picking one and then a
+  /// target by its portrait (which adds
+  /// the picked unit's row to the top
+  /// panel) leaves the arena where it
+  /// was, give or take the probe's
+  /// rounding.
+  @MainActor
+  func testHoldsForTheSkills() throws {
+    let app = App.show(.battle)
+    let before = try XCTUnwrap(
+      app.arenaMiddle
+    )
+    app.buttons["skills"].tap()
+    app.buttons["data-ability-0"].tap()
+    XCTAssertEqual(
+      try XCTUnwrap(app.arenaMiddle),
+      before,
+      accuracy: 1
+    )
+    let ashka = (0..<5)
+      .map { app.text("data-order-\($0)") }
+      .first { $0.label == "Ashka" }
+    try XCTUnwrap(ashka).tap()
+    XCTAssertTrue(
+      app.text("data-picked").appears()
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(app.arenaMiddle),
+      before,
+      accuracy: 1
     )
   }
 

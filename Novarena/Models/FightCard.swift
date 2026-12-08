@@ -29,6 +29,15 @@ extension Fight {
       ? .skills : .commands
   }
 
+  /// Whether the arena holds still as the
+  /// panels over it change: while the
+  /// move or the skills are open, so it
+  /// doesn't jump as they grow and shrink
+  /// (`ArenaCamera.Anchor`).
+  var holdsArena: Bool {
+    level != .commands
+  }
+
   /// Up a level: the move closes (a move
   /// planned stays planned); the skills
   /// close, the skill picked unpicked and

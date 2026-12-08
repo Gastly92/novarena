@@ -90,7 +90,9 @@ final class BattleTests: XCTestCase {
 
   /// Turn Move on (a turn opens with it
   /// off), then drag from Gerald to plan
-  /// a move there.
+  /// a move there, near enough that
+  /// neither needs a pan (which would
+  /// move the first after it was found).
   @MainActor
   func testDragsAMove() {
     let app = App.show(.battle)
@@ -98,7 +100,7 @@ final class BattleTests: XCTestCase {
     let commit = app.buttons["Commit move"]
     XCTAssertFalse(commit.isEnabled)
     let gerald = app.spot(x: 400, y: 200)
-    let there = app.spot(x: 510, y: 320)
+    let there = app.spot(x: 470, y: 260)
     gerald.press(
       forDuration: 0.2, thenDragTo: there
     )

@@ -22,6 +22,9 @@ enum ArenaScale {
     let area: CGRect
     /// How close it's seen.
     let zoom: Double
+    /// Where the centre is drawn, from
+    /// the area's top left corner.
+    let middle: CGPoint
   }
 
   /// Points per centimetre at zoom 1: a
@@ -72,15 +75,13 @@ enum ArenaScale {
   }
 
   /// Where spot `x`, `y` (centimetres) is
-  /// drawn in an area `size` points big
-  /// whose middle shows `centre`, at
-  /// `zoom`, from the area's top left
-  /// corner.
+  /// drawn while `centre` is drawn at
+  /// `middle`, at `zoom`.
   static func location(
     x: Int,
     y: Int,
     centre: (x: Int, y: Int),
-    size: CGSize,
+    middle: CGPoint,
     zoom: Double
   ) -> CGPoint {
     let away = offset(
@@ -89,27 +90,30 @@ enum ArenaScale {
       zoom: zoom
     )
     return CGPoint(
-      x: size.width / 2 + away.dx,
-      y: size.height / 2 + away.dy
+      x: middle.x + away.dx,
+      y: middle.y + away.dy
     )
   }
 
   /// What the arena tells UI tests: the
-  /// spot in the middle of its clear area
-  /// (what the panels leave uncovered),
-  /// that area in points from the arena's
-  /// top left corner, and the zoom in
-  /// hundredths: "x y left top width
-  /// height zoom".
+  /// spot its camera centres on, its
+  /// clear area (what the panels leave
+  /// uncovered) in points from the
+  /// arena's top left corner, the zoom in
+  /// hundredths, and how far down that
+  /// area the centre is drawn (across,
+  /// it's in the middle): "x y left top
+  /// width height zoom down".
   static func says(
     centre: (x: Int, y: Int),
     area: CGRect,
-    zoom: Double
+    zoom: Double,
+    down: Double
   ) -> String {
     let box = [
       area.minX, area.minY,
       area.width, area.height,
-      zoom * 100,
+      zoom * 100, down,
     ]
     .map { Int($0.rounded()) }
     return ([centre.x, centre.y] + box)
@@ -124,7 +128,7 @@ enum ArenaScale {
   ) -> Probe? {
     let parts = said.split(separator: " ")
       .compactMap { Int($0) }
-    guard parts.count == 7 else {
+    guard parts.count == 8 else {
       return nil
     }
     let area = CGRect(
@@ -136,7 +140,11 @@ enum ArenaScale {
     return Probe(
       centre: (parts[0], parts[1]),
       area: area,
-      zoom: Double(parts[6]) / 100
+      zoom: Double(parts[6]) / 100,
+      middle: CGPoint(
+        x: area.width / 2,
+        y: Double(parts[7])
+      )
     )
   }
 }

@@ -9,11 +9,15 @@ final class FightCardTests: XCTestCase {
   /// A turn opens on its commands; Skills
   /// opens the skills, Back closes them,
   /// and a skill picked opens them too.
+  /// The arena holds still while they're
+  /// open.
   func testSkills() {
     let fight = Fight()
     XCTAssertEqual(fight.level, .commands)
+    XCTAssertFalse(fight.holdsArena)
     fight.showsSkills = true
     XCTAssertEqual(fight.level, .skills)
+    XCTAssertTrue(fight.holdsArena)
     fight.back()
     XCTAssertEqual(fight.level, .commands)
     fight.choose(0)

@@ -1,22 +1,21 @@
 import XCTest
 
 /// Spots in the arena, in centimetres: the
-/// arena says what the middle of its
-/// clear area (between the turn order and
-/// the turn card) shows, where that area
-/// is and its zoom (`ArenaScale.says`),
-/// so a test finds a spot wherever the
-/// camera is.
+/// arena says the spot its camera centres
+/// on and where it's drawn, its clear
+/// area (between the panels) and its
+/// zoom (`ArenaScale.says`), so a test
+/// finds a spot wherever the camera is.
 extension XCUIApplication {
   /// The arena.
   var arena: XCUIElement {
     buttons["arena"]
   }
 
-  /// What the arena says: its clear
-  /// area's middle (cm), where that area
-  /// is (points, in the arena) and its
-  /// zoom.
+  /// What the arena says: the spot it
+  /// centres on (cm) and where it's
+  /// drawn, its clear area (points, in
+  /// the arena) and its zoom.
   @MainActor
   private var probe: ArenaScale.Probe? {
     let said = arena.value as? String
@@ -25,11 +24,18 @@ extension XCUIApplication {
     )
   }
 
-  /// The clear area's middle, in
+  /// The spot the camera centres on, in
   /// centimetres.
   @MainActor
   var arenaCentre: (x: Int, y: Int)? {
     probe?.centre
+  }
+
+  /// Where the camera's centre is drawn,
+  /// in points down its clear area.
+  @MainActor
+  var arenaMiddle: Double? {
+    probe.map { $0.area.minY + $0.middle.y }
   }
 
   /// How close the arena is seen.
@@ -61,7 +67,7 @@ extension XCUIApplication {
         x: x,
         y: y,
         centre: $0.centre,
-        size: $0.area.size,
+        middle: $0.middle,
         zoom: $0.zoom
       )
       return CGPoint(
