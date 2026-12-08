@@ -2379,10 +2379,14 @@ Each part is one pull request:
   the arena stays where it was on the
   turn's commands, however the panels
   over it grow and shrink (the skills
-  card, the picked unit's row); it
-  follows them again back on the
-  commands. A pan, a zoom or the unit
-  moving still moves it.
+  card, the picked unit's row), unless
+  they'd come within a fifth of the
+  clear area of the unit on turn: then
+  it moves only that far, so the unit
+  is never hidden. It follows them
+  again back on the commands. A pan, a
+  zoom or the unit moving still moves
+  it.
 - **D1c-5, the game's own look** (from
   0.0.37's feedback, after D1c-4):
   - Panels, buttons and the cards in

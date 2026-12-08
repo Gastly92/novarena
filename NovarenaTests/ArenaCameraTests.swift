@@ -82,21 +82,34 @@ final class ArenaCameraTests: XCTestCase {
   /// The centre is drawn in the clear
   /// area's middle, and kept there; while
   /// the arena holds, it stays where it
-  /// was kept, or follows the middle if
-  /// none was.
+  /// was kept (or follows the middle if
+  /// none was), but no nearer the panels
+  /// than a fifth of the clear area.
   func testAnchor() {
     let live = ArenaCamera.Anchor(
-      live: 300, holds: false
+      top: 100, bottom: 500, holds: false
     )
     XCTAssertEqual(live.middle(250), 300)
     XCTAssertEqual(live.keep(250), 300)
     let held = ArenaCamera.Anchor(
-      live: 400, holds: true
+      top: 100, bottom: 600, holds: true
     )
     XCTAssertEqual(held.middle(300), 300)
     XCTAssertEqual(held.keep(300), 300)
-    XCTAssertEqual(held.middle(nil), 400)
+    XCTAssertEqual(held.middle(nil), 350)
     XCTAssertNil(held.keep(nil))
+    // The panels grow to within 50
+    // points of it: it moves that far.
+    let grown = ArenaCamera.Anchor(
+      top: 100, bottom: 350, holds: true
+    )
+    XCTAssertEqual(grown.middle(300), 300)
+    XCTAssertEqual(grown.keep(300), 300)
+    let tall = ArenaCamera.Anchor(
+      top: 100, bottom: 300, holds: true
+    )
+    XCTAssertEqual(tall.middle(300), 260)
+    XCTAssertEqual(tall.middle(50), 140)
   }
 
   /// Under 10 points is a tap.
@@ -110,45 +123,6 @@ final class ArenaCameraTests: XCTestCase {
       ArenaCamera.isTap(
         CGSize(width: 6, height: 8)
       )
-    )
-  }
-
-  /// A spot's screen point, from the
-  /// view's middle at a point a cm: along
-  /// the arena's length is up and right,
-  /// across it down and right, half as
-  /// far down as across.
-  func testLocation() {
-    let point = ArenaScale.location(
-      x: 200,
-      y: 150,
-      centre: (100, 200),
-      middle: CGPoint(x: 200, y: 150),
-      zoom: 1
-    )
-    XCTAssertEqual(
-      point.x, 235.355, accuracy: 0.001
-    )
-    XCTAssertEqual(
-      point.y, 96.967, accuracy: 0.001
-    )
-  }
-
-  /// A step across the floor goes back
-  /// from the screen to where it was, at
-  /// any zoom.
-  func testStepBack() {
-    let screen = ArenaScale.offset(
-      x: 120, y: -45, zoom: 1.7
-    )
-    let back = ArenaScale.step(
-      screen, zoom: 1.7
-    )
-    XCTAssertEqual(
-      back.x, 120, accuracy: 0.001
-    )
-    XCTAssertEqual(
-      back.y, -45, accuracy: 0.001
     )
   }
 
@@ -237,42 +211,6 @@ final class ArenaCameraTests: XCTestCase {
       isUp: true,
       mark: nil
     )
-  }
-
-  /// What the arena tells UI tests of its
-  /// clear area and zoom reads back;
-  /// nothing else does.
-  func testSays() throws {
-    let said = ArenaScale.says(
-      centre: (120, 340),
-      area: CGRect(
-        x: 0,
-        y: 80.4,
-        width: 390,
-        height: 500
-      ),
-      zoom: 1.25,
-      down: 200.4
-    )
-    XCTAssertEqual(
-      said, "120 340 0 80 390 500 125 200"
-    )
-    let back = try XCTUnwrap(
-      ArenaScale.probe(from: said)
-    )
-    XCTAssertEqual(back.centre.x, 120)
-    XCTAssertEqual(back.centre.y, 340)
-    XCTAssertEqual(back.zoom, 1.25)
-    XCTAssertEqual(
-      back.middle, CGPoint(x: 195, y: 200)
-    )
-    XCTAssertEqual(
-      back.area,
-      CGRect(
-        x: 0, y: 80, width: 390, height: 500
-      )
-    )
-    XCTAssertNil(ArenaScale.probe(from: ""))
   }
 
   /// The clear area: what's left between

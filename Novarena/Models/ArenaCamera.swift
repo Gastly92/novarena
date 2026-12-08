@@ -46,21 +46,36 @@ struct ArenaCamera {
 
   /// How far down the screen the arena's
   /// centre is drawn: in the middle of
-  /// what the panels leave clear
-  /// (`live`), except while the arena
-  /// `holds` still (`Fight.holdsArena`),
-  /// when it stays where it was last kept
-  /// (if it was), however the panels
-  /// grow and shrink.
+  /// what the panels leave clear (from
+  /// `top` to `bottom`), except while the
+  /// arena `holds` still
+  /// (`Fight.holdsArena`). Then it stays
+  /// where it was last kept (if it was),
+  /// as the panels grow and shrink,
+  /// unless they'd come within a fifth of
+  /// the clear area of it: then it moves
+  /// only that far.
   struct Anchor: Equatable {
-    /// The clear area's middle, now.
-    let live: Double
+    let top: Double
+    let bottom: Double
     let holds: Bool
+
+    /// The clear area's middle, now.
+    var live: Double {
+      (top + bottom) / 2
+    }
 
     /// Where the centre is drawn, after
     /// `kept` was kept.
     func middle(_ kept: Double?) -> Double {
-      holds ? kept ?? live : live
+      guard holds, let kept else {
+        return live
+      }
+      let edge = (bottom - top) / 5
+      return min(
+        max(kept, top + edge),
+        bottom - edge
+      )
     }
 
     /// What to keep, after `kept`: the

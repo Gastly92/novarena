@@ -60,7 +60,8 @@ struct ArenaView: View {
     GeometryReader { space in
       let area = clearArea(in: space)
       let anchor = ArenaCamera.Anchor(
-        live: area.midY,
+        top: area.minY,
+        bottom: area.maxY,
         holds: fight.holdsArena
       )
       arena(
