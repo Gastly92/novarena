@@ -71,7 +71,7 @@ extension Fight {
   /// unit on turn stands, or on the floor
   /// as `grabs(_:)` says.
   func grabs(
-    _ hit: ArenaCamera.Hit
+    on hit: ArenaCamera.Hit
   ) -> Bool {
     switch hit {
     case let .unit(id, place):

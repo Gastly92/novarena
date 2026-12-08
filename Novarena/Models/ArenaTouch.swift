@@ -55,7 +55,7 @@ struct ArenaTouch {
       of: hit.spot, centre: middle
     )
     centre = middle
-    grabs = fight.grabs(hit)
+    grabs = fight.grabs(on: hit)
     hold = CGVector(
       dx: location.x - drawn.x,
       dy: location.y - drawn.y
