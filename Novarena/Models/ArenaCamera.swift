@@ -1,31 +1,37 @@
 import CoreGraphics
 import RuleSteward
 
-/// What an arena view shows: the arena at
-/// one scale (`ArenaScale`), a window
-/// `size` points big onto it, kept over
-/// the arena as it pans. The arena is
-/// drawn turned a quarter turn
-/// counter-clockwise, so its length runs
-/// up the portrait screen: its right end
-/// at the top, its left end (where the
-/// party starts) at the bottom, its top
-/// edge on the left (`ArenaScale`). Only
-/// drawing uses fractions; the rules
+/// What an arena view shows: the arena
+/// seen at a slant (`ArenaScale`) at a
+/// zoom, a window `size` points big onto
+/// it, its middle kept on the arena as it
+/// pans. Units stand upright on the floor
+/// (`body`), so a touch on one picks it.
+/// Only drawing uses fractions; the rules
 /// never see them.
 struct ArenaCamera {
-  /// How far past its edge the arena may
+  /// How far past its edge the middle may
   /// pan, in centimetres.
   static let margin = 50
+  /// How far a pinch zooms out and in.
+  static let zooms = 0.4...2.5
 
   /// The arena shown.
   let arena: Arena
   /// The view's size, in points.
   let size: CGSize
+  /// How close it's seen: 1 is
+  /// `ArenaScale.points` a centimetre.
+  let zoom: Double
 
-  init(_ arena: Arena, size: CGSize) {
+  init(
+    _ arena: Arena,
+    size: CGSize,
+    zoom: Double = 1
+  ) {
     self.arena = arena
     self.size = size
+    self.zoom = zoom
   }
 
   /// The part of a view `size` points big
@@ -63,60 +69,167 @@ struct ArenaCamera {
     )
   }
 
-  /// `centre` moved so the view stays over
-  /// the arena (give or take `margin`); on
-  /// an axis the arena doesn't fill, its
-  /// middle. The view's height spans the
-  /// arena's width, and its width the
-  /// arena's height.
+  /// `zoom` pinched by `scale`, kept to
+  /// `zooms`.
+  static func zoomed(
+    _ zoom: Double,
+    by scale: Double
+  ) -> Double {
+    min(
+      max(zoom * scale, zooms.lowerBound),
+      zooms.upperBound
+    )
+  }
+
+  /// How big a unit `radius` cm round
+  /// stands, in points at zoom 1: a
+  /// little narrower than its circle, and
+  /// a bit more than its width tall.
+  static func body(radius: Int) -> CGSize {
+    let across = Double(radius)
+      * ArenaScale.points
+    return CGSize(
+      width: across * 1.4,
+      height: across * 2.4
+    )
+  }
+
+  /// `centre` kept on the arena, give or
+  /// take `margin`.
   func clamp(_ centre: Point) -> Point {
     Point(
       x: Self.clamp(
-        centre.x,
-        half: half(size.height),
-        length: arena.width
+        centre.x, length: arena.width
       ),
       y: Self.clamp(
-        centre.y,
-        half: half(size.width),
-        length: arena.height
+        centre.y, length: arena.height
       )
     )
   }
 
   /// `centre` dragged by `translation`
   /// points: the arena follows the finger,
-  /// so the centre goes the other way. Down
-  /// the screen is toward the arena's
-  /// left; right, toward its bottom.
+  /// so the centre goes the other way.
   func panned(
     _ centre: Point,
     by translation: CGSize
   ) -> Point {
-    clamp(Point(
-      x: centre.x + centimetres(
-        translation.height
+    let step = ArenaScale.step(
+      CGVector(
+        dx: translation.width,
+        dy: translation.height
       ),
-      y: centre.y - centimetres(
-        translation.width
-      )
+      zoom: zoom
+    )
+    return clamp(Point(
+      x: centre.x - Self.whole(step.x),
+      y: centre.y - Self.whole(step.y)
     ))
   }
 
-  /// The spot at `location` (points from
-  /// the view's top left corner) while its
+  /// Where spot `spot` is drawn, from the
+  /// view's top left corner, while its
   /// middle shows `centre`.
-  func spot(
+  func location(
+    of spot: Point,
+    centre: Point
+  ) -> CGPoint {
+    ArenaScale.location(
+      x: spot.x,
+      y: spot.y,
+      centre: (centre.x, centre.y),
+      size: size,
+      zoom: zoom
+    )
+  }
+
+  /// The spot on the floor at `location`
+  /// (points from the view's top left
+  /// corner) while its middle shows
+  /// `centre`.
+  func floor(
     at location: CGPoint,
     centre: Point
   ) -> Point {
-    Point(
-      x: centre.x - centimetres(
-        location.y - size.height / 2
+    let step = ArenaScale.step(
+      CGVector(
+        dx: location.x - size.width / 2,
+        dy: location.y - size.height / 2
       ),
-      y: centre.y + centimetres(
-        location.x - size.width / 2
-      )
+      zoom: zoom
+    )
+    return Point(
+      x: centre.x + Self.whole(step.x),
+      y: centre.y + Self.whole(step.y)
+    )
+  }
+
+  /// What a touch is on.
+  enum Hit: Equatable {
+    /// Unit `id`, standing at `place`.
+    case unit(Int, place: Point)
+    /// The floor, at a spot.
+    case floor(Point)
+
+    /// Where it is on the floor.
+    var spot: Point {
+      switch self {
+      case let .unit(_, place):
+        place
+      case let .floor(spot):
+        spot
+      }
+    }
+  }
+
+  /// What a touch at `location` is on, as
+  /// it's drawn: the front unit standing
+  /// there (lowest on the screen), if one
+  /// is; else the floor there.
+  func hit(
+    at location: CGPoint,
+    centre: Point,
+    among tokens: [ArenaDrawing.Token]
+  ) -> Hit {
+    let standing = tokens
+      .filter {
+        body(of: $0, centre: centre)
+          .contains(location)
+      }
+      .max {
+        $0.place.y - $0.place.x
+          < $1.place.y - $1.place.x
+      }
+    guard let standing else {
+      return .floor(floor(
+        at: location, centre: centre
+      ))
+    }
+    return .unit(
+      standing.id, place: standing.place
+    )
+  }
+
+  /// Where `token`'s body stands in the
+  /// view: up from the middle of its
+  /// circle.
+  func body(
+    of token: ArenaDrawing.Token,
+    centre: Point
+  ) -> CGRect {
+    let foot = location(
+      of: token.place, centre: centre
+    )
+    let stands = Self.body(
+      radius: token.radius
+    )
+    let wide = stands.width * zoom
+    let tall = stands.height * zoom
+    return CGRect(
+      x: foot.x - wide / 2,
+      y: foot.y - tall,
+      width: wide,
+      height: tall
     )
   }
 
@@ -132,34 +245,22 @@ struct ArenaCamera {
       < 100
   }
 
-  /// Half of `points`, in centimetres.
-  private func half(
-    _ points: Double
+  /// `value` in whole centimetres.
+  private static func whole(
+    _ value: Double
   ) -> Int {
-    centimetres(points / 2)
+    Int(value.rounded())
   }
 
-  /// `points` in whole centimetres.
-  private func centimetres(
-    _ points: Double
-  ) -> Int {
-    let scale = ArenaScale.points
-    return Int((points / scale).rounded())
-  }
-
-  /// `value` kept so a view `half` each
-  /// way stays over `length`, or its
-  /// middle if it can't.
+  /// `value` kept within `length`, give
+  /// or take `margin`.
   private static func clamp(
     _ value: Int,
-    half: Int,
     length: Int
   ) -> Int {
-    let low = half - margin
-    let high = length - half + margin
-    guard low <= high else {
-      return length / 2
-    }
-    return min(max(value, low), high)
+    min(
+      max(value, -margin),
+      length + margin
+    )
   }
 }

@@ -3,9 +3,10 @@ import XCTest
 /// Spots in the arena, in centimetres: the
 /// arena says what the middle of its
 /// clear area (between the turn order and
-/// the turn card) shows, and where that
-/// area is (`ArenaScale.says`), so a test
-/// finds a spot wherever the camera is.
+/// the turn card) shows, where that area
+/// is and its zoom (`ArenaScale.says`),
+/// so a test finds a spot wherever the
+/// camera is.
 extension XCUIApplication {
   /// The arena.
   var arena: XCUIElement {
@@ -13,8 +14,9 @@ extension XCUIApplication {
   }
 
   /// What the arena says: its clear
-  /// area's middle (cm) and where that
-  /// area is (points, in the arena).
+  /// area's middle (cm), where that area
+  /// is (points, in the arena) and its
+  /// zoom.
   @MainActor
   private var probe: ArenaScale.Probe? {
     let said = arena.value as? String
@@ -28,6 +30,12 @@ extension XCUIApplication {
   @MainActor
   var arenaCentre: (x: Int, y: Int)? {
     probe?.centre
+  }
+
+  /// How close the arena is seen.
+  @MainActor
+  var arenaZoom: Double? {
+    probe?.zoom
   }
 
   /// The clear area, in the arena; the
@@ -53,7 +61,8 @@ extension XCUIApplication {
         x: x,
         y: y,
         centre: $0.centre,
-        size: $0.area.size
+        size: $0.area.size,
+        zoom: $0.zoom
       )
       return CGPoint(
         x: $0.area.minX + inArea.x,
@@ -81,9 +90,11 @@ extension XCUIApplication {
   }
 
   /// Spot `x`, `y` (cm) in the arena,
-  /// panned into view first (by a drag
-  /// from a corner) if it's out of the
-  /// clear area or near its edge.
+  /// panned into view first (by drags
+  /// from a corner, up to four, as one
+  /// moves it a clear area's size at
+  /// most) if it's out of the clear area
+  /// or near its edge.
   @MainActor
   func spot(
     x: Int,
@@ -94,8 +105,11 @@ extension XCUIApplication {
       dx: area.width / 10,
       dy: area.height / 10
     )
-    if let shown = point(x: x, y: y),
-      !inside.contains(shown) {
+    for _ in 0..<4 {
+      guard let shown = point(x: x, y: y),
+        !inside.contains(shown) else {
+        break
+      }
       pan(
         right: area.midX - shown.x,
         down: area.midY - shown.y

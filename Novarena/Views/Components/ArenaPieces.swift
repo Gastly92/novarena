@@ -135,9 +135,9 @@ extension ArenaPaint {
     )
   }
 
-  /// A unit's circle, its ring and its
-  /// initial; faded once knocked out.
-  static func unit(
+  /// A unit's circle on the floor, and
+  /// its ring; faded once knocked out.
+  static func base(
     _ token: ArenaDrawing.Token
   ) -> SKShapeNode {
     let path = disc(
@@ -145,19 +145,64 @@ extension ArenaPaint {
     )
     let node = filled(
       path,
-      token.isUp
-        ? UIColor(token.side.color)
-        : .systemGray
+      color(token).withAlphaComponent(0.35)
     )
-    node.alpha = token.isUp ? 1 : 0.4
     if let mark = token.mark {
       node.addChild(ring(mark, path))
     }
-    node.addChild(initial(token))
     return node
   }
 
-  /// The ring round a token: orange where
+  /// A unit standing on its circle, a
+  /// placeholder until sprites: a rounded
+  /// block in its side's color, outlined
+  /// as its ring is, with its initial;
+  /// faded once knocked out.
+  static func figure(
+    _ token: ArenaDrawing.Token
+  ) -> SKShapeNode {
+    let size = ArenaCamera.body(
+      radius: token.radius
+    )
+    let foot = placed(token.place)
+    let box = CGRect(
+      x: foot.x - size.width / 2,
+      y: foot.y,
+      width: size.width,
+      height: size.height
+    )
+    let path = CGPath(
+      roundedRect: box,
+      cornerWidth: size.width / 3,
+      cornerHeight: size.width / 3,
+      transform: nil
+    )
+    let node = filled(path, color(token))
+    if let mark = token.mark {
+      node.addChild(ring(mark, path))
+    }
+    node.alpha = token.isUp ? 1 : 0.4
+    node.addChild(initial(
+      token,
+      at: CGPoint(
+        x: box.midX,
+        y: box.maxY - size.width / 2
+      )
+    ))
+    return node
+  }
+
+  /// A unit's color: its side's while
+  /// it's up, grey once knocked out.
+  private static func color(
+    _ token: ArenaDrawing.Token
+  ) -> UIColor {
+    token.isUp
+      ? UIColor(token.side.color)
+      : .systemGray
+  }
+
+  /// The ring round a unit: orange where
   /// the skill reaches, dashed red on a
   /// target out of reach, plain on the
   /// unit on turn.
@@ -187,10 +232,11 @@ extension ArenaPaint {
     return node
   }
 
-  /// A token's initial, white and bold,
-  /// turned back upright.
+  /// A unit's initial, white and bold, at
+  /// `point`.
   private static func initial(
-    _ token: ArenaDrawing.Token
+    _ token: ArenaDrawing.Token,
+    at point: CGPoint
   ) -> SKLabelNode {
     let label = SKLabelNode()
     label.attributedText = .init(
@@ -202,8 +248,7 @@ extension ArenaPaint {
     )
     label.verticalAlignmentMode = .center
     label.horizontalAlignmentMode = .center
-    label.position = point(token.place)
-    label.zRotation = -quarter
+    label.position = point
     return label
   }
 

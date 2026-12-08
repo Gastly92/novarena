@@ -3,17 +3,17 @@ import SpriteKit
 import UIKit
 
 /// Draws the arena in a SpriteKit scene,
-/// still in placeholder shapes, back to
-/// front: the floor (the shape of a
-/// running track), its ground, the zones
-/// of units watched, the walls, the unit
-/// on turn's range, the units, the
-/// planned move and the skill's reach.
-/// A camera shows the spot the fight
-/// centres on. The whole arena is turned
-/// a quarter turn counter-clockwise
-/// (`ArenaCamera`), its letters turned
-/// back upright. What to draw comes from the
+/// still in placeholder shapes, seen at a
+/// slant (`ArenaScale`). On the floor,
+/// back to front: the floor (the shape of
+/// a running track), its ground, the
+/// zones of units watched, the walls, the
+/// unit on turn's range, the units'
+/// circles, the planned move and the
+/// skill's reach. Standing on it, the
+/// units, back to front. A camera shows
+/// the spot the fight centres on, at its
+/// zoom. What to draw comes from the
 /// fight (`ArenaDrawing`); this decides
 /// nothing.
 @MainActor
@@ -27,6 +27,8 @@ enum ArenaPaint {
     /// How far below that the view's
     /// middle is, in points.
     let shift: Double
+    /// How close it's seen.
+    let zoom: Double
   }
 
   /// A scene for the arena, sized to its
@@ -50,57 +52,86 @@ enum ArenaPaint {
     _ scene: SKScene,
     _ shown: Shown
   ) {
-    let middle = turned(point(shown.centre))
+    let middle = placed(shown.centre)
     scene.camera?.position = CGPoint(
       x: middle.x,
-      y: middle.y - shown.shift
+      y: middle.y - shown.shift / shown.zoom
     )
+    scene.camera?.setScale(1 / shown.zoom)
     scene.childNode(withName: world)?
       .removeFromParent()
     let node = SKNode()
     node.name = world
-    node.zRotation = quarter
-    let drawing = shown.drawing
-    node.addChild(track(drawing))
-    for patch in drawing.patches {
-      node.addChild(ground(patch))
-    }
-    for zone in drawing.zones {
-      node.addChild(circle(zone))
-    }
-    for block in drawing.walls {
-      node.addChild(wall(block))
-    }
-    node.addChild(range(drawing))
-    for token in drawing.tokens {
-      node.addChild(unit(token))
-    }
-    if let ghost = drawing.ghost {
-      node.addChild(walk(ghost))
-    }
-    if let reach = drawing.reach {
-      node.addChild(ring(reach))
+    node.addChild(floor(shown.drawing))
+    for token in standing(shown.drawing) {
+      node.addChild(figure(token))
     }
     scene.addChild(node)
+  }
+
+  /// The floor and what's drawn on it,
+  /// turned an eighth of a turn
+  /// counter-clockwise and squashed.
+  private static func floor(
+    _ drawing: ArenaDrawing
+  ) -> SKNode {
+    let flat = SKNode()
+    flat.zRotation = Double.pi / 4
+    flat.addChild(track(drawing))
+    for patch in drawing.patches {
+      flat.addChild(ground(patch))
+    }
+    for zone in drawing.zones {
+      flat.addChild(circle(zone))
+    }
+    for block in drawing.walls {
+      flat.addChild(wall(block))
+    }
+    flat.addChild(range(drawing))
+    for token in drawing.tokens {
+      flat.addChild(base(token))
+    }
+    if let ghost = drawing.ghost {
+      flat.addChild(walk(ghost))
+    }
+    if let reach = drawing.reach {
+      flat.addChild(ring(reach))
+    }
+    let squashed = SKNode()
+    squashed.yScale = ArenaScale.tilt
+    squashed.addChild(flat)
+    return squashed
+  }
+
+  /// The units, back to front: those
+  /// higher on the screen first.
+  private static func standing(
+    _ drawing: ArenaDrawing
+  ) -> [ArenaDrawing.Token] {
+    drawing.tokens.sorted {
+      placed($0.place).y
+        > placed($1.place).y
+    }
   }
 
   /// The name of the node holding it all.
   private static let world = "world"
 
-  /// A quarter turn counter-clockwise, in
-  /// radians: how the arena is turned.
-  static let quarter = Double.pi / 2
-
-  /// `point` in the scene, turned with the
-  /// arena a quarter turn
-  /// counter-clockwise.
-  static func turned(
-    _ point: CGPoint
+  /// Where spot `spot` is drawn in the
+  /// scene, seen at a slant: y up.
+  static func placed(
+    _ spot: Point
   ) -> CGPoint {
-    CGPoint(x: -point.y, y: point.x)
+    let away = ArenaScale.offset(
+      x: Double(spot.x),
+      y: Double(spot.y),
+      zoom: 1
+    )
+    return CGPoint(x: away.dx, y: -away.dy)
   }
 
-  /// Spot `spot` in the scene: x right, y
+  /// Spot `spot` on the floor, before
+  /// it's turned and squashed: x right, y
   /// up, so the arena's y goes down.
   static func point(
     _ spot: Point

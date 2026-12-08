@@ -8,6 +8,8 @@ import RuleSteward
 struct ArenaDrawing: Equatable {
   /// A unit's circle.
   struct Token: Equatable {
+    /// The unit's id.
+    let id: Int
     let place: Point
     let radius: Int
     /// Its initial (from the rules).
@@ -131,6 +133,7 @@ extension Fight {
     _ unit: BattleUnit
   ) -> ArenaDrawing.Token {
     ArenaDrawing.Token(
+      id: unit.id,
       place: unit.place,
       radius: unit.unit.size.radius,
       initial: unit.initial,
