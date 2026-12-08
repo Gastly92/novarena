@@ -3,10 +3,11 @@ import RuleSteward
 
 /// What an arena view shows: the arena
 /// seen at a slant (`ArenaScale`) at a
-/// zoom, a window `size` points big onto
-/// it, its middle kept on the arena as it
-/// pans. Units stand upright on the floor
-/// (`body`), so a touch on one picks it.
+/// zoom, through a window onto it whose
+/// centre (`middle`) is kept on the arena
+/// as it pans. Units stand upright on the
+/// floor (`body`), so a touch on one
+/// picks it.
 /// Only drawing uses fractions; the rules
 /// never see them.
 struct ArenaCamera {
@@ -18,20 +19,55 @@ struct ArenaCamera {
 
   /// The arena shown.
   let arena: Arena
-  /// The view's size, in points.
-  let size: CGSize
   /// How close it's seen: 1 is
   /// `ArenaScale.points` a centimetre.
   let zoom: Double
+  /// Where the centre is drawn, in points
+  /// from the view's top left corner.
+  let middle: CGPoint
 
+  /// A view `size` points big onto
+  /// `arena` at `zoom`, its centre drawn
+  /// `down` points from its top (else in
+  /// its middle).
   init(
     _ arena: Arena,
     size: CGSize,
-    zoom: Double = 1
+    zoom: Double = 1,
+    down: Double? = nil
   ) {
     self.arena = arena
-    self.size = size
     self.zoom = zoom
+    middle = CGPoint(
+      x: size.width / 2,
+      y: down ?? size.height / 2
+    )
+  }
+
+  /// How far down the screen the arena's
+  /// centre is drawn: in the middle of
+  /// what the panels leave clear
+  /// (`live`), except while the arena
+  /// `holds` still (`Fight.holdsArena`),
+  /// when it stays where it was last kept
+  /// (if it was), however the panels
+  /// grow and shrink.
+  struct Anchor: Equatable {
+    /// The clear area's middle, now.
+    let live: Double
+    let holds: Bool
+
+    /// Where the centre is drawn, after
+    /// `kept` was kept.
+    func middle(_ kept: Double?) -> Double {
+      holds ? kept ?? live : live
+    }
+
+    /// What to keep, after `kept`: the
+    /// live middle, unless it holds.
+    func keep(_ kept: Double?) -> Double? {
+      holds ? kept : live
+    }
   }
 
   /// The part of a view `size` points big
@@ -138,7 +174,7 @@ struct ArenaCamera {
       x: spot.x,
       y: spot.y,
       centre: (centre.x, centre.y),
-      size: size,
+      middle: middle,
       zoom: zoom
     )
   }
@@ -153,8 +189,8 @@ struct ArenaCamera {
   ) -> Point {
     let step = ArenaScale.step(
       CGVector(
-        dx: location.x - size.width / 2,
-        dy: location.y - size.height / 2
+        dx: location.x - middle.x,
+        dy: location.y - middle.y
       ),
       zoom: zoom
     )

@@ -35,6 +35,10 @@ struct ArenaView: View {
   /// is cancelled.
   @GestureState private var pinched:
     Double?
+  /// How far down the screen the arena's
+  /// centre was last kept
+  /// (`ArenaCamera.Anchor`).
+  @State private var kept: Double?
 
   init(
     fight: Fight,
@@ -49,41 +53,65 @@ struct ArenaView: View {
     _pinched = GestureState(
       initialValue: nil
     )
+    _kept = State(initialValue: nil)
   }
 
   var body: some View {
     GeometryReader { space in
       let area = clearArea(in: space)
-      let camera = ArenaCamera(
-        fight.battle.arena,
-        size: area.size,
-        zoom: fight.zoom
+      let anchor = ArenaCamera.Anchor(
+        live: area.midY,
+        holds: fight.holdsArena
       )
-      let centre = camera.clamp(
-        fight.centre
+      arena(
+        in: space,
+        area: area,
+        middle: anchor.middle(kept)
       )
-      field(ArenaPaint.Shown(
-        drawing: fight.drawing,
-        centre: centre,
-        shift: space.size.height / 2
-          - area.midY,
-        zoom: fight.zoom
-      ))
-      .contentShape(.rect)
-      .gesture(drag(camera, in: area))
-      .simultaneousGesture(pinch)
-      .accessibilityElement()
-      .accessibilityLabel("Arena")
-      .accessibilityValue(Text(
-        verbatim: probe ? ArenaScale.says(
-          centre: (centre.x, centre.y),
-          area: area,
-          zoom: fight.zoom
-        ) : ""
-      ))
-      .accessibilityAddTraits(.isButton)
-      .testID("arena")
+      .onChange(
+        of: anchor, initial: true
+      ) { _, now in
+        kept = now.keep(kept)
+      }
     }
+  }
+
+  /// The arena in `space`, through the
+  /// clear `area`, its centre drawn
+  /// `middle` points down the view.
+  private func arena(
+    in space: GeometryProxy,
+    area: CGRect,
+    middle: Double
+  ) -> some View {
+    let camera = ArenaCamera(
+      fight.battle.arena,
+      size: area.size,
+      zoom: fight.zoom,
+      down: middle - area.minY
+    )
+    let centre = camera.clamp(fight.centre)
+    return field(ArenaPaint.Shown(
+      drawing: fight.drawing,
+      centre: centre,
+      shift: space.size.height / 2 - middle,
+      zoom: fight.zoom
+    ))
+    .contentShape(.rect)
+    .gesture(drag(camera, in: area))
+    .simultaneousGesture(pinch)
+    .accessibilityElement()
+    .accessibilityLabel("Arena")
+    .accessibilityValue(Text(
+      verbatim: probe ? ArenaScale.says(
+        centre: (centre.x, centre.y),
+        area: area,
+        zoom: fight.zoom,
+        down: middle - area.minY
+      ) : ""
+    ))
+    .accessibilityAddTraits(.isButton)
+    .testID("arena")
   }
 
   /// The part of the view `space` the

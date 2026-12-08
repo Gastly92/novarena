@@ -58,6 +58,47 @@ final class ArenaCameraTests: XCTestCase {
     )
   }
 
+  /// With the centre drawn lower down,
+  /// the floor under a point moves with
+  /// it.
+  func testDown() {
+    let low = ArenaCamera(
+      .open,
+      size: CGSize(width: 402, height: 400),
+      down: 260
+    )
+    XCTAssertEqual(
+      low.middle, CGPoint(x: 201, y: 260)
+    )
+    XCTAssertEqual(
+      low.floor(
+        at: CGPoint(x: 261, y: 230),
+        centre: Point(x: 750, y: 400)
+      ),
+      Point(x: 835, y: 400)
+    )
+  }
+
+  /// The centre is drawn in the clear
+  /// area's middle, and kept there; while
+  /// the arena holds, it stays where it
+  /// was kept, or follows the middle if
+  /// none was.
+  func testAnchor() {
+    let live = ArenaCamera.Anchor(
+      live: 300, holds: false
+    )
+    XCTAssertEqual(live.middle(250), 300)
+    XCTAssertEqual(live.keep(250), 300)
+    let held = ArenaCamera.Anchor(
+      live: 400, holds: true
+    )
+    XCTAssertEqual(held.middle(300), 300)
+    XCTAssertEqual(held.keep(300), 300)
+    XCTAssertEqual(held.middle(nil), 400)
+    XCTAssertNil(held.keep(nil))
+  }
+
   /// Under 10 points is a tap.
   func testIsTap() {
     XCTAssertTrue(
@@ -82,7 +123,7 @@ final class ArenaCameraTests: XCTestCase {
       x: 200,
       y: 150,
       centre: (100, 200),
-      size: CGSize(width: 400, height: 300),
+      middle: CGPoint(x: 200, y: 150),
       zoom: 1
     )
     XCTAssertEqual(
@@ -210,10 +251,11 @@ final class ArenaCameraTests: XCTestCase {
         width: 390,
         height: 500
       ),
-      zoom: 1.25
+      zoom: 1.25,
+      down: 200.4
     )
     XCTAssertEqual(
-      said, "120 340 0 80 390 500 125"
+      said, "120 340 0 80 390 500 125 200"
     )
     let back = try XCTUnwrap(
       ArenaScale.probe(from: said)
@@ -221,6 +263,9 @@ final class ArenaCameraTests: XCTestCase {
     XCTAssertEqual(back.centre.x, 120)
     XCTAssertEqual(back.centre.y, 340)
     XCTAssertEqual(back.zoom, 1.25)
+    XCTAssertEqual(
+      back.middle, CGPoint(x: 195, y: 200)
+    )
     XCTAssertEqual(
       back.area,
       CGRect(

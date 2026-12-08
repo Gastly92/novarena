@@ -735,6 +735,31 @@ starts.
     choose each screen's look, not the
     phone, with one snapshot a screen
     (owner, with D1c-5).
+- **0.0.38, the arena at a slant**
+  (D1c-4).
+  - Felt like (owner): the slant looks
+    great, and so do the standing
+    placeholders; the starting zoom is
+    right. Moving could use work, later.
+    But using a skill and picking a
+    target makes the whole arena jump:
+    it should stay put while picking.
+    The jump: the camera keeps the unit
+    on turn in the middle of what the
+    panels leave clear, and the skills
+    card grows and the picked unit's
+    row appears. Fixed in 0.0.39: the
+    arena holds still while the move or
+    the skills are open (D1c-4b).
+  - Asked: could the arena be seen from
+    the other three corners too, turned
+    a quarter at a time? Yes, later:
+    only the drawing turns, as now
+    (the eighth of a turn becomes three,
+    five or seven), with the units
+    drawn back to front for that corner
+    and sprites drawn facing each way.
+    Not yet planned in.
 
 ## Decisions
 
@@ -2348,6 +2373,16 @@ Each part is one pull request:
   - Later: raised ground and towers
     drawn higher (only the look: the
     rules already have height).
+- **D1c-4b, the arena holds still**
+  (0.0.39; from 0.0.38's feedback):
+  while the move or the skills are open,
+  the arena stays where it was on the
+  turn's commands, however the panels
+  over it grow and shrink (the skills
+  card, the picked unit's row); it
+  follows them again back on the
+  commands. A pan, a zoom or the unit
+  moving still moves it.
 - **D1c-5, the game's own look** (from
   0.0.37's feedback, after D1c-4):
   - Panels, buttons and the cards in

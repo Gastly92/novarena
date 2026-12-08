@@ -1,7 +1,8 @@
 import XCTest
 
 /// Moving the arena's camera: a drag pans
-/// it, a pinch zooms it.
+/// it, a pinch zooms it, and opening the
+/// skills doesn't.
 final class ArenaTests: XCTestCase {
   /// A drag that starts off the unit on
   /// turn pans the arena: its middle
@@ -21,6 +22,21 @@ final class ArenaTests: XCTestCase {
     XCTAssertEqual(
       app.arenaCentre?.x, after?.x
     )
+  }
+
+  /// Opening the skills, which grows the
+  /// turn card, leaves the arena where it
+  /// was.
+  @MainActor
+  func testHoldsForTheSkills() {
+    let app = App.show(.battle)
+    let before = app.arenaMiddle
+    XCTAssertNotNil(before)
+    app.buttons["skills"].tap()
+    XCTAssertTrue(
+      app.buttons["back"].appears()
+    )
+    XCTAssertEqual(app.arenaMiddle, before)
   }
 
   /// Pinching out zooms the arena in.

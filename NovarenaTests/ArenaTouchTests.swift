@@ -29,7 +29,7 @@ final class ArenaTouchTests: XCTestCase {
       x: spot.x,
       y: spot.y,
       centre: (centre.x, centre.y),
-      size: camera.size,
+      middle: camera.middle,
       zoom: 1
     )
   }
