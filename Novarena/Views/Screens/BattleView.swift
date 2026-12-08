@@ -67,8 +67,16 @@ struct BattleView: View {
         .padding(.bottom, 4)
       }
     }
+    .accessibilityHidden(isOpen)
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
+  }
+
+  /// Whether a panel is open over the
+  /// battle: VoiceOver then reads only
+  /// the panel, as with an iOS sheet.
+  private var isOpen: Bool {
+    fight.showsCard || shown != nil
   }
 
   /// The panel open over the battle: a

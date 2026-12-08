@@ -260,7 +260,10 @@ final class BattleTests: XCTestCase {
   }
 
   /// The info button opens the battle's
-  /// info; Done closes it.
+  /// info; Done closes it. While it's
+  /// open, VoiceOver reaches only the
+  /// panel: the battle under it, Leave
+  /// and all, is hidden.
   @MainActor
   func testShowsBattleInfo() {
     let app = App.show(.battleMiddle)
@@ -270,10 +273,13 @@ final class BattleTests: XCTestCase {
     XCTAssertEqual(
       sheet.label, "Battle info"
     )
+    let leave = app.buttons["leave"]
+    XCTAssertFalse(leave.exists)
     app.buttons["Done"].tap()
     XCTAssertTrue(
       sheet.waitForNonExistence(timeout: 5)
     )
+    XCTAssertTrue(leave.appears())
   }
 
   /// Whether the turn order is titled for
