@@ -49,7 +49,7 @@ final class ArenaTests: XCTestCase {
       .first { $0.label == "Ashka" }
     try XCTUnwrap(ashka).tap()
     XCTAssertTrue(
-      app.text("data-picked").appears()
+      app.buttons["data-picked"].appears()
     )
     XCTAssertEqual(
       try XCTUnwrap(app.arenaMiddle),

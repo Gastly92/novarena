@@ -17,7 +17,10 @@ import RuleSteward
 @Observable
 final class Fight {
   private(set) var battle: Battle {
-    didSet { follow() }
+    didSet {
+      follow()
+      noteTurn()
+    }
   }
   /// The battle as it began, to fight
   /// again.
@@ -47,10 +50,15 @@ final class Fight {
   /// next skill picked, if it can be (a
   /// bonus action, then the main one).
   private(set) var lastTarget: Int?
-  /// The foe picked to walk toward, with
-  /// the move open: up close or in range
-  /// (`upClose()`, `inRange()`).
-  var approached: Int?
+  /// Where the unit on turn stood as its
+  /// turn began, so the picker's order
+  /// (nearest first) holds still while it
+  /// moves; and which turn that was (the
+  /// unit, and when its turn falls: the
+  /// battle's tick moves only once the
+  /// turn's first step is taken).
+  private(set) var turnFrom: Point?
+  private var turnKey: [Int]?
   /// The order picked on the commander's
   /// turn, and the ally it's aimed at
   /// (`FightOrders.swift`).
@@ -117,6 +125,20 @@ final class Fight {
     start = battle
     self.battle = battle
     self.settings = settings
+    noteTurn()
+  }
+
+  /// Notes where the unit on turn stands
+  /// when a new turn is up (`turnFrom`).
+  private func noteTurn() {
+    let key = actor.map {
+      [$0.id, $0.nextTurn]
+    }
+    guard key != turnKey else {
+      return
+    }
+    turnKey = key
+    turnFrom = actor?.place
   }
 
   /// Plays `turns` turns with the plain
@@ -170,18 +192,9 @@ final class Fight {
     }
   }
 
-  /// Forgets the planned move, and the foe
-  /// picked to walk toward.
+  /// Forgets the planned move.
   func undo() {
     ghost = nil
-    approached = nil
-  }
-
-  /// Whether Undo has anything to forget:
-  /// a planned move, or a foe picked to
-  /// walk toward.
-  var canUndo: Bool {
-    ghost != nil || approached != nil
   }
 
   /// Walks the planned move, and the turn
@@ -270,7 +283,6 @@ final class Fight {
     aimed = nil
     aimMoved = false
     lastTarget = nil
-    approached = nil
     chosen = nil
     moving = false
     showsSkills = false
@@ -287,7 +299,6 @@ final class Fight {
     aimed = nil
     aimMoved = false
     lastTarget = nil
-    approached = nil
     chosen = nil
     ghost = nil
     moving = false
@@ -307,7 +318,6 @@ final class Fight {
     orderTarget = nil
     let mark = battle.log.count
     try? battle.command(order)
-    approached = nil
     // What it did, without its turn's
     // start.
     shown = battle.log[mark...]

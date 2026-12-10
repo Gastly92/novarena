@@ -113,6 +113,16 @@ extension Fight {
     case crowded
     /// The same, the whole order open.
     case order
+    /// Gerald's first turn, the picker
+    /// stepped once: the nearest unit
+    /// picked.
+    case picking
+    /// Gerald's second turn (as
+    /// `planned`, nothing planned), the
+    /// move open and Ashka picked with the
+    /// picker: walk toward her, or get her
+    /// in reach of a skill.
+    case reaching
   }
 }
 
@@ -252,9 +262,9 @@ extension Fight.Stage {
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
       .ordering, .towers, .crowded,
-      .order:
+      .order, .picking:
       0
-    case .planned, .acted:
+    case .planned, .acted, .reaching:
       4
     case .middle, .zones, .healing:
       6
@@ -277,6 +287,8 @@ extension Fight.Stage {
       break
     case .order:
       fight.showsOrder = true
+    case .picking, .reaching:
+      picker(fight)
     case .foes, .lastStep:
       foes(fight)
     case .breaking:

@@ -21,9 +21,10 @@ import SwiftUI
 struct BattleView: View {
   /// A panel opened over the battle (a
   /// unit's card opens with the fight's
-  /// `showsCard`).
+  /// `showsCard`): the log, the battle's
+  /// info, or asking before leaving.
   enum Shown {
-    case log, info
+    case log, info, leave
   }
 
   @State private var fight: Fight
@@ -74,8 +75,8 @@ struct BattleView: View {
   }
 
   /// The panel open over the battle: a
-  /// unit's card, the log or the battle's
-  /// info.
+  /// unit's card, the log, the battle's
+  /// info, or asking before leaving.
   @ViewBuilder
   private var opened: some View {
     if fight.showsCard {
@@ -90,6 +91,10 @@ struct BattleView: View {
       }
     } else if shown == .info {
       BattleInfoView(battle: fight.battle) {
+        shown = nil
+      }
+    } else if shown == .leave {
+      LeavePanel {
         shown = nil
       }
     }
@@ -113,35 +118,48 @@ struct BattleView: View {
     .padding(.bottom, 4)
   }
 
-  /// The panels over the top: the buttons,
-  /// the turn order, then what the last
-  /// tap showed beside the unit picked.
+  /// The panels over the top: the buttons
+  /// (with the target picker on a party
+  /// unit's turn), the turn order, the
+  /// unit picked on other turns, on the
+  /// right, then what the last tap
+  /// showed.
   private var header: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(
+      alignment: .trailing, spacing: 6
+    ) {
       buttons
       order
-      HStack(alignment: .top) {
-        lines
-        Spacer(minLength: 8)
-        if let picked = fight.picked {
-          PickedRow(
-            fight: fight, unit: picked
-          )
-          .panel()
-        }
+      if !fight.picks,
+        let picked = fight.picked {
+        PickedRow(
+          fight: fight, unit: picked
+        )
+        .panel()
       }
+      lines
     }
   }
 
   /// Leave on the left; the log and the
-  /// battle's info on the right.
+  /// battle's info on the right; the
+  /// target picker between, on a party
+  /// unit's turn.
   private var buttons: some View {
     HStack {
       icon("Leave", "chevron.left") {
-        dismiss()
+        if fight.asksToLeave {
+          shown = .leave
+        } else {
+          dismiss()
+        }
       }
       .testID("leave")
-      Spacer()
+      Spacer(minLength: 0)
+      if fight.picks {
+        TargetPicker(fight: fight)
+        Spacer(minLength: 0)
+      }
       icon("Log", "list.bullet.rectangle") {
         shown = .log
       }
@@ -210,6 +228,7 @@ struct BattleView: View {
         }
       }
       .panel()
+      .fullWidth(.leading)
     }
   }
 }

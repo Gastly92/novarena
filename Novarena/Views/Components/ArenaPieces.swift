@@ -204,8 +204,9 @@ extension ArenaPaint {
 
   /// The ring round a unit: orange where
   /// the skill reaches, dashed red on a
-  /// target out of reach, plain on the
-  /// unit on turn.
+  /// target out of reach, gold on the
+  /// unit picked, plain on the unit on
+  /// turn.
   static func ring(
     _ mark: ArenaDrawing.Mark,
     _ path: CGPath
@@ -215,6 +216,8 @@ extension ArenaPaint {
       stroked(path, .systemOrange, 3)
     case .missed:
       dashed(path, .systemRed, width: 3)
+    case .picked:
+      stroked(path, UIColor(Look.gold), 3)
     case .turn:
       stroked(path, .label, 2)
     }

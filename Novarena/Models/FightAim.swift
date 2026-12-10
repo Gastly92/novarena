@@ -82,7 +82,18 @@ extension Fight {
   /// an attack on a foe up, a heal on an
   /// ally it can mend.
   func canAim(at id: Int) -> Bool {
-    guard let turn = plan(on: id) else {
+    canAim(at: id, with: chosen)
+  }
+
+  /// Whether `skill` can be used on unit
+  /// `id` at all, in reach or not.
+  func canAim(
+    at id: Int,
+    with skill: Int?
+  ) -> Bool {
+    guard let turn = plan(
+      on: id, with: skill
+    ) else {
       return false
     }
     do {
@@ -186,11 +197,11 @@ extension Fight {
   /// skill's effect on, before a skill is
   /// planned (then the target's own row
   /// says it): the last one used on this
-  /// turn, else the foe picked to walk
-  /// toward; none if none.
+  /// turn, else the unit picked; none if
+  /// none.
   var focus: Int? {
     aimed == nil
-      ? lastTarget ?? approached : nil
+      ? lastTarget ?? picked?.id : nil
   }
 
   /// The skill list's line naming its
@@ -203,8 +214,8 @@ extension Fight {
     let name = battle.name(of: focus)
     guard focus == lastTarget else {
       return String(localized: """
-        Previews against \(name), who \
-        you're walking toward
+        Previews against \(name), the \
+        unit picked
         """)
     }
     return String(localized: """

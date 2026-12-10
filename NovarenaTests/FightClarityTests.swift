@@ -96,8 +96,8 @@ final class FightClarityTests: XCTestCase {
     XCTAssertEqual(
       walking.focusSays,
       """
-      Previews against Ashka, who you're \
-      walking toward
+      Previews against Ashka, the unit \
+      picked
       """
     )
     XCTAssertEqual(

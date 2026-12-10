@@ -2,10 +2,10 @@ import RuleSteward
 import SwiftUI
 
 /// Planning a move (dragged or tapped in
-/// the arena): buttons to commit or undo
-/// it, then how far it goes and what's
-/// left, then, with a foe tapped, how to
-/// walk toward it.
+/// the arena): Commit move, the main
+/// thing to do, and Undo; then how far it
+/// goes and what's left; then, with a
+/// unit picked, ways to walk toward it.
 struct MovePanel: View {
   let fight: Fight
 
@@ -15,60 +15,82 @@ struct MovePanel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 16) {
+      HStack(spacing: 12) {
         Button("Commit move") {
           fight.commit()
         }
-        .disabled(fight.ghost == nil)
+        .buttonStyle(.gameMain)
+        .testID("commit")
         Button("Undo") {
           fight.undo()
         }
-        .disabled(!fight.canUndo)
+        .buttonStyle(.game)
       }
-      .buttonStyle(.borderless)
-      status
+      .disabled(fight.ghost == nil)
+      Text(fight.moveStatus)
         .font(.caption)
         .foregroundStyle(.secondary)
         .testID("move-status")
-      if let id = fight.approached {
-        approach(fight.battle.units[id])
+      if let unit = fight.picked {
+        toward(unit)
       }
     }
   }
 
-  /// The foe picked to walk toward (its
-  /// name from the rules, so a `data-`
-  /// identifier), and buttons to walk up
-  /// close or to the edge of reach.
-  private func approach(
-    _ foe: BattleUnit
+  /// The unit picked (its name from the
+  /// rules, so a `data-` identifier):
+  /// Walk toward it, up close, or get it
+  /// in reach of one of the skills that
+  /// can be used on it.
+  private func toward(
+    _ unit: BattleUnit
   ) -> some View {
-    HStack {
-      Text(verbatim: foe.unit.name)
-        .font(.headline)
-        .testID("data-approached")
-      Spacer()
-      Button("Up close") {
-        fight.upClose()
+    VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Text(verbatim: unit.unit.name)
+          .font(.headline)
+          .testID("data-approached")
+        Spacer()
+        Button("Walk toward") {
+          fight.upClose()
+        }
+        .disabled(
+          !fight.changes(to: fight.closeSpot)
+        )
+        .testID("up-close")
       }
-      .disabled(
-        !fight.changes(to: fight.closeSpot)
-      )
-      .testID("up-close")
-      Button("In range") {
-        fight.inRange()
+      if !fight.reachSkills.isEmpty {
+        Text("Get in reach of")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        Flow { reach }
       }
-      .disabled(
-        !fight.changes(to: fight.rangeSpot)
-      )
-      .testID("in-range")
     }
     .buttonStyle(.game)
   }
 
-  /// The planned move and what's left
-  /// after, or how to plan one.
-  private var status: some View {
-    Text(fight.moveStatus)
+  /// A button for each skill that can be
+  /// used on the unit picked, walking to
+  /// the edge of its reach; off if it
+  /// can't get there this turn, or is
+  /// there.
+  private var reach: some View {
+    let skills = fight.actor?.unit.abilities
+      ?? []
+    return ForEach(
+      fight.reachSkills, id: \.self
+    ) { index in
+      Button {
+        fight.inRange(with: index)
+      } label: {
+        Text(verbatim: skills[index].name)
+      }
+      .disabled(
+        !fight.changes(
+          to: fight.rangeSpot(index)
+        )
+      )
+      .testID("data-reach-\(index)")
+    }
   }
 }
