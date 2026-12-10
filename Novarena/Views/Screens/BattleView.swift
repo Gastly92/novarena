@@ -124,7 +124,9 @@ struct BattleView: View {
   /// picked), on the right, then what the
   /// last tap showed.
   private var header: some View {
-    VStack(alignment: .trailing, spacing: 6) {
+    VStack(
+      alignment: .trailing, spacing: 6
+    ) {
       buttons
       order
       if fight.picks {

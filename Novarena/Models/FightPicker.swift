@@ -34,11 +34,11 @@ extension Fight {
       .map(\.1)
   }
 
-  /// Picks the next target (`by` 1) or
-  /// the one before (-1), round from the
+  /// Picks the next target (`offset` 1)
+  /// or the one before (-1), round from the
   /// last to the first; with none picked,
   /// the nearest or the furthest.
-  func step(_ by: Int) {
+  func step(_ offset: Int) {
     let all = targets
     guard !all.isEmpty else {
       return
@@ -48,8 +48,10 @@ extension Fight {
       .flatMap {
         all.firstIndex(of: $0.id)
       }
-      .map { ($0 + by + count) % count }
-      ?? (by > 0 ? 0 : count - 1)
+      .map {
+        ($0 + offset + count) % count
+      }
+      ?? (offset > 0 ? 0 : count - 1)
     pick(all[index])
   }
 

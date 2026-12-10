@@ -117,4 +117,24 @@ final class PlanTests: XCTestCase {
     let use = app.buttons["use-skill"]
     XCTAssertTrue(use.appears())
   }
+
+  /// The picker's arrows: next picks the
+  /// nearest unit; next then back comes
+  /// back to it.
+  @MainActor
+  func testPicksTargets() {
+    let app = App.show(.battle)
+    XCTAssertTrue(
+      app.text("no-target").appears()
+    )
+    let next = app.buttons["target-next"]
+    next.tap()
+    let picked = app.text("data-picked")
+    XCTAssertTrue(picked.appears())
+    let nearest = picked.label
+    next.tap()
+    XCTAssertNotEqual(picked.label, nearest)
+    app.buttons["target-back"].tap()
+    XCTAssertEqual(picked.label, nearest)
+  }
 }

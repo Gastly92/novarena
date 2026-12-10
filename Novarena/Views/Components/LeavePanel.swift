@@ -19,7 +19,9 @@ struct LeavePanel: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(
+      alignment: .leading, spacing: 12
+    ) {
       Text("Leave the battle?")
         .font(.headline)
         .accessibilityAddTraits(.isHeader)

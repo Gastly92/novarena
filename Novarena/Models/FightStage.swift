@@ -287,11 +287,8 @@ extension Fight.Stage {
       break
     case .order:
       fight.showsOrder = true
-    case .picking:
-      fight.step(1)
-    case .reaching:
-      fight.moving = true
-      fight.pick(2)
+    case .picking, .reaching:
+      picker(fight)
     case .foes, .lastStep:
       foes(fight)
     case .breaking:
@@ -354,6 +351,19 @@ extension Fight.Stage {
       fight.pick(.restore)
       fight.select(1)
     }
+  }
+
+  /// The picker's stages: the nearest
+  /// unit picked; or the move open and
+  /// Ashka picked.
+  @MainActor
+  private func picker(_ fight: Fight) {
+    guard self == .reaching else {
+      fight.step(1)
+      return
+    }
+    fight.moving = true
+    fight.pick(2)
   }
 
   /// The breaking stage: beside the top

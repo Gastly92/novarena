@@ -23,6 +23,26 @@ final class HomeTests: XCTestCase {
     XCTAssertTrue(fight.appears())
   }
 
+  /// Leave, mid fight, asks first: Stay
+  /// goes back to the fight. Once it's
+  /// over, Leave asks nothing.
+  @MainActor
+  func testAsksBeforeLeaving() {
+    let app = App.show(.battle)
+    let leave = app.buttons["leave"]
+    leave.tap()
+    let title = app.text("leave-title")
+    XCTAssertTrue(title.appears())
+    XCTAssertFalse(leave.exists)
+    app.buttons["stay"].tap()
+    XCTAssertTrue(leave.appears())
+    let over = App.show(.battleEnd)
+    over.buttons["leave"].tap()
+    XCTAssertFalse(
+      over.text("leave-title").exists
+    )
+  }
+
   /// Choose who fights: three a side at
   /// random, shuffled; all taken off,
   /// then Ashka and Gerald join the party
