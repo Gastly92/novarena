@@ -25,7 +25,7 @@ enum ArenaOutline {
   /// way the screen draws (clockwise).
   private struct Side: Hashable {
     let from: Corner
-    let to: Corner
+    let end: Corner
   }
 
   /// The loops round `spots` (each the
@@ -84,7 +84,7 @@ enum ArenaOutline {
       ]
       return around
         .filter { !cells.contains($0.0) }
-        .map { Side(from: $0.1, to: $0.2) }
+        .map { Side(from: $0.1, end: $0.2) }
     }
   }
 
@@ -100,7 +100,7 @@ enum ArenaOutline {
     var next: [Corner: [Corner]] = [:]
     for side in sides {
       next[side.from, default: []]
-        .append(side.to)
+        .append(side.end)
     }
     for key in next.keys {
       next[key]?.sort(by: before)
@@ -110,14 +110,14 @@ enum ArenaOutline {
       .filter({ next[$0]?.isEmpty == false })
       .min(by: before) {
       var loop = [start]
-      var at = start
-      while let to = next[at]?.first {
-        next[at]?.removeFirst()
-        guard to != start else {
+      var here = start
+      while let end = next[here]?.first {
+        next[here]?.removeFirst()
+        guard end != start else {
           break
         }
-        loop.append(to)
-        at = to
+        loop.append(end)
+        here = end
       }
       loops.append(loop)
     }
@@ -166,25 +166,25 @@ enum ArenaOutline {
     }
     let cut = loop.indices.flatMap {
       let from = loop[$0]
-      let to = loop[($0 + 1) % loop.count]
+      let end = loop[($0 + 1) % loop.count]
       return [
-        mix(from, to, 0.25),
-        mix(from, to, 0.75),
+        mix(from, end, 0.25),
+        mix(from, end, 0.75),
       ]
     }
     return smoothed(cut, rounds: rounds - 1)
   }
 
   /// The point `share` of the way from
-  /// `from` to `to`.
+  /// `from` to `end`.
   private static func mix(
     _ from: CGPoint,
-    _ to: CGPoint,
+    _ end: CGPoint,
     _ share: Double
   ) -> CGPoint {
     CGPoint(
-      x: from.x + (to.x - from.x) * share,
-      y: from.y + (to.y - from.y) * share
+      x: from.x + (end.x - from.x) * share,
+      y: from.y + (end.y - from.y) * share
     )
   }
 }

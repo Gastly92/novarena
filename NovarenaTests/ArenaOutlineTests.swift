@@ -14,12 +14,13 @@ final class ArenaOutlineTests: XCTestCase {
       cell: 20,
       rounds: 0
     )
-    XCTAssertEqual(loops, [[
+    let square = [
       CGPoint(x: 30, y: 50),
       CGPoint(x: 50, y: 50),
       CGPoint(x: 50, y: 70),
       CGPoint(x: 30, y: 70),
-    ]])
+    ]
+    XCTAssertEqual(loops, [square])
     XCTAssertTrue(
       ArenaOutline.loops([], cell: 20)
         .isEmpty
@@ -61,7 +62,7 @@ final class ArenaOutlineTests: XCTestCase {
   /// or no rounds, leave it.
   func testSmooths() {
     let square = [
-      CGPoint(x: 0, y: 0),
+      CGPoint.zero,
       CGPoint(x: 40, y: 0),
       CGPoint(x: 40, y: 40),
       CGPoint(x: 0, y: 40),
