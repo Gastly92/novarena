@@ -54,7 +54,9 @@ final class Fight {
   /// turn began, so the picker's order
   /// (nearest first) holds still while it
   /// moves; and which turn that was (the
-  /// unit and the tick).
+  /// unit, and when its turn falls: the
+  /// battle's tick moves only once the
+  /// turn's first step is taken).
   private(set) var turnFrom: Point?
   private var turnKey: [Int]?
   /// The order picked on the commander's
@@ -129,8 +131,8 @@ final class Fight {
   /// Notes where the unit on turn stands
   /// when a new turn is up (`turnFrom`).
   private func noteTurn() {
-    let key = battle.next.map {
-      [$0, battle.tick]
+    let key = actor.map {
+      [$0.id, $0.nextTurn]
     }
     guard key != turnKey else {
       return
