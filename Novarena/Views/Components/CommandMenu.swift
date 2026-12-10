@@ -4,7 +4,9 @@ import SwiftUI
 /// bottom right corner, one over the
 /// other: Move and Skills open their
 /// levels (`Fight.level`), Wait ends the
-/// turn, Status opens its card.
+/// turn, Status opens its card. Their
+/// icons share one column, so the words
+/// line up.
 struct CommandMenu: View {
   let fight: Fight
 
@@ -42,5 +44,6 @@ struct CommandMenu: View {
       .testID("status")
     }
     .buttonStyle(.borderless)
+    .labelStyle(.column)
   }
 }

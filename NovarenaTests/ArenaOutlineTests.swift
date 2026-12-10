@@ -1,0 +1,101 @@
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+/// The move area's outline (D2).
+@MainActor
+final class ArenaOutlineTests: XCTestCase {
+  /// One spot: a loop round its cell,
+  /// its four corners, clockwise from the
+  /// top left. None for no spots.
+  func testOneCell() {
+    let loops = ArenaOutline.loops(
+      [Point(x: 40, y: 60)],
+      cell: 20,
+      rounds: 0
+    )
+    XCTAssertEqual(loops, [[
+      CGPoint(x: 30, y: 50),
+      CGPoint(x: 50, y: 50),
+      CGPoint(x: 50, y: 70),
+      CGPoint(x: 30, y: 70),
+    ]])
+    XCTAssertTrue(
+      ArenaOutline.loops([], cell: 20)
+        .isEmpty
+    )
+  }
+
+  /// A ring of eight cells round a gap:
+  /// a loop round it, only its corners
+  /// (the cells' sides along a straight
+  /// edge joined), and one round the gap.
+  func testHole() {
+    let spots = (0..<9)
+      .filter { $0 != 4 }
+      .map {
+        Point(x: $0 % 3 * 20, y: $0 / 3 * 20)
+      }
+    let loops = ArenaOutline.loops(
+      spots, cell: 20, rounds: 0
+    )
+    XCTAssertEqual(loops, [
+      [
+        CGPoint(x: -10, y: -10),
+        CGPoint(x: 50, y: -10),
+        CGPoint(x: 50, y: 50),
+        CGPoint(x: -10, y: 50),
+      ],
+      [
+        CGPoint(x: 10, y: 10),
+        CGPoint(x: 10, y: 30),
+        CGPoint(x: 30, y: 30),
+        CGPoint(x: 30, y: 10),
+      ],
+    ])
+  }
+
+  /// Cutting a square's corners once:
+  /// eight points, each side keeping its
+  /// middle half. Too few points to cut,
+  /// or no rounds, leave it.
+  func testSmooths() {
+    let square = [
+      CGPoint(x: 0, y: 0),
+      CGPoint(x: 40, y: 0),
+      CGPoint(x: 40, y: 40),
+      CGPoint(x: 0, y: 40),
+    ]
+    let cut = ArenaOutline.smoothed(
+      square, rounds: 1
+    )
+    XCTAssertEqual(cut.count, 8)
+    XCTAssertEqual(
+      cut.prefix(2),
+      [
+        CGPoint(x: 10, y: 0),
+        CGPoint(x: 30, y: 0),
+      ]
+    )
+    let line = Array(square.prefix(2))
+    XCTAssertEqual(
+      ArenaOutline.smoothed(line, rounds: 2),
+      line
+    )
+  }
+
+  /// A move planned: the arena draws its
+  /// area as one outline, cut smooth.
+  func testDrawsTheArea() {
+    let drawing = Fight(stage: .moving)
+      .drawing
+    let loops = drawing.outline
+    XCTAssertFalse(loops.isEmpty)
+    XCTAssertGreaterThan(
+      loops[0].count, 8
+    )
+    XCTAssertTrue(
+      Fight().drawing.outline.isEmpty
+    )
+  }
+}

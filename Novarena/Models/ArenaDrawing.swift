@@ -1,3 +1,4 @@
+import CoreGraphics
 import RuleSteward
 
 /// Everything the arena shows, as plain
@@ -85,6 +86,13 @@ struct ArenaDrawing: Equatable {
   let tokens: [Token]
   let ghost: Ghost?
   let reach: Ring?
+
+  /// `range` as the scene draws it: one
+  /// smooth outline round it, and one
+  /// round each hole (D2), in centimetres.
+  var outline: [[CGPoint]] {
+    ArenaOutline.loops(range, cell: cell)
+  }
 }
 
 extension Fight {

@@ -89,12 +89,13 @@ extension Fight {
 
 /// How the picker's stages are set up.
 extension Fight.Stage {
-  /// The picker's stages: the nearest
-  /// unit picked; or the move open and
-  /// Ashka picked.
+  /// The picker's stages: the skills
+  /// open and the nearest unit picked; or
+  /// the move open and Ashka picked.
   @MainActor
   func picker(_ fight: Fight) {
     guard self == .reaching else {
+      fight.showsSkills = true
       fight.step(1)
       return
     }

@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// The target picker in the middle of the
-/// battle's top bar on a party unit's
-/// turn (D1d): arrows either side step
+/// The target picker on the turn card,
+/// with the skills or the move open
+/// (D1d): arrows either side step
 /// through the other units, nearest first
 /// (`Fight.step`), with the unit picked's
 /// name between them, which opens its
-/// card; or "No target". In the top bar
-/// so it takes no room from the arena (a
-/// row of its own made the arena move as
-/// the plan opened). The name comes from
+/// card; or "No target". On the card, as
+/// picking a target is part of choosing
+/// a skill or a walk (from 0.0.41; it was
+/// in the top bar). The name comes from
 /// the rules, so a `data-` identifier.
 struct TargetPicker: View {
   let fight: Fight
@@ -27,6 +27,7 @@ struct TargetPicker: View {
       )
       .testID("target-back")
       picked
+        .fullWidth()
       arrow(
         "Next target",
         "chevron.right",

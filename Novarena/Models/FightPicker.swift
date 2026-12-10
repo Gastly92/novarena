@@ -13,6 +13,15 @@ extension Fight {
       && !isCommanding && actor != nil
   }
 
+  /// Whether the turn card shows the
+  /// picker: with the skills or the move
+  /// open (from 0.0.41: picking a target
+  /// is part of those, so it belongs on
+  /// the card, not the top bar).
+  var picksInCard: Bool {
+    picks && level != .commands
+  }
+
   /// Every unit but the one on turn (foes,
   /// allies and the knocked out), nearest
   /// first from where it stood as its

@@ -113,26 +113,32 @@ extension ArenaPaint {
   }
 
   /// Where the unit on turn can still
-  /// walk to and stop, shaded spot by
-  /// spot.
+  /// walk to and stop: shaded inside one
+  /// smooth outline, edged (from 0.0.38:
+  /// moving could use work; D2), holes
+  /// left where walls and units stand.
   static func range(
     _ drawing: ArenaDrawing
   ) -> SKShapeNode {
     let path = CGMutablePath()
-    let side = length(drawing.cell)
-    for spot in drawing.range {
-      let middle = point(spot)
-      path.addRect(CGRect(
-        x: middle.x - side / 2,
-        y: middle.y - side / 2,
-        width: side,
-        height: side
-      ))
+    let scale = ArenaScale.points
+    for loop in drawing.outline {
+      path.addLines(between: loop.map {
+        CGPoint(
+          x: $0.x * scale,
+          y: -$0.y * scale
+        )
+      })
+      path.closeSubpath()
     }
-    return filled(
+    let node = filled(
       path,
-      .systemBlue.withAlphaComponent(0.12)
+      .systemBlue.withAlphaComponent(0.14)
     )
+    node.strokeColor = .systemBlue
+      .withAlphaComponent(0.7)
+    node.lineWidth = 2
+    return node
   }
 
   /// A unit's circle on the floor, and

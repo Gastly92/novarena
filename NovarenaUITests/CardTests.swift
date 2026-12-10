@@ -6,11 +6,9 @@ import XCTest
 final class CardTests: XCTestCase {
   /// With Kestrel-9 picked, its name in
   /// the target picker opens its card.
-  /// Launched afresh: the hidden screen
-  /// buttons cover the picker.
   @MainActor
   func testOpensACard() {
-    let app = App.start(screen: .battleShort)
+    let app = App.show(.battleShort)
     app.buttons["data-picked"].tap()
     XCTAssertTrue(
       app.text("data-name-3").appears()

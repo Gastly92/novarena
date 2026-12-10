@@ -108,7 +108,6 @@ struct BattleView: View {
   ) -> some View {
     VStack(spacing: 8) {
       header
-        .bottomEdge { top = $0 }
       Spacer(minLength: 0)
       TurnCard(fight: fight, most: most) {
         bottom = $0
@@ -119,18 +118,24 @@ struct BattleView: View {
   }
 
   /// The panels over the top: the buttons
-  /// (with the target picker on a party
-  /// unit's turn), the turn order, the
-  /// unit picked on other turns, on the
-  /// right, then what the last tap
-  /// showed.
+  /// and the turn order, which the arena
+  /// keeps clear of; then, over the
+  /// arena, the unit picked (on the
+  /// right) when the turn card has no
+  /// picker, and what the last tap
+  /// showed. Those two don't count: as
+  /// they came and went, the arena
+  /// jumped (from 0.0.41).
   private var header: some View {
     VStack(
       alignment: .trailing, spacing: 6
     ) {
-      buttons
-      order
-      if !fight.picks,
+      VStack(spacing: 6) {
+        buttons
+        order
+      }
+      .bottomEdge { top = $0 }
+      if !fight.picksInCard,
         let picked = fight.picked {
         PickedRow(
           fight: fight, unit: picked
@@ -142,9 +147,7 @@ struct BattleView: View {
   }
 
   /// Leave on the left; the log and the
-  /// battle's info on the right; the
-  /// target picker between, on a party
-  /// unit's turn.
+  /// battle's info on the right.
   private var buttons: some View {
     HStack {
       icon("Leave", "chevron.left") {
@@ -155,11 +158,7 @@ struct BattleView: View {
         }
       }
       .testID("leave")
-      Spacer(minLength: 0)
-      if fight.picks {
-        TargetPicker(fight: fight)
-        Spacer(minLength: 0)
-      }
+      Spacer()
       icon("Log", "list.bullet.rectangle") {
         shown = .log
       }
