@@ -1,0 +1,86 @@
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+/// The target picker, and asking before
+/// leaving.
+@MainActor
+final class FightPickerTests: XCTestCase {
+  /// Gerald's first turn: Oswin, Ashka,
+  /// then Kestrel-9, nearest first. Next
+  /// and back step through them, round
+  /// from either end; from none, back
+  /// picks the furthest. The camera moves
+  /// to each, and it's ringed gold.
+  func testSteps() {
+    let fight = Fight()
+    XCTAssertEqual(fight.targets, [1, 2, 3])
+    fight.step(-1)
+    XCTAssertEqual(fight.picked?.id, 3)
+    fight.step(1)
+    XCTAssertEqual(fight.picked?.id, 1)
+    fight.step(1)
+    XCTAssertEqual(fight.picked?.id, 2)
+    let ashka = fight.battle.units[2]
+    XCTAssertEqual(fight.panned, ashka.place)
+    XCTAssertEqual(
+      fight.drawing.tokens[2].mark, .picked
+    )
+    fight.step(-1)
+    fight.step(-1)
+    XCTAssertEqual(fight.picked?.id, 3)
+  }
+
+  /// The order holds while Gerald walks
+  /// this turn, though Ashka is then
+  /// nearer than Oswin.
+  func testOrderHolds() {
+    let fight = Fight()
+    fight.moving = true
+    fight.place(Point(x: 750, y: 200))
+    fight.commit()
+    XCTAssertEqual(fight.targets, [1, 2, 3])
+  }
+
+  /// On a foe's turn, or once it's over,
+  /// there's nothing to pick.
+  func testOffTurn() {
+    let foes = Fight(stage: .foes)
+    XCTAssertFalse(foes.picks)
+    XCTAssertTrue(foes.targets.isEmpty)
+    foes.step(1)
+    XCTAssertNil(foes.picked)
+    XCTAssertFalse(Fight(stage: .end).picks)
+  }
+
+  /// With Sword Cut picked, picking Ashka
+  /// aims it at her, as a tap does;
+  /// picking Oswin, whom it can't hit,
+  /// drops the plan.
+  func testAims() {
+    let fight = Fight(stage: .aiming)
+    fight.pick(2)
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: 2)
+    )
+    fight.pick(1)
+    XCTAssertNil(fight.aimed)
+    XCTAssertEqual(fight.picked?.id, 1)
+  }
+
+  /// The picking stage: the nearest,
+  /// Oswin, picked.
+  func testPickingStage() {
+    let fight = Fight(stage: .picking)
+    XCTAssertEqual(fight.picked?.id, 1)
+  }
+
+  /// Leave asks first mid fight, not once
+  /// it's over.
+  func testAsksToLeave() {
+    XCTAssertTrue(Fight().asksToLeave)
+    XCTAssertFalse(
+      Fight(stage: .end).asksToLeave
+    )
+  }
+}

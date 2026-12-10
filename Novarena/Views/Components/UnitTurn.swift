@@ -19,7 +19,7 @@ struct UnitTurn: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       if fight.level == .move {
-        back("Move")
+        back("Planning a move")
         MovePanel(fight: fight)
       } else {
         back("Skills")
@@ -30,7 +30,10 @@ struct UnitTurn: View {
   }
 
   /// Back up a level, and the level's
-  /// name (`title`) and the unit on turn.
+  /// name (`title`) and the unit on turn,
+  /// in small grey text: from 0.0.40, a
+  /// bold "Move" read as the button to
+  /// press, rather than Commit move.
   private func back(
     _ title: LocalizedStringKey
   ) -> some View {
@@ -43,11 +46,13 @@ struct UnitTurn: View {
       .buttonStyle(.borderless)
       .testID("back")
       Spacer()
-      Text(title)
-        .font(.headline)
-      Text(verbatim: actor.unit.name)
-        .foregroundStyle(.secondary)
-        .testID("data-actor")
+      Group {
+        Text(title)
+        Text(verbatim: actor.unit.name)
+          .testID("data-actor")
+      }
+      .font(.caption)
+      .foregroundStyle(.secondary)
     }
   }
 }

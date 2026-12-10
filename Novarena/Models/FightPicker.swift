@@ -1,0 +1,72 @@
+import RuleSteward
+
+/// The target picker (D1d): arrows on a
+/// party unit's turn step through every
+/// other unit, nearest first, the one
+/// picked ringed in the arena and the
+/// camera moved to it.
+extension Fight {
+  /// Whether the picker shows: on a party
+  /// unit's turn, the battle not over.
+  var picks: Bool {
+    outcome == nil && !isFoesTurn
+      && !isCommanding && actor != nil
+  }
+
+  /// Every unit but the one on turn (foes,
+  /// allies and the knocked out), nearest
+  /// first from where it stood as its
+  /// turn began (`turnFrom`), so the order
+  /// holds still while it moves; list
+  /// order on a tie. None off the party's
+  /// turn.
+  var targets: [Int] {
+    guard picks, let actor else {
+      return []
+    }
+    let from = turnFrom ?? actor.place
+    return battle.units
+      .filter { $0.id != actor.id }
+      .map {
+        ($0.place.squared(to: from), $0.id)
+      }
+      .sorted { $0 < $1 }
+      .map(\.1)
+  }
+
+  /// Picks the next target (`by` 1) or
+  /// the one before (-1), round from the
+  /// last to the first; with none picked,
+  /// the nearest or the furthest.
+  func step(_ by: Int) {
+    let all = targets
+    guard !all.isEmpty else {
+      return
+    }
+    let count = all.count
+    let index = picked
+      .flatMap {
+        all.firstIndex(of: $0.id)
+      }
+      .map { ($0 + by + count) % count }
+      ?? (by > 0 ? 0 : count - 1)
+    pick(all[index])
+  }
+
+  /// Unit `id` picked by the picker: the
+  /// camera moves to it; a skill picked
+  /// that can be used on it aims at it
+  /// (as a tap does), else its plan goes.
+  /// The move then offers to walk toward
+  /// it; nothing is walked until asked.
+  func pick(_ id: Int) {
+    note = nil
+    inspected = id
+    pan(to: battle.units[id].place)
+    if canAim(at: id) {
+      aim(at: id)
+    } else {
+      cancel()
+    }
+  }
+}

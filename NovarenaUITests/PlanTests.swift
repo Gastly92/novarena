@@ -23,11 +23,11 @@ final class PlanTests: XCTestCase {
 
   /// A foe picked with the move open: the
   /// move is planned up close at once, so
-  /// up close greys (and in range, no
-  /// skill of Gerald's getting Ashka in
-  /// reach this turn). Undo forgets the
-  /// walk and Ashka both (her row goes,
-  /// and Undo greys).
+  /// Walk toward greys (and every skill's
+  /// reach: none of Gerald's gets Ashka
+  /// in reach this turn). Undo forgets
+  /// the walk, not Ashka: Walk toward
+  /// can go again, and Undo greys.
   @MainActor
   func testApproaches() {
     let app = App.show(.battleApproaching)
@@ -36,33 +36,29 @@ final class PlanTests: XCTestCase {
       status.label.hasPrefix("Moves")
     )
     let close = app.buttons["up-close"]
-    let range = app.buttons["in-range"]
+    let lunge = app.buttons["data-reach-1"]
     XCTAssertFalse(close.isEnabled)
-    XCTAssertFalse(range.isEnabled)
+    XCTAssertFalse(lunge.isEnabled)
     app.buttons["Undo"].tap()
-    XCTAssertFalse(close.exists)
+    XCTAssertTrue(close.isEnabled)
     XCTAssertFalse(
       app.buttons["Undo"].isEnabled
     )
   }
 
-  /// Gerald's second turn, Ashka near:
-  /// back out of the skills (Sword Cut
-  /// unpicked) and open the move, tap
-  /// her (at 867, 333 cm), then In
-  /// range, which can get her in reach
-  /// this turn: a move is planned; then
-  /// Up close, which plans another.
+  /// Gerald's second turn, the move open
+  /// and Ashka picked with the picker:
+  /// Sword Cut's reach, which can get her
+  /// in reach this turn, plans a move;
+  /// then Walk toward plans another, and
+  /// greys once there.
   @MainActor
   func testInRange() {
-    let app = App.show(.battlePlanned)
-    app.buttons["back"].tap()
-    app.buttons["move"].tap()
-    app.spot(x: 867, y: 333).tap()
-    let range = app.buttons["in-range"]
-    XCTAssertTrue(range.appears())
-    XCTAssertTrue(range.isEnabled)
-    range.tap()
+    let app = App.show(.battleReaching)
+    let cut = app.buttons["data-reach-0"]
+    XCTAssertTrue(cut.appears())
+    XCTAssertTrue(cut.isEnabled)
+    cut.tap()
     let status = app.text("move-status")
     XCTAssertTrue(
       status.label.hasPrefix("Moves")

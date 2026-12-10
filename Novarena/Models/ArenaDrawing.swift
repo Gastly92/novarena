@@ -27,6 +27,9 @@ struct ArenaDrawing: Equatable {
     /// The planned skill's target, out of
     /// reach: dashed red.
     case missed
+    /// The unit picked (the picker's
+    /// target): gold.
+    case picked
     /// The unit on turn.
     case turn
   }
@@ -148,8 +151,8 @@ extension Fight {
   /// too, healing itself) or the
   /// commander's order can go to it; it's
   /// the planned skill's target, out of
-  /// reach; or it's on turn (none on the
-  /// commander's).
+  /// reach; it's the unit picked; or it's
+  /// on turn (none on the commander's).
   private func mark(
     _ id: Int
   ) -> ArenaDrawing.Mark? {
@@ -157,6 +160,8 @@ extension Fight {
       .reach
     } else if id == aimed?.target {
       .missed
+    } else if id == picked?.id {
+      .picked
     } else if id == ringed {
       .turn
     } else {

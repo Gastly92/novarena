@@ -21,9 +21,10 @@ import SwiftUI
 struct BattleView: View {
   /// A panel opened over the battle (a
   /// unit's card opens with the fight's
-  /// `showsCard`).
+  /// `showsCard`): the log, the battle's
+  /// info, or asking before leaving.
   enum Shown {
-    case log, info
+    case log, info, leave
   }
 
   @State private var fight: Fight
@@ -74,8 +75,8 @@ struct BattleView: View {
   }
 
   /// The panel open over the battle: a
-  /// unit's card, the log or the battle's
-  /// info.
+  /// unit's card, the log, the battle's
+  /// info, or asking before leaving.
   @ViewBuilder
   private var opened: some View {
     if fight.showsCard {
@@ -90,6 +91,10 @@ struct BattleView: View {
       }
     } else if shown == .info {
       BattleInfoView(battle: fight.battle) {
+        shown = nil
+      }
+    } else if shown == .leave {
+      LeavePanel {
         shown = nil
       }
     }
@@ -114,22 +119,24 @@ struct BattleView: View {
   }
 
   /// The panels over the top: the buttons,
-  /// the turn order, then what the last
-  /// tap showed beside the unit picked.
+  /// the turn order, the target picker on
+  /// a party unit's turn (else the unit
+  /// picked), on the right, then what the
+  /// last tap showed.
   private var header: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .trailing, spacing: 6) {
       buttons
       order
-      HStack(alignment: .top) {
-        lines
-        Spacer(minLength: 8)
-        if let picked = fight.picked {
-          PickedRow(
-            fight: fight, unit: picked
-          )
+      if fight.picks {
+        TargetPicker(fight: fight)
           .panel()
-        }
+      } else if let picked = fight.picked {
+        PickedRow(
+          fight: fight, unit: picked
+        )
+        .panel()
       }
+      lines
     }
   }
 
@@ -138,7 +145,11 @@ struct BattleView: View {
   private var buttons: some View {
     HStack {
       icon("Leave", "chevron.left") {
-        dismiss()
+        if fight.asksToLeave {
+          shown = .leave
+        } else {
+          dismiss()
+        }
       }
       .testID("leave")
       Spacer()
@@ -210,6 +221,7 @@ struct BattleView: View {
         }
       }
       .panel()
+      .fullWidth(.leading)
     }
   }
 }

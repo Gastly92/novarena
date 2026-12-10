@@ -282,6 +282,46 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(leave.appears())
   }
 
+  /// Leave, mid fight, asks first: Stay
+  /// goes back to the fight. Once it's
+  /// over, Leave asks nothing.
+  @MainActor
+  func testAsksBeforeLeaving() {
+    let app = App.show(.battle)
+    let leave = app.buttons["leave"]
+    leave.tap()
+    let title = app.text("leave-title")
+    XCTAssertTrue(title.appears())
+    XCTAssertFalse(leave.exists)
+    app.buttons["stay"].tap()
+    XCTAssertTrue(leave.appears())
+    let over = App.show(.battleEnd)
+    over.buttons["leave"].tap()
+    XCTAssertFalse(
+      over.text("leave-title").exists
+    )
+  }
+
+  /// The picker's arrows: next picks the
+  /// nearest unit; next then back comes
+  /// back to it.
+  @MainActor
+  func testPicksTargets() {
+    let app = App.show(.battle)
+    XCTAssertTrue(
+      app.text("no-target").appears()
+    )
+    let next = app.buttons["target-next"]
+    next.tap()
+    let picked = app.text("data-picked")
+    XCTAssertTrue(picked.appears())
+    let nearest = picked.label
+    next.tap()
+    XCTAssertNotEqual(picked.label, nearest)
+    app.buttons["target-back"].tap()
+    XCTAssertEqual(picked.label, nearest)
+  }
+
   /// Whether the turn order is titled for
   /// `name`'s turn.
   @MainActor

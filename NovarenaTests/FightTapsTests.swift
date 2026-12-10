@@ -67,27 +67,42 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// A portrait picks its unit as a tap on
-  /// it does: with the move open, a foe to
-  /// walk toward.
+  /// it does: with the move open, walked
+  /// toward.
   func testSelects() {
     let fight = Fight()
     fight.moving = true
     fight.select(2)
-    XCTAssertEqual(fight.approached, 2)
+    XCTAssertEqual(fight.picked?.id, 2)
+    XCTAssertNotNil(fight.ghost)
+  }
+
+  /// A tap off any unit drops the unit
+  /// picked, and the skill planned on it
+  /// (from 0.0.40: nothing could clear a
+  /// pick).
+  func testTapOffUnpicks() {
+    let fight = Fight(stage: .short)
+    XCTAssertEqual(fight.picked?.id, 3)
+    XCTAssertNotNil(fight.aimed)
+    fight.tap(Point(x: 750, y: 600))
+    XCTAssertNil(fight.picked)
+    XCTAssertNil(fight.aimed)
+    XCTAssertEqual(fight.chosen, 1)
   }
 
   /// With the move open, tapping a foe
-  /// picks it to walk toward, up close
-  /// (as far toward Ashka as Gerald's
-  /// range goes); tapping an ally walks to
-  /// just touch it (Oswin, 65 cm apart),
-  /// and lets the foe go. A tap just beside
-  /// a unit counts as on it.
+  /// picks it and walks toward it, up
+  /// close (as far toward Ashka as
+  /// Gerald's range goes); tapping an ally
+  /// does the same (just touching Oswin,
+  /// 65 cm apart). A tap just beside a
+  /// unit counts as on it.
   func testWalksToAUnit() {
     let fight = Fight()
     fight.moving = true
     fight.tap(fight.battle.units[2].place)
-    XCTAssertEqual(fight.approached, 2)
+    XCTAssertEqual(fight.picked?.id, 2)
     XCTAssertEqual(
       fight.ghost, Point(x: 750, y: 200)
     )
@@ -95,24 +110,22 @@ final class FightTapsTests: XCTestCase {
     XCTAssertEqual(
       fight.ghost, Point(x: 400, y: 535)
     )
-    XCTAssertNil(fight.approached)
+    XCTAssertEqual(fight.picked?.id, 1)
   }
 
   /// Ashka picked: up close walks toward
   /// her as far as Gerald's range goes;
-  /// in range has nowhere to go, as no
-  /// skill of his gets her in reach this
-  /// turn (its button greys). Once there,
-  /// up close changes nothing (its button
-  /// greys). With no foe picked, neither
-  /// moves. Undo forgets the walk and the
-  /// foe both (from 0.0.28: nothing could
-  /// drop the foe), then has nothing left.
+  /// no skill's reach has anywhere to go,
+  /// as none of his gets her in reach this
+  /// turn (their buttons grey). Once
+  /// there, up close changes nothing (its
+  /// button greys). With no unit picked,
+  /// neither moves. Undo forgets the walk,
+  /// not Ashka.
   func testApproaches() {
     let close = Fight(stage: .approaching)
     close.place(close.battle.units[0].place)
     XCTAssertNil(close.ghost)
-    XCTAssertTrue(close.canUndo)
     XCTAssertTrue(
       close.changes(to: close.closeSpot)
     )
@@ -125,26 +138,29 @@ final class FightTapsTests: XCTestCase {
     )
     close.undo()
     XCTAssertNil(close.ghost)
-    XCTAssertNil(close.approached)
-    XCTAssertFalse(close.canUndo)
+    XCTAssertEqual(close.picked?.id, 2)
     let ranged = Fight(stage: .approaching)
-    XCTAssertNil(ranged.rangeSpot)
+    XCTAssertEqual(
+      ranged.reachSkills, [0, 1, 2]
+    )
+    XCTAssertNil(ranged.rangeSpot(1))
     let planned = ranged.ghost
-    ranged.inRange()
+    ranged.inRange(with: 1)
     XCTAssertEqual(ranged.ghost, planned)
     let none = Fight()
     none.upClose()
-    none.inRange()
+    none.inRange(with: 0)
     XCTAssertNil(none.ghost)
-    XCTAssertNil(none.rangeSpot)
+    XCTAssertNil(none.rangeSpot(0))
     XCTAssertNil(none.closeSpot)
+    XCTAssertTrue(none.reachSkills.isEmpty)
     XCTAssertFalse(none.changes(to: nil))
   }
 
-  /// Wren 5 m from Gerald, him picked: in
-  /// range goes to the edge of her
-  /// dagger's reach (3 m), and she can
-  /// throw it from there.
+  /// Wren 5 m from Gerald, him picked:
+  /// her dagger's reach goes to its edge
+  /// (3 m), and she can throw it from
+  /// there.
   func testInRange() throws {
     let battle = Battle(
       party: [.wren],
@@ -160,34 +176,56 @@ final class FightTapsTests: XCTestCase {
     )
     fight.moving = true
     fight.tap(Point(x: 900, y: 400))
-    let edge = try XCTUnwrap(fight.rangeSpot)
-    fight.inRange()
+    let edge = try XCTUnwrap(
+      fight.rangeSpot(1)
+    )
+    fight.inRange(with: 1)
     XCTAssertEqual(fight.ghost, edge)
     fight.choose(1)
     XCTAssertTrue(fight.inReach(1))
   }
 
+  /// Gerald's second turn, Ashka picked
+  /// with the move open: Sword Cut's reach
+  /// gets there this turn.
+  func testReaches() throws {
+    let fight = Fight(stage: .reaching)
+    XCTAssertTrue(fight.moving)
+    XCTAssertNil(fight.ghost)
+    XCTAssertTrue(
+      fight.reachSkills.contains(0)
+    )
+    let edge = try XCTUnwrap(
+      fight.rangeSpot(0)
+    )
+    fight.inRange(with: 0)
+    XCTAssertEqual(fight.ghost, edge)
+  }
+
   /// On the commander's turn, tapping a
-  /// foe with the move open picks nothing
-  /// to walk toward. Once the battle is
-  /// over, picking a unit does nothing.
+  /// foe with the move open walks toward
+  /// nothing. Once the battle is over,
+  /// picking a unit does nothing.
   func testNoApproachCommanding() {
     let over = Fight(stage: .end)
     over.moving = true
     over.select(0)
-    XCTAssertNil(over.approached)
+    XCTAssertNil(over.ghost)
     XCTAssertNil(over.note)
     // Ashka's turn: picking Kestrel-9
     // walks toward nobody.
     let foes = Fight(stage: .foes)
     foes.moving = true
     foes.select(3)
-    XCTAssertNil(foes.approached)
+    XCTAssertNil(foes.ghost)
+    XCTAssertNil(foes.closeSpot)
+    XCTAssertNil(foes.rangeSpot(0))
     let fight = Fight(stage: .commanding)
     fight.moving = true
     let foe = fight.units(.foes)[0]
     fight.tap(foe.place)
-    XCTAssertNil(fight.approached)
+    XCTAssertNil(fight.ghost)
+    XCTAssertNil(fight.closeSpot)
   }
 
   /// With Sword Cut picked and the move

@@ -23,7 +23,6 @@ struct PickedRow: View {
       Text(verbatim: unit.unit.name)
         .lineLimit(1)
         .testID("data-picked")
-      Spacer()
       Button(
         "Info", systemImage: "info.circle"
       ) {

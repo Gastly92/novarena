@@ -766,6 +766,21 @@ starts.
     longer jumps while picking a skill
     and a target. Next: the game's own
     look (D1c-5).
+- **0.0.40, the game's own look**
+  (D1c-5).
+  - Notes (owner):
+    1. Leave, top left, quits mid fight
+       at once: it should ask first.
+    2. Once a unit is picked, tapping
+       elsewhere doesn't drop it: there
+       is no way to clear a pick.
+    3. The move's card is unclear: its
+       bold "Move" heading reads as the
+       button that moves, but the move
+       happens on Commit move.
+  - Agreed: all three fixed alongside
+    the next item, the target picker
+    (D1d-1, 0.0.41).
 
 ## Decisions
 
@@ -2423,7 +2438,10 @@ Each part is one pull request:
     and the settings' lists keep iOS's
     rows, on the game's ground.
 - **D1d, a target picker** (0.0.34's
-  note 2): left and right arrows on the
+  note 2), in two pull requests: D1d-1
+  the picker, Walk toward and Get in
+  reach (0.0.41); D1d-2 Keep clear, a
+  rules change. Left and right arrows on the
   card step through targets: foes,
   allies and the knocked out, nearest
   first (from where the unit stood when
@@ -2469,6 +2487,61 @@ Each part is one pull request:
   - The knocked out are targets only
     for walking toward until a skill
     works on them (a revive).
+
+  As built in D1d-1 (0.0.41, with
+  0.0.40's three fixes):
+  - The picker sits over the arena's
+    top right, under the turn order, on
+    a party unit's turn: a round arrow
+    either side of the unit picked (its
+    initial, name and Info), or "No
+    target". Next from none picks the
+    nearest, back the furthest; both go
+    round from either end. Off the
+    party's turn the unit picked shows
+    there as before, without arrows.
+  - The order is every other unit,
+    nearest first from where the unit
+    on turn stood as its turn began
+    (list order on a tie), so it holds
+    while the unit walks.
+  - The unit picked is ringed gold in
+    the arena (a tap picks too), and the
+    camera moves to a unit the arrows
+    pick, until the unit on turn moves.
+  - With a skill picked, picking a unit
+    aims it there, as a tap does; a
+    unit it can't be used on drops the
+    plan.
+  - The move works on the unit picked
+    (the foe "approached" is gone): Walk
+    toward (up close; Up close before)
+    and, under "Get in reach of", a
+    button per skill that can be used
+    on it, walking to the edge of its
+    reach, greyed if it can't get there
+    this turn (In range before, which
+    took the longest reach). A tap on a
+    unit with the move open still picks
+    it and walks up close, an ally too.
+    Undo forgets the walk, not the
+    pick. The skills preview against
+    the unit picked when no skill was
+    used this turn.
+  - VoiceOver reads the arrows as
+    buttons, Previous and Next target,
+    not one adjustable control: UI
+    tests can't drive an adjustable
+    action, and every line must run in
+    tests.
+  - Fixes from 0.0.40: Leave asks
+    first while the battle is being
+    fought (Stay, Leave), not once it's
+    over; a tap off any unit drops the
+    unit picked and the skill planned;
+    the move's heading is small grey
+    text ("Planning a move"), and
+    Commit move is the gold button.
 - **D2, a smooth move area** (3): walks
   still search the fine grid. The area
   is drawn as a smoothed outline, not

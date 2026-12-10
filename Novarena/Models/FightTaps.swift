@@ -28,16 +28,17 @@ extension Fight {
   /// unit (or within 30 cm of another: the
   /// unit on turn's own circle is exact,
   /// so a tap just beside it plans a short
-  /// move), it's picked (`select`). On a
-  /// wall, a skill picked that can be used
-  /// on it aims at it; else it's shown
-  /// (`note`). Anywhere else, with the
-  /// move open, it's planned; without, the
-  /// ground there is shown. Any tap drops
-  /// the foe picked to walk toward and
-  /// what the last showed.
+  /// move), it's picked (`select`).
+  /// Anywhere else drops the unit picked,
+  /// and the skill planned (from
+  /// 0.0.40: nothing could clear a pick);
+  /// then on a wall, a skill picked that
+  /// can be used on it aims at it, else
+  /// it's shown (`note`); with the move
+  /// open, the spot is planned; without,
+  /// the ground there is shown. Any tap
+  /// drops what the last showed.
   func tap(_ point: Point) {
-    approached = nil
     note = nil
     guard let actor else {
       return
@@ -52,7 +53,10 @@ extension Fight {
     let unit = other ?? (mine ? actor : nil)
     if let unit {
       select(unit.id)
-    } else if let wall = wall(at: point) {
+      return
+    }
+    unpick()
+    if let wall = wall(at: point) {
       if canAim(at: wall) {
         aim(at: wall)
       } else {
@@ -63,6 +67,13 @@ extension Fight {
     } else {
       note = says(ground: point)
     }
+  }
+
+  /// Drops the unit picked, and the skill
+  /// planned (as Cancel does).
+  func unpick() {
+    inspected = nil
+    cancel()
   }
 
   /// A tap where unit `id` stands, at
@@ -88,13 +99,13 @@ extension Fight {
   /// aims it (`aim(at:)`); the unit on
   /// turn, with the move open, clears the
   /// plan; with zones on, turns its zone
-  /// on or off; with the move open, a foe
-  /// is picked to walk toward
-  /// (`approach`), an ally walked to; else
+  /// on or off; with the move open, it's
+  /// walked to, up close (`upClose`); else
   /// it's shown (`note`). Either way it's
-  /// the unit Info opens (`inspected`).
+  /// the unit picked (`inspected`): Info
+  /// opens its card, and the move walks
+  /// toward it.
   func select(_ id: Int) {
-    approached = nil
     note = nil
     inspected = id
     guard let actor else {
@@ -112,7 +123,7 @@ extension Fight {
     } else if zoning {
       watch(id)
     } else if moving {
-      approach(unit, from: actor)
+      upClose()
     } else {
       note = String(localized: """
         \(unit.unit.name), \
@@ -156,30 +167,9 @@ extension Fight {
     target(id)
   }
 
-  /// With the move open, a tapped foe is
-  /// picked to walk toward (`approached`),
-  /// up close at first; "In range" changes
-  /// that. An ally is walked to, just
-  /// touching. Nothing on a foe's or the
-  /// commander's turn.
-  func approach(
-    _ unit: BattleUnit,
-    from actor: BattleUnit
-  ) {
-    guard !isFoesTurn, !isCommanding else {
-      return
-    }
-    if unit.side == actor.side {
-      walk(to: unit, from: actor)
-    } else {
-      approached = unit.id
-      upClose()
-    }
-  }
-
-  /// Walks straight toward the approached
-  /// foe, stopping just touching it (or at
-  /// the edge of the range).
+  /// Walks straight toward the unit
+  /// picked, stopping just touching it
+  /// (or at the edge of the range).
   func upClose() {
     guard let closeSpot else {
       return
@@ -188,14 +178,17 @@ extension Fight {
   }
 
   /// Where `upClose()` goes: just touching
-  /// the approached foe, or as near as
-  /// the unit can go; none without one.
+  /// the unit picked, or as near as the
+  /// unit on turn can go; none without
+  /// one, or on a foe's or the
+  /// commander's turn.
   var closeSpot: Point? {
-    guard let id = approached, let actor
+    guard let unit = picked, let actor,
+      !isFoesTurn, !isCommanding
     else { return nil }
     return battle.reachable(
       toward: Self.touching(
-        battle.units[id], from: actor
+        unit, from: actor
       )
     )
   }
@@ -219,52 +212,45 @@ extension Fight {
       >= least * least
   }
 
-  /// Walks to the edge of the picked
-  /// skill's reach on the approached foe,
-  /// or with none, the longest reach;
-  /// backing away if nearer
-  /// (`Battle.standoff`).
-  func inRange() {
-    guard let spot = rangeSpot else {
+  /// Walks to the edge of `skill`'s reach
+  /// on the unit picked (`rangeSpot`).
+  func inRange(with skill: Int) {
+    guard let spot = rangeSpot(skill) else {
       return
     }
     place(spot)
   }
 
-  /// Where `inRange()` goes
-  /// (`Battle.standoff`); none without a
-  /// foe approached, or if the unit can't
-  /// get it in reach this turn (so the
-  /// button doesn't promise what it can't
-  /// do).
-  var rangeSpot: Point? {
-    guard let id = approached,
+  /// Where `inRange(with:)` goes
+  /// (`Battle.standoff`), backing away if
+  /// nearer; none without a unit picked,
+  /// or if `skill` can't reach it this
+  /// turn (so the button doesn't promise
+  /// what it can't do).
+  func rangeSpot(_ skill: Int) -> Point? {
+    guard let id = picked?.id,
+      !isFoesTurn, !isCommanding,
       let spot = battle.standoff(
-        on: id, with: chosen
-      ),
-      let actor
-    else { return nil }
-    let skills = chosen.map { [$0] }
-      ?? Array(actor.unit.abilities.indices)
-    let reaches = skills.contains {
-      let turn = Turn(
-        before: spot,
-        action: Action($0, on: id)
+        on: id, with: skill
       )
-      return (try? battle.forecast(turn))
-        != nil
-    }
-    return reaches ? spot : nil
+    else { return nil }
+    let turn = Turn(
+      before: spot,
+      action: Action(skill, on: id)
+    )
+    return (try? battle.forecast(turn))
+      == nil ? nil : spot
   }
 
-  /// Plans a straight walk from `actor`
-  /// toward `unit`, stopping just touching
-  /// it (or at the edge of the range).
-  private func walk(
-    to unit: BattleUnit,
-    from actor: BattleUnit
-  ) {
-    place(Self.touching(unit, from: actor))
+  /// The skills of the unit on turn that
+  /// can be used on the unit picked, in
+  /// reach or not: those the move offers
+  /// to get it in reach of.
+  var reachSkills: [Int] {
+    guard let actor, let id = picked?.id
+    else { return [] }
+    return actor.unit.abilities.indices
+      .filter { canAim(at: id, with: $0) }
   }
 
   /// Where `actor` would stand just

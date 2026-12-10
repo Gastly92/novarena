@@ -44,13 +44,17 @@ FoePanel.swift
   fight.answer(false)
 
 # Opening and closing the battle's info,
-# the log and a unit's card (each
-# pictured open: battleInfo, battleLog
-# and the battleCard ones).
+# the log, a unit's card and asking
+# before leaving (each pictured open:
+# battleInfo, battleLog, the battleCard
+# ones and battleLeaving).
 # Leaving the battle goes back to where
 # it was opened from (a screen of its
 # own).
 BattleView.swift
+  if fight.asksToLeave {
+  shown = .leave
+  } else {
   dismiss()
   shown = .info
   shown = .log
@@ -70,12 +74,21 @@ PickerView.swift
   lineup.shuffle()
 
 # Taps: commit or undo a planned move,
-# walk up close to a foe or into range.
+# walk up close to the unit picked or
+# into a skill's reach of it.
 MovePanel.swift
   fight.commit()
   fight.undo()
   fight.upClose()
-  fight.inRange()
+  fight.inRange(with: index)
+
+# Tap: leave the battle, once asked.
+LeavePanel.swift
+  dismiss()
+
+# Tap: step the target picker.
+TargetPicker.swift
+  fight.step(step)
 
 # The commander's taps: pick an order,
 # give it, or pass.

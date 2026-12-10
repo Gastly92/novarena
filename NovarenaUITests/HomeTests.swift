@@ -8,8 +8,9 @@ final class HomeTests: XCTestCase {
     XCTAssertTrue(name.appears())
   }
 
-  /// Fight opens the battle; Leave goes
-  /// back home.
+  /// Fight opens the battle; Leave asks
+  /// first, mid fight, then goes back
+  /// home.
   @MainActor
   func testOpensTheBattle() {
     let app = App.start()
@@ -18,6 +19,7 @@ final class HomeTests: XCTestCase {
     let leave = app.buttons["leave"]
     XCTAssertTrue(leave.appears())
     leave.tap()
+    app.buttons["confirm-leave"].tap()
     XCTAssertTrue(fight.appears())
   }
 

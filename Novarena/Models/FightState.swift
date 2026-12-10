@@ -119,6 +119,12 @@ extension Fight {
     }
   }
 
+  /// Whether Leave asks first: while the
+  /// battle is still being fought.
+  var asksToLeave: Bool {
+    outcome == nil
+  }
+
   /// Who won, once someone has.
   var outcome: String? {
     battle.winner.map {
