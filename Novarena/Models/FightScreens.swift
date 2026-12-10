@@ -86,3 +86,19 @@ extension Fight {
     return fight
   }
 }
+
+/// How the picker's stages are set up.
+extension Fight.Stage {
+  /// The picker's stages: the nearest
+  /// unit picked; or the move open and
+  /// Ashka picked.
+  @MainActor
+  func picker(_ fight: Fight) {
+    guard self == .reaching else {
+      fight.step(1)
+      return
+    }
+    fight.moving = true
+    fight.pick(2)
+  }
+}

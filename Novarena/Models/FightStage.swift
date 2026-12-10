@@ -353,19 +353,6 @@ extension Fight.Stage {
     }
   }
 
-  /// The picker's stages: the nearest
-  /// unit picked; or the move open and
-  /// Ashka picked.
-  @MainActor
-  private func picker(_ fight: Fight) {
-    guard self == .reaching else {
-      fight.step(1)
-      return
-    }
-    fight.moving = true
-    fight.pick(2)
-  }
-
   /// The breaking stage: beside the top
   /// left pillar, Sword Cut aimed at it.
   @MainActor
