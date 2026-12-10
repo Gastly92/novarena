@@ -54,9 +54,10 @@ final class FightPickerTests: XCTestCase {
   }
 
   /// With Sword Cut picked, picking Ashka
-  /// aims it at her, as a tap does;
-  /// picking Oswin, whom it can't hit,
-  /// drops the plan.
+  /// aims it at her; picking Oswin, whom
+  /// it can't hit, drops the plan: by the
+  /// arrows, and by a tap (Dot's review:
+  /// a tap left the plan on Ashka).
   func testAims() {
     let fight = Fight(stage: .aiming)
     fight.pick(2)
@@ -66,6 +67,16 @@ final class FightPickerTests: XCTestCase {
     fight.pick(1)
     XCTAssertNil(fight.aimed)
     XCTAssertEqual(fight.picked?.id, 1)
+    let tapped = Fight(stage: .aiming)
+    let units = tapped.battle.units
+    tapped.tap(units[2].place)
+    XCTAssertEqual(
+      tapped.aimed, Action(0, on: 2)
+    )
+    tapped.tap(units[1].place)
+    XCTAssertNil(tapped.aimed)
+    XCTAssertEqual(tapped.picked?.id, 1)
+    XCTAssertEqual(tapped.chosen, 0)
   }
 
   /// The picking stage: the nearest,

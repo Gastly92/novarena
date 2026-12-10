@@ -96,7 +96,8 @@ extension Fight {
   /// commander's turn, the order picked is
   /// aimed at it (`aimOrder`); with a
   /// skill picked that can be used on it,
-  /// aims it (`aim(at:)`); the unit on
+  /// aims it (`aim(at:)`), else a plan
+  /// on another unit goes; the unit on
   /// turn, with the move open, clears the
   /// plan; with zones on, turns its zone
   /// on or off; with the move open, it's
@@ -116,9 +117,16 @@ extension Fight {
       return
     }
     let unit = battle.units[id]
-    if canAim(at: id) {
+    guard !canAim(at: id) else {
       aim(at: id)
-    } else if id == actor.id, moving {
+      return
+    }
+    // A plan on another unit goes, as
+    // the picker's arrows drop it
+    // (`pick`): the unit picked and the
+    // plan agree.
+    cancel()
+    if id == actor.id, moving {
       undo()
     } else if zoning {
       watch(id)
