@@ -25,12 +25,13 @@ final class ArenaTests: XCTestCase {
   }
 
   /// Opening the skills (which grows the
-  /// turn card), picking one and then a
-  /// target by its portrait (which adds
-  /// the picked unit's row to the top
-  /// panel) leaves the arena where it
-  /// was, give or take the probe's
-  /// rounding.
+  /// turn card) and picking one leaves
+  /// the arena where it was, give or take
+  /// the probe's rounding. Then a target
+  /// picked by its portrait (the plan,
+  /// on the card, grows it more) moves
+  /// it only as far as it must to stay
+  /// clear of the card.
   @MainActor
   func testHoldsForTheSkills() throws {
     let app = App.show(.battle)
@@ -53,7 +54,7 @@ final class ArenaTests: XCTestCase {
     )
     XCTAssertEqual(
       try XCTUnwrap(app.arenaMiddle),
-      before,
+      min(before, app.arenaLowest),
       accuracy: 1
     )
   }

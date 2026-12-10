@@ -38,6 +38,15 @@ extension XCUIApplication {
     probe.map { $0.area.minY + $0.middle.y }
   }
 
+  /// The lowest the camera's centre is
+  /// drawn while the arena holds still: a
+  /// fifth of the clear area above its
+  /// bottom (`ArenaCamera.Anchor`).
+  @MainActor
+  var arenaLowest: Double {
+    clear.maxY - clear.height / 5
+  }
+
   /// How close the arena is seen.
   @MainActor
   var arenaZoom: Double? {
