@@ -2490,16 +2490,21 @@ Each part is one pull request:
 
   As built in D1d-1 (0.0.41, with
   0.0.40's three fixes):
-  - The picker sits over the arena's
-    top right, under the turn order, on
-    a party unit's turn: a round arrow
-    either side of the unit picked (its
-    initial, name and Info), or "No
-    target". Next from none picks the
-    nearest, back the furthest; both go
-    round from either end. Off the
-    party's turn the unit picked shows
-    there as before, without arrows.
+  - The picker sits in the middle of
+    the top bar, between Leave and the
+    log, on a party unit's turn: a round
+    arrow either side of the unit
+    picked's name (which opens its
+    card), or "No target". A row of its
+    own under the turn order made the
+    clear arena shorter, so the arena
+    moved as a skill's plan opened.
+    Next from none picks the nearest,
+    back the furthest; both go round
+    from either end. Off the party's
+    turn the unit picked shows under
+    the turn order as before, with
+    Info.
   - The order is every other unit,
     nearest first from where the unit
     on turn stood as its turn began

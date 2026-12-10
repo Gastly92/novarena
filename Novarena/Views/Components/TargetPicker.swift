@@ -1,11 +1,16 @@
 import SwiftUI
 
-/// The target picker over the arena on a
-/// party unit's turn (D1d): arrows either
-/// side step through the other units,
-/// nearest first (`Fight.step`), with the
-/// unit picked between them, and Info for
-/// its card (`PickedRow`).
+/// The target picker in the middle of the
+/// battle's top bar on a party unit's
+/// turn (D1d): arrows either side step
+/// through the other units, nearest first
+/// (`Fight.step`), with the unit picked's
+/// name between them, which opens its
+/// card; or "No target". In the top bar
+/// so it takes no room from the arena (a
+/// row of its own made the arena move as
+/// the plan opened). The name comes from
+/// the rules, so a `data-` identifier.
 struct TargetPicker: View {
   let fight: Fight
 
@@ -14,21 +19,14 @@ struct TargetPicker: View {
   }
 
   var body: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 6) {
       arrow(
         "Previous target",
         "chevron.left",
         by: -1
       )
       .testID("target-back")
-      if let unit = fight.picked {
-        PickedRow(fight: fight, unit: unit)
-      } else {
-        Text("No target")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .testID("no-target")
-      }
+      picked
       arrow(
         "Next target",
         "chevron.right",
@@ -38,8 +36,30 @@ struct TargetPicker: View {
     }
   }
 
+  /// The unit picked, a button opening
+  /// its card; or "No target".
+  @ViewBuilder
+  private var picked: some View {
+    if let unit = fight.picked {
+      Button {
+        fight.openCard()
+      } label: {
+        Text(verbatim: unit.unit.name)
+          .lineLimit(1)
+      }
+      .foregroundStyle(unit.side.color)
+      .testID("data-picked")
+    } else {
+      Text("No target")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .testID("no-target")
+    }
+  }
+
   /// A round arrow, named `title` for
-  /// VoiceOver, stepping `by` targets.
+  /// VoiceOver, stepping `step` targets.
   private func arrow(
     _ title: LocalizedStringKey,
     _ image: String,

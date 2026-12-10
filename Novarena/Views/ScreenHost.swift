@@ -79,11 +79,12 @@ struct ScreenHost: View {
   /// A button for each screen, invisible
   /// and unlabelled, in rows of 12 at the
   /// top leading corner (6 pt buttons took
-  /// taps that didn't land), clear of the
-  /// toolbar's buttons (rows of 18 covered
-  /// all but the last). The shown screen's
-  /// has the value "shown", so a test knows
-  /// it changed.
+  /// taps that didn't land). They cover
+  /// the battle's top bar on the left
+  /// (Leave, the target picker), so tests
+  /// that tap those launch afresh. The
+  /// shown screen's has the value
+  /// "shown", so a test knows it changed.
   private var jumpStrip: some View {
     let all = ScreenID.allCases
     let starts = stride(

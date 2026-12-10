@@ -86,9 +86,11 @@ MovePanel.swift
 LeavePanel.swift
   dismiss()
 
-# Tap: step the target picker.
+# Taps: step the target picker, or open
+# the picked unit's card.
 TargetPicker.swift
   fight.step(step)
+  fight.openCard()
 
 # The commander's taps: pick an order,
 # give it, or pass.

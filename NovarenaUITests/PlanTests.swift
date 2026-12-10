@@ -120,21 +120,27 @@ final class PlanTests: XCTestCase {
 
   /// The picker's arrows: next picks the
   /// nearest unit; next then back comes
-  /// back to it.
+  /// back to it; the name opens its card.
+  /// Launched afresh: the hidden screen
+  /// buttons cover the picker.
   @MainActor
   func testPicksTargets() {
-    let app = App.show(.battle)
+    let app = App.start(screen: .battle)
     XCTAssertTrue(
       app.text("no-target").appears()
     )
     let next = app.buttons["target-next"]
     next.tap()
-    let picked = app.text("data-picked")
+    let picked = app.buttons["data-picked"]
     XCTAssertTrue(picked.appears())
     let nearest = picked.label
     next.tap()
     XCTAssertNotEqual(picked.label, nearest)
     app.buttons["target-back"].tap()
     XCTAssertEqual(picked.label, nearest)
+    picked.tap()
+    XCTAssertTrue(
+      app.text("sheet-title").appears()
+    )
   }
 }

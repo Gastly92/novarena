@@ -118,21 +118,20 @@ struct BattleView: View {
     .padding(.bottom, 4)
   }
 
-  /// The panels over the top: the buttons,
-  /// the turn order, the target picker on
-  /// a party unit's turn (else the unit
-  /// picked), on the right, then what the
-  /// last tap showed.
+  /// The panels over the top: the buttons
+  /// (with the target picker on a party
+  /// unit's turn), the turn order, the
+  /// unit picked on other turns, on the
+  /// right, then what the last tap
+  /// showed.
   private var header: some View {
     VStack(
       alignment: .trailing, spacing: 6
     ) {
       buttons
       order
-      if fight.picks {
-        TargetPicker(fight: fight)
-          .panel()
-      } else if let picked = fight.picked {
+      if !fight.picks,
+        let picked = fight.picked {
         PickedRow(
           fight: fight, unit: picked
         )
@@ -143,7 +142,9 @@ struct BattleView: View {
   }
 
   /// Leave on the left; the log and the
-  /// battle's info on the right.
+  /// battle's info on the right; the
+  /// target picker between, on a party
+  /// unit's turn.
   private var buttons: some View {
     HStack {
       icon("Leave", "chevron.left") {
@@ -154,7 +155,11 @@ struct BattleView: View {
         }
       }
       .testID("leave")
-      Spacer()
+      Spacer(minLength: 0)
+      if fight.picks {
+        TargetPicker(fight: fight)
+        Spacer(minLength: 0)
+      }
       icon("Log", "list.bullet.rectangle") {
         shown = .log
       }

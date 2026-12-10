@@ -25,10 +25,12 @@ final class HomeTests: XCTestCase {
 
   /// Leave, mid fight, asks first: Stay
   /// goes back to the fight. Once it's
-  /// over, Leave asks nothing.
+  /// over, Leave asks nothing. Launched
+  /// afresh: the hidden screen buttons
+  /// cover Leave.
   @MainActor
   func testAsksBeforeLeaving() {
-    let app = App.show(.battle)
+    let app = App.start(screen: .battle)
     let leave = app.buttons["leave"]
     leave.tap()
     let title = app.text("leave-title")
@@ -36,7 +38,7 @@ final class HomeTests: XCTestCase {
     XCTAssertFalse(leave.exists)
     app.buttons["stay"].tap()
     XCTAssertTrue(leave.appears())
-    let over = App.show(.battleEnd)
+    let over = App.start(screen: .battleEnd)
     over.buttons["leave"].tap()
     XCTAssertFalse(
       over.text("leave-title").exists
