@@ -173,7 +173,7 @@ final class BattleTests: XCTestCase {
     names.first { $0.label == "Gerald" }?
       .tap()
     let mend = app.text(
-      "Plate +180: 60 → 240 of 1900"
+      "Plate +180: 60 → 240 of 1,900"
     )
     XCTAssertTrue(mend.appears())
     let reach = app.text("reach")

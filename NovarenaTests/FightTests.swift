@@ -257,7 +257,7 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(fight.actor?.id, 1)
     XCTAssertEqual(
       fight.preview(of: 0),
-      ["Plate +180: 60 → 240 of 1900"]
+      ["Plate +180: 60 → 240 of 1,900"]
     )
     let foe = fight.preview(of: 2)
     XCTAssertTrue(foe.isEmpty)
