@@ -3,8 +3,9 @@ import SwiftUI
 
 /// The party's commander's turn, like a
 /// unit's skills: pick an order (restore
-/// or ward), then tap an ally in the arena
-/// or its portrait; the order, what it
+/// or ward), then an ally, by a tap in
+/// the arena or on its portrait or with
+/// the target picker; the order, what it
 /// would do, and the button to give it
 /// show on top. Or pass. Names come from
 /// the rules, so they carry a `data-`
@@ -27,12 +28,13 @@ struct CommandPanel: View {
         }
         .buttonStyle(.game)
       }
+      TargetPicker(fight: fight)
       if let title = fight.orderTitle {
         planned(title)
       } else if fight.ordered != nil {
         Text("""
-          Tap an ally, in the arena or the \
-          turn order
+          Pick an ally: tap it, or step \
+          with the arrows
           """)
           .font(.caption)
           .foregroundStyle(.secondary)
@@ -46,8 +48,9 @@ struct CommandPanel: View {
   }
 
   /// The order aimed at an ally: a button
-  /// giving it (`title`), and what it
-  /// would do.
+  /// giving it (`title`), off if it can't
+  /// go there, and what it would do, or
+  /// why not.
   private func planned(
     _ title: String
   ) -> some View {
@@ -55,6 +58,8 @@ struct CommandPanel: View {
       Button(title) {
         fight.giveOrder()
       }
+      .buttonStyle(.gameMain)
+      .disabled(fight.plannedOrder == nil)
       .testID("give-order")
       if let says = fight.orderSays {
         Text(says)

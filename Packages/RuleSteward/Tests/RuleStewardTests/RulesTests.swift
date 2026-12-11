@@ -35,23 +35,23 @@ final class RulesTests: XCTestCase {
 
   /// Power, scaled by expertise, then by
   /// intensity: Gerald (an expert, 120%)
-  /// cuts for 80 × 120% = 96, Ashka (a
+  /// cuts for 800 × 120% = 960, Ashka (a
   /// master of fire, 140%) throws a
-  /// Fireball for 90 × 140% = 126.
+  /// Fireball for 900 × 140% = 1260.
   func testDamageFormula() {
     let cut = Unit.gerald.abilities[0]
     XCTAssertEqual(
       Rules.damage(
         cut, by: .gerald, intensity: 100
       ),
-      96
+      960
     )
     let fireball = Unit.ashka.abilities[1]
     XCTAssertEqual(
       Rules.damage(
         fireball, by: .ashka, intensity: 50
       ),
-      63
+      630
     )
   }
 

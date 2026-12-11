@@ -4,22 +4,26 @@ import RuleSteward
 /// party unit's turn step through every
 /// other unit, nearest first, the one
 /// picked ringed in the arena and the
-/// camera moved to it.
+/// camera moved to it; on the
+/// commander's, through the allies up.
 extension Fight {
   /// Whether the picker shows: on a party
-  /// unit's turn, the battle not over.
+  /// unit's or the commander's turn, the
+  /// battle not over.
   var picks: Bool {
     outcome == nil && !isFoesTurn
-      && !isCommanding && actor != nil
+      && actor != nil
   }
 
   /// Whether the turn card shows the
   /// picker: with the skills or the move
   /// open (from 0.0.41: picking a target
   /// is part of those, so it belongs on
-  /// the card, not the top bar).
+  /// the card, not the top bar), and on
+  /// the commander's turn (from 0.0.43).
   var picksInCard: Bool {
-    picks && level != .commands
+    picks
+      && (isCommanding || level != .commands)
   }
 
   /// Every unit but the one on turn (foes,
@@ -27,11 +31,17 @@ extension Fight {
   /// first from where it stood as its
   /// turn began (`turnFrom`), so the order
   /// holds still while it moves; list
-  /// order on a tie. None off the party's
-  /// turn.
+  /// order on a tie. On the commander's
+  /// turn, the allies up, in turn order.
+  /// None off the party's turn.
   var targets: [Int] {
     guard picks, let actor else {
       return []
+    }
+    guard !isCommanding else {
+      return battle.queue.filter {
+        battle.units[$0].side == .party
+      }
     }
     let from = turnFrom ?? actor.place
     return battle.units
@@ -65,16 +75,20 @@ extension Fight {
   }
 
   /// Unit `id` picked by the picker: the
-  /// camera moves to it; a skill picked
-  /// that can be used on it aims at it
-  /// (as a tap does), else its plan goes.
-  /// The move then offers to walk toward
-  /// it; nothing is walked until asked.
+  /// camera moves to it; on the
+  /// commander's turn, the order picked
+  /// aims at it; a skill picked that can
+  /// be used on it aims at it (as a tap
+  /// does), else its plan goes. The move
+  /// then offers to walk toward it;
+  /// nothing is walked until asked.
   func pick(_ id: Int) {
     note = nil
     inspected = id
     pan(to: battle.units[id].place)
-    if canAim(at: id) {
+    if isCommanding {
+      aimOrder(at: id)
+    } else if canAim(at: id) {
       aim(at: id)
     } else {
       cancel()

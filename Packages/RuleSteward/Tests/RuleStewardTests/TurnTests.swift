@@ -30,7 +30,9 @@ final class TurnTests: XCTestCase {
     var battle = Battle(
       party: [.gerald],
       foes: [
-        Fixtures.unit("Wall", speed: 1),
+        Fixtures.unit(
+          "Wall", speed: 1, hide: 10_000
+        ),
       ],
       places: Fixtures.together(2)
     )
@@ -125,7 +127,7 @@ final class TurnTests: XCTestCase {
       "  Ashka is immune"
     )
     let hide = battle.units[0].layers
-    XCTAssertEqual(hide, [230])
+    XCTAssertEqual(hide, [2300])
   }
 
   /// Plain choices stop once there's a
@@ -179,7 +181,9 @@ final class TurnTests: XCTestCase {
     var battle = Battle(
       party: [.gerald],
       foes: [
-        Fixtures.unit("Wall", speed: 1),
+        Fixtures.unit(
+          "Wall", speed: 1, hide: 10_000
+        ),
       ],
       places: Fixtures.together(2)
     )

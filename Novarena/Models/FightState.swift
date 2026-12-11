@@ -80,7 +80,7 @@ extension Fight {
 
   /// What the commander restoring ally
   /// `id` would mend, as its row says it
-  /// ("Plate +30: 90 → 120 of 190");
+  /// ("Plate +475: 900 → 1375 of 1900");
   /// none if it can't, or would mend
   /// nothing.
   func restoreSays(_ id: Int) -> String? {

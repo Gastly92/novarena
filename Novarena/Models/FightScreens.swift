@@ -48,8 +48,8 @@ extension Fight.Stage {
 extension Fight.Stage {
   /// The stage and unit card screen
   /// `screen` shows: the strike planned
-  /// on Ashka, Oswin exposed, Gerald
-  /// knocked out, or warded; none for
+  /// on Ashka, Oswin exposed or knocked
+  /// out, or Gerald warded; none for
   /// other screens.
   static func card(
     _ screen: ScreenID
@@ -60,7 +60,7 @@ extension Fight.Stage {
     case .battleCardExposed:
       (.exposed, 1)
     case .battleCardOut:
-      (.end, 0)
+      (.end, 1)
     case .battleCardWard:
       (.warded, 0)
     default:

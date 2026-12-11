@@ -24,7 +24,7 @@ public struct Wall: Sendable, Equatable {
   public internal(set) var left: Int
 
   /// A wall, whole: by default a stone
-  /// one of 300 points.
+  /// one of 3000 points.
   public init(
     x: Int,
     y: Int,
@@ -32,7 +32,7 @@ public struct Wall: Sendable, Equatable {
     height: Int,
     name: String = "Wall",
     material: Material = .stone,
-    points: Int = 300
+    points: Int = 3000
   ) {
     self.x = x
     self.y = y

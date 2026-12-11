@@ -39,7 +39,8 @@ final class FightOrdersTests: XCTestCase {
   }
 
   /// Ward picked and aimed at Gerald: it
-  /// soaks his next 3 hits; given, the
+  /// soaks his next 3 hits, and says
+  /// whose; given, the
   /// commander's turn is over and the
   /// pick is forgotten.
   func testWard() {
@@ -48,7 +49,7 @@ final class FightOrdersTests: XCTestCase {
     fight.select(0)
     XCTAssertEqual(
       fight.orderSays,
-      "Soaks its next 3 hits"
+      "Soaks Gerald's next 3 hits"
     )
     XCTAssertEqual(
       fight.orderTitle, "Ward Gerald"
@@ -59,6 +60,61 @@ final class FightOrdersTests: XCTestCase {
       fight.battle.units[0].wards, 3
     )
     XCTAssertNil(fight.ordered)
+  }
+
+  /// The commander's next turn, Gerald
+  /// warded on its first and so unhurt:
+  /// the picker's arrows aim the order
+  /// at him all the same, and it says why
+  /// it can't go there; the button is
+  /// off, and giving it does nothing.
+  func testCantGo() {
+    let fight = Fight(stage: .warded)
+    for _ in 0..<2 {
+      fight.skip()
+      fight.endTurn()
+    }
+    XCTAssertTrue(fight.isCommanding)
+    fight.pick(.ward)
+    fight.pick(0)
+    XCTAssertEqual(fight.orderTarget, 0)
+    XCTAssertEqual(
+      fight.orderSays,
+      "Gerald was warded already this battle"
+    )
+    XCTAssertNil(fight.plannedOrder)
+    fight.pick(.restore)
+    XCTAssertEqual(fight.orderTarget, 0)
+    XCTAssertEqual(
+      fight.orderSays,
+      "Gerald has nothing to restore"
+    )
+    fight.giveOrder()
+    XCTAssertTrue(fight.isCommanding)
+  }
+
+  /// The picker on the commander's turn,
+  /// on the card: the allies up, a step
+  /// aiming the order picked; an order
+  /// picked after an ally aims at it.
+  func testPicker() {
+    let fight = Fight(stage: .commanding)
+    XCTAssertTrue(fight.picksInCard)
+    XCTAssertEqual(
+      Set(fight.targets), [0, 1]
+    )
+    fight.pick(.ward)
+    fight.step(1)
+    XCTAssertEqual(
+      fight.orderTarget, fight.targets[0]
+    )
+    fight.pick(.ward)
+    fight.pick(1)
+    XCTAssertNil(fight.orderTarget)
+    fight.pick(.restore)
+    XCTAssertEqual(
+      fight.plannedOrder, .restore(1)
+    )
   }
 
   /// The ordering stage: Restore aimed at

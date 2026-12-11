@@ -169,7 +169,7 @@ final class FightPlanTests: XCTestCase {
     fight.use()
     let left = fight.battle.arena.walls[0]
       .left
-    XCTAssertLessThan(left, 300)
+    XCTAssertLessThan(left, 3000)
     let hit = """
       Gerald: Pommel Strike → Pillar
       """

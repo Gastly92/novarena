@@ -833,6 +833,23 @@ starts.
     facing: power around 1000 (D2c) and
     skills over the top (D2d). Then D4,
     facing; D3, D5 and Keep clear after.
+- **0.0.43, fixes from 0.0.42** (D2b).
+  - Felt like (owner): Next is in a good
+    spot, no log line at the top is
+    good, and the arena didn't jump.
+    But the commander's turn:
+    1. No target picker on it.
+    2. Its order had no button to press
+       (the order's name read as plain
+       text).
+    3. Picking another ally, the
+       preview didn't change (an ally
+       the order couldn't go to was
+       passed over, and a ward's line
+       named nobody).
+  - Agreed: those fixed, with power
+    round 1000 (D2c), in one pull
+    request (0.0.44, owner's call).
 
 ## Decisions
 
@@ -2701,6 +2718,59 @@ Each part is one pull request:
     whether intensity stays as it is,
     and whether every number scales by
     ten or some are set afresh.
+  - As built (0.0.44): every number
+    scaled by ten (powers 120 to 1000,
+    layers, regrowth, recharge,
+    repairs, the fen's burn, walls
+    3000), intensity as it was. Lunge
+    is now the 1000. Setting each
+    skill afresh round 1000, with what
+    it pays or gains, goes with its new
+    name and line (D2d), so they're
+    tuned together.
+  - Finer rounding (a hit rounds down
+    by under a point in a thousand, not
+    in a hundred) moves a few hits by a
+    point: the sample battle now ends
+    with the party winning, Gerald
+    standing, where the foes won.
+  - Simulator, plain choices, open
+    arena, party win % before → after:
+
+    | Unit      | 1v1     | Teams of 2 |
+    |-----------|---------|------------|
+    | Gerald    | 66 → 66 | 50 → 49    |
+    | Ashka     | 44 → 44 | 43 → 43    |
+    | Oswin     | 55 → 55 | 50 → 50    |
+    | Kestrel-9 | 44 → 44 | 52 → 51    |
+    | Maren     | 33 → 33 | 47 → 47    |
+    | Tamsin    | 44 → 44 | 48 → 50    |
+    | Gorrum    | 33 → 44 | 48 → 48    |
+    | Isolde    | 55 → 44 | 46 → 45    |
+    | Wren      | 55 → 55 | 56 → 57    |
+    | Axiom     | 66 → 66 | 55 → 53    |
+
+    Overall 50% and 48%, as before;
+    a 1v1 is nine fights, so one fight
+    is 11 points there. Teams moved 2
+    points at most.
+- **D2e, the commander's turn** (from
+  0.0.43, in 0.0.44):
+  - The target picker shows on it,
+    stepping through the allies up in
+    turn order; picking one aims the
+    order picked, and an order picked
+    aims at the ally picked.
+  - The order's button is the game's
+    main button, off while the order
+    can't go to the ally picked.
+  - Any ally up can be picked; the line
+    under the button says what the
+    order would do, naming the ally
+    ("Soaks Gerald's next 3 hits"), or
+    why it can't ("Gerald has nothing
+    to restore", "Gerald was warded
+    already this battle").
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.
