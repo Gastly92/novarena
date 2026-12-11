@@ -13,7 +13,9 @@ import SwiftUI
 /// level below the commands
 /// (`UnitTurn`), the commander's turn, a
 /// foe's, or the outcome once the battle
-/// is over.
+/// is over, with Fight again and Leave
+/// (from 0.0.45: back to the title, or
+/// to the picker if opened from there).
 struct TurnCard: View {
   let fight: Fight
   /// The most the panel across the foot
@@ -22,6 +24,8 @@ struct TurnCard: View {
   /// Told where the panels' top edge is
   /// on the screen, as it changes.
   let edge: EdgeReport
+  @Environment(\.dismiss)
+  private var dismiss
 
   init(
     fight: Fight,
@@ -79,10 +83,17 @@ struct TurnCard: View {
       if let outcome = fight.outcome {
         Text(outcome)
           .font(.headline)
-        Button("Fight again") {
-          fight.restart()
+        HStack(spacing: 12) {
+          Button("Fight again") {
+            fight.restart()
+          }
+          .buttonStyle(.gameMain)
+          Button("Leave") {
+            dismiss()
+          }
+          .buttonStyle(.game)
+          .testID("leave-over")
         }
-        .buttonStyle(.gameMain)
       } else if fight.isCommanding {
         CommandPanel(fight: fight)
       } else if fight.isFoesTurn,

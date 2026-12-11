@@ -4,8 +4,10 @@ import SwiftUI
 /// with the skills or the move open
 /// (D1d): arrows either side step
 /// through the other units, nearest first
-/// (`Fight.step`), with the unit picked's
-/// name between them, which opens its
+/// (`Fight.step`), with the unit picked
+/// between them (its initial, name and a
+/// bar per layer; from 0.0.45: its
+/// health wasn't shown), which opens its
 /// card; or "No target". On the card, as
 /// picking a target is part of choosing
 /// a skill or a walk (from 0.0.41; it was
@@ -45,8 +47,18 @@ struct TargetPicker: View {
       Button {
         fight.openCard()
       } label: {
-        Text(verbatim: unit.unit.name)
-          .lineLimit(1)
+        HStack {
+          Initial(unit: unit)
+          VStack(
+            alignment: .leading,
+            spacing: 4
+          ) {
+            Text(verbatim: unit.unit.name)
+              .lineLimit(1)
+            LayerBars(unit: unit)
+          }
+          .frame(width: 110)
+        }
       }
       .foregroundStyle(unit.side.color)
       .testID("data-picked")

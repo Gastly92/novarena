@@ -872,6 +872,26 @@ starts.
     as the pivot and the skills over
     the top (D2d), in one pull request
     (0.0.45, owner's call).
+- **0.0.45, 1000 as the pivot, skills
+  over the top** (D2c, D2d, D2f).
+  - Felt like (owner): the skill names
+    are fun. But:
+    1. On the commander's turn the
+       arena still jumped: an ally
+       picked with the arrows, then
+       Ward, and the button to give it
+       showed and moved the arena.
+    2. With no skill left to use, the
+       skills stayed open, all greyed
+       out: should it go back?
+    3. The target picker could show the
+       unit picked's portrait and
+       health.
+    4. Once the battle is won or lost,
+       it could go back to the title,
+       not only fight again.
+  - Agreed: all four in one pull
+    request (0.0.46, D2g).
 
 ## Decisions
 
@@ -2806,6 +2826,21 @@ Each part is one pull request:
     for a heal, the most worn ally it
     can mend, one it can reach this turn
     first (Dot's review).
+- **D2g, fixes from 0.0.45** (0.0.46):
+  - The arena holds still on the
+    commander's turn, as with the skills
+    open.
+  - A skill used, if none can be used
+    any more, the skills close, back to
+    the commands.
+  - The target picker shows the unit
+    picked's initial and a bar per
+    layer, as the unit on turn's panel
+    does.
+  - Over, the outcome has Leave beside
+    Fight again: back to the title, or
+    to the picker if the battle was
+    opened from there.
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.

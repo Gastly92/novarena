@@ -31,9 +31,12 @@ PlanPanel.swift
   fight.backAway()
   fight.cancel()
 
-# Tap: start again.
+# Taps: start again, or leave once
+# it's over (back to where the battle
+# was opened from).
 TurnCard.swift
   fight.restart()
+  dismiss()
 
 # Taps: the foes' next step, or all of
 # them; a counterspell, or not.

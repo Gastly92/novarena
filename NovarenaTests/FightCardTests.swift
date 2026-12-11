@@ -10,7 +10,7 @@ final class FightCardTests: XCTestCase {
   /// opens the skills, Back closes them,
   /// and a skill picked opens them too.
   /// The arena holds still while they're
-  /// open.
+  /// open, and on the commander's turn.
   func testSkills() {
     let fight = Fight()
     XCTAssertEqual(fight.level, .commands)
@@ -22,6 +22,9 @@ final class FightCardTests: XCTestCase {
     XCTAssertEqual(fight.level, .commands)
     fight.choose(0)
     XCTAssertEqual(fight.level, .skills)
+    let orders = Fight(stage: .commanding)
+    XCTAssertEqual(orders.level, .commands)
+    XCTAssertTrue(orders.holdsArena)
   }
 
   /// Back from a skill planned unpicks it
@@ -50,11 +53,15 @@ final class FightCardTests: XCTestCase {
     XCTAssertNil(fight.ghost)
   }
 
-  /// A skill used leaves the skills open;
-  /// the turn's end closes them.
-  func testStaysOnTheSkills() {
+  /// A skill used leaves the skills open
+  /// (`FightTests.testActs`), unless none
+  /// is left: Holy Blade and the Hilt of
+  /// Dawn used, they close. The turn's
+  /// end closes them too.
+  func testClosesTheSkills() {
     let fight = Fight(stage: .acted)
-    XCTAssertEqual(fight.level, .skills)
+    XCTAssertEqual(fight.level, .commands)
+    fight.showsSkills = true
     fight.endTurn()
     XCTAssertFalse(fight.showsSkills)
   }

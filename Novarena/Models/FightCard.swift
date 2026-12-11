@@ -31,11 +31,14 @@ extension Fight {
 
   /// Whether the arena holds still as the
   /// panels over it change: while the
-  /// move or the skills are open, so it
-  /// doesn't jump as they grow and shrink
-  /// (`ArenaCamera.Anchor`).
+  /// move or the skills are open, or on
+  /// the commander's turn, so it doesn't
+  /// jump as they grow and shrink
+  /// (`ArenaCamera.Anchor`; from 0.0.45:
+  /// the button to give an order showing
+  /// moved it).
   var holdsArena: Bool {
-    level != .commands
+    isCommanding || level != .commands
   }
 
   /// Up a level: the move closes (a move
