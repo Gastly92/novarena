@@ -145,6 +145,7 @@ public extension Unit {
         power: 1300,
         kind: .crush,
         discipline: .unarmed,
+        costs: [.stamina: 25],
         weight: .heavy
       ),
       Ability(

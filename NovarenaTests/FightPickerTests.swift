@@ -120,6 +120,50 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.aimed?.target, 1)
   }
 
+  /// Oswin, worn the most, stands across
+  /// the arena; Maren, worn nearly as
+  /// much, is on turn: Grace, with nobody
+  /// picked, looks to her, whom it can
+  /// reach, not to Oswin, whom it can't
+  /// this turn (Dot's review). Picked,
+  /// Oswin is kept.
+  func testHealPrefersReach() {
+    let battle = Battle(
+      party: [.maren, .oswin, .gerald],
+      foes: [.wren, .tamsin],
+      places: [
+        Point(x: 200, y: 400),
+        Point(x: 1400, y: 700),
+        Point(x: 300, y: 400),
+        Point(x: 1300, y: 700),
+        Point(x: 400, y: 400),
+      ]
+    )
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    while fight.actor?.id != 0 {
+      if fight.isFoesTurn {
+        fight.skip()
+      } else {
+        fight.endTurn()
+      }
+    }
+    let worn = fight.battle.units.map {
+      $0.unit.layers.map(\.points)
+        .reduce(0, +)
+        - $0.layers.reduce(0, +)
+    }
+    XCTAssertGreaterThan(worn[1], worn[0])
+    XCTAssertGreaterThan(worn[0], 0)
+    XCTAssertTrue(
+      fight.canAim(at: 1, with: 2)
+    )
+    XCTAssertEqual(fight.target(for: 2), 0)
+    fight.pick(1)
+    XCTAssertEqual(fight.target(for: 2), 1)
+  }
+
   /// On a foe's turn, or once it's over,
   /// there's nothing to pick.
   func testOffTurn() {

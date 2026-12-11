@@ -71,10 +71,32 @@ extension Fight {
   /// planned spot, reaches unit `id` and
   /// can be used on it.
   func inReach(_ id: Int) -> Bool {
-    let forecast = plan(on: id).flatMap {
+    inReach(id, with: chosen)
+  }
+
+  /// The same for `skill`.
+  private func inReach(
+    _ id: Int,
+    with skill: Int?
+  ) -> Bool {
+    let forecast = plan(
+      on: id, with: skill
+    ).flatMap {
       try? battle.forecast($0)
     }
     return forecast?.strike != nil
+  }
+
+  /// Whether `skill` can reach unit `id`
+  /// this turn: from the planned spot, or
+  /// after a walk.
+  private func reaches(
+    _ id: Int,
+    with skill: Int
+  ) -> Bool {
+    inReach(id, with: skill)
+      || battle.approach(skill, on: id)?
+      .action != nil
   }
 
   /// Whether the picked skill can be used
@@ -240,8 +262,11 @@ extension Fight {
 
   /// The ally heal `skill` can be used on
   /// with the most of its layers worn
-  /// away, the unit on turn too; none for
-  /// an attack.
+  /// away, the unit on turn too, one it
+  /// can reach this turn first (Dot's
+  /// review: a worse-hurt ally out of
+  /// reach won over one beside it); none
+  /// for an attack.
   private func mostWorn(
     for skill: Int
   ) -> Int? {
@@ -252,9 +277,16 @@ extension Fight {
       .filter {
         canAim(at: $0.id, with: skill)
       }
-      .map { ($0.worn, $0.id) }
+      .map {
+        (
+          reaches($0.id, with: skill)
+            ? 1 : 0,
+          $0.worn,
+          $0.id
+        )
+      }
       .max(by: <)?
-      .1
+      .2
   }
 
   /// The target the skill list names,

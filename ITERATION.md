@@ -2804,7 +2804,8 @@ Each part is one pull request:
     so its row says why; else the last
     unit hit, if it can go there; else,
     for a heal, the most worn ally it
-    can mend.
+    can mend, one it can reach this turn
+    first (Dot's review).
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.
@@ -2832,6 +2833,13 @@ Each part is one pull request:
     (quicker) turn, or a light weapon.
     Heals sit on the same scale (Grace,
     a bonus action, at 500).
+  - From Dot's review: Earthshaker,
+    heavy at 1300, had no cost. It costs
+    25 stamina, what Gorrum regains a
+    turn, so it bites only when he also
+    throws a boulder; 40 left him unable
+    to strike most turns (26% in teams
+    of two, a tenth of fights undecided).
 
     | Was             | Now              | Power      |
     |-----------------|------------------|------------|
