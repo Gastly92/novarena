@@ -72,6 +72,16 @@ final class FightStageTests: XCTestCase {
     XCTAssertEqual(fight.actor?.id, 1)
   }
 
+  /// Ashka tapped on Gerald's commands:
+  /// she's picked, shown at the top, not
+  /// on the card.
+  func testTapped() {
+    let fight = Fight(stage: .tapped)
+    XCTAssertEqual(fight.picked?.id, 2)
+    XCTAssertEqual(fight.level, .commands)
+    XCTAssertFalse(fight.picksInCard)
+  }
+
   /// At the end, Gerald stands; Oswin
   /// and the foes have fallen.
   func testFallen() {

@@ -123,6 +123,10 @@ extension Fight {
     /// picker: walk toward her, or get her
     /// in reach of a skill.
     case reaching
+    /// Gerald's first turn, on the
+    /// commands, Ashka tapped: she's the
+    /// unit picked, at the top.
+    case tapped
   }
 }
 
@@ -262,7 +266,7 @@ extension Fight.Stage {
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
       .ordering, .towers, .crowded,
-      .order, .picking:
+      .order, .picking, .tapped:
       0
     case .planned, .acted, .reaching:
       4
@@ -295,6 +299,8 @@ extension Fight.Stage {
       breaking(fight)
     case .approaching:
       fight.tap(fight.battle.units[2].place)
+    case .tapped:
+      fight.select(2)
     case .focused:
       fight.moving = true
       fight.tap(fight.battle.units[2].place)
