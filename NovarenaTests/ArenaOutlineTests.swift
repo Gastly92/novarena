@@ -65,17 +65,7 @@ final class ArenaOutlineTests: XCTestCase {
       [Point(x: 2, y: 1), Point(x: 1, y: 2)],
       [Point(x: 1, y: 1), Point(x: 2, y: 2)],
     ]
-    .map { holes in
-      let spots = (0..<16)
-        .map { Point(x: $0 % 4, y: $0 / 4) }
-        .filter { !holes.contains($0) }
-        .map {
-          Point(x: $0.x * 20, y: $0.y * 20)
-        }
-      return ArenaOutline.loops(
-        spots, cell: 20, rounds: 0
-      )
-    }
+    .map(grid)
     let outer = [
       CGPoint(x: -10, y: -10),
       CGPoint(x: 70, y: -10),
@@ -112,6 +102,22 @@ final class ArenaOutlineTests: XCTestCase {
         CGPoint(x: 50, y: 30),
       ],
     ])
+  }
+
+  /// The loops round a grid of four by
+  /// four cells but `holes`, uncut.
+  private func grid(
+    but holes: [Point]
+  ) -> [[CGPoint]] {
+    let spots = (0..<16)
+      .map { Point(x: $0 % 4, y: $0 / 4) }
+      .filter { !holes.contains($0) }
+      .map {
+        Point(x: $0.x * 20, y: $0.y * 20)
+      }
+    return ArenaOutline.loops(
+      spots, cell: 20, rounds: 0
+    )
   }
 
   /// Cutting a square's corners once:
