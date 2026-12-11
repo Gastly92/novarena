@@ -297,10 +297,8 @@ extension Fight.Stage {
       foes(fight)
     case .breaking:
       breaking(fight)
-    case .approaching:
+    case .approaching, .tapped:
       fight.tap(fight.battle.units[2].place)
-    case .tapped:
-      fight.select(2)
     case .focused:
       fight.moving = true
       fight.tap(fight.battle.units[2].place)
