@@ -39,30 +39,32 @@ struct TargetPicker: View {
     }
   }
 
-  /// The unit picked, a button opening
-  /// its card; or "No target".
+  /// The unit picked: its initial, then
+  /// its name, a button opening its card,
+  /// over its bars; or "No target". Only
+  /// the name is the button (from 0.0.46:
+  /// the app crashed in UI tests with all
+  /// of it inside one).
   @ViewBuilder
   private var picked: some View {
     if let unit = fight.picked {
-      Button {
-        fight.openCard()
-      } label: {
-        HStack {
-          Initial(unit: unit)
-          VStack(
-            alignment: .leading,
-            spacing: 4
-          ) {
+      HStack {
+        Initial(unit: unit)
+        VStack(
+          alignment: .leading, spacing: 4
+        ) {
+          Button {
+            fight.openCard()
+          } label: {
             Text(verbatim: unit.unit.name)
               .lineLimit(1)
-              .testID("data-picked-name")
-            LayerBars(unit: unit)
           }
-          .frame(width: 110)
+          .foregroundStyle(unit.side.color)
+          .testID("data-picked")
+          LayerBars(unit: unit)
         }
+        .frame(width: 110)
       }
-      .foregroundStyle(unit.side.color)
-      .testID("data-picked")
     } else {
       Text("No target")
         .font(.caption)
