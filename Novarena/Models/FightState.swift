@@ -57,10 +57,10 @@ extension Fight {
     }
   }
 
-  /// The Use button's words for the
-  /// planned skill: "Use Smite on Ashka",
-  /// or on the unit itself, "Use Mend
-  /// Wounds on self"; none without a plan.
+  /// The Use button's words for the planned
+  /// skill: "Use Pillar of Light on Ashka",
+  /// or on the unit itself, "Use Mend Wounds
+  /// on self"; none without a plan.
   var useTitle: String? {
     guard let aimed, let actor else {
       return nil

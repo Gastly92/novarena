@@ -40,9 +40,10 @@ final class FightOrdersTests: XCTestCase {
 
   /// Ward picked and aimed at Gerald: it
   /// soaks his next 3 hits, and says
-  /// whose; given, the
-  /// commander's turn is over and the
-  /// pick is forgotten.
+  /// whose; given, the commander's turn
+  /// is over, and the order and the ally
+  /// picked are forgotten: the next turn
+  /// starts with nothing picked.
   func testWard() {
     let fight = Fight(stage: .commanding)
     fight.pick(.ward)
@@ -60,6 +61,7 @@ final class FightOrdersTests: XCTestCase {
       fight.battle.units[0].wards, 3
     )
     XCTAssertNil(fight.ordered)
+    XCTAssertNil(fight.inspected)
   }
 
   /// Ward aimed at Gerald, then the pick

@@ -850,6 +850,28 @@ starts.
   - Agreed: those fixed, with power
     round 1000 (D2c), in one pull
     request (0.0.44, owner's call).
+- **0.0.44, power ×10 and the
+  commander's turn** (D2c, D2e).
+  - Felt like (owner):
+    1. 1000 should be the pivot, not
+       the top: a plain skill at 1000,
+       those above it paying for it,
+       those below gaining something.
+       Scaling by ten made 1000 the
+       strongest (Lunge).
+    2. The arena still jumped once:
+       the commander warded an ally,
+       the next unit's turn began with
+       that ally still picked, and a
+       tap on the arena let it go.
+    3. Mend Wounds, with an ally
+       picked, previewed against Wren,
+       the last unit hit, and showed
+       nothing for the ally.
+  - Agreed: 2 and 3 fixed, with 1000
+    as the pivot and the skills over
+    the top (D2d), in one pull request
+    (0.0.45, owner's call).
 
 ## Decisions
 
@@ -2771,6 +2793,19 @@ Each part is one pull request:
     why it can't ("Gerald has nothing
     to restore", "Gerald was warded
     already this battle").
+- **D2f, fixes from 0.0.44** (0.0.45):
+  - Each turn starts with nothing
+    picked, the commander's turn a turn
+    of its own.
+  - A skill previews against the unit
+    picked when it's for that side (a
+    heal for an ally, an attack for a
+    foe), even one it can't be used on,
+    so its row says why; else the last
+    unit hit, if it can go there; else,
+    for a heal, the most worn ally it
+    can mend, one it can reach this turn
+    first (Dot's review).
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.
@@ -2787,6 +2822,91 @@ Each part is one pull request:
     big a skill is, the name says what.
   - Renames change the sample battle's
     log, the snapshots and the tests.
+- **D2c and D2d as built** (0.0.45, to
+  review on the pull request): 1000 is
+  the pivot, every skill set afresh
+  round it, with a larger name.
+  - 1000 for a plain blow: melee, a
+    normal turn, no cost. Above it, a
+    heavy (slower) turn and a cost; below
+    it, reach, a bonus action, a lighter
+    (quicker) turn, or a light weapon.
+    Heals sit on the same scale (Grace,
+    a bonus action, at 500).
+  - From Dot's review: Earthshaker,
+    heavy at 1300, had no cost. It costs
+    25 stamina, what Gorrum regains a
+    turn, so it bites only when he also
+    throws a boulder; 40 left him unable
+    to strike most turns (26% in teams
+    of two, a tenth of fights undecided).
+
+    | Was             | Now              | Power      |
+    |-----------------|------------------|------------|
+    | Sword Cut       | Holy Blade       | 800 → 1000 |
+    | Lunge           | Judgement Thrust | 1000 → 1300 |
+    | Pommel Strike   | Hilt of Dawn     | 120 → 400  |
+    | Claw            | Hellclaw         | 600 → 1000 |
+    | Fireball        | Brimstone Comet  | 900 → 1400 |
+    | Shield Bash     | Bulwark Rush     | 500 → 800  |
+    | Piston Fist     | Hydraulic Ram    | 600 → 1000 |
+    | Arc Beam        | Arc Lance        | 600 → 900  |
+    | Mace Blow       | Sanctified Mace  | 850 → 1000 |
+    | Smite           | Pillar of Light  | 600 → 900  |
+    | Mend Wounds     | Grace            | 300 → 500  |
+    | Longbow         | Skyfall Arrow    | 550 → 800  |
+    | Knife           | Quickblade       | 400 → 800  |
+    | Slam            | Earthshaker      | 900 → 1300 |
+    | Hurl Rock       | Boulder Toss     | 500 → 800  |
+    | Frost Bolt      | Frost Bolt       | 400 → 700  |
+    | Ice Lance       | Glacier Spear    | 750 → 1300 |
+    | Ice Shard       | Ice Shard        | 200 → 300  |
+    | Chill Touch     | Chill Touch      | 300 → 400  |
+    | Robo Hammer     | Tectonic Hammer  | 800 → 1000 |
+    | Laser Gun       | Photon Cannon    | 550 → 900  |
+    | Shortsword      | Shadowstep Cut   | 450 → 800  |
+    | Dagger Throw    | Dagger Throw     | 200 → 300  |
+
+  - Hits grew by half on average, and
+    fights ran a fifth shorter. Layers,
+    regrowth, recharge, repairs, the
+    fen's burn and walls (4500) grew by
+    half to match: a one on one lasts
+    537 ticks on average (541 before),
+    teams of two 626 (621).
+  - Then each unit's layers by hand,
+    against the simulator: Maren ×1.3,
+    Ashka and Isolde ×1.1, Tamsin ×1.05,
+    Gerald ×0.9, Wren ×0.85. The light
+    blades (Quickblade, Shadowstep Cut)
+    doubled, so Tamsin and Wren won too
+    often; Ashka's regrowth hadn't kept
+    up; Maren lost ground to everyone.
+  - Simulator, plain choices, open
+    arena, party win %, 0.0.44 → 0.0.45
+    (teams of 3 new):
+
+    | Unit      | 1v1     | Teams of 2 | Of 3 |
+    |-----------|---------|------------|------|
+    | Gerald    | 66 → 55 | 49 → 46    | 44   |
+    | Ashka     | 44 → 44 | 43 → 50    | 53   |
+    | Oswin     | 55 → 55 | 50 → 51    | 50   |
+    | Kestrel-9 | 44 → 44 | 51 → 54    | 51   |
+    | Maren     | 33 → 33 | 47 → 49    | 47   |
+    | Tamsin    | 44 → 44 | 50 → 51    | 50   |
+    | Gorrum    | 44 → 44 | 48 → 45    | 46   |
+    | Isolde    | 44 → 66 | 45 → 47    | 49   |
+    | Wren      | 55 → 55 | 57 → 49    | 49   |
+    | Axiom     | 66 → 55 | 53 → 54    | 55   |
+
+    All in the balance bounds (33-66% one
+    on one, 40-60% in teams).
+  - The sample battle is the foes' again
+    (Gerald and Oswin knocked out).
+  - Not yet: each skill's line of what
+    it really is (a holy blade strike),
+    shown on the skill list; and its
+    kind saying how it meets each layer.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show

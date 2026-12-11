@@ -4,14 +4,14 @@
 /// with the first four (see
 /// `BalanceTests`).
 public extension Unit {
-  /// A war cleric: a padded gambeson
-  /// (soaks blows, but burns) over a
-  /// plain body; an expert's mace, a smite
-  /// from afar that sears demons, and a
-  /// prayer each turn that mends an ally
-  /// (or herself): flesh fully, armor by
-  /// half, machines not at all. Smite and
-  /// prayer share her mana.
+  /// A war cleric: a padded gambeson (soaks
+  /// blows, but burns) over a plain body; an
+  /// expert's mace, a smite from afar that
+  /// sears demons, and a prayer each turn
+  /// that mends an ally (or herself): flesh
+  /// fully, armor by half, machines not at
+  /// all. Pillar of Light and prayer share
+  /// her mana.
   static let maren = Unit(
     "Maren",
     kind: "war cleric",
@@ -20,25 +20,25 @@ public extension Unit {
       Layer(
         "Gambeson",
         material: .cloth,
-        points: 1200
+        points: 2340
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 600
+        points: 1170
       ),
     ],
     expertise: [.maces: 4, .faith: 4],
     abilities: [
       Ability(
-        "Mace Blow",
-        power: 850,
+        "Sanctified Mace",
+        power: 1000,
         kind: .crush,
         discipline: .maces
       ),
       Ability(
-        "Smite",
-        power: 600,
+        "Pillar of Light",
+        power: 900,
         kind: .radiant,
         discipline: .faith,
         costs: [.mana: 50],
@@ -46,8 +46,8 @@ public extension Unit {
         measure: .cast
       ),
       Ability(
-        "Mend Wounds",
-        power: 300,
+        "Grace",
+        power: 500,
         kind: .mend,
         discipline: .faith,
         costs: [.mana: 30],
@@ -82,27 +82,27 @@ public extension Unit {
       Layer(
         "Leather",
         material: .leather,
-        points: 1100
+        points: 1730
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 600
+        points: 950
       ),
     ],
     expertise: [.bows: 5, .blades: 2],
     abilities: [
       Ability(
-        "Longbow",
-        power: 550,
+        "Skyfall Arrow",
+        power: 800,
         kind: .pierce,
         discipline: .bows,
         reach: .ranged(700),
         measure: .step
       ),
       Ability(
-        "Knife",
-        power: 400,
+        "Quickblade",
+        power: 800,
         kind: .slash,
         discipline: .blades
       ),
@@ -130,26 +130,27 @@ public extension Unit {
       Layer(
         "Stone Shell",
         material: .stone,
-        points: 3400
+        points: 5100
       ),
       Layer(
         "Core",
         material: .stone,
-        points: 800
+        points: 1200
       ),
     ],
     expertise: [.unarmed: 4],
     abilities: [
       Ability(
-        "Slam",
-        power: 900,
+        "Earthshaker",
+        power: 1300,
         kind: .crush,
         discipline: .unarmed,
+        costs: [.stamina: 25],
         weight: .heavy
       ),
       Ability(
-        "Hurl Rock",
-        power: 500,
+        "Boulder Toss",
+        power: 800,
         kind: .crush,
         discipline: .unarmed,
         costs: [.stamina: 50],
@@ -186,27 +187,27 @@ public extension Unit {
       Layer(
         "Robes",
         material: .cloth,
-        points: 800
+        points: 1320
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 600
+        points: 990
       ),
     ],
     expertise: [.frost: 5],
     abilities: [
       Ability(
         "Frost Bolt",
-        power: 400,
+        power: 700,
         kind: .freeze,
         discipline: .frost,
         reach: .ranged(450),
         measure: .cast
       ),
       Ability(
-        "Ice Lance",
-        power: 750,
+        "Glacier Spear",
+        power: 1300,
         kind: .freeze,
         discipline: .frost,
         costs: [.mana: 50],
@@ -216,7 +217,7 @@ public extension Unit {
       ),
       Ability(
         "Ice Shard",
-        power: 200,
+        power: 300,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip"),
@@ -225,7 +226,7 @@ public extension Unit {
       ),
       Ability(
         "Chill Touch",
-        power: 300,
+        power: 400,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip")

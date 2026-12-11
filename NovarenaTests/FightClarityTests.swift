@@ -25,7 +25,7 @@ final class FightClarityTests: XCTestCase {
   }
 
   /// With the plan already further from
-  /// Ashka than the edge of Sword Cut's
+  /// Ashka than the edge of Holy Blade's
   /// reach, backing away would bring it
   /// closer: it can't, and does nothing.
   func testBackAwayNeverCloser() {
@@ -40,14 +40,14 @@ final class FightClarityTests: XCTestCase {
 
   /// The Use button names the target, or
   /// "self" for the unit itself: Maren's
-  /// Mend Wounds on Maren, once Wren (the
+  /// Grace on Maren, once Wren (the
   /// quicker) has cut her; none without a
   /// plan.
   func testUseTitle() {
     let planned = Fight(stage: .planned)
     XCTAssertEqual(
       planned.useTitle,
-      "Use Sword Cut on Ashka"
+      "Use Holy Blade on Ashka"
     )
     let battle = Battle(
       party: [.maren],
@@ -67,16 +67,16 @@ final class FightClarityTests: XCTestCase {
     fight.target(0)
     XCTAssertEqual(
       fight.useTitle,
-      "Use Mend Wounds on self"
+      "Use Grace on self"
     )
   }
 
-  /// With a skill planned, the target's
-  /// row says what it does: no focus. Once
-  /// used, the skill list's focus is its
-  /// target, and it says what each skill
-  /// would do to it: Lunge as well as the
-  /// picked Sword Cut. Walking toward a
+  /// With a skill planned, the target's row
+  /// says what it does: no focus. Once used,
+  /// the skill list's focus is its target,
+  /// and it says what each skill would do to
+  /// it: Judgement Thrust as well as the
+  /// picked Holy Blade. Walking toward a
   /// foe, that foe; with neither, none.
   func testSkillPreviews() {
     let fight = Fight(stage: .planned)

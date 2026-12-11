@@ -18,15 +18,17 @@ final class FightReactionTests: XCTestCase {
     )
   }
 
-  /// Ashka's Fireball, cast near Isolde:
-  /// the party is asked. Countering it
-  /// spends Isolde's mana and nothing
+  /// Ashka's Brimstone Comet, cast near
+  /// Isolde: the party is asked. Countering
+  /// it spends Isolde's mana and nothing
   /// lands; letting it through, it lands.
   func testCounters() throws {
     let fight = Fight(stage: .countering)
     let ask = try XCTUnwrap(fight.question)
     XCTAssertEqual(ask.reactor.id, 1)
-    XCTAssertEqual(ask.spell, "Fireball")
+    XCTAssertEqual(
+      ask.spell, "Brimstone Comet"
+    )
     fight.advance()
     XCTAssertTrue(
       fight.shown.contains(

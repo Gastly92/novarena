@@ -14,25 +14,25 @@ public extension Unit {
       Layer(
         "Alloy Shell",
         material: .metal,
-        points: 1300
+        points: 1950
       ),
       Layer(
         "Core",
         material: .metal,
-        points: 700
+        points: 1050
       ),
     ],
     expertise: [.maces: 3, .guns: 4],
     abilities: [
       Ability(
-        "Robo Hammer",
-        power: 800,
+        "Tectonic Hammer",
+        power: 1000,
         kind: .crush,
         discipline: .maces
       ),
       Ability(
-        "Laser Gun",
-        power: 550,
+        "Photon Cannon",
+        power: 900,
         kind: .burn,
         discipline: .guns,
         costs: [.charge: 40],
@@ -52,6 +52,6 @@ public extension Unit {
         refill: 25
       ),
     ],
-    passives: [.repairs(150)]
+    passives: [.repairs(220)]
   )
 }

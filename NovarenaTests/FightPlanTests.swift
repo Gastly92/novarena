@@ -15,7 +15,7 @@ final class FightPlanTests: XCTestCase {
     XCTAssertTrue(ends.canUse)
     let line = Event.uses(
       "Gerald",
-      "Sword Cut",
+      "Holy Blade",
       target: "Ashka"
     )
     let before = ends.battle.log
@@ -84,7 +84,7 @@ final class FightPlanTests: XCTestCase {
     XCTAssertNil(none.ghost)
   }
 
-  /// Maren unhurt, with Mend Wounds picked:
+  /// Maren unhurt, with Grace picked:
   /// her row says there's nothing to mend;
   /// a foe's says nothing.
   func testNothingToMend() {
@@ -149,7 +149,7 @@ final class FightPlanTests: XCTestCase {
     XCTAssertEqual(Fight().route, [])
   }
 
-  /// Among the pillars, Pommel Strike
+  /// Among the pillars, Hilt of Dawn
   /// aimed at the top left one: it says
   /// what it
   /// would do, and used, chips it; a tap
@@ -169,9 +169,9 @@ final class FightPlanTests: XCTestCase {
     fight.use()
     let left = fight.battle.arena.walls[0]
       .left
-    XCTAssertLessThan(left, 3000)
+    XCTAssertLessThan(left, 4500)
     let hit = """
-      Gerald: Pommel Strike → Pillar
+      Gerald: Hilt of Dawn → Pillar
       """
     XCTAssertTrue(fight.latest.contains(hit))
     let tapped = Fight(stage: .breaking)
@@ -183,7 +183,7 @@ final class FightPlanTests: XCTestCase {
   }
 
   /// A wall of 1 point beside Gerald: his
-  /// Pommel Strike would break it.
+  /// Hilt of Dawn would break it.
   func testWallBreaks() {
     let wall = Wall(
       x: 450,
@@ -217,8 +217,8 @@ final class FightPlanTests: XCTestCase {
   }
 
   /// A pillar between Ashka and Oswin, in
-  /// her Fireball's range: out of sight,
-  /// so she can't aim it there.
+  /// her Brimstone Comet's range: out of
+  /// sight, so she can't aim it there.
   func testOutOfSight() {
     let battle = Battle(
       party: [.ashka],
@@ -240,8 +240,8 @@ final class FightPlanTests: XCTestCase {
     XCTAssertFalse(fight.inReach(1))
   }
 
-  /// After Sword Cut on Ashka, picking
-  /// Pommel Strike aims it at her again;
+  /// After Holy Blade on Ashka, picking
+  /// Hilt of Dawn aims it at her again;
   /// fought again from the start, a pick
   /// aims at nobody.
   func testAimsAtTheLastTarget() {

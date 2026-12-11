@@ -48,7 +48,7 @@ final class PlanTests: XCTestCase {
 
   /// Gerald's second turn, the move open
   /// and Ashka picked with the picker:
-  /// Sword Cut's reach, which can get her
+  /// Holy Blade's reach, which can get her
   /// in reach this turn, plans a move;
   /// then Walk toward plans another, and
   /// greys once there.
@@ -98,7 +98,7 @@ final class PlanTests: XCTestCase {
     )
   }
 
-  /// With Sword Cut picked and a move
+  /// With Holy Blade picked and a move
   /// planned that puts Ashka in reach, tap
   /// her portrait in the turn order: the
   /// strike is planned, as a tap on her in

@@ -7,8 +7,8 @@ import XCTest
 @MainActor
 final class FightStepsTests: XCTestCase {
   /// After Gerald waits, Ashka's turn plays
-  /// a step at a time: it begins, she
-  /// moves, throws a Fireball, and ends;
+  /// a step at a time: it begins, she moves,
+  /// throws a Brimstone Comet, and ends;
   /// skipping plays the rest to Oswin's
   /// turn. On the party's turn there's no
   /// step to take.
@@ -23,7 +23,7 @@ final class FightStepsTests: XCTestCase {
     fight.advance()
     XCTAssertEqual(
       fight.shown.first,
-      "Ashka: Fireball → Oswin"
+      "Ashka: Brimstone Comet → Oswin"
     )
     // Her turn's end goes with Kestrel-9's
     // start.

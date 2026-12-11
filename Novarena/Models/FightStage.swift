@@ -10,11 +10,12 @@ extension Fight {
     /// The same, with a move planned to
     /// (450, 200).
     case moving
-    /// The same, Sword Cut picked: no foe
+    /// The same, Holy Blade picked: no foe
     /// in reach.
     case aiming
-    /// The same, Lunge picked and aimed at
-    /// Kestrel-9, out of reach this turn.
+    /// The same, Judgement Thrust picked and
+    /// aimed at Kestrel-9, out of reach this
+    /// turn.
     case short
     /// Gerald's second turn, with a move
     /// planned that puts Ashka in Sword
@@ -22,8 +23,8 @@ extension Fight {
     /// walk round Ashka gets there this
     /// turn).
     case planned
-    /// The same, after Sword Cut and
-    /// Pommel Strike on Ashka: the turn
+    /// The same, after Holy Blade and
+    /// Hilt of Dawn on Ashka: the turn
     /// still to end.
     case acted
     /// Six turns in.
@@ -84,7 +85,7 @@ extension Fight {
     case ordering
     /// Gerald and Maren against the same
     /// foes, six turns in: Maren's turn,
-    /// Mend Wounds picked, Gerald's plate
+    /// Grace picked, Gerald's plate
     /// worn and in her reach, every zone
     /// on.
     case healing
@@ -95,15 +96,15 @@ extension Fight {
     /// dodge it.
     case dodging
     /// The same lineup: Ashka's first turn,
-    /// her Fireball about to be cast near
-    /// Isolde, who can counter it.
+    /// her Brimstone Comet about to be cast
+    /// near Isolde, who can counter it.
     case countering
     /// Gerald's first turn among the
     /// pillars, a move planned past one:
     /// the walk goes round it.
     case walled
     /// The same, a move planned beside the
-    /// top left pillar and Pommel Strike
+    /// top left pillar and Hilt of Dawn
     /// (crush: a blade can't chip stone)
     /// aimed at it.
     case breaking
@@ -358,7 +359,7 @@ extension Fight.Stage {
   }
 
   /// The breaking stage: beside the top
-  /// left pillar, Sword Cut aimed at it.
+  /// left pillar, Holy Blade aimed at it.
   @MainActor
   private func breaking(_ fight: Fight) {
     fight.place(Point(x: 505, y: 200))
