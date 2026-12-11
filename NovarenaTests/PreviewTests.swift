@@ -50,12 +50,12 @@ final class PreviewTests: XCTestCase {
       .lines(for: target, in: battle)
   }
 
-  /// Gerald's Sword Cut, 800 × 120% =
-  /// 960, at 92% 883: off Ashka's hide
-  /// (2300 to 1417, 61%), or off
-  /// Kestrel-9's energy shield (1000 to
-  /// 117). Foes' layers show
-  /// in percent.
+  /// Gerald's Holy Blade, 1000 × 120% =
+  /// 1200, at 92% 1104: off Ashka's hide
+  /// (3800 to 2696, 70%), or off
+  /// Kestrel-9's energy shield (1500 to
+  /// 396, 26%). Foes' layers show in
+  /// percent.
   func testLayers() throws {
     let battle = together(
       party: [.gerald, .oswin],
@@ -63,15 +63,15 @@ final class PreviewTests: XCTestCase {
     )
     XCTAssertEqual(
       try lines(battle, on: 2),
-      ["Ember Hide −39%, 61% left"]
+      ["Ember Hide −30%, 70% left"]
     )
     XCTAssertEqual(
       try lines(battle, on: 3),
-      ["Energy Shield −89%, 11% left"]
+      ["Energy Shield −74%, 26% left"]
     )
   }
 
-  /// Oswin's Tower Shield, 150 to 62.
+  /// Oswin's Tower Shield, 2250 to 1146.
   func testBodyguardTakesIt() throws {
     let battle = together(
       party: [.gerald],
@@ -81,7 +81,7 @@ final class PreviewTests: XCTestCase {
       try lines(battle, on: 1),
       [
         "Oswin takes it instead",
-        "Tower Shield −59%, 41% left",
+        "Tower Shield −50%, 50% left",
       ]
     )
   }
@@ -97,7 +97,7 @@ final class PreviewTests: XCTestCase {
     let gerald = battle.units[0]
     XCTAssertEqual(
       gerald.says(0, left: 1500),
-      "Plate 1,500 of 1,900"
+      "Plate 1,500 of 2,560"
     )
     XCTAssertEqual(
       gerald.says(
@@ -109,7 +109,7 @@ final class PreviewTests: XCTestCase {
       gerald.says(
         1, gaining: 200, now: 500
       ),
-      "Body +200: 300 → 500 of 600"
+      "Body +200: 300 → 500 of 810"
     )
     let ashka = battle.units[1]
     XCTAssertEqual(

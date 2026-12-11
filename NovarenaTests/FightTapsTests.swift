@@ -56,7 +56,7 @@ final class FightTapsTests: XCTestCase {
     walled.tap(Point(x: 600, y: 200))
     XCTAssertEqual(
       walled.note,
-      "Pillar: stone, 3,000 of 3,000 left"
+      "Pillar: stone, 4,500 of 4,500 left"
     )
     let fen = Fight(stage: .fen)
     fen.moving = false
@@ -186,7 +186,7 @@ final class FightTapsTests: XCTestCase {
   }
 
   /// Gerald's second turn, Ashka picked
-  /// with the move open: Sword Cut's reach
+  /// with the move open: Holy Blade's reach
   /// gets there this turn.
   func testReaches() throws {
     let fight = Fight(stage: .reaching)
@@ -228,7 +228,7 @@ final class FightTapsTests: XCTestCase {
     XCTAssertNil(fight.closeSpot)
   }
 
-  /// With Sword Cut picked and the move
+  /// With Holy Blade picked and the move
   /// undone, tapping Ashka out of reach
   /// plans the move just into reach from
   /// where Gerald stands (the walk the

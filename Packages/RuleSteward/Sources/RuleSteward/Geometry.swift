@@ -165,7 +165,7 @@ public struct Arena: Sendable {
   )
 
   /// The open arena with four stone
-  /// pillars a metre square (3000 points
+  /// pillars a metre square (4500 points
   /// each), mirrored both ways, between
   /// where the sides deploy.
   public static let pillars = Self(

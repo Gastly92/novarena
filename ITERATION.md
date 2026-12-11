@@ -2821,6 +2821,65 @@ Each part is one pull request:
     big a skill is, the name says what.
   - Renames change the sample battle's
     log, the snapshots and the tests.
+- **D2c and D2d as built** (0.0.45, to
+  review on the pull request): 1000 is
+  the pivot, every skill set afresh
+  round it, with a larger name.
+  - 1000 for a plain blow: melee, a
+    normal turn, no cost. Above it, a
+    heavy (slower) turn and a cost; below
+    it, reach, a bonus action, a lighter
+    (quicker) turn, or a light weapon.
+    Heals sit on the same scale (Grace,
+    a bonus action, at 500).
+
+    | Was             | Now              | Power      |
+    |-----------------|------------------|------------|
+    | Sword Cut       | Holy Blade       | 800 → 1000 |
+    | Lunge           | Judgement Thrust | 1000 → 1300 |
+    | Pommel Strike   | Hilt of Dawn     | 120 → 400  |
+    | Claw            | Hellclaw         | 600 → 1000 |
+    | Fireball        | Brimstone Comet  | 900 → 1400 |
+    | Shield Bash     | Bulwark Rush     | 500 → 800  |
+    | Piston Fist     | Hydraulic Ram    | 600 → 1000 |
+    | Arc Beam        | Arc Lance        | 600 → 900  |
+    | Mace Blow       | Sanctified Mace  | 850 → 1000 |
+    | Smite           | Pillar of Light  | 600 → 900  |
+    | Mend Wounds     | Grace            | 300 → 500  |
+    | Longbow         | Skyfall Arrow    | 550 → 800  |
+    | Knife           | Quickblade       | 400 → 800  |
+    | Slam            | Earthshaker      | 900 → 1300 |
+    | Hurl Rock       | Boulder Toss     | 500 → 800  |
+    | Frost Bolt      | Frost Bolt       | 400 → 700  |
+    | Ice Lance       | Glacier Spear    | 750 → 1300 |
+    | Ice Shard       | Ice Shard        | 200 → 300  |
+    | Chill Touch     | Chill Touch      | 300 → 400  |
+    | Robo Hammer     | Tectonic Hammer  | 800 → 1000 |
+    | Laser Gun       | Photon Cannon    | 550 → 900  |
+    | Shortsword      | Shadowstep Cut   | 450 → 800  |
+    | Dagger Throw    | Dagger Throw     | 200 → 300  |
+
+  - Hits grew by half on average, and
+    fights ran a fifth shorter. Layers,
+    regrowth, recharge, repairs, the
+    fen's burn and walls (4500) grew by
+    half to match: a one on one lasts
+    537 ticks on average (541 before),
+    teams of two 626 (621).
+  - Then each unit's layers by hand,
+    against the simulator: Maren ×1.3,
+    Ashka and Isolde ×1.1, Tamsin ×1.05,
+    Gerald ×0.9, Wren ×0.85. The light
+    blades (Quickblade, Shadowstep Cut)
+    doubled, so Tamsin and Wren won too
+    often; Ashka's regrowth hadn't kept
+    up; Maren lost ground to everyone.
+  - The sample battle is the foes' again
+    (Gerald and Oswin knocked out).
+  - Not yet: each skill's line of what
+    it really is (a holy blade strike),
+    shown on the skill list; and its
+    kind saying how it meets each layer.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show

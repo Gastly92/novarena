@@ -107,11 +107,11 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(commit.isEnabled)
   }
 
-  /// With Sword Cut picked and a move
+  /// With Holy Blade picked and a move
   /// planned, tap Ashka in the arena (at
   /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
-  /// His Pommel Strike is still there;
+  /// His Hilt of Dawn is still there;
   /// go back and wait instead.
   @MainActor
   func testActsThenEnds() {
@@ -138,10 +138,11 @@ final class BattleTests: XCTestCase {
     XCTAssertFalse(commit.isEnabled)
   }
 
-  /// Gerald's first turn: pick Lunge, then
-  /// tap Kestrel-9, out of reach this
-  /// turn: Lunge is planned on it, but
-  /// can't be used, and the plan says so.
+  /// Gerald's first turn: pick Judgement
+  /// Thrust, then tap Kestrel-9, out of
+  /// reach this turn: Judgement Thrust is
+  /// planned on it, but can't be used, and
+  /// the plan says so.
   @MainActor
   func testOutOfReach() {
     let app = App.show(.battleAiming)
@@ -160,9 +161,9 @@ final class BattleTests: XCTestCase {
     )
   }
 
-  /// With Mend Wounds picked, tapping
+  /// With Grace picked, tapping
   /// Gerald's portrait plans the heal: his
-  /// plate, 60 to 240, in reach; using it
+  /// plate, 541 to 841, in reach; using it
   /// clears the plan.
   @MainActor
   func testHealsByPortrait() {
@@ -173,7 +174,7 @@ final class BattleTests: XCTestCase {
     names.first { $0.label == "Gerald" }?
       .tap()
     let mend = app.text(
-      "Plate +180: 60 → 240 of 1,900"
+      "Plate +300: 541 → 841 of 2,560"
     )
     XCTAssertTrue(mend.appears())
     let reach = app.text("reach")

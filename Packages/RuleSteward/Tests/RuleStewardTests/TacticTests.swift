@@ -66,7 +66,7 @@ final class TacticTests: XCTestCase {
 
   /// After its main action, a unit adds
   /// the bonus actions it can: Gerald's
-  /// Sword Cut, then his Pommel Strike.
+  /// Holy Blade, then his Hilt of Dawn.
   func testUsesBonuses() {
     let battle = Battle(
       party: [.gerald],

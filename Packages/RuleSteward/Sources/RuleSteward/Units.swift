@@ -15,33 +15,33 @@ public extension Unit {
       Layer(
         "Plate",
         material: .metal,
-        points: 1900
+        points: 2560
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 600
+        points: 810
       ),
     ],
     expertise: [.blades: 4],
     abilities: [
       Ability(
-        "Sword Cut",
-        power: 800,
+        "Holy Blade",
+        power: 1000,
         kind: .slash,
         discipline: .blades
       ),
       Ability(
-        "Lunge",
-        power: 1000,
+        "Judgement Thrust",
+        power: 1300,
         kind: .pierce,
         discipline: .blades,
         costs: [.stamina: 40],
         weight: .heavy
       ),
       Ability(
-        "Pommel Strike",
-        power: 120,
+        "Hilt of Dawn",
+        power: 400,
         kind: .crush,
         discipline: .blades,
         bonus: Bonus("pommel")
@@ -73,22 +73,22 @@ public extension Unit {
       Layer(
         "Ember Hide",
         material: .ember,
-        points: 2300,
-        regrows: 150,
+        points: 3800,
+        regrows: 250,
         matchups: [.burn: .immune]
       ),
     ],
     expertise: [.unarmed: 3, .fire: 5],
     abilities: [
       Ability(
-        "Claw",
-        power: 600,
+        "Hellclaw",
+        power: 1000,
         kind: .slash,
         discipline: .unarmed
       ),
       Ability(
-        "Fireball",
-        power: 900,
+        "Brimstone Comet",
+        power: 1400,
         kind: .burn,
         discipline: .fire,
         costs: [.mana: 40],
@@ -122,24 +122,24 @@ public extension Unit {
       Layer(
         "Tower Shield",
         material: .wood,
-        points: 1500
+        points: 2250
       ),
       Layer(
         "Mail",
         material: .metal,
-        points: 1100
+        points: 1650
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 600
+        points: 900
       ),
     ],
     expertise: [.shields: 5, .blades: 2],
     abilities: [
       Ability(
-        "Shield Bash",
-        power: 500,
+        "Bulwark Rush",
+        power: 800,
         kind: .crush,
         discipline: .shields,
         weight: .light
@@ -171,31 +171,31 @@ public extension Unit {
       Layer(
         "Energy Shield",
         material: .energy,
-        points: 1000,
-        recharge: 400
+        points: 1500,
+        recharge: 600
       ),
       Layer(
         "Plating",
         material: .metal,
-        points: 1300
+        points: 1950
       ),
       Layer(
         "Frame",
         material: .metal,
-        points: 400
+        points: 600
       ),
     ],
     expertise: [.unarmed: 3, .lightning: 4],
     abilities: [
       Ability(
-        "Piston Fist",
-        power: 600,
+        "Hydraulic Ram",
+        power: 1000,
         kind: .crush,
         discipline: .unarmed
       ),
       Ability(
-        "Arc Beam",
-        power: 600,
+        "Arc Lance",
+        power: 900,
         kind: .shock,
         discipline: .lightning,
         costs: [.charge: 50],

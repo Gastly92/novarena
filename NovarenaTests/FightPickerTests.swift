@@ -42,7 +42,7 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.targets, [1, 2, 3])
   }
 
-  /// Ashka picked first, then Sword Cut:
+  /// Ashka picked first, then Holy Blade:
   /// it's aimed at her (from 0.0.42, no
   /// Use button came). Oswin picked, whom
   /// it can't hit, and no skill used yet
@@ -60,10 +60,10 @@ final class FightPickerTests: XCTestCase {
     XCTAssertNil(ally.aimed)
   }
 
-  /// Maren, after Mend Wounds on Gerald,
+  /// Maren, after Grace on Gerald,
   /// picks Ashka: the list names her, and
   /// her attacks preview against Ashka;
-  /// Mend Wounds, which can't be used on
+  /// Grace, which can't be used on
   /// a foe, against Gerald, named. Each
   /// chosen aims where it previewed
   /// (Dot's review: the list previewed
@@ -95,12 +95,13 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.aimed?.target, 2)
   }
 
-  /// Maren hits Kestrel-9 with Mace Blow,
-  /// then looks at Mend Wounds: it can't
-  /// go on the foe she hit, so it
-  /// previews against the most worn ally,
-  /// Gerald, named, and aims there, while
-  /// Smite still looks at Kestrel-9 (from
+  /// Maren hits Kestrel-9 with Sanctified
+  /// Mace, then looks at Grace: it can't go
+  /// on the foe she hit, so it previews
+  /// against the most worn ally, Maren
+  /// herself, named, and aims there, while
+  /// Pillar of Light still looks at
+  /// Kestrel-9 (from
   /// 0.0.44: it found no one).
   func testHealAfterAHit() {
     let fight = Fight(stage: .healing)
@@ -109,14 +110,14 @@ final class FightPickerTests: XCTestCase {
     fight.aim(at: 3)
     fight.use()
     XCTAssertEqual(fight.lastTarget, 3)
-    XCTAssertEqual(fight.target(for: 2), 0)
+    XCTAssertEqual(fight.target(for: 2), 1)
     XCTAssertEqual(
       fight.skillPreview(2).first,
-      "Against Gerald"
+      "Against Maren"
     )
     XCTAssertEqual(fight.target(for: 1), 3)
     fight.choose(2)
-    XCTAssertEqual(fight.aimed?.target, 0)
+    XCTAssertEqual(fight.aimed?.target, 1)
   }
 
   /// On a foe's turn, or once it's over,
@@ -130,7 +131,7 @@ final class FightPickerTests: XCTestCase {
     XCTAssertFalse(Fight(stage: .end).picks)
   }
 
-  /// With Sword Cut picked, picking Ashka
+  /// With Holy Blade picked, picking Ashka
   /// aims it at her; picking Oswin, whom
   /// it can't hit, drops the plan: by the
   /// arrows, and by a tap (Dot's review:

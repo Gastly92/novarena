@@ -127,7 +127,7 @@ final class TurnTests: XCTestCase {
       "  Ashka is immune"
     )
     let hide = battle.units[0].layers
-    XCTAssertEqual(hide, [2300])
+    XCTAssertEqual(hide, [3800])
   }
 
   /// Plain choices stop once there's a
@@ -193,7 +193,8 @@ final class TurnTests: XCTestCase {
       try battle.act(1, on: 1)
     }
     // 0 stamina, +25 at the turn's start:
-    // not enough for a 40-stamina Lunge.
+    // not enough for a 40-stamina
+    // Judgement Thrust.
     XCTAssertTrue(battle.canUse(0))
     XCTAssertFalse(battle.canUse(1))
   }

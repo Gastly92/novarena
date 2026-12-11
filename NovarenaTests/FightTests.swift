@@ -80,11 +80,11 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.moving)
   }
 
-  /// From the planned spot, Sword Cut
-  /// reaches Ashka (800 × 120% = 960, at
-  /// 93% 892, off her 2300-point hide to
-  /// 1408,
-  /// shown in percent for a foe) but not
+  /// From the planned spot, Holy Blade
+  /// reaches Ashka (1000 × 120% = 1200,
+  /// at 93% 1116, off her 3800-point hide
+  /// to 2684, shown in percent for a foe)
+  /// but not
   /// Kestrel-9; an ally is no target.
   func testPlannedSpot() {
     let fight = Fight(stage: .planned)
@@ -93,7 +93,7 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
       fight.preview(of: 2),
-      ["Ember Hide −39%, 61% left"]
+      ["Ember Hide −30%, 70% left"]
     )
     XCTAssertEqual(
       fight.preview(of: 3), ["Out of reach"]
@@ -143,14 +143,14 @@ final class FightTests: XCTestCase {
     fight.target(2)
     fight.use()
     XCTAssertFalse(fight.battle.canUse(2))
-    let hit = "Gerald: Sword Cut → Ashka"
+    let hit = "Gerald: Holy Blade → Ashka"
     XCTAssertTrue(fight.latest.contains(hit))
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertFalse(fight.queueAfter.isEmpty)
   }
 
-  /// The acted stage: Sword Cut and the
-  /// Pommel Strike done, the turn to end.
+  /// The acted stage: Holy Blade and the
+  /// Hilt of Dawn done, the turn to end.
   func testActedStage() {
     let fight = Fight(stage: .acted)
     XCTAssertFalse(fight.battle.canUse(2))
@@ -221,7 +221,7 @@ final class FightTests: XCTestCase {
     let side = middle.actor?.side
     XCTAssertEqual(side, .party)
     let end = Fight(stage: .end)
-    let won = "The party wins"
+    let won = "The foes win"
     XCTAssertEqual(end.outcome, won)
     XCTAssertNil(end.actor)
   }
@@ -245,31 +245,32 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.moving)
   }
 
-  /// Maren's Mend Wounds (300 × 120% =
-  /// 360, by half on metal) can only go on
-  /// an ally it can mend: Gerald, his
-  /// plate at 60. Tapping him in the arena
-  /// plans it; using it heals him to 240,
-  /// and the
-  /// skills stay open for her Mace Blow.
+  /// Maren's Grace (500 × 120% = 600, by
+  /// half on metal) can only go on an
+  /// ally it can mend: Gerald, his plate
+  /// at 541, or Maren herself, not a foe.
+  /// Tapping him in the arena plans it;
+  /// using it heals him to 841, and the
+  /// skills stay open for her Sanctified
+  /// Mace.
   func testHeals() {
     let fight = Fight(stage: .healing)
     XCTAssertEqual(fight.actor?.id, 1)
     XCTAssertEqual(
       fight.preview(of: 0),
-      ["Plate +180: 60 → 240 of 1,900"]
+      ["Plate +300: 541 → 841 of 2,560"]
     )
     let foe = fight.preview(of: 2)
     XCTAssertTrue(foe.isEmpty)
     XCTAssertTrue(fight.canAim(at: 0))
-    XCTAssertFalse(fight.canAim(at: 1))
+    XCTAssertTrue(fight.canAim(at: 1))
     XCTAssertFalse(fight.canAim(at: 2))
     XCTAssertTrue(fight.inReach(0))
     fight.tap(fight.battle.units[0].place)
     fight.use()
     XCTAssertEqual(
       fight.battle.units[0].layers,
-      [240, 600]
+      [841, 810]
     )
     XCTAssertNil(fight.chosen)
   }
