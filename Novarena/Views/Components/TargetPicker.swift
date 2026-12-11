@@ -55,6 +55,7 @@ struct TargetPicker: View {
           ) {
             Text(verbatim: unit.unit.name)
               .lineLimit(1)
+              .testID("data-picked-name")
             LayerBars(unit: unit)
           }
           .frame(width: 110)
