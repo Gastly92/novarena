@@ -36,7 +36,7 @@ PlanPanel.swift
 # was opened from).
 TurnCard.swift
   fight.restart()
-  dismiss()
+  leave()
 
 # Taps: the foes' next step, or all of
 # them; a counterspell, or not.

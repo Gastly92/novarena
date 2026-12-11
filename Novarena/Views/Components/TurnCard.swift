@@ -24,16 +24,21 @@ struct TurnCard: View {
   /// Told where the panels' top edge is
   /// on the screen, as it changes.
   let edge: EdgeReport
-  @Environment(\.dismiss)
-  private var dismiss
+  /// Leaves the battle, once it's over:
+  /// the battle's own dismiss, passed in
+  /// (from 0.0.46: reading it here, the
+  /// app crashed in UI tests).
+  let leave: DismissAction
 
   init(
     fight: Fight,
     most: Double,
+    leave: DismissAction,
     edge: @escaping EdgeReport
   ) {
     self.fight = fight
     self.most = most
+    self.leave = leave
     self.edge = edge
   }
 
@@ -89,7 +94,7 @@ struct TurnCard: View {
           }
           .buttonStyle(.gameMain)
           Button("Leave") {
-            dismiss()
+            leave()
           }
           .buttonStyle(.game)
           .testID("leave-over")

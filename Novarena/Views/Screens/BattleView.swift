@@ -109,7 +109,11 @@ struct BattleView: View {
     VStack(spacing: 8) {
       header
       Spacer(minLength: 0)
-      TurnCard(fight: fight, most: most) {
+      TurnCard(
+        fight: fight,
+        most: most,
+        leave: dismiss
+      ) {
         bottom = $0
       }
     }
