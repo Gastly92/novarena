@@ -200,34 +200,19 @@ struct BattleView: View {
     .buttonStyle(.gameRound)
   }
 
-  /// What the last tap showed, and what
-  /// just happened, a line each (later,
-  /// the animation's subtitle), in a
-  /// panel when there's any.
+  /// What the last tap showed, in a panel
+  /// when there's any. The newest log
+  /// line no longer shows here (from
+  /// 0.0.42: it took up the screen; the
+  /// log has it).
   @ViewBuilder
   private var lines: some View {
-    if fight.note != nil
-      || !fight.subtitle.isEmpty {
-      VStack(
-        alignment: .leading, spacing: 2
-      ) {
-        if let note = fight.note {
-          Text(note)
-            .font(.caption)
-            .testID("note")
-        }
-        ForEach(
-          Array(fight.subtitle.enumerated()),
-          id: \.offset
-        ) {
-          Text(verbatim: $0.element)
-            .font(.caption.monospaced())
-            .foregroundStyle(.secondary)
-            .testID("data-subtitle")
-        }
-      }
-      .panel()
-      .fullWidth(.leading)
+    if let note = fight.note {
+      Text(note)
+        .font(.caption)
+        .testID("note")
+        .panel()
+        .fullWidth(.leading)
     }
   }
 }

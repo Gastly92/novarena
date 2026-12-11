@@ -42,6 +42,24 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.targets, [1, 2, 3])
   }
 
+  /// Ashka picked first, then Sword Cut:
+  /// it's aimed at her (from 0.0.42, no
+  /// Use button came). Oswin picked, whom
+  /// it can't hit, and no skill used yet
+  /// this turn: nothing to aim at.
+  func testSkillAimsAtThePicked() {
+    let fight = Fight()
+    fight.pick(2)
+    fight.choose(0)
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: 2)
+    )
+    let ally = Fight()
+    ally.pick(1)
+    ally.choose(0)
+    XCTAssertNil(ally.aimed)
+  }
+
   /// On a foe's turn, or once it's over,
   /// there's nothing to pick.
   func testOffTurn() {

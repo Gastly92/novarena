@@ -78,22 +78,6 @@ extension Fight {
     )
   }
 
-  /// What just happened, under the arena:
-  /// the lines the last foe step added,
-  /// else the newest log line, unless
-  /// it's a turn's start (the turn order
-  /// shows whose turn it is; the line,
-  /// "[180] Gerald", could be one already
-  /// over, its unit having done nothing).
-  var subtitle: [String] {
-    guard shown.isEmpty else {
-      return shown
-    }
-    return battle.log.suffix(1)
-      .filter(\.isAction)
-      .map(Self.says)
-  }
-
   /// What the commander restoring ally
   /// `id` would mend, as its row says it
   /// ("Plate +30: 90 → 120 of 190");
@@ -235,16 +219,5 @@ extension Fight {
     } else {
       skip()
     }
-  }
-}
-
-extension Event {
-  /// Whether it's something done, not a
-  /// turn's start.
-  var isAction: Bool {
-    if case .turn = self {
-      return false
-    }
-    return true
   }
 }

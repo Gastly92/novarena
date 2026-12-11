@@ -47,18 +47,22 @@ struct ArenaCamera {
   /// How far down the screen the arena's
   /// centre is drawn: in the middle of
   /// what the panels leave clear (from
-  /// `top` to `bottom`), except while the
-  /// arena `holds` still
-  /// (`Fight.holdsArena`). Then it stays
-  /// where it was last kept (if it was),
-  /// as the panels grow and shrink,
-  /// unless they'd come within a fifth of
-  /// the clear area of it: then it moves
-  /// only that far.
+  /// `top` to `bottom`), until the arena
+  /// `holds` still (`Fight.holdsArena`).
+  /// Then it stays where it was kept, as
+  /// the panels grow and shrink, for the
+  /// rest of the `turn` (`Fight.turnKey`):
+  /// back on the commands too (from
+  /// 0.0.42: letting a unit go there
+  /// moved it). Unless the panels would
+  /// come within a fifth of the clear
+  /// area of it: then it moves only that
+  /// far, and stays there.
   struct Anchor: Equatable {
     let top: Double
     let bottom: Double
     let holds: Bool
+    let turn: [Int]?
 
     /// The clear area's middle, now.
     var live: Double {
@@ -67,22 +71,47 @@ struct ArenaCamera {
 
     /// Where the centre is drawn, after
     /// `kept` was kept.
-    func middle(_ kept: Double?) -> Double {
-      guard holds, let kept else {
+    func middle(_ kept: Kept) -> Double {
+      guard holds || kept.held,
+        let spot = kept.spot else {
         return live
       }
       let edge = (bottom - top) / 5
       return min(
-        max(kept, top + edge),
+        max(spot, top + edge),
         bottom - edge
       )
     }
 
-    /// What to keep, after `kept`: the
-    /// live middle, unless it holds.
-    func keep(_ kept: Double?) -> Double? {
-      holds ? kept : live
+    /// What to keep, after `kept` was kept
+    /// at `old`: the live middle, until
+    /// the arena holds this turn; then
+    /// where it's drawn, the rest of it,
+    /// so a move away from the panels
+    /// stays as they shrink back (from
+    /// 0.0.42: picking a target moved it
+    /// up, letting it go dropped it back).
+    func keep(
+      _ kept: Kept,
+      after old: Self
+    ) -> Kept {
+      guard turn == old.turn,
+        holds || kept.held,
+        kept.spot != nil else {
+        return Kept(spot: live, held: holds)
+      }
+      return Kept(
+        spot: middle(kept), held: true
+      )
     }
+  }
+
+  /// Where the arena's centre was last
+  /// kept (`Anchor`), and whether it has
+  /// held still this turn.
+  struct Kept: Equatable {
+    let spot: Double?
+    let held: Bool
   }
 
   /// The part of a view `size` points big

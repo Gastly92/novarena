@@ -2,9 +2,11 @@ import RuleSteward
 import SwiftUI
 
 /// A foe's turn, a step at a time: what
-/// the last step did, then buttons for
-/// the next step and to skip to the
-/// party's turn, or the counter question.
+/// the last step did, then buttons to
+/// skip to the party's turn and, on the
+/// right under the thumb (from 0.0.42),
+/// for the next step; or the counter
+/// question.
 /// The log lines and names come from the
 /// rules, so a `data-` identifier.
 struct FoePanel: View {
@@ -33,12 +35,12 @@ struct FoePanel: View {
         counter(ask.reactor, ask.spell)
       } else {
         HStack {
+          skip
+          Spacer()
           Button("Next") {
             fight.advance()
           }
           .buttonStyle(.gameMain)
-          Spacer()
-          skip
         }
       }
     }

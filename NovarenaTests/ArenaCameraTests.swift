@@ -80,36 +80,81 @@ final class ArenaCameraTests: XCTestCase {
   }
 
   /// The centre is drawn in the clear
-  /// area's middle, and kept there; while
-  /// the arena holds, it stays where it
-  /// was kept (or follows the middle if
-  /// none was), but no nearer the panels
-  /// than a fifth of the clear area.
+  /// area's middle, and kept there, until
+  /// the arena holds: then it stays where
+  /// it was kept, for the rest of the
+  /// turn, but no nearer the panels than a
+  /// fifth of the clear area, and where
+  /// they pushed it, it stays, back on the
+  /// commands too. A new turn lets go.
   func testAnchor() {
-    let live = ArenaCamera.Anchor(
-      top: 100, bottom: 500, holds: false
+    let none = ArenaCamera.Kept(
+      spot: nil, held: false
     )
-    XCTAssertEqual(live.middle(250), 300)
-    XCTAssertEqual(live.keep(250), 300)
-    let held = ArenaCamera.Anchor(
-      top: 100, bottom: 600, holds: true
+    let live = anchor(500, holds: false)
+    let first = live.keep(none, after: live)
+    XCTAssertEqual(first, kept(300, false))
+    XCTAssertEqual(live.middle(first), 300)
+    // The skills open, the panels grow.
+    let held = anchor(400, holds: true)
+    let holding = held.keep(
+      first, after: live
     )
-    XCTAssertEqual(held.middle(300), 300)
-    XCTAssertEqual(held.keep(300), 300)
-    XCTAssertEqual(held.middle(nil), 350)
-    XCTAssertNil(held.keep(nil))
-    // The panels grow to within 50
-    // points of it: it moves that far.
-    let grown = ArenaCamera.Anchor(
-      top: 100, bottom: 350, holds: true
+    XCTAssertEqual(holding, kept(300, true))
+    XCTAssertEqual(held.middle(holding), 300)
+    // A plan grows them to within a
+    // fifth: it moves only that far.
+    let tall = anchor(300, holds: true)
+    XCTAssertEqual(tall.middle(holding), 260)
+    XCTAssertEqual(
+      tall.middle(kept(50, true)), 140
     )
-    XCTAssertEqual(grown.middle(300), 300)
-    XCTAssertEqual(grown.keep(300), 300)
-    let tall = ArenaCamera.Anchor(
-      top: 100, bottom: 300, holds: true
+    let pushed = tall.keep(
+      holding, after: held
     )
-    XCTAssertEqual(tall.middle(300), 260)
-    XCTAssertEqual(tall.middle(50), 140)
+    XCTAssertEqual(pushed, kept(260, true))
+    // Back on the commands, it stays.
+    let back = anchor(600, holds: false)
+    XCTAssertEqual(
+      back.keep(pushed, after: tall),
+      pushed
+    )
+    XCTAssertEqual(back.middle(pushed), 260)
+    // The next turn: the middle again.
+    let next = ArenaCamera.Anchor(
+      top: 100,
+      bottom: 600,
+      holds: false,
+      turn: [2, 300]
+    )
+    let fresh = next.keep(
+      pushed, after: back
+    )
+    XCTAssertEqual(fresh, kept(350, false))
+    XCTAssertEqual(next.middle(fresh), 350)
+  }
+
+  /// An anchor on Gerald's first turn,
+  /// clear from 100 points down to
+  /// `bottom`.
+  private func anchor(
+    _ bottom: Double,
+    holds: Bool
+  ) -> ArenaCamera.Anchor {
+    ArenaCamera.Anchor(
+      top: 100,
+      bottom: bottom,
+      holds: holds,
+      turn: [0, 180]
+    )
+  }
+
+  /// A centre kept at `spot`.
+  private func kept(
+    _ spot: Double,
+    _ held: Bool
+  ) -> ArenaCamera.Kept {
+    ArenaCamera.Kept(spot: spot, held: held)
   }
 
   /// Under 10 points is a tap.
