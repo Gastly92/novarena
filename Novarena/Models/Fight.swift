@@ -129,16 +129,26 @@ final class Fight {
   }
 
   /// Notes where the unit on turn stands
-  /// when a new turn is up (`turnFrom`).
+  /// when a new turn is up (`turnFrom`),
+  /// the commander's a turn of its own;
+  /// each starts with nothing picked
+  /// (from 0.0.44: the ally an order went
+  /// to stayed picked, and letting it go
+  /// moved the arena).
   private func noteTurn() {
     let key = actor.map {
-      [$0.id, $0.nextTurn]
+      [
+        $0.id, $0.nextTurn,
+        isCommanding ? 1 : 0,
+      ]
     }
     guard key != turnKey else {
       return
     }
     turnKey = key
     turnFrom = actor?.place
+    inspected = nil
+    orderTarget = nil
   }
 
   /// Plays `turns` turns with the plain
@@ -172,7 +182,8 @@ final class Fight {
       aimed = nil
     }
     if aimed == nil,
-      let unit = target(for: ability) {
+      let unit = target(for: ability),
+      canAim(at: unit) {
       aim(at: unit)
     }
   }

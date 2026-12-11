@@ -202,13 +202,59 @@ extension Fight {
   }
 
   /// The unit `skill` previews against
-  /// and, once picked, aims at
-  /// (`choose`): the first it can be used
-  /// on (`looks`); none if neither.
+  /// and, once picked, aims at if it can
+  /// (`choose`): the unit picked, if up
+  /// and on the side the skill is for,
+  /// even one it can't be used on, so it
+  /// says why ("Nothing to mend"); else
+  /// the last one hit this turn, if it
+  /// can be used on it; else, for a heal,
+  /// the most worn ally it can mend (from
+  /// 0.0.44: a heal looked past the ally
+  /// picked to the foe last hit, and
+  /// found no one).
   func target(for skill: Int) -> Int? {
-    looks.first {
-      canAim(at: $0, with: skill)
+    if let picked, picked.isUp,
+      isFor(skill, picked) {
+      return picked.id
     }
+    if let lastTarget,
+      canAim(at: lastTarget, with: skill) {
+      return lastTarget
+    }
+    return mostWorn(for: skill)
+  }
+
+  /// Whether `skill` is for `unit`'s
+  /// side: a heal for the actor's, an
+  /// attack for the other.
+  private func isFor(
+    _ skill: Int,
+    _ unit: BattleUnit
+  ) -> Bool {
+    let heals = actor?.unit
+      .abilities[skill].kind.heals
+    let ally = unit.side == actor?.side
+    return heals == ally
+  }
+
+  /// The ally heal `skill` can be used on
+  /// with the most of its layers worn
+  /// away, the unit on turn too; none for
+  /// an attack.
+  private func mostWorn(
+    for skill: Int
+  ) -> Int? {
+    guard let actor,
+      actor.unit.abilities[skill].kind.heals
+    else { return nil }
+    return battle.units
+      .filter {
+        canAim(at: $0.id, with: skill)
+      }
+      .map { ($0.worn, $0.id) }
+      .max(by: <)?
+      .1
   }
 
   /// The target the skill list names,
@@ -284,4 +330,12 @@ extension Fight {
 enum Seat {
   case unit(BattleUnit, place: Int)
   case commander
+}
+
+private extension BattleUnit {
+  /// The points its layers have lost.
+  var worn: Int {
+    unit.layers.map(\.points).reduce(0, +)
+      - layers.reduce(0, +)
+  }
 }

@@ -95,6 +95,30 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.aimed?.target, 2)
   }
 
+  /// Maren hits Kestrel-9 with Mace Blow,
+  /// then looks at Mend Wounds: it can't
+  /// go on the foe she hit, so it
+  /// previews against the most worn ally,
+  /// Gerald, named, and aims there, while
+  /// Smite still looks at Kestrel-9 (from
+  /// 0.0.44: it found no one).
+  func testHealAfterAHit() {
+    let fight = Fight(stage: .healing)
+    fight.cancel()
+    fight.choose(0)
+    fight.aim(at: 3)
+    fight.use()
+    XCTAssertEqual(fight.lastTarget, 3)
+    XCTAssertEqual(fight.target(for: 2), 0)
+    XCTAssertEqual(
+      fight.skillPreview(2).first,
+      "Against Gerald"
+    )
+    XCTAssertEqual(fight.target(for: 1), 3)
+    fight.choose(2)
+    XCTAssertEqual(fight.aimed?.target, 0)
+  }
+
   /// On a foe's turn, or once it's over,
   /// there's nothing to pick.
   func testOffTurn() {

@@ -850,6 +850,28 @@ starts.
   - Agreed: those fixed, with power
     round 1000 (D2c), in one pull
     request (0.0.44, owner's call).
+- **0.0.44, power ×10 and the
+  commander's turn** (D2c, D2e).
+  - Felt like (owner):
+    1. 1000 should be the pivot, not
+       the top: a plain skill at 1000,
+       those above it paying for it,
+       those below gaining something.
+       Scaling by ten made 1000 the
+       strongest (Lunge).
+    2. The arena still jumped once:
+       the commander warded an ally,
+       the next unit's turn began with
+       that ally still picked, and a
+       tap on the arena let it go.
+    3. Mend Wounds, with an ally
+       picked, previewed against Wren,
+       the last unit hit, and showed
+       nothing for the ally.
+  - Agreed: 2 and 3 fixed, with 1000
+    as the pivot and the skills over
+    the top (D2d), in one pull request
+    (0.0.45, owner's call).
 
 ## Decisions
 
@@ -2771,6 +2793,18 @@ Each part is one pull request:
     why it can't ("Gerald has nothing
     to restore", "Gerald was warded
     already this battle").
+- **D2f, fixes from 0.0.44** (0.0.45):
+  - Each turn starts with nothing
+    picked, the commander's turn a turn
+    of its own.
+  - A skill previews against the unit
+    picked when it's for that side (a
+    heal for an ally, an attack for a
+    foe), even one it can't be used on,
+    so its row says why; else the last
+    unit hit, if it can go there; else,
+    for a heal, the most worn ally it
+    can mend.
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.
