@@ -46,17 +46,19 @@ enum ArenaOutline {
       }
     )
     let half = Double(cell) / 2
-    return traced(sides(of: cells)).map {
-      smoothed(
-        corners(of: $0).map {
-          CGPoint(
-            x: Double($0.x * cell) - half,
-            y: Double($0.y * cell) - half
-          )
-        },
-        rounds: rounds
-      )
-    }
+    return traced(sides(of: cells))
+      .flatMap(split)
+      .map {
+        smoothed(
+          corners(of: $0).map {
+            CGPoint(
+              x: Double($0.x * cell) - half,
+              y: Double($0.y * cell) - half
+            )
+          },
+          rounds: rounds
+        )
+      }
   }
 
   /// The sides of `cells` that no other
@@ -93,7 +95,9 @@ enum ArenaOutline {
   /// the top left side left, so the same
   /// area always gives the same loops.
   /// Where two loops touch at a corner,
-  /// either way round makes a loop.
+  /// either way round makes a loop: the
+  /// first way, by `before`, so one loop
+  /// can pass a corner twice (`split`).
   private static func traced(
     _ sides: [Side]
   ) -> [[Corner]] {
@@ -122,6 +126,30 @@ enum ArenaOutline {
       loops.append(loop)
     }
     return loops
+  }
+
+  /// `loop` cut where it comes back to a
+  /// corner it passed, into loops that
+  /// pass each corner once: two holes (or
+  /// pieces of the area) touching corner to
+  /// corner are traced as one loop or two,
+  /// as the area is turned, and cutting
+  /// one loop's corners would join them.
+  private static func split(
+    _ loop: [Corner]
+  ) -> [[Corner]] {
+    var seen: [Corner: Int] = [:]
+    for (index, corner) in loop.enumerated() {
+      if let first = seen[corner] {
+        let inner = Array(loop[first..<index])
+        let rest = Array(
+          loop[..<first] + loop[index...]
+        )
+        return split(inner) + split(rest)
+      }
+      seen[corner] = index
+    }
+    return [loop]
   }
 
   /// Whether `one` comes before `other`:
