@@ -781,6 +781,31 @@ starts.
   - Agreed: all three fixed alongside
     the next item, the target picker
     (D1d-1, 0.0.41).
+- **0.0.41, the target picker** (D1d-1).
+  - Felt like (owner): the move card is
+    clearer now, and asking before
+    leaving is fine. But:
+    1. Tapping a unit makes the arena
+       jump, and tapping an empty spot
+       drops it back (the line a tap
+       shows grew the panels over the
+       top, and the camera followed
+       them on the commands).
+    2. The words of Move, Skills, Wait
+       and Status don't line up.
+    3. The picker in the top bar seems
+       out of place: picking a target is
+       part of choosing a walk or a
+       skill, so it belongs on the card.
+    4. Later, maybe: landscape, by
+       turning the phone over (After
+       that).
+  - Agreed: Keep clear (D1d-2) waits
+    (owner's call: low priority until
+    fights have more units to steer
+    round); next is D2, the smooth move
+    area, with these three fixes
+    (0.0.42), then D4, facing.
 
 ## Decisions
 
@@ -2441,7 +2466,9 @@ Each part is one pull request:
   note 2), in two pull requests: D1d-1
   the picker, Walk toward and Get in
   reach (0.0.41); D1d-2 Keep clear, a
-  rules change. Left and right arrows on the
+  rules change, put off after D4
+  (owner's call, from 0.0.41). Left
+  and right arrows on the
   card step through targets: foes,
   allies and the knocked out, nearest
   first (from where the unit stood when
@@ -2568,6 +2595,34 @@ Each part is one pull request:
     preview, to the nearest spot it can
     reach on the way, so the unit lands
     where the player saw it.
+
+  As built (0.0.42, with 0.0.41's
+  three fixes):
+  - The rules already placed the ghost
+    to the centimetre (`reachable`
+    slides to the exact spot, or to
+    the nearest it can reach), so only
+    the drawing changed. The area's
+    spots, every 20 cm, become cells;
+    the edge round them is traced into
+    loops (one round the area, one
+    round each wall or unit inside),
+    keeping only the corners, then
+    each corner is cut three times
+    (Chaikin's: each side keeps its
+    middle half). Shaded inside, edged
+    in blue (`ArenaOutline`).
+  - Fixes from 0.0.41: the arena keeps
+    clear of the top bar and the turn
+    order only, so the line a tap shows
+    and the unit picked are drawn over
+    it without moving it; the picker
+    moved onto the turn card, under
+    Back, with the skills or the move
+    open (on the commands, a unit
+    picked shows at the top, with
+    Info); the commands' icons share a
+    column, so their words line up.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show
@@ -2839,6 +2894,11 @@ reordered by how each build feels:
   ice, frost freezes water to floor,
   shock spreads through water; hazards
   on a schedule shown in advance.
+- **Landscape** (from 0.0.41, owner's
+  idea): turning the phone over shows
+  the arena wider, the panels down the
+  sides. Every battle screen would be
+  laid out twice, and snapshot in both.
 - **Large-text battle layout** (done,
   #66, 0.0.33): the battle screen was
   clipped on both sides at large text

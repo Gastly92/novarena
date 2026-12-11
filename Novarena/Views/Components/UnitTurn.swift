@@ -2,8 +2,9 @@ import RuleSteward
 import SwiftUI
 
 /// A level below a party unit's commands
-/// (`Fight.level`), with Back: the plan
-/// and the skills, or the move. The unit
+/// (`Fight.level`), with Back and the
+/// target picker: the plan and the
+/// skills, or the move. The unit
 /// on turn's name comes from the rules,
 /// so a `data-` identifier.
 struct UnitTurn: View {
@@ -20,9 +21,11 @@ struct UnitTurn: View {
     VStack(alignment: .leading, spacing: 8) {
       if fight.level == .move {
         back("Planning a move")
+        TargetPicker(fight: fight)
         MovePanel(fight: fight)
       } else {
         back("Skills")
+        TargetPicker(fight: fight)
         PlanPanel(fight: fight)
         SkillList(fight: fight, actor: actor)
       }

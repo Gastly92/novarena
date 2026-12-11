@@ -113,9 +113,9 @@ extension Fight {
     case crowded
     /// The same, the whole order open.
     case order
-    /// Gerald's first turn, the picker
-    /// stepped once: the nearest unit
-    /// picked.
+    /// Gerald's first turn, the skills
+    /// open and the picker stepped once:
+    /// the nearest unit picked.
     case picking
     /// Gerald's second turn (as
     /// `planned`, nothing planned), the

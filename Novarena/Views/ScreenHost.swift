@@ -80,9 +80,8 @@ struct ScreenHost: View {
   /// and unlabelled, in rows of 12 at the
   /// top leading corner (6 pt buttons took
   /// taps that didn't land). They cover
-  /// the battle's top bar on the left
-  /// (Leave, the target picker), so tests
-  /// that tap those launch afresh. The
+  /// Leave, in the battle's top bar, so
+  /// tests that tap it launch afresh. The
   /// shown screen's has the value
   /// "shown", so a test knows it changed.
   private var jumpStrip: some View {

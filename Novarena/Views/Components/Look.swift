@@ -138,3 +138,51 @@ where Self == GameButton {
     GameButton(round: true)
   }
 }
+
+/// A label whose icon sits in a column of
+/// one width, so a list of them lines its
+/// titles up (from 0.0.41: Move, Skills,
+/// Wait and Status each started at a
+/// different place, their icons being of
+/// different widths).
+struct ColumnLabel: LabelStyle {
+  func makeBody(
+    configuration: Configuration
+  ) -> some View {
+    ColumnLabelFace(
+      configuration: configuration
+    )
+  }
+}
+
+/// What a `ColumnLabel` draws.
+private struct ColumnLabelFace: View {
+  let configuration:
+    LabelStyleConfiguration
+  /// The icons' column, as wide as the
+  /// widest of them.
+  @ScaledMetric private var column = 30.0
+
+  init(
+    configuration: LabelStyleConfiguration
+  ) {
+    self.configuration = configuration
+  }
+
+  var body: some View {
+    HStack(spacing: 10) {
+      configuration.icon
+        .frame(width: column)
+      configuration.title
+    }
+  }
+}
+
+extension LabelStyle
+where Self == ColumnLabel {
+  /// A label with its icon in a column of
+  /// one width.
+  static var column: ColumnLabel {
+    ColumnLabel()
+  }
+}

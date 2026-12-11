@@ -118,14 +118,14 @@ final class PlanTests: XCTestCase {
     XCTAssertTrue(use.appears())
   }
 
-  /// The picker's arrows: next picks the
+  /// The picker's arrows, on the card
+  /// with the skills open: next picks the
   /// nearest unit; next then back comes
   /// back to it; the name opens its card.
-  /// Launched afresh: the hidden screen
-  /// buttons cover the picker.
   @MainActor
   func testPicksTargets() {
-    let app = App.start(screen: .battle)
+    let app = App.show(.battle)
+    app.buttons["skills"].tap()
     XCTAssertTrue(
       app.text("no-target").appears()
     )
