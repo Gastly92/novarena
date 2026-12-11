@@ -184,21 +184,26 @@ uploading) runs in CI.
   an older SDK from April 2027, and
   `macos-26` jobs sat queued until GitHub
   cancelled them; the next Xcode comes
-  with a template release). It generates
-  the project and builds the tests once,
-  then runs them in two shards on
-  separate runners in parallel
-  (`.github/scripts/run-tests.sh`;
-  `main`, and `localization` for
-  `LocalizationTests` alone), and a
-  `Coverage` job merges the shards'
-  results. A Release device build runs
-  alongside. A push to `main` with the
+  with a template release). One job,
+  `Build & Test`, runs on one Mac: it
+  generates the project, builds the tests
+  once and the Release device build, then
+  runs two shards in turn on one
+  simulator (`run-tests.sh`: `main`,
+  and `localization` for
+  `LocalizationTests` alone) and merges
+  their results for coverage. A retry
+  repeats the whole job.
+  (`parallel: true` in both
+  `ios-build.yml` and
+  `record-snapshots.yml` would give each
+  shard its own Mac; Novarena keeps the
+  default, as the account's few Macs
+  queue.) A push to `main` with the
   files of a PR (one merged up to date)
-  whose run passed `Test (main)`,
-  `Release build` and `Coverage` skips
-  the tests, Release build and Coverage:
-  they ran on the same files. A docs-only
+  whose run passed `Build & Test` skips
+  the tests and Release build: they ran
+  on the same files. A docs-only
   PR skips those jobs, so they still run
   on `main` after it. The CI summary
   shows how long building and each shard
@@ -226,7 +231,7 @@ uploading) runs in CI.
   `-showScreen <id>`. CI's `Screen list`
   job fails if a screen in
   `Views/Screens/` isn't in `ScreenHost`.
-  The Coverage job's `Screen list gate`
+  `Build & Test`'s `Screen list gate`
   (`unpictured.sh`) fails on view code no
   ScreenID draws (from the localization
   shard's coverage), so every state gets a
@@ -455,8 +460,8 @@ uploading) runs in CI.
   and `hold` (the build, the quick checks
   and the `main` shard without UI tests:
   the app's unit and snapshot tests; no
-  Release build or Coverage). iOS
-  Build never runs on labels: a PR shows
+  Release build or Coverage). The `iOS`
+  workflow skips labels: a PR shows
   only a workflow's newest run, so a
   label's run hid the push's
   `CI Gate`. Other labels (`lgtm:*`) just
