@@ -38,7 +38,7 @@ struct ArenaView: View {
   /// How far down the screen the arena's
   /// centre was last kept
   /// (`ArenaCamera.Anchor`).
-  @State private var kept: Double?
+  @State private var kept: ArenaCamera.Kept
 
   init(
     fight: Fight,
@@ -53,7 +53,11 @@ struct ArenaView: View {
     _pinched = GestureState(
       initialValue: nil
     )
-    _kept = State(initialValue: nil)
+    _kept = State(
+      initialValue: ArenaCamera.Kept(
+        spot: nil, held: false
+      )
+    )
   }
 
   var body: some View {
@@ -62,7 +66,8 @@ struct ArenaView: View {
       let anchor = ArenaCamera.Anchor(
         top: area.minY,
         bottom: area.maxY,
-        holds: fight.holdsArena
+        holds: fight.holdsArena,
+        turn: fight.turnKey
       )
       arena(
         in: space,
@@ -71,8 +76,8 @@ struct ArenaView: View {
       )
       .onChange(
         of: anchor, initial: true
-      ) { _, now in
-        kept = now.keep(kept)
+      ) { old, now in
+        kept = now.keep(kept, after: old)
       }
     }
   }

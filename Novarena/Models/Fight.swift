@@ -58,7 +58,7 @@ final class Fight {
   /// battle's tick moves only once the
   /// turn's first step is taken).
   private(set) var turnFrom: Point?
-  private var turnKey: [Int]?
+  private(set) var turnKey: [Int]?
   /// The order picked on the commander's
   /// turn, and the ally it's aimed at
   /// (`FightOrders.swift`).
@@ -151,11 +151,15 @@ final class Fight {
 
   /// Picks a skill for the unit on turn;
   /// a plan for another skill goes, and
-  /// it's aimed at the unit the last
-  /// skill this turn was used on, if it
-  /// can be (`aim(at:)`). The skill
-  /// already picked is unpicked (its plan
-  /// too), so taps move again.
+  /// it's aimed (`aim(at:)`) at its
+  /// target (`target(for:)`): the unit
+  /// picked, if it can be (from 0.0.42:
+  /// picking the target first, no Use
+  /// button came), else the unit the
+  /// last skill this turn was used on.
+  /// The skill already picked is
+  /// unpicked (its plan too), so taps
+  /// move again.
   func choose(_ ability: Int) {
     showsSkills = true
     guard chosen != ability else {
@@ -167,9 +171,9 @@ final class Fight {
     if aimed?.ability != ability {
       aimed = nil
     }
-    if aimed == nil, let lastTarget,
-      canAim(at: lastTarget) {
-      aim(at: lastTarget)
+    if aimed == nil,
+      let unit = target(for: ability) {
+      aim(at: unit)
     }
   }
 

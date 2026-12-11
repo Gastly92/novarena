@@ -806,6 +806,33 @@ starts.
     round); next is D2, the smooth move
     area, with these three fixes
     (0.0.42), then D4, facing.
+- **0.0.42, a smooth move area** (D2).
+  - Felt like (owner): the round move
+    area looks great, and the commands
+    line up now. But:
+    1. Next, on a foe's turn, is on the
+       left, and a right-handed thumb is
+       on the right.
+    2. The newest log line, top left
+       under the turn order, isn't
+       needed: it takes up the screen.
+    3. Picking a skill and then a foe
+       with the picker, no Use button
+       came (a skill picked aimed only
+       at the last unit a skill hit this
+       turn, never at the one picked).
+    4. The arena still jumps, mostly as
+       a unit is let go (a plan on the
+       card pushed it up, and letting
+       the target go dropped it back;
+       back on the commands, it
+       followed the panels again).
+  - Agreed: these four fixed first
+    (0.0.43). Then two changes to the
+    battle system (owner's call), before
+    facing: power around 1000 (D2c) and
+    skills over the top (D2d). Then D4,
+    facing; D3, D5 and Keep clear after.
 
 ## Decisions
 
@@ -2623,6 +2650,73 @@ Each part is one pull request:
     picked shows at the top, with
     Info); the commands' icons share a
     column, so their words line up.
+  - From Dot's review: where two holes
+    (or two pieces of the area) touch
+    corner to corner, each gets its own
+    loop, so cutting the corners never
+    bridges them.
+- **D2b, fixes from 0.0.42** (0.0.43):
+  - Next, on a foe's turn, on the
+    right; Skip to your turn on the
+    left.
+  - The newest log line no longer
+    floats under the turn order (the
+    log has it); what a tap shows still
+    does.
+  - A skill picked aims at the unit
+    picked, if it can, else at the last
+    unit a skill hit this turn.
+  - Once the skills or the move open,
+    the arena holds for the rest of the
+    turn, back on the commands too.
+    Where the panels pushed it, it
+    stays as they shrink. A new turn
+    lets go.
+- **D2c, power around 1000** (owner's
+  call, from 0.0.42): skills balanced
+  round a power of 1000, as a
+  Pokémon's moves are round 100 (from
+  120 they carry drawbacks, from 90
+  they gain upsides). 1000 gives a
+  Yu-Gi-Oh feel and room to tune
+  later; 10000 is too much.
+  - A plain, dependable skill is 1000.
+    Above it, a skill pays: a cost, a
+    slower turn, a harm to itself, a
+    condition. Below it, it gains:
+    cheaper, quicker, more reach, an
+    extra effect. With no dice there's
+    no accuracy to trade, so those are
+    the knobs.
+  - Now: powers run 12 to 100, and
+    damage is power × expertise (60%
+    to 140%) × intensity (92%, then 1%
+    more a round). Moving to 1000
+    scales layers, regeneration and the
+    ground's power with it, so fights
+    last as long; the simulator checks
+    it. The sample battle's log
+    changes.
+  - To settle in the pull request:
+    whether intensity stays as it is,
+    and whether every number scales by
+    ten or some are set afresh.
+- **D2d, skills over the top** (owner's
+  call, from 0.0.42): skills are larger
+  than life, as flavour and as balance.
+  It's why a knight stands against
+  machines from the future: Gerald is a
+  paladin, and his blow isn't a sword
+  cut but a holy blade strike, which is
+  why it can hurt an energy shield.
+  - Each skill gets a name and a line
+    for what it really is, and its kind
+    (now "slash · blades") says how it
+    meets each layer.
+  - Goes with D2c: the power says how
+    big a skill is, the name says what.
+  - Renames change the sample battle's
+    log, the snapshots and the tests.
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show

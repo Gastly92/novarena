@@ -193,15 +193,68 @@ extension Fight {
     }
   }
 
-  /// The target the skill list says each
-  /// skill's effect on, before a skill is
-  /// planned (then the target's own row
-  /// says it): the last one used on this
-  /// turn, else the unit picked; none if
-  /// none.
+  /// The units a skill looks to, best
+  /// first: the unit picked, then the
+  /// last one a skill hit this turn.
+  private var looks: [Int] {
+    [picked?.id, lastTarget]
+      .compactMap(\.self)
+  }
+
+  /// The unit `skill` previews against
+  /// and, once picked, aims at
+  /// (`choose`): the first it can be used
+  /// on (`looks`); none if neither.
+  func target(for skill: Int) -> Int? {
+    looks.first {
+      canAim(at: $0, with: skill)
+    }
+  }
+
+  /// The target the skill list names,
+  /// before a skill is planned (then the
+  /// target's own row says it): the first
+  /// of `looks` some skill can be used
+  /// on; none if none. A skill that can't
+  /// be used on it previews against its
+  /// own target (`skillPreview`).
   var focus: Int? {
-    aimed == nil
-      ? lastTarget ?? picked?.id : nil
+    guard aimed == nil else {
+      return nil
+    }
+    let skills = actor?.unit.abilities
+      .indices ?? 0..<0
+    return looks.first { id in
+      skills.contains {
+        canAim(at: id, with: $0)
+      }
+    }
+  }
+
+  /// What skill `index` would do to its
+  /// target (`target(for:)`), before a
+  /// skill is planned: the same target
+  /// `choose` aims it at (Dot's review),
+  /// named first when it isn't the
+  /// focus; nothing without one.
+  func skillPreview(
+    _ index: Int
+  ) -> [String] {
+    guard aimed == nil,
+      let unit = target(for: index)
+    else {
+      return []
+    }
+    let lines = preview(
+      of: unit, with: index
+    )
+    guard unit != focus else {
+      return lines
+    }
+    let name = battle.name(of: unit)
+    return [
+      String(localized: "Against \(name)"),
+    ] + lines
   }
 
   /// The skill list's line naming its

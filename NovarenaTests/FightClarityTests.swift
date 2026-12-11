@@ -4,8 +4,8 @@ import XCTest
 
 /// What the battle screen makes clear (from
 /// 0.0.25): a cancelled aim forgets its
-/// walk, the subtitle under the arena, the
-/// commander's restore, a foe's first turn.
+/// walk, the commander's restore, a foe's
+/// first turn.
 @MainActor
 final class FightClarityTests: XCTestCase {
   /// Aiming out of reach plans the walk;
@@ -134,25 +134,6 @@ final class FightClarityTests: XCTestCase {
       hasn't moved this turn
       """,
     ])
-  }
-
-  /// Under the arena: the foe step's
-  /// lines, else the newest log line, not
-  /// a turn's start (the commander's turn,
-  /// after Gerald's start: nothing), else
-  /// nothing.
-  func testSubtitle() {
-    let foes = Fight(stage: .foes)
-    XCTAssertFalse(foes.shown.isEmpty)
-    XCTAssertEqual(foes.subtitle, foes.shown)
-    let planned = Fight(stage: .planned)
-    XCTAssertEqual(
-      planned.subtitle,
-      Array(planned.latest.prefix(1))
-    )
-    XCTAssertTrue(Fight().subtitle.isEmpty)
-    let ordering = Fight(stage: .ordering)
-    XCTAssertTrue(ordering.subtitle.isEmpty)
   }
 
   /// On the commander's turn, restoring

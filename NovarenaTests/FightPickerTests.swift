@@ -42,6 +42,59 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.targets, [1, 2, 3])
   }
 
+  /// Ashka picked first, then Sword Cut:
+  /// it's aimed at her (from 0.0.42, no
+  /// Use button came). Oswin picked, whom
+  /// it can't hit, and no skill used yet
+  /// this turn: nothing to aim at.
+  func testSkillAimsAtThePicked() {
+    let fight = Fight()
+    fight.pick(2)
+    fight.choose(0)
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: 2)
+    )
+    let ally = Fight()
+    ally.pick(1)
+    ally.choose(0)
+    XCTAssertNil(ally.aimed)
+  }
+
+  /// Maren, after Mend Wounds on Gerald,
+  /// picks Ashka: the list names her, and
+  /// her attacks preview against Ashka;
+  /// Mend Wounds, which can't be used on
+  /// a foe, against Gerald, named. Each
+  /// chosen aims where it previewed
+  /// (Dot's review: the list previewed
+  /// the last target, the plan the one
+  /// picked).
+  func testPreviewsWhereItAims() {
+    let fight = Fight(stage: .healing)
+    fight.target(0)
+    fight.use()
+    fight.pick(2)
+    XCTAssertEqual(fight.focus, 2)
+    XCTAssertEqual(fight.target(for: 0), 2)
+    XCTAssertEqual(fight.target(for: 2), 0)
+    XCTAssertEqual(
+      fight.skillPreview(0),
+      fight.preview(of: 2, with: 0)
+    )
+    XCTAssertEqual(
+      fight.skillPreview(2).first,
+      "Against Gerald"
+    )
+    fight.choose(2)
+    XCTAssertEqual(fight.aimed?.target, 0)
+    XCTAssertTrue(
+      fight.skillPreview(0).isEmpty
+    )
+    fight.choose(2)
+    fight.choose(0)
+    XCTAssertEqual(fight.aimed?.target, 2)
+  }
+
   /// On a foe's turn, or once it's over,
   /// there's nothing to pick.
   func testOffTurn() {

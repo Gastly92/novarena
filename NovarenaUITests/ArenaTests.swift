@@ -31,7 +31,10 @@ final class ArenaTests: XCTestCase {
   /// picked by its portrait (the plan,
   /// on the card, grows it more) moves
   /// it only as far as it must to stay
-  /// clear of the card.
+  /// clear of the card; letting the
+  /// target go (a tap on the floor), it
+  /// stays there (from 0.0.42, it
+  /// dropped back).
   @MainActor
   func testHoldsForTheSkills() throws {
     let app = App.show(.battle)
@@ -52,9 +55,20 @@ final class ArenaTests: XCTestCase {
     XCTAssertTrue(
       app.buttons["data-picked"].appears()
     )
+    let moved = min(before, app.arenaLowest)
     XCTAssertEqual(
       try XCTUnwrap(app.arenaMiddle),
-      min(before, app.arenaLowest),
+      moved,
+      accuracy: 1
+    )
+    app.arenaPoint(across: 0.9, down: 0.9)
+      .tap()
+    XCTAssertTrue(
+      app.text("no-target").appears()
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(app.arenaMiddle),
+      moved,
       accuracy: 1
     )
   }
