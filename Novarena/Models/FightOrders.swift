@@ -45,12 +45,14 @@ extension Fight {
   /// (from 0.0.43: picking one changed
   /// nothing, so the preview looked
   /// stuck); `orderSays` says why not.
+  /// Any other unit drops the aim, so the
+  /// order follows what's picked.
   func aimOrder(at id: Int) {
     let unit = battle.units[id]
-    if ordered != nil, unit.isUp,
-      unit.side == .party {
-      orderTarget = id
-    }
+    let ally = unit.isUp
+      && unit.side == .party
+    orderTarget = ordered != nil && ally
+      ? id : nil
   }
 
   /// The order picked, on the ally picked,

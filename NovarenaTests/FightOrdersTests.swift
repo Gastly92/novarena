@@ -62,6 +62,28 @@ final class FightOrdersTests: XCTestCase {
     XCTAssertNil(fight.ordered)
   }
 
+  /// Ward aimed at Gerald, then the pick
+  /// dropped by a tap on the floor, or
+  /// moved to a foe: the order goes with
+  /// it, and can't be given.
+  func testAimFollowsThePick() {
+    let fight = Fight(stage: .commanding)
+    fight.pick(.ward)
+    fight.select(0)
+    fight.tap(Point(x: 750, y: 600))
+    XCTAssertNil(fight.picked)
+    XCTAssertNil(fight.orderTarget)
+    XCTAssertNil(fight.orderTitle)
+    fight.select(0)
+    fight.select(2)
+    XCTAssertNil(fight.orderTarget)
+    fight.giveOrder()
+    XCTAssertTrue(fight.isCommanding)
+    XCTAssertEqual(
+      fight.battle.units[0].wards, 0
+    )
+  }
+
   /// The commander's next turn, Gerald
   /// warded on its first and so unhurt:
   /// the picker's arrows aim the order

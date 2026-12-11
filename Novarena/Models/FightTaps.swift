@@ -69,10 +69,12 @@ extension Fight {
     }
   }
 
-  /// Drops the unit picked, and the skill
-  /// planned (as Cancel does).
+  /// Drops the unit picked, the skill
+  /// planned (as Cancel does) and the ally
+  /// an order is aimed at.
   func unpick() {
     inspected = nil
+    orderTarget = nil
     cancel()
   }
 
