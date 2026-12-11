@@ -69,7 +69,9 @@ final class ArenaOutlineTests: XCTestCase {
       let spots = (0..<16)
         .map { Point(x: $0 % 4, y: $0 / 4) }
         .filter { !holes.contains($0) }
-        .map { Point(x: $0.x * 20, y: $0.y * 20) }
+        .map {
+          Point(x: $0.x * 20, y: $0.y * 20)
+        }
       return ArenaOutline.loops(
         spots, cell: 20, rounds: 0
       )

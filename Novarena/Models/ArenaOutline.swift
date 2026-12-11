@@ -139,15 +139,15 @@ enum ArenaOutline {
     _ loop: [Corner]
   ) -> [[Corner]] {
     var seen: [Corner: Int] = [:]
-    for (index, corner) in loop.enumerated() {
+    for (step, corner) in loop.enumerated() {
       if let first = seen[corner] {
-        let inner = Array(loop[first..<index])
+        let inner = Array(loop[first..<step])
         let rest = Array(
-          loop[..<first] + loop[index...]
+          loop[..<first] + loop[step...]
         )
         return split(inner) + split(rest)
       }
-      seen[corner] = index
+      seen[corner] = step
     }
     return [loop]
   }
