@@ -2874,6 +2874,25 @@ Each part is one pull request:
     doubled, so Tamsin and Wren won too
     often; Ashka's regrowth hadn't kept
     up; Maren lost ground to everyone.
+  - Simulator, plain choices, open
+    arena, party win %, 0.0.44 → 0.0.45
+    (teams of 3 new):
+
+    | Unit      | 1v1     | Teams of 2 | Of 3 |
+    |-----------|---------|------------|------|
+    | Gerald    | 66 → 55 | 49 → 46    | 44   |
+    | Ashka     | 44 → 44 | 43 → 50    | 53   |
+    | Oswin     | 55 → 55 | 50 → 51    | 50   |
+    | Kestrel-9 | 44 → 44 | 51 → 54    | 51   |
+    | Maren     | 33 → 33 | 47 → 49    | 47   |
+    | Tamsin    | 44 → 44 | 50 → 51    | 50   |
+    | Gorrum    | 44 → 44 | 48 → 45    | 46   |
+    | Isolde    | 44 → 66 | 45 → 47    | 49   |
+    | Wren      | 55 → 55 | 57 → 49    | 49   |
+    | Axiom     | 66 → 55 | 53 → 54    | 55   |
+
+    All in the balance bounds (33-66% one
+    on one, 40-60% in teams).
   - The sample battle is the foes' again
     (Gerald and Oswin knocked out).
   - Not yet: each skill's line of what
