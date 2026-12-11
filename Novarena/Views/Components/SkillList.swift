@@ -2,11 +2,10 @@ import RuleSteward
 import SwiftUI
 
 /// The unit on turn's skills, a button
-/// each (its numbers, then,
-/// with a target
-/// in focus, what it would do to it from
-/// the planned spot), under a line naming
-/// that target and why (`focusSays`).
+/// each (its numbers, then what it would
+/// do to its target from the planned
+/// spot), under a line naming the target
+/// in focus and why (`focusSays`).
 /// Names come from the rules, so they carry
 /// a `data-` identifier.
 struct SkillList: View {
@@ -29,23 +28,19 @@ struct SkillList: View {
     skills
   }
 
-  /// What skill `index` would do to the
-  /// target in focus, a line each.
-  @ViewBuilder
+  /// What skill `index` would do to its
+  /// target (`Fight.skillPreview`), a
+  /// line each.
   private func preview(
     _ index: Int
   ) -> some View {
-    if let focus = fight.focus {
-      ForEach(
-        fight.preview(
-          of: focus, with: index
-        ),
-        id: \.self
-      ) {
-        Text(verbatim: $0)
-          .font(.caption.bold())
-          .foregroundStyle(.tint)
-      }
+    ForEach(
+      fight.skillPreview(index),
+      id: \.self
+    ) {
+      Text(verbatim: $0)
+        .font(.caption.bold())
+        .foregroundStyle(.tint)
     }
   }
 

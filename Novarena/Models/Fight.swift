@@ -151,10 +151,11 @@ final class Fight {
 
   /// Picks a skill for the unit on turn;
   /// a plan for another skill goes, and
-  /// it's aimed (`aim(at:)`) at the unit
+  /// it's aimed (`aim(at:)`) at its
+  /// target (`target(for:)`): the unit
   /// picked, if it can be (from 0.0.42:
   /// picking the target first, no Use
-  /// button came), else at the unit the
+  /// button came), else the unit the
   /// last skill this turn was used on.
   /// The skill already picked is
   /// unpicked (its plan too), so taps
@@ -170,11 +171,9 @@ final class Fight {
     if aimed?.ability != ability {
       aimed = nil
     }
-    let target = [picked?.id, lastTarget]
-      .compactMap(\.self)
-      .first { canAim(at: $0) }
-    if aimed == nil, let target {
-      aim(at: target)
+    if aimed == nil,
+      let unit = target(for: ability) {
+      aim(at: unit)
     }
   }
 
