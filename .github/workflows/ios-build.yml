@@ -1,4 +1,4 @@
-name: iOS Build
+name: iOS
 
 # The app's CI: the template's shared jobs
 # (app-ci.yml: lint, build, tests, Release
@@ -29,7 +29,7 @@ permissions:
 # Steps sit at the same indent as `steps:`
 # (valid YAML), so lines fit in 45.
 jobs:
-  # Checks read `Checks / Test (main)`.
+  # Checks read `Checks / Build & Test`.
   ios:
     name: Checks
     # What app-ci.yml's jobs need: the test
@@ -42,8 +42,9 @@ jobs:
       statuses: write
     uses: Gastly92/ios-template/.github/workflows/app-ci.yml@v2.1.0
     # Settings (app-ci.yml's inputs) stay
-    # off: the two test shards take about as
-    # long (no `ui-tests`), and the catalog
+    # off: one Mac runs the two test shards
+    # in turn (no `parallel`, no
+    # `ui-tests`), and the catalog
     # has no keys yet (`compiled-strings`
     # once the app gets translated); keep
     # record-snapshots.yml's the same.
