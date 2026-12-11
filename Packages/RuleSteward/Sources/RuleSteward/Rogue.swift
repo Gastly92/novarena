@@ -14,25 +14,25 @@ public extension Unit {
       Layer(
         "Leathers",
         material: .leather,
-        points: 80
+        points: 800
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 50
+        points: 500
       ),
     ],
     expertise: [.blades: 4],
     abilities: [
       Ability(
         "Shortsword",
-        power: 45,
+        power: 450,
         kind: .slash,
         discipline: .blades
       ),
       Ability(
         "Dagger Throw",
-        power: 20,
+        power: 200,
         kind: .pierce,
         discipline: .blades,
         bonus: Bonus("throw"),

@@ -102,8 +102,8 @@ CommandPanel.swift
 # Once an order is picked, before an ally
 # is: the ordering stage shows one aimed.
   Text("""
-  Tap an ally, in the arena or the \
-  turn order
+  Pick an ally: tap it, or step \
+  with the arrows
   .font(.caption)
   .foregroundStyle(.secondary)
 

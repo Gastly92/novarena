@@ -81,8 +81,9 @@ final class FightTests: XCTestCase {
   }
 
   /// From the planned spot, Sword Cut
-  /// reaches Ashka (80 × 120% = 96, at 93%
-  /// 89, off her 230-point hide to 141,
+  /// reaches Ashka (800 × 120% = 960, at
+  /// 93% 892, off her 2300-point hide to
+  /// 1408,
   /// shown in percent for a foe) but not
   /// Kestrel-9; an ally is no target.
   func testPlannedSpot() {
@@ -220,7 +221,7 @@ final class FightTests: XCTestCase {
     let side = middle.actor?.side
     XCTAssertEqual(side, .party)
     let end = Fight(stage: .end)
-    let won = "The foes win"
+    let won = "The party wins"
     XCTAssertEqual(end.outcome, won)
     XCTAssertNil(end.actor)
   }
@@ -244,18 +245,19 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.moving)
   }
 
-  /// Maren's Mend Wounds (30 × 120% = 36,
-  /// by half on metal) can only go on an
-  /// ally it can mend: Gerald, his plate
-  /// at 7. Tapping him in the arena plans
-  /// it; using it heals him to 25, and the
+  /// Maren's Mend Wounds (300 × 120% =
+  /// 360, by half on metal) can only go on
+  /// an ally it can mend: Gerald, his
+  /// plate at 60. Tapping him in the arena
+  /// plans it; using it heals him to 240,
+  /// and the
   /// skills stay open for her Mace Blow.
   func testHeals() {
     let fight = Fight(stage: .healing)
     XCTAssertEqual(fight.actor?.id, 1)
     XCTAssertEqual(
       fight.preview(of: 0),
-      ["Plate +18: 7 → 25 of 190"]
+      ["Plate +180: 60 → 240 of 1,900"]
     )
     let foe = fight.preview(of: 2)
     XCTAssertTrue(foe.isEmpty)
@@ -266,7 +268,8 @@ final class FightTests: XCTestCase {
     fight.tap(fight.battle.units[0].place)
     fight.use()
     XCTAssertEqual(
-      fight.battle.units[0].layers, [25, 60]
+      fight.battle.units[0].layers,
+      [240, 600]
     )
     XCTAssertNil(fight.chosen)
   }

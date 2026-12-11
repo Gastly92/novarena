@@ -128,7 +128,7 @@ public extension Arena {
   /// pillars, a bog of mud between them
   /// (double the movement to cross) and
   /// fire vents above and below it (a
-  /// burn of 40 to whoever ends a turn on
+  /// burn of 400 to whoever ends a turn on
   /// them), mirrored both ways.
   static let fen = Self(
     width: 1500,
@@ -150,7 +150,7 @@ public extension Arena {
         width: 150,
         height: 100,
         name: "Vents",
-        footing: .burning(40)
+        footing: .burning(400)
       )
     }
   )

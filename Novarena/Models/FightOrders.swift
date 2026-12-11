@@ -16,13 +16,18 @@ enum OrderKind: CaseIterable {
 /// The commander's turn: an order picked,
 /// then aimed at an ally by a tap on it
 /// in the arena or on its portrait
-/// (`select`), then given.
+/// (`select`), or by the picker, then
+/// given.
 extension Fight {
-  /// Picks `kind`, or unpicks it if it's
-  /// picked; either way, no ally yet.
+  /// Picks `kind`, aimed at the ally
+  /// picked, if any; or unpicks it if
+  /// it's picked.
   func pick(_ kind: OrderKind) {
     ordered = ordered == kind ? nil : kind
     orderTarget = nil
+    if let inspected {
+      aimOrder(at: inspected)
+    }
   }
 
   /// Whether the order picked can go to
@@ -36,34 +41,54 @@ extension Fight {
   }
 
   /// Aims the order picked at unit `id`,
-  /// if it can go there.
+  /// an ally up, even one it can't go to
+  /// (from 0.0.43: picking one changed
+  /// nothing, so the preview looked
+  /// stuck); `orderSays` says why not.
+  /// Any other unit drops the aim, so the
+  /// order follows what's picked.
   func aimOrder(at id: Int) {
-    if canOrder(id) {
-      orderTarget = id
-    }
+    let unit = battle.units[id]
+    let ally = unit.isUp
+      && unit.side == .party
+    orderTarget = ordered != nil && ally
+      ? id : nil
   }
 
-  /// The order picked, on the ally picked;
-  /// none until both are.
+  /// The order picked, on the ally picked,
+  /// if it can go there; none until both
+  /// are.
   var plannedOrder: Order? {
-    guard let ordered, let orderTarget
+    guard let ordered, let orderTarget,
+      canOrder(orderTarget)
     else { return nil }
     return ordered.on(orderTarget)
   }
 
-  /// What the planned order would do: what
-  /// a restore would mend, or a ward's
-  /// hits.
+  /// What the order aimed would do: what
+  /// a restore would mend, or whose hits a
+  /// ward soaks; or why it can't go there.
   var orderSays: String? {
     guard let ordered, let orderTarget
     else { return nil }
+    let name = battle.units[orderTarget]
+      .unit.name
     guard ordered == .restore else {
+      guard canOrder(orderTarget) else {
+        return String(localized: """
+          \(name) was warded already \
+          this battle
+          """)
+      }
       let hits = Battle.wardHits
       return String(localized: """
-        Soaks its next \(hits) hits
+        Soaks \(name)'s next \(hits) hits
         """)
     }
     return restoreSays(orderTarget)
+      ?? String(localized: """
+        \(name) has nothing to restore
+        """)
   }
 
   /// The planned order's button: "Restore

@@ -56,7 +56,7 @@ final class FightTapsTests: XCTestCase {
     walled.tap(Point(x: 600, y: 200))
     XCTAssertEqual(
       walled.note,
-      "Pillar: stone, 300 of 300 left"
+      "Pillar: stone, 3,000 of 3,000 left"
     )
     let fen = Fight(stage: .fen)
     fen.moving = false

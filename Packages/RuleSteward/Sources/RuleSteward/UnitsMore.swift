@@ -20,25 +20,25 @@ public extension Unit {
       Layer(
         "Gambeson",
         material: .cloth,
-        points: 120
+        points: 1200
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 60
+        points: 600
       ),
     ],
     expertise: [.maces: 4, .faith: 4],
     abilities: [
       Ability(
         "Mace Blow",
-        power: 85,
+        power: 850,
         kind: .crush,
         discipline: .maces
       ),
       Ability(
         "Smite",
-        power: 60,
+        power: 600,
         kind: .radiant,
         discipline: .faith,
         costs: [.mana: 50],
@@ -47,7 +47,7 @@ public extension Unit {
       ),
       Ability(
         "Mend Wounds",
-        power: 30,
+        power: 300,
         kind: .mend,
         discipline: .faith,
         costs: [.mana: 30],
@@ -82,19 +82,19 @@ public extension Unit {
       Layer(
         "Leather",
         material: .leather,
-        points: 110
+        points: 1100
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 60
+        points: 600
       ),
     ],
     expertise: [.bows: 5, .blades: 2],
     abilities: [
       Ability(
         "Longbow",
-        power: 55,
+        power: 550,
         kind: .pierce,
         discipline: .bows,
         reach: .ranged(700),
@@ -102,7 +102,7 @@ public extension Unit {
       ),
       Ability(
         "Knife",
-        power: 40,
+        power: 400,
         kind: .slash,
         discipline: .blades
       ),
@@ -130,26 +130,26 @@ public extension Unit {
       Layer(
         "Stone Shell",
         material: .stone,
-        points: 340
+        points: 3400
       ),
       Layer(
         "Core",
         material: .stone,
-        points: 80
+        points: 800
       ),
     ],
     expertise: [.unarmed: 4],
     abilities: [
       Ability(
         "Slam",
-        power: 90,
+        power: 900,
         kind: .crush,
         discipline: .unarmed,
         weight: .heavy
       ),
       Ability(
         "Hurl Rock",
-        power: 50,
+        power: 500,
         kind: .crush,
         discipline: .unarmed,
         costs: [.stamina: 50],
@@ -186,19 +186,19 @@ public extension Unit {
       Layer(
         "Robes",
         material: .cloth,
-        points: 80
+        points: 800
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 60
+        points: 600
       ),
     ],
     expertise: [.frost: 5],
     abilities: [
       Ability(
         "Frost Bolt",
-        power: 40,
+        power: 400,
         kind: .freeze,
         discipline: .frost,
         reach: .ranged(450),
@@ -206,7 +206,7 @@ public extension Unit {
       ),
       Ability(
         "Ice Lance",
-        power: 75,
+        power: 750,
         kind: .freeze,
         discipline: .frost,
         costs: [.mana: 50],
@@ -216,7 +216,7 @@ public extension Unit {
       ),
       Ability(
         "Ice Shard",
-        power: 20,
+        power: 200,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip"),
@@ -225,7 +225,7 @@ public extension Unit {
       ),
       Ability(
         "Chill Touch",
-        power: 30,
+        power: 300,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip")
