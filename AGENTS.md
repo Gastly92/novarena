@@ -58,6 +58,8 @@ uploading) runs in CI.
   TestFlight and ask how it felt, and let
   that choose the next. Record decisions
   and feedback in `ITERATION.md`.
+- [Artwork plan](ARTWORK.md): studies
+  can run alongside battle iteration.
 - The name: nova (a new star) and arena
   (Latin for sand, the fighting floor).
   Written as one word, never with a
