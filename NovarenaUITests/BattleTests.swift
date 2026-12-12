@@ -223,6 +223,26 @@ final class BattleTests: XCTestCase {
     app.buttons["Done"].tap()
   }
 
+  /// The menu turns the zones on, then
+  /// off again; each closes it.
+  @MainActor
+  func testTurnsTheZonesOnAndOff() {
+    let app = App.show(.battleMiddle)
+    let menu = app.buttons["menu"]
+    menu.tap()
+    let zones = app.buttons["zones"]
+    XCTAssertTrue(zones.appears())
+    XCTAssertEqual(zones.label, "Show zones")
+    zones.tap()
+    XCTAssertTrue(
+      zones.waitForNonExistence(timeout: 5)
+    )
+    menu.tap()
+    XCTAssertTrue(zones.appears())
+    XCTAssertEqual(zones.label, "Hide zones")
+    zones.tap()
+  }
+
   /// The menu's Log opens the log.
   @MainActor
   func testOpensTheLog() {
