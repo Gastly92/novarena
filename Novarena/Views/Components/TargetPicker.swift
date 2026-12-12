@@ -41,10 +41,7 @@ struct TargetPicker: View {
 
   /// The unit picked: its initial, then
   /// its name, a button opening its card,
-  /// over its bars; or "No target". Only
-  /// the name is the button (from 0.0.46:
-  /// the app crashed in UI tests with all
-  /// of it inside one).
+  /// over its bars; or "No target".
   @ViewBuilder
   private var picked: some View {
     if let unit = fight.picked {

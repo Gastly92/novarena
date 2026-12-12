@@ -25,9 +25,7 @@ struct TurnCard: View {
   /// on the screen, as it changes.
   let edge: EdgeReport
   /// Leaves the battle, once it's over:
-  /// the battle's own dismiss, passed in
-  /// (from 0.0.46: reading it here, the
-  /// app crashed in UI tests).
+  /// the battle's own dismiss, passed in.
   let leave: DismissAction
 
   init(

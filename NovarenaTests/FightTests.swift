@@ -213,6 +213,21 @@ final class FightTests: XCTestCase {
     XCTAssertTrue(fight.battle.log.isEmpty)
   }
 
+  /// A skill the unit on turn hasn't
+  /// previews nothing: after Wait, a row
+  /// of Gerald's skill list drawn once
+  /// more asked for Ashka's third skill,
+  /// out of range, and crashed the app.
+  func testPreviewsOnlyOwnSkills() {
+    let fight = Fight()
+    fight.endTurn()
+    let count = fight.actor?.unit
+      .abilities.count ?? 0
+    XCTAssertEqual(
+      fight.skillPreview(count), []
+    )
+  }
+
   func testStagesForTheScreens() {
     let aiming = Fight(stage: .aiming)
     XCTAssertEqual(aiming.chosen, 0)
