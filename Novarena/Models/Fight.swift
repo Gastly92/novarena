@@ -264,11 +264,26 @@ final class Fight {
   }
 
   /// Carries out the plan (`carryOut()`);
-  /// then the turn ends if nothing's left
-  /// to do (`endIfDone`).
+  /// the skills close if none can be used
+  /// any more (from 0.0.45: they stayed,
+  /// all greyed out); then the turn ends
+  /// if nothing's left to do
+  /// (`endIfDone`).
   func use() {
     carryOut()
+    if !hasSkillLeft {
+      showsSkills = false
+    }
     endIfDone()
+  }
+
+  /// Whether the unit on turn can still
+  /// use a skill (`Battle.canUse`).
+  private var hasSkillLeft: Bool {
+    actor.map {
+      $0.unit.abilities.indices
+        .contains(where: battle.canUse)
+    } == true
   }
 
   /// Walks the planned move, then uses the

@@ -15,27 +15,55 @@ struct ScreenHost: View {
   /// afresh without relaunching the app
   /// (`App.show`, `LocalizationCheck`).
   let jumpable: Bool
+  /// For UI tests: the screen pushed over
+  /// the title, so leaving it goes back
+  /// there (`AppLaunch.overHome`).
+  let overHome: Bool
+  /// Whether the screen is still pushed
+  /// over the title.
+  @State private var pushed: Bool
 
   init(
     screen: ScreenID,
     defaults: UserDefaults,
-    jumpable: Bool = false
+    jumpable: Bool = false,
+    overHome: Bool = false
   ) {
     _screen = State(initialValue: screen)
     self.defaults = defaults
     self.jumpable = jumpable
+    self.overHome = overHome
+    _pushed = State(initialValue: overHome)
   }
 
   var body: some View {
     // Built afresh on each jump, so no
     // state carries over.
-    NavigationStack { page }
+    NavigationStack { root }
       .id("\(screen.rawValue) \(jumps)")
       .preferredColorScheme(Look.scheme)
       .tint(Look.gold)
       .overlay(alignment: .topLeading) {
         if jumpable { jumpStrip }
       }
+  }
+
+  /// The stack's first screen: the
+  /// screen's view, or the title with it
+  /// pushed over (`overHome`).
+  @ViewBuilder
+  private var root: some View {
+    if overHome {
+      HomeView(defaults: defaults)
+        .navigationDestination(
+          isPresented: Binding(
+            get: { pushed },
+            set: { pushed = $0 }
+          )
+        ) { page }
+    } else {
+      page
+    }
   }
 
   /// The screen's view.

@@ -18,6 +18,11 @@ struct AppLaunch {
   /// hidden buttons show any screen without
   /// relaunching (`ScreenHost`).
   let jumpable: Bool
+  /// In UI tests, with `-overHome`: the
+  /// screen is pushed over the title, so
+  /// leaving it has somewhere to go back
+  /// to (`ScreenHost`).
+  let overHome: Bool
   /// Where settings are kept: the phone's,
   /// or in UI tests an emptied suite.
   let defaults: UserDefaults
@@ -35,6 +40,8 @@ struct AppLaunch {
     screen = shown ?? .home
     jumpable = testing
       && args.contains("-screenJumps")
+    overHome = testing
+      && args.contains("-overHome")
     defaults = testing
       ? Self.clean(Self.testSuite)
       : .standard

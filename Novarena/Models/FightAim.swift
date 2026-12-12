@@ -314,11 +314,19 @@ extension Fight {
   /// skill is planned: the same target
   /// `choose` aims it at (Dot's review),
   /// named first when it isn't the
-  /// focus; nothing without one.
+  /// focus; nothing without one, or for
+  /// a skill the unit on turn hasn't
+  /// (from 0.0.46: SwiftUI drew a row of
+  /// the last unit's skill list once more
+  /// as the turn passed, and the next
+  /// unit, with fewer skills, crashed the
+  /// app).
   func skillPreview(
     _ index: Int
   ) -> [String] {
     guard aimed == nil,
+      actor?.unit.abilities.indices
+        .contains(index) == true,
       let unit = target(for: index)
     else {
       return []

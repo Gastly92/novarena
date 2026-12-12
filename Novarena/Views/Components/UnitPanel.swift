@@ -22,15 +22,23 @@ struct UnitPanel: View {
         Text(verbatim: unit.unit.name)
           .font(.headline)
           .testID("data-actor")
-        bars
+        LayerBars(unit: unit)
       }
       .frame(width: 110)
     }
   }
+}
 
-  /// A bar per layer, outermost first,
-  /// saying what's left of it.
-  private var bars: some View {
+/// A bar per layer of `unit`, outermost
+/// first, saying what's left of it.
+struct LayerBars: View {
+  let unit: BattleUnit
+
+  init(unit: BattleUnit) {
+    self.unit = unit
+  }
+
+  var body: some View {
     ForEach(
       Array(unit.unit.layers.enumerated()),
       id: \.offset

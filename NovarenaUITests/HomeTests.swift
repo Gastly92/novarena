@@ -45,6 +45,23 @@ final class HomeTests: XCTestCase {
     )
   }
 
+  /// Once it's over, Leave by the outcome
+  /// goes back to where the battle was
+  /// opened from: here, the title.
+  @MainActor
+  func testLeavesOnceOver() {
+    let app = App.start(
+      screen: .battleEnd,
+      arguments: ["-overHome"]
+    )
+    let leave = app.buttons["leave-over"]
+    leave.tap()
+    XCTAssertTrue(
+      app.text("Novarena").appears()
+    )
+    XCTAssertFalse(leave.exists)
+  }
+
   /// Choose who fights: three a side at
   /// random, shuffled; all taken off,
   /// then Ashka and Gerald join the party

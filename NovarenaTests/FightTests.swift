@@ -111,10 +111,13 @@ final class FightTests: XCTestCase {
   /// can't be used on (no walk this turn
   /// gets there); one in reach, tapped in
   /// the arena, is planned, then hit after
-  /// the walk once used. Then the Pommel
-  /// Strike bonus.
+  /// the walk once used, the skills
+  /// staying open. Then the Hilt of Dawn
+  /// bonus, after which none is left: the
+  /// skills close.
   func testActs() {
     let fight = Fight(stage: .planned)
+    fight.showsSkills = true
     let count = fight.battle.log.count
     fight.target(3)
     XCTAssertEqual(
@@ -139,10 +142,13 @@ final class FightTests: XCTestCase {
     XCTAssertNil(fight.ghost)
     XCTAssertTrue(fight.battle.hasActed)
     XCTAssertFalse(fight.battle.canUse(0))
+    XCTAssertTrue(fight.showsSkills)
     fight.choose(2)
     fight.target(2)
     fight.use()
     XCTAssertFalse(fight.battle.canUse(2))
+    XCTAssertFalse(fight.showsSkills)
+    XCTAssertEqual(fight.level, .commands)
     let hit = "Gerald: Holy Blade → Ashka"
     XCTAssertTrue(fight.latest.contains(hit))
     XCTAssertEqual(fight.actor?.id, 0)
@@ -205,6 +211,21 @@ final class FightTests: XCTestCase {
     let fight = Fight()
     fight.target(2)
     XCTAssertTrue(fight.battle.log.isEmpty)
+  }
+
+  /// A skill the unit on turn hasn't
+  /// previews nothing: after Wait, a row
+  /// of Gerald's skill list drawn once
+  /// more asked for Ashka's third skill,
+  /// out of range, and crashed the app.
+  func testPreviewsOnlyOwnSkills() {
+    let fight = Fight()
+    fight.endTurn()
+    let count = fight.actor?.unit
+      .abilities.count ?? 0
+    XCTAssertEqual(
+      fight.skillPreview(count), []
+    )
   }
 
   func testStagesForTheScreens() {
