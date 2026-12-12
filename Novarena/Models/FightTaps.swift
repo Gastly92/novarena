@@ -304,9 +304,12 @@ extension Fight {
 
   /// Whether Get in reach can go: the
   /// planned skill is out of reach, and
-  /// a walk this turn gets it there.
+  /// a walk this turn gets it there,
+  /// however short (Dot's review: a
+  /// centimetre counts here, as it
+  /// makes the skill usable).
   var canGetInReach: Bool {
-    changes(to: reachSpot)
+    reachSpot != nil
   }
 
   /// Where getting in reach goes: just
@@ -314,7 +317,8 @@ extension Fight {
   /// walk `Battle.approach` plans (where
   /// the unit stands, if it reaches from
   /// there). None without a plan, in
-  /// reach, or out of reach this turn.
+  /// reach (so it's never the planned
+  /// spot), or out of reach this turn.
   private var reachSpot: Point? {
     guard let aimed, let actor, !canUse,
       let turn = battle.approach(
@@ -329,11 +333,15 @@ extension Fight {
   /// the planned skill's reach
   /// (`reachSpot`), the skill still
   /// planned (from 0.0.48: the move
-  /// listed every skill's reach).
+  /// listed every skill's reach). The
+  /// walk is the aim's, as `aim(at:)`'s:
+  /// Cancel puts the planned spot back
+  /// (Dot's review).
   func getInReach() {
     guard let reachSpot else {
       return
     }
+    aimMoves()
     place(reachSpot)
   }
 }

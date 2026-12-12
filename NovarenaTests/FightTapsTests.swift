@@ -191,6 +191,87 @@ final class FightTapsTests: XCTestCase {
     XCTAssertFalse(none.canGetInReach)
   }
 
+  /// Wren's dagger planned from a spot in
+  /// reach, then the spot dragged out of
+  /// it: Get in reach walks back in, and
+  /// Cancel puts the dragged spot back
+  /// (Dot's review).
+  func testCancelUndoesGetInReach() {
+    let fight = wrenAndGerald(
+      Point(x: 400, y: 400)
+    )
+    fight.place(Point(x: 750, y: 400))
+    fight.choose(1)
+    fight.select(1)
+    XCTAssertEqual(fight.aimed?.target, 1)
+    XCTAssertEqual(
+      fight.ghost, Point(x: 750, y: 400)
+    )
+    XCTAssertTrue(fight.canUse)
+    fight.place(Point(x: 400, y: 300))
+    let dragged = fight.ghost
+    XCTAssertFalse(fight.canUse)
+    fight.getInReach()
+    XCTAssertTrue(fight.canUse)
+    fight.cancel()
+    XCTAssertEqual(fight.ghost, dragged)
+  }
+
+  /// Wren just in her dagger's reach of
+  /// Gerald where she stands, the plan a
+  /// centimetre further off: Get in
+  /// reach is on, though the walk back
+  /// is under a step (Dot's review).
+  func testGetsInReachByACentimetre()
+    throws {
+    // The farthest spot west of Gerald
+    // the dagger has him in range from.
+    let battle = wrenAndGerald(
+      Point(x: 400, y: 400)
+    ).battle
+    let x = try XCTUnwrap(
+      (400..<1000).first {
+        battle.shortfall(
+          1,
+          from: Point(x: $0, y: 400),
+          to: 1
+        ) == 0
+      }
+    )
+    let fight = wrenAndGerald(
+      Point(x: x, y: 400)
+    )
+    fight.choose(1)
+    fight.select(1)
+    XCTAssertNil(fight.ghost)
+    XCTAssertTrue(fight.canUse)
+    fight.place(Point(x: x - 1, y: 400))
+    XCTAssertNotNil(fight.ghost)
+    XCTAssertFalse(fight.canUse)
+    XCTAssertTrue(fight.canGetInReach)
+    fight.getInReach()
+    XCTAssertNil(fight.ghost)
+    XCTAssertTrue(fight.canUse)
+  }
+
+  /// Wren at `place`, Gerald at 1000,
+  /// 400 cm, ends turned by hand.
+  private func wrenAndGerald(
+    _ place: Point
+  ) -> Fight {
+    Fight(
+      Battle(
+        party: [.wren],
+        foes: [.gerald],
+        places: [
+          place,
+          Point(x: 1000, y: 400),
+        ]
+      ),
+      settings: .manual
+    )
+  }
+
   /// Gerald's second turn, Holy Blade
   /// planned on Ashka, the walk undone:
   /// Get in reach gets there this turn.
