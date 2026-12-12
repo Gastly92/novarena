@@ -64,7 +64,10 @@ enum ArenaPaint {
     node.name = world
     node.addChild(floor(shown.drawing))
     for token in standing(shown.drawing) {
-      node.addChild(figure(token))
+      node.addChild(figure(
+        token,
+        covers: shown.drawing.covers(token)
+      ))
     }
     scene.addChild(node)
   }

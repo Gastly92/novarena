@@ -77,6 +77,17 @@ final class FightTapsTests: XCTestCase {
     XCTAssertNotNil(fight.ghost)
   }
 
+  /// The unit picked, tapped again, is
+  /// dropped, with the plan on it (from
+  /// 0.0.48).
+  func testSelectAgainUnpicks() {
+    let fight = Fight(stage: .short)
+    XCTAssertEqual(fight.picked?.id, 3)
+    fight.select(3)
+    XCTAssertNil(fight.picked)
+    XCTAssertNil(fight.aimed)
+  }
+
   /// A tap off any unit drops the unit
   /// picked, and the skill planned on it
   /// (from 0.0.40: nothing could clear a
@@ -139,29 +150,19 @@ final class FightTapsTests: XCTestCase {
     close.undo()
     XCTAssertNil(close.ghost)
     XCTAssertEqual(close.picked?.id, 2)
-    let ranged = Fight(stage: .approaching)
-    XCTAssertEqual(
-      ranged.reachSkills, [0, 1, 2]
-    )
-    XCTAssertNil(ranged.rangeSpot(1))
-    let planned = ranged.ghost
-    ranged.inRange(with: 1)
-    XCTAssertEqual(ranged.ghost, planned)
     let none = Fight()
     none.upClose()
-    none.inRange(with: 0)
     XCTAssertNil(none.ghost)
-    XCTAssertNil(none.rangeSpot(0))
     XCTAssertNil(none.closeSpot)
-    XCTAssertTrue(none.reachSkills.isEmpty)
     XCTAssertFalse(none.changes(to: nil))
   }
 
-  /// Wren 5 m from Gerald, him picked:
-  /// her dagger's reach goes to its edge
-  /// (3 m), and she can throw it from
-  /// there.
-  func testInRange() throws {
+  /// Wren 5 m from Gerald, her dagger
+  /// planned on him and the walk into
+  /// reach undone: Get in reach walks
+  /// back into it, then greys; with no
+  /// plan, it's off.
+  func testGetsInReach() {
     let battle = Battle(
       party: [.wren],
       foes: [.gerald],
@@ -174,32 +175,38 @@ final class FightTapsTests: XCTestCase {
       battle,
       settings: .manual
     )
-    fight.moving = true
-    fight.tap(Point(x: 900, y: 400))
-    let edge = try XCTUnwrap(
-      fight.rangeSpot(1)
-    )
-    fight.inRange(with: 1)
-    XCTAssertEqual(fight.ghost, edge)
     fight.choose(1)
-    XCTAssertTrue(fight.inReach(1))
+    fight.select(1)
+    let walk = fight.ghost
+    XCTAssertTrue(fight.canUse)
+    XCTAssertFalse(fight.canGetInReach)
+    fight.undo()
+    XCTAssertTrue(fight.canGetInReach)
+    fight.getInReach()
+    XCTAssertEqual(fight.ghost, walk)
+    XCTAssertTrue(fight.canUse)
+    let none = Fight()
+    none.getInReach()
+    XCTAssertNil(none.ghost)
+    XCTAssertFalse(none.canGetInReach)
   }
 
-  /// Gerald's second turn, Ashka picked
-  /// with the move open: Holy Blade's reach
-  /// gets there this turn.
-  func testReaches() throws {
+  /// Gerald's second turn, Holy Blade
+  /// planned on Ashka, the walk undone:
+  /// Get in reach gets there this turn.
+  /// On his first, it can't: off.
+  func testReaches() {
     let fight = Fight(stage: .reaching)
-    XCTAssertTrue(fight.moving)
     XCTAssertNil(fight.ghost)
-    XCTAssertTrue(
-      fight.reachSkills.contains(0)
-    )
-    let edge = try XCTUnwrap(
-      fight.rangeSpot(0)
-    )
-    fight.inRange(with: 0)
-    XCTAssertEqual(fight.ghost, edge)
+    XCTAssertFalse(fight.canUse)
+    XCTAssertTrue(fight.canGetInReach)
+    fight.getInReach()
+    XCTAssertTrue(fight.canUse)
+    let far = Fight(stage: .approaching)
+    far.choose(0)
+    XCTAssertEqual(far.aimed?.target, 2)
+    XCTAssertFalse(far.canUse)
+    XCTAssertFalse(far.canGetInReach)
   }
 
   /// On the commander's turn, tapping a
@@ -219,7 +226,6 @@ final class FightTapsTests: XCTestCase {
     foes.select(3)
     XCTAssertNil(foes.ghost)
     XCTAssertNil(foes.closeSpot)
-    XCTAssertNil(foes.rangeSpot(0))
     let fight = Fight(stage: .commanding)
     fight.moving = true
     let foe = fight.units(.foes)[0]

@@ -1,14 +1,13 @@
 import RuleSteward
 import SwiftUI
 
-/// The unit last picked (in the arena or
-/// the turn order), on any turn, with
-/// Status for its card (from 0.0.47: it
-/// said Info, the unit on turn's
-/// Status), kept on one line (from
-/// 0.0.37, it wrapped). Its name comes
-/// from the rules, so a `data-`
-/// identifier.
+/// The unit last picked (in the arena,
+/// the turn order or the picker), on any
+/// turn: its initial, name and bars, a
+/// button opening its card (from 0.0.48:
+/// a Status button beside its name).
+/// Its name comes from the rules, so a
+/// `data-` identifier.
 struct PickedRow: View {
   let fight: Fight
   /// The unit picked.
@@ -20,21 +19,25 @@ struct PickedRow: View {
   }
 
   var body: some View {
-    HStack {
-      Initial(unit: unit)
-      Text(verbatim: unit.unit.name)
-        .lineLimit(1)
-        .testID("data-picked")
-      Button(
-        "Status",
-        systemImage: "person.text.rectangle"
-      ) {
-        fight.openCard()
+    Button {
+      fight.openCard()
+    } label: {
+      HStack(alignment: .top) {
+        Initial(unit: unit)
+        VStack(
+          alignment: .leading, spacing: 4
+        ) {
+          Text(verbatim: unit.unit.name)
+            .font(.headline)
+            .foregroundStyle(unit.side.color)
+            .lineLimit(1)
+          UnitBars(unit: unit)
+        }
+        .frame(width: 110)
       }
-      .buttonStyle(.game)
-      .fixedSize()
-      .testID("picked-status")
     }
+    .buttonStyle(.plain)
+    .testID("data-picked")
   }
 }
 

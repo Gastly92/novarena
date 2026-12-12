@@ -163,9 +163,11 @@ extension ArenaPaint {
   /// placeholder until sprites: a rounded
   /// block in its side's color, outlined
   /// as its ring is, with its initial;
-  /// faded once knocked out.
+  /// faded once knocked out, see-through
+  /// where it `covers` another unit.
   static func figure(
-    _ token: ArenaDrawing.Token
+    _ token: ArenaDrawing.Token,
+    covers: Bool
   ) -> SKShapeNode {
     let size = ArenaCamera.body(
       radius: token.radius
@@ -187,7 +189,8 @@ extension ArenaPaint {
     if let mark = token.mark {
       node.addChild(ring(mark, path))
     }
-    node.alpha = token.isUp ? 1 : 0.4
+    node.alpha = covers ? 0.55
+      : token.isUp ? 1 : 0.4
     node.addChild(initial(
       token,
       at: CGPoint(

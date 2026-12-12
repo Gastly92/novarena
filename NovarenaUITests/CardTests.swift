@@ -2,7 +2,7 @@ import XCTest
 
 /// The turn card's commands: Skills and
 /// Back, Status, and the picked unit's
-/// Info.
+/// card.
 final class CardTests: XCTestCase {
   /// With Kestrel-9 picked, its name in
   /// the target picker opens its card.
@@ -17,8 +17,8 @@ final class CardTests: XCTestCase {
   }
 
   /// On a foe's turn, a tap on Gerald's
-  /// portrait names him on the card;
-  /// Status opens his card.
+  /// portrait picks him; a tap on him at
+  /// the top opens his card.
   @MainActor
   func testPicksOnAFoesTurn() {
     let app = App.show(.battleFoes)
@@ -27,7 +27,7 @@ final class CardTests: XCTestCase {
     }
     names.first { $0.label == "Gerald" }?
       .tap()
-    app.buttons["picked-status"].tap()
+    app.buttons["data-picked"].tap()
     XCTAssertTrue(
       app.text("data-name-0").appears()
     )

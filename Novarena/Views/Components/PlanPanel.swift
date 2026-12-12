@@ -5,7 +5,8 @@ import SwiftUI
 /// button to use it (off while it
 /// doesn't reach), a line saying whether
 /// it reaches and, when it does, what it
-/// would do, then Back away (to the edge
+/// would do, then Get in reach (walking
+/// just into it), Back away (to the edge
 /// of its reach) and Cancel side by side.
 /// Names come from the rules, in a
 /// sentence to translate.
@@ -29,7 +30,12 @@ struct PlanPanel: View {
         .disabled(!fight.canUse)
         .testID("use-skill")
         outcome(aimed.target)
-        HStack {
+        HStack(spacing: 16) {
+          Button("Get in reach") {
+            fight.getInReach()
+          }
+          .disabled(!fight.canGetInReach)
+          .testID("get-in-reach")
           Button("Back away") {
             fight.backAway()
           }

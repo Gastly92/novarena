@@ -1,9 +1,9 @@
 import XCTest
 
 /// Planning a turn on the battle screen:
-/// skills planned and backed away from,
-/// cancelled or unpicked; foes walked
-/// toward.
+/// skills planned, walked into reach of
+/// and backed away from, cancelled or
+/// unpicked; foes walked toward.
 final class PlanTests: XCTestCase {
   /// Isolde beside Wren: tap Wren in the
   /// arena (at 880, 380 cm) to plan Chill
@@ -23,9 +23,7 @@ final class PlanTests: XCTestCase {
 
   /// A foe picked with the move open: the
   /// move is planned up close at once, so
-  /// Walk toward greys (and every skill's
-  /// reach: none of Gerald's gets Ashka
-  /// in reach this turn). Undo forgets
+  /// Walk toward greys. Undo forgets
   /// the walk, not Ashka: Walk toward
   /// can go again, and Undo greys.
   @MainActor
@@ -36,9 +34,7 @@ final class PlanTests: XCTestCase {
       status.label.hasPrefix("Moves")
     )
     let close = app.buttons["up-close"]
-    let lunge = app.buttons["data-reach-1"]
     XCTAssertFalse(close.isEnabled)
-    XCTAssertFalse(lunge.isEnabled)
     app.buttons["Undo"].tap()
     XCTAssertTrue(close.isEnabled)
     XCTAssertFalse(
@@ -46,27 +42,21 @@ final class PlanTests: XCTestCase {
     )
   }
 
-  /// Gerald's second turn, the move open
-  /// and Ashka picked with the picker:
-  /// Holy Blade's reach, which can get her
-  /// in reach this turn, plans a move;
-  /// then Walk toward plans another, and
-  /// greys once there.
+  /// Gerald's second turn, Holy Blade
+  /// planned on Ashka out of reach: Get
+  /// in reach walks into reach, so the
+  /// skill can be used, and greys.
   @MainActor
-  func testInRange() {
+  func testGetsInReach() {
     let app = App.show(.battleReaching)
-    let cut = app.buttons["data-reach-0"]
-    XCTAssertTrue(cut.appears())
-    XCTAssertTrue(cut.isEnabled)
-    cut.tap()
-    let status = app.text("move-status")
-    XCTAssertTrue(
-      status.label.hasPrefix("Moves")
-    )
-    let close = app.buttons["up-close"]
-    XCTAssertTrue(close.isEnabled)
-    close.tap()
-    XCTAssertFalse(close.isEnabled)
+    let get = app.buttons["get-in-reach"]
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(get.appears())
+    XCTAssertTrue(get.isEnabled)
+    XCTAssertFalse(use.isEnabled)
+    get.tap()
+    XCTAssertTrue(use.isEnabled)
+    XCTAssertFalse(get.isEnabled)
   }
 
   /// Tapping the picked skill again unpicks

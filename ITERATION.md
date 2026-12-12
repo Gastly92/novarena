@@ -949,6 +949,34 @@ starts.
     on one, Restore mends the outermost
     worn layer, and the unit pop-up
     goes (owner's calls).
+- **0.0.47, the matchup, one menu,
+  equal portraits** (D2h).
+  - Felt like (owner):
+    1. A unit picked, tapped again,
+       could be unpicked.
+    2. Get in reach of, in the move,
+       lists every skill: too much
+       once a unit has many.
+    3. Each unit's pools could show as
+       bars too, besides its layers.
+    4. After the commander's turn, the
+       foe's turn could start with the
+       camera on it.
+    5. An allied Gorrum in front of a
+       foe hides it completely.
+    6. The turn order and the menu
+       button could be the same
+       height.
+    7. A unit picked could show its
+       layer bars, not a Status
+       button; a tap there opens its
+       card.
+    8. Get in reach would be more use
+       on the skill, aiming at a foe.
+  - Agreed: all eight in one pull
+    request (0.0.48, D2i); a unit in
+    front of another turns see-through
+    (owner's call).
 
 ## Decisions
 
@@ -2964,6 +2992,37 @@ Each part is one pull request:
     Ashka walk a little differently,
     Ashka once no longer needing to; it
     ends the same.
+- **D2i, fixes from 0.0.47** (0.0.48):
+  - A unit picked, tapped again (in
+    the arena or the turn order), is
+    unpicked, with the plan on it; with
+    zones on, its zone still turns on
+    or off.
+  - The move has Walk toward alone.
+    The planned skill has Get in reach
+    beside Back away: when it doesn't
+    reach but a walk this turn gets it
+    there, it plans that walk (as
+    aiming does). Off when in reach, or
+    out of reach this turn.
+  - Under the layer bars, a bar per
+    pool but movement, in its kind's
+    color: stamina green, mana blue,
+    charge orange.
+  - A new turn forgets a pan: after
+    the commander's turn, the camera is
+    on the foe on turn at once.
+  - A unit drawn in front of another,
+    overlapping it, is see-through, so
+    the one behind shows.
+  - The menu button is a panel as tall
+    as the turn order.
+  - The unit picked shows its initial,
+    name and bars; a tap on it opens
+    its card (no Status button). The
+    target picker shows it the same.
+  - No rules change: the sample battle
+    and the simulator's numbers stay.
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.

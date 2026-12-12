@@ -147,12 +147,11 @@ struct BattleView: View {
       HStack(alignment: .top, spacing: 8) {
         TurnRow(fight: fight)
           .panel()
-        icon("Menu", "line.3.horizontal") {
-          shown = shown == .menu
-            ? nil : .menu
-        }
-        .testID("menu")
+        menuButton
       }
+      .fixedSize(
+        horizontal: false, vertical: true
+      )
       .bottomEdge { top = $0 }
       if shown == .menu {
         menu
@@ -214,20 +213,26 @@ struct BattleView: View {
     .panel()
   }
 
-  /// A round button showing `image`,
-  /// named `title` for VoiceOver.
-  private func icon(
-    _ title: LocalizedStringKey,
-    _ image: String,
-    action: @escaping @MainActor () -> Void
-  ) -> some View {
-    Button(
-      title,
-      systemImage: image,
-      action: action
-    )
-    .labelStyle(.iconOnly)
-    .buttonStyle(.gameRound)
+  /// The menu's button, a panel as tall
+  /// as the turn order's (from 0.0.48: a
+  /// smaller circle beside it).
+  private var menuButton: some View {
+    Button {
+      shown = shown == .menu
+        ? nil : .menu
+    } label: {
+      Label(
+        "Menu",
+        systemImage: "line.3.horizontal"
+      )
+      .labelStyle(.iconOnly)
+      .font(.title3)
+      .foregroundStyle(Look.gold)
+      .frame(maxHeight: .infinity)
+      .panel()
+    }
+    .buttonStyle(.plain)
+    .testID("menu")
   }
 
   /// What the last tap showed, in a panel

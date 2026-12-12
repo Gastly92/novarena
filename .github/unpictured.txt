@@ -24,10 +24,11 @@ UnitTurn.swift
 PickedRow.swift
   fight.openCard()
 
-# Taps: use, back away with or cancel
-# the planned skill.
+# Taps: use, get in reach with, back
+# away with or cancel the planned skill.
 PlanPanel.swift
   fight.use()
+  fight.getInReach()
   fight.backAway()
   fight.cancel()
 
@@ -81,23 +82,19 @@ PickerView.swift
   lineup.shuffle()
 
 # Taps: commit or undo a planned move,
-# walk up close to the unit picked or
-# into a skill's reach of it.
+# walk up close to the unit picked.
 MovePanel.swift
   fight.commit()
   fight.undo()
   fight.upClose()
-  fight.inRange(with: index)
 
 # Tap: leave the battle, once asked.
 LeavePanel.swift
   dismiss()
 
-# Taps: step the target picker, or open
-# the picked unit's card.
+# Taps: step the target picker.
 TargetPicker.swift
   fight.step(step)
-  fight.openCard()
 
 # The commander's taps: pick an order,
 # give it, or pass.

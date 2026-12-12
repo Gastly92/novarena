@@ -116,10 +116,10 @@ extension Fight {
     /// the nearest unit picked.
     case picking
     /// Gerald's second turn (as
-    /// `planned`, nothing planned), the
-    /// move open and Ashka picked with the
-    /// picker: walk toward her, or get her
-    /// in reach of a skill.
+    /// `planned`, nothing planned), Holy
+    /// Blade planned on Ashka with the
+    /// picker and the walk undone: Get in
+    /// reach walks into reach.
     case reaching
     /// Gerald's first turn, on the
     /// commands, Ashka tapped: she's the

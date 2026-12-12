@@ -117,6 +117,18 @@ final class FightCameraTests: XCTestCase {
     XCTAssertTrue(fight.showsCard)
   }
 
+  /// A pan on the commander's turn goes
+  /// when the next turn begins: the
+  /// camera's on the unit on turn (from
+  /// 0.0.48).
+  func testTurnForgetsPan() {
+    let fight = Fight(stage: .commanding)
+    fight.pick(0)
+    XCTAssertNotNil(fight.panned)
+    fight.command(.pass)
+    XCTAssertNil(fight.panned)
+  }
+
   /// Info opens the card of the unit last
   /// picked, else the one on turn, else
   /// the first.
