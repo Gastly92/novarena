@@ -5,6 +5,21 @@ import XCTest
 /// to find why testMovesAndEndsTheTurn
 /// crashes the app. Runs last.
 final class ZCrashDump: XCTestCase {
+  /// The steps that crash, eight times.
+  @MainActor
+  func testARepeats() {
+    for _ in 0..<8 {
+      let app = App.show(.battle)
+      app.buttons["move"].tap()
+      app.spot(x: 450, y: 200).tap()
+      app.buttons["Commit move"].tap()
+      app.buttons["Wait"].tap()
+      XCTAssertTrue(
+        app.buttons["Next"].appears()
+      )
+    }
+  }
+
   func testDumpsCrashes() throws {
     let env = ProcessInfo.processInfo
       .environment
