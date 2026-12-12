@@ -43,7 +43,7 @@ struct ScreenHost: View {
       .id("\(screen.rawValue) \(jumps)")
       .preferredColorScheme(Look.scheme)
       .tint(Look.gold)
-      .overlay(alignment: .topLeading) {
+      .safeAreaInset(edge: .top, spacing: 0) {
         if jumpable { jumpStrip }
       }
   }
@@ -117,11 +117,12 @@ struct ScreenHost: View {
   /// A button for each screen, invisible
   /// and unlabelled, in rows of 12 at the
   /// top leading corner (6 pt buttons took
-  /// taps that didn't land). They cover
-  /// Leave, in the battle's top bar, so
-  /// tests that tap it launch afresh. The
-  /// shown screen's has the value
-  /// "shown", so a test knows it changed.
+  /// taps that didn't land), above the
+  /// screen rather than over it (from
+  /// 0.0.47: they covered the turn order,
+  /// at the battle's top). The shown
+  /// screen's has the value "shown", so a
+  /// test knows it changed.
   private var jumpStrip: some View {
     let all = ScreenID.allCases
     let starts = stride(
