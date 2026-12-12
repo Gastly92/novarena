@@ -43,7 +43,7 @@ struct ScreenHost: View {
       .id("\(screen.rawValue) \(jumps)")
       .preferredColorScheme(Look.scheme)
       .tint(Look.gold)
-      .safeAreaInset(edge: .top, spacing: 0) {
+      .safeAreaInset(edge: .top) {
         if jumpable { jumpStrip }
       }
   }
