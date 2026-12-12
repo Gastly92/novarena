@@ -78,11 +78,13 @@ extension Battle {
 extension Battle {
   /// `mover`'s turn for `action` round
   /// what's in the way (`walk`): through
-  /// allies, or if no stop on that way
-  /// reaches, round them (from 0.0.46: a
-  /// way through an ally right in front
-  /// of the target reached only from on
-  /// top of it).
+  /// allies, unless only the way round
+  /// them reaches (from 0.0.46: a way
+  /// through an ally right in front of
+  /// the target reached only from on top
+  /// of it), or only it moves at all
+  /// (Dot's review: with no way round,
+  /// the walk through was dropped).
   private func detour(
     _ action: Action,
     by mover: BattleUnit,
@@ -94,12 +96,15 @@ extension Battle {
     guard through.action == nil else {
       return through
     }
-    return walk(
+    let round = walk(
       action,
       by: mover,
       ways: ways,
       round: true
     )
+    return round.action == nil
+      && through.before != nil
+      ? through : round
   }
 
   /// `mover`'s turn for `action` along its

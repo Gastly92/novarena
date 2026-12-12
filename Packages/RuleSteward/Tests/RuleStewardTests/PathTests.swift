@@ -198,7 +198,11 @@ final class PathTests: XCTestCase {
       place(510, 400)
     )
   }
+}
 
+/// Walking up to a target round what's
+/// in the way.
+extension PathTests {
   /// An ally in the way of a melee hit:
   /// the AI walks round it and hits; too
   /// far to get round this turn, it walks
@@ -246,6 +250,51 @@ final class PathTests: XCTestCase {
     )
     XCTAssertNil(short.action)
     XCTAssertNotNil(short.before)
+  }
+
+  /// Ally C plugs the only gap in a
+  /// wall, foe B far beyond: no way round
+  /// C, so A walks through it, as far as
+  /// its move goes, without striking
+  /// (Dot's review: the way round, with
+  /// nowhere to go, left A standing).
+  func testThroughWhenNoWayRound() throws {
+    let wall = { (y: Int, height: Int) in
+      Wall(
+        x: 550,
+        y: y,
+        width: 100,
+        height: height
+      )
+    }
+    let stab = Fixtures.hit(
+      "Stab", power: 10, reach: .melee(10)
+    )
+    let battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A", abilities: [stab]
+        ),
+        Fixtures.unit("C"),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        walls: [wall(0, 350), wall(450, 350)]
+      ),
+      places: [
+        place(400, 250),
+        place(600, 400),
+        place(1400, 400),
+      ]
+    )
+    let turn = try XCTUnwrap(
+      battle.approach(0, on: 2)
+    )
+    XCTAssertNil(turn.action)
+    let spot = try XCTUnwrap(turn.before)
+    XCTAssertGreaterThan(spot.x, 400)
   }
 
   /// Round an ally just in front of B,

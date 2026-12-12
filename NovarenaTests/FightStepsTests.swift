@@ -88,4 +88,37 @@ final class FightStepsTests: XCTestCase {
         && $0.hasSuffix("% left")
     })
   }
+
+  /// Gerald against Gerald: only the
+  /// party's Gerald's hits give what's
+  /// left in percent, though the lines
+  /// name the same unit and layer (Dot's
+  /// review).
+  func testLogsOnlyTheAllyOfTwins() {
+    let fight = Fight(
+      Battle(
+        party: [.gerald],
+        foes: [.gerald]
+      ),
+      settings: .manual
+    )
+    fight.play(4)
+    let battle = fight.battle
+    let hits = battle.log.compactMap {
+      if case let .layer(hit, _, _, _) = $0 {
+        battle.units[hit.id].side
+      } else {
+        nil
+      }
+    }
+    let party = hits.filter { $0 == .party }
+    XCTAssertFalse(party.isEmpty)
+    XCTAssertGreaterThan(
+      hits.count, party.count
+    )
+    let shown = fight.latest.filter {
+      $0.hasSuffix("% left")
+    }
+    XCTAssertEqual(shown.count, party.count)
+  }
 }

@@ -106,13 +106,11 @@ extension Fight {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
     guard
-      case let .layer(name, layer, _, left)
+      case let .layer(unit, layer, _, left)
         = event,
-      let ally = battle.units.first(where: {
-        $0.side == .party
-          && $0.unit.name == name
-      }),
-      let whole = ally.unit.layers
+      battle.units[unit.id].side == .party,
+      let whole = battle.units[unit.id].unit
+        .layers
         .first(where: { $0.name == layer })
     else {
       return line

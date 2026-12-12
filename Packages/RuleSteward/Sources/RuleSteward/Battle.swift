@@ -316,7 +316,7 @@ public struct Battle: Sendable {
     }
     for (layer, lost) in losses {
       log.append(.layer(
-        name,
+        Struck(name: name, id: target),
         struck.unit.layers[layer].name,
         took: lost,
         left: struck.layers[layer]
