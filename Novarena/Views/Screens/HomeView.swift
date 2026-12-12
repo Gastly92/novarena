@@ -32,7 +32,8 @@ struct HomeView: View {
         BattleView(
           fight: Lineup.random().fight(
             Settings(defaults)
-          )
+          ),
+          shown: .matchup
         )
       }
       .buttonStyle(.gameMain)

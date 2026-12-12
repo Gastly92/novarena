@@ -9,7 +9,8 @@ final class BattleTests: XCTestCase {
   /// Gerald, to plan a move; commit it,
   /// then wait (end the turn).
   /// Ashka's turn plays a step at a time;
-  /// skip the rest, to Oswin's turn.
+  /// Next through the rest, to Oswin's
+  /// turn.
   @MainActor
   func testMovesAndEndsTheTurn() {
     let app = App.show(.battle)
@@ -27,7 +28,7 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(
       step.label.hasPrefix("Ashka moves")
     )
-    app.buttons["Skip to your turn"].tap()
+    toPartysTurn(app)
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }
 
@@ -124,7 +125,7 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(pommel.appears())
     app.buttons["back"].tap()
     app.buttons["Wait"].tap()
-    app.buttons["Skip to your turn"].tap()
+    toPartysTurn(app)
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }
 
@@ -222,10 +223,31 @@ final class BattleTests: XCTestCase {
     app.buttons["Done"].tap()
   }
 
-  /// The Log button opens the log.
+  /// The menu turns the zones on, then
+  /// off again; each closes it.
+  @MainActor
+  func testTurnsTheZonesOnAndOff() {
+    let app = App.show(.battleMiddle)
+    let menu = app.buttons["menu"]
+    menu.tap()
+    let zones = app.buttons["zones"]
+    XCTAssertTrue(zones.appears())
+    XCTAssertEqual(zones.label, "Show zones")
+    zones.tap()
+    XCTAssertTrue(
+      zones.waitForNonExistence(timeout: 5)
+    )
+    menu.tap()
+    XCTAssertTrue(zones.appears())
+    XCTAssertEqual(zones.label, "Hide zones")
+    zones.tap()
+  }
+
+  /// The menu's Log opens the log.
   @MainActor
   func testOpensTheLog() {
     let app = App.show(.battleMiddle)
+    app.buttons["menu"].tap()
     app.buttons["Log"].tap()
     let log = app.text("sheet-title")
     XCTAssertTrue(log.appears())
@@ -246,52 +268,68 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(move.appears())
   }
 
-  /// Three a side and the commander:
-  /// More opens the whole turn order,
-  /// Less folds it again.
+  /// Five a side and the commander: More
+  /// moves the turn order's row along to
+  /// the rest, then back to the start.
   @MainActor
-  func testOpensTheOrder() {
+  func testMovesTheOrderAlong() {
     let app = App.show(.battleCrowded)
-    app.buttons["order-more"].tap()
-    let less = app.buttons["order-less"]
-    XCTAssertTrue(less.appears())
-    less.tap()
+    let first = app.text("data-order-0")
+    XCTAssertTrue(first.appears())
     let more = app.buttons["order-more"]
-    XCTAssertTrue(more.appears())
+    for _ in 0..<5 where more.exists {
+      more.tap()
+    }
+    XCTAssertFalse(first.exists)
+    app.buttons["order-start"].tap()
+    XCTAssertTrue(first.appears())
   }
 
-  /// The info button opens the battle's
-  /// info; Done closes it. While it's
-  /// open, VoiceOver reaches only the
-  /// panel: the battle under it, Leave
+  /// The menu's Battle info opens the
+  /// battle's info; Done closes it. While
+  /// it's open, VoiceOver reaches only the
+  /// panel: the battle under it, the menu
   /// and all, is hidden.
   @MainActor
   func testShowsBattleInfo() {
     let app = App.show(.battleMiddle)
+    app.buttons["menu"].tap()
     app.buttons["Battle info"].tap()
     let sheet = app.text("sheet-title")
     XCTAssertTrue(sheet.appears())
     XCTAssertEqual(
       sheet.label, "Battle info"
     )
-    let leave = app.buttons["leave"]
-    XCTAssertFalse(leave.exists)
+    let menu = app.buttons["menu"]
+    XCTAssertFalse(menu.exists)
     app.buttons["Done"].tap()
     XCTAssertTrue(
       sheet.waitForNonExistence(timeout: 5)
     )
-    XCTAssertTrue(leave.appears())
+    XCTAssertTrue(menu.appears())
   }
 
-  /// Whether the turn order is titled for
-  /// `name`'s turn.
+  /// Taps Next through the foes' turns,
+  /// to the party's (at most 20 steps).
+  @MainActor
+  private func toPartysTurn(
+    _ app: XCUIApplication
+  ) {
+    let next = app.buttons["Next"]
+    for _ in 0..<20 where next.exists {
+      next.tap()
+    }
+  }
+
+  /// Whether it's `name`'s turn, on its
+  /// commands.
   @MainActor
   private func isTurn(
     of name: String,
     _ app: XCUIApplication
   ) -> Bool {
-    let title = app.text("turn-title")
-    return title.appears()
-      && title.label.contains(name)
+    let actor = app.text("data-actor")
+    return actor.appears()
+      && actor.label == name
   }
 }

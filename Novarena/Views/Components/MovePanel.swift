@@ -31,7 +31,7 @@ struct MovePanel: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         .testID("move-status")
-      if let unit = fight.picked {
+      if let unit = fight.approached {
         toward(unit)
       }
     }

@@ -22,6 +22,9 @@ struct ScreenHost: View {
   /// Whether the screen is still pushed
   /// over the title.
   @State private var pushed: Bool
+  /// Whether the hidden screen buttons
+  /// are folded into one.
+  @State private var folded = true
 
   init(
     screen: ScreenID,
@@ -89,6 +92,16 @@ struct ScreenHost: View {
         fight: Fight(stage: .start),
         shown: .leave
       )
+    case .battleMatchup:
+      BattleView(
+        fight: Fight(stage: .start),
+        shown: .matchup
+      )
+    case .battleMenu:
+      BattleView(
+        fight: Fight(stage: .middle),
+        shown: .menu
+      )
     case .picker:
       PickerView(defaults: defaults)
     default:
@@ -104,31 +117,56 @@ struct ScreenHost: View {
     }
   }
 
-  /// A button for each screen, invisible
-  /// and unlabelled, in rows of 12 at the
-  /// top leading corner (6 pt buttons took
-  /// taps that didn't land). They cover
-  /// Leave, in the battle's top bar, so
-  /// tests that tap it launch afresh. The
-  /// shown screen's has the value
-  /// "shown", so a test knows it changed.
+  /// In the top leading corner, a hidden
+  /// button whose value is the screen
+  /// shown, so a test knows it changed.
+  /// It opens a button for each screen,
+  /// invisible and unlabelled, in rows of
+  /// 12 (6 pt buttons took taps that
+  /// didn't land), which fold again once
+  /// one is tapped: open, they covered
+  /// the turn order, at the battle's top
+  /// (from 0.0.47).
+  @ViewBuilder
   private var jumpStrip: some View {
-    let all = ScreenID.allCases
-    let starts = stride(
-      from: 0, to: all.count, by: 12
-    )
-    return VStack(spacing: 0) {
-      ForEach(Array(starts), id: \.self) {
-        jumpRow(all.dropFirst($0).prefix(12))
+    if folded {
+      Button {
+        folded = false
+      } label: {
+        Color.clear
+          .frame(width: 20, height: 20)
+          .contentShape(.rect)
+      }
+      .testID("jumps")
+      .accessibilityValue(
+        Text(verbatim: screen.rawValue)
+      )
+    } else {
+      let count = ScreenID.allCases.count
+      VStack(spacing: 0) {
+        ForEach(
+          Array(
+            stride(
+              from: 0, to: count, by: 12
+            )
+          ),
+          id: \.self
+        ) {
+          jumpRow(from: $0)
+        }
       }
     }
   }
 
-  /// A row of `screens`' hidden buttons.
+  /// A row of up to 12 screens' hidden
+  /// buttons, from the screen at `start`.
   private func jumpRow(
-    _ screens: ArraySlice<ScreenID>
+    from start: Int
   ) -> some View {
-    HStack(spacing: 0) {
+    let screens = ScreenID.allCases
+      .dropFirst(start)
+      .prefix(12)
+    return HStack(spacing: 0) {
       ForEach(screens, id: \.self) {
         jump(to: $0)
       }
@@ -139,18 +177,15 @@ struct ScreenHost: View {
   private func jump(
     to target: ScreenID
   ) -> some View {
-    let shown = target == screen
-    return Button {
+    Button {
       screen = target
       jumps += 1
+      folded = true
     } label: {
       Color.clear
         .frame(width: 20, height: 20)
         .contentShape(.rect)
     }
     .testID("show-\(target.rawValue)")
-    .accessibilityValue(
-      Text(verbatim: shown ? "shown" : "")
-    )
   }
 }

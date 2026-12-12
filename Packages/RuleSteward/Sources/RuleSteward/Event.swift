@@ -16,7 +16,7 @@ public enum Event: Sendable, Equatable {
   case immune(String)
   /// A unit's layer takes damage.
   case layer(
-    String, String, took: Int, left: Int
+    Struck, String, took: Int, left: Int
   )
   /// A layer regrows at the start of its
   /// unit's turn.
@@ -66,6 +66,17 @@ public enum Event: Sendable, Equatable {
   case wins(Side)
 }
 
+/// The unit a hit lands on: its name for
+/// the log, and its id, which says which
+/// when two share a name (from 0.0.47,
+/// Dot's review).
+public struct Struck: Sendable, Equatable {
+  /// Its name.
+  public let name: String
+  /// Its id in the battle.
+  public let id: Int
+}
+
 extension Event: CustomStringConvertible {
   /// The log line.
   public var description: String {
@@ -80,9 +91,9 @@ extension Event: CustomStringConvertible {
       "  \(name) guards \(ally)"
     case let .immune(name):
       "  \(name) is immune"
-    case let .layer(name, layer, took, left):
+    case let .layer(unit, layer, took, left):
       """
-        \(name)'s \(layer) -\(took) \
+        \(unit.name)'s \(layer) -\(took) \
       (\(left))
       """
     case let .regrows(

@@ -892,6 +892,63 @@ starts.
        not only fight again.
   - Agreed: all four in one pull
     request (0.0.46, D2g).
+- **0.0.46, a calmer commander's turn,
+  Leave once over** (D2g).
+  - Felt like (owner):
+    1. A battle could open on the
+       matchup, three against three,
+       with Begin: a foe going first
+       is jarring.
+    2. In the turn order the commander
+       is wider than the units: all
+       the same width, portraits only,
+       a tap for more. More shouldn't
+       open a new row but move the row
+       along in place: a battle may
+       later have many units.
+    3. Skip to your turn isn't needed:
+       you want to see what the foes
+       do (fast forward, later, once
+       there are animations).
+    4. The log could give what allies
+       have left, in percent, as they
+       take damage.
+    5. The top row of buttons could
+       fold into one menu button, by
+       the turn order: Leave, the log,
+       the battle's info, and more
+       later.
+    6. A tap on a unit shows a pop-up
+       like the ground's, a little
+       lower: maybe not needed, as
+       Status says it all.
+    7. The turn order doesn't need its
+       "Turn order after…" heading
+       (arrows and highlights, once
+       there are portraits).
+    8. Zones could move out of the turn
+       order, into that menu: battle
+       commands go there (turning the
+       camera, later).
+    9. One button for a unit's card,
+       always Status (a target's said
+       Info).
+    10. Grace (Maren) can't target
+        herself: no button when she
+        has nothing to heal.
+    11. Should the commander's Restore
+        mend the outer layers?
+    12. Targeting never picks the unit
+        on turn: Grace should, even
+        with nothing to heal.
+    13. Should allies walk past each
+        other?
+  - Agreed: all thirteen in one pull
+    request (0.0.47, D2h); allies walk
+    through each other but can't stop
+    on one, Restore mends the outermost
+    worn layer, and the unit pop-up
+    goes (owner's calls).
 
 ## Decisions
 
@@ -2841,6 +2898,72 @@ Each part is one pull request:
     Fight again: back to the title, or
     to the picker if the battle was
     opened from there.
+- **D2h, fixes from 0.0.46** (0.0.47):
+  - A battle opens on the matchup, the
+    party against the foes, with Begin
+    (not the sample stages).
+  - The turn order is one row of
+    portraits, all the same size, with
+    no names or heading. A tap picks a
+    unit, a long press opens its card.
+    What doesn't fit stays in the row:
+    a button at its end moves the row
+    along to the rest, then back to
+    the start.
+  - One menu button, by the turn order,
+    holds the log, the battle's info,
+    zones on or off, and Leave.
+  - No Skip to your turn: Next steps
+    through the foes' turns.
+  - The log gives what's left of an
+    ally's layer, in percent, once
+    it's hit ("Gerald's Plate -1004
+    (1556), 60% left").
+  - A tap on a unit only picks it (no
+    pop-up); a picked unit's card opens
+    with Status, as the unit on turn's.
+  - The unit on turn can pick itself:
+    the picker's arrows reach it last,
+    and a tap on it picks it. Grace
+    then shows "Nothing to mend", or
+    can be used on herself.
+  - Restore gives back a quarter of the
+    outermost worn layer (it was the
+    most worn).
+  - Allies walk through each other, but
+    can't stop on one; foes still
+    block. The AI walks round allies
+    only when going through gives it
+    nowhere to stand to strike, and
+    keeps the walk through when the way
+    round neither strikes nor moves
+    (Dot's review).
+  - The log picks out the unit hit by
+    its id, so a foe with an ally's
+    name gets no percentage (Dot's
+    review).
+  - Simulator, plain choices, open
+    arena, party win %, 0.0.45 →
+    0.0.47:
+
+    | Unit      | 1v1     | Teams of 2 | Of 3    |
+    |-----------|---------|------------|---------|
+    | Gerald    | 55 → 55 | 46 → 45    | 44 → 43 |
+    | Ashka     | 44 → 44 | 50 → 51    | 53 → 53 |
+    | Oswin     | 55 → 55 | 51 → 50    | 50 → 50 |
+    | Kestrel-9 | 44 → 44 | 54 → 54    | 51 → 51 |
+    | Maren     | 33 → 33 | 49 → 49    | 47 → 48 |
+    | Tamsin    | 44 → 44 | 51 → 52    | 50 → 51 |
+    | Gorrum    | 44 → 44 | 45 → 45    | 46 → 46 |
+    | Isolde    | 66 → 66 | 47 → 47    | 49 → 49 |
+    | Wren      | 55 → 55 | 49 → 49    | 49 → 49 |
+    | Axiom     | 55 → 55 | 54 → 54    | 55 → 55 |
+
+    All in the balance bounds. In the
+    sample battle Gerald, Oswin and
+    Ashka walk a little differently,
+    Ashka once no longer needing to; it
+    ends the same.
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.

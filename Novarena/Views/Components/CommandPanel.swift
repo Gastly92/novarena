@@ -108,7 +108,7 @@ extension OrderKind {
     self == .restore
       ? Text("""
         Gives back a quarter of an ally's \
-        most worn layer
+        outermost worn layer
         """)
       : Text("""
         Soaks an ally's next 3 hits, once \

@@ -29,6 +29,44 @@ final class PathTests: XCTestCase {
     )
   }
 
+  /// A walks straight through ally C to
+  /// the spot beyond, but can't stop on
+  /// C, and the area to stop in leaves it
+  /// out; foe B in the same place is
+  /// walked round.
+  func testThroughAllies() {
+    let lined = { (ally: Bool) in
+      let other = Fixtures.unit("C")
+      let far = Fixtures.unit(
+        "B", speed: 50
+      )
+      return Battle(
+        party: ally
+          ? [Fixtures.unit("A"), other]
+          : [Fixtures.unit("A")],
+        foes: ally ? [far] : [other, far],
+        places: [
+          place(400, 400),
+          place(500, 400),
+          place(1300, 400),
+        ]
+      )
+    }
+    let spot = place(600, 400)
+    let allies = lined(true)
+    XCTAssertEqual(
+      allies.path(to: spot), [spot]
+    )
+    let area = allies.moveArea
+    XCTAssertTrue(area.contains(spot))
+    XCTAssertFalse(
+      area.contains(place(500, 400))
+    )
+    XCTAssertNotEqual(
+      lined(false).path(to: spot), [spot]
+    )
+  }
+
   /// Nothing in the way: straight there.
   func testStraight() {
     let battle = walled()
@@ -160,7 +198,11 @@ final class PathTests: XCTestCase {
       place(510, 400)
     )
   }
+}
 
+/// Walking up to a target round what's
+/// in the way.
+extension PathTests {
   /// An ally in the way of a melee hit:
   /// the AI walks round it and hits; too
   /// far to get round this turn, it walks
@@ -208,6 +250,51 @@ final class PathTests: XCTestCase {
     )
     XCTAssertNil(short.action)
     XCTAssertNotNil(short.before)
+  }
+
+  /// Ally C plugs the only gap in a
+  /// wall, foe B far beyond: no way round
+  /// C, so A walks through it, as far as
+  /// its move goes, without striking
+  /// (Dot's review: the way round, with
+  /// nowhere to go, left A standing).
+  func testThroughWhenNoWayRound() throws {
+    let wall = { (y: Int, height: Int) in
+      Wall(
+        x: 550,
+        y: y,
+        width: 100,
+        height: height
+      )
+    }
+    let stab = Fixtures.hit(
+      "Stab", power: 10, reach: .melee(10)
+    )
+    let battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A", abilities: [stab]
+        ),
+        Fixtures.unit("C"),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        walls: [wall(0, 350), wall(450, 350)]
+      ),
+      places: [
+        place(400, 250),
+        place(600, 400),
+        place(1400, 400),
+      ]
+    )
+    let turn = try XCTUnwrap(
+      battle.approach(0, on: 2)
+    )
+    XCTAssertNil(turn.action)
+    let spot = try XCTUnwrap(turn.before)
+    XCTAssertGreaterThan(spot.x, 400)
   }
 
   /// Round an ally just in front of B,

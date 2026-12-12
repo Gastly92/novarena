@@ -18,7 +18,7 @@ final class CardTests: XCTestCase {
 
   /// On a foe's turn, a tap on Gerald's
   /// portrait names him on the card;
-  /// Info opens his card.
+  /// Status opens his card.
   @MainActor
   func testPicksOnAFoesTurn() {
     let app = App.show(.battleFoes)
@@ -27,7 +27,7 @@ final class CardTests: XCTestCase {
     }
     names.first { $0.label == "Gerald" }?
       .tap()
-    app.buttons["info"].tap()
+    app.buttons["picked-status"].tap()
     XCTAssertTrue(
       app.text("data-name-0").appears()
     )

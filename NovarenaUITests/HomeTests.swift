@@ -8,37 +8,40 @@ final class HomeTests: XCTestCase {
     XCTAssertTrue(name.appears())
   }
 
-  /// Fight opens the battle; Leave asks
-  /// first, mid fight, then goes back
-  /// home.
+  /// Fight opens the battle on the
+  /// matchup; Begin starts it. Leave, in
+  /// the menu, asks first, mid fight,
+  /// then goes back home.
   @MainActor
   func testOpensTheBattle() {
     let app = App.start()
     let fight = app.buttons["Fight"]
     fight.tap()
-    let leave = app.buttons["leave"]
-    XCTAssertTrue(leave.appears())
-    leave.tap()
+    let begin = app.buttons["begin"]
+    XCTAssertTrue(begin.appears())
+    begin.tap()
+    app.buttons["menu"].tap()
+    app.buttons["leave"].tap()
     app.buttons["confirm-leave"].tap()
     XCTAssertTrue(fight.appears())
   }
 
   /// Leave, mid fight, asks first: Stay
   /// goes back to the fight. Once it's
-  /// over, Leave asks nothing. Launched
-  /// afresh: the hidden screen buttons
-  /// cover Leave.
+  /// over, Leave asks nothing.
   @MainActor
   func testAsksBeforeLeaving() {
     let app = App.start(screen: .battle)
-    let leave = app.buttons["leave"]
-    leave.tap()
+    let menu = app.buttons["menu"]
+    menu.tap()
+    app.buttons["leave"].tap()
     let title = app.text("leave-title")
     XCTAssertTrue(title.appears())
-    XCTAssertFalse(leave.exists)
+    XCTAssertFalse(menu.exists)
     app.buttons["stay"].tap()
-    XCTAssertTrue(leave.appears())
+    XCTAssertTrue(menu.appears())
     let over = App.start(screen: .battleEnd)
+    over.buttons["menu"].tap()
     over.buttons["leave"].tap()
     XCTAssertFalse(
       over.text("leave-title").exists
@@ -93,11 +96,7 @@ final class HomeTests: XCTestCase {
         .tap()
     }
     app.buttons["start-fight"].tap()
-    // More seats than fit in a row: open
-    // the whole order.
-    let more = app.buttons["order-more"]
-    XCTAssertTrue(more.appears())
-    more.tap()
+    app.buttons["begin"].tap()
     let first = app.text("data-order-0")
     XCTAssertTrue(first.appears())
     let names = (0..<5).map {

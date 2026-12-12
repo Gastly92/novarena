@@ -7,9 +7,11 @@ import SwiftUI
 /// panels drawn over it (from 0.0.36: the
 /// arena should take all the screen, as
 /// in Final Fantasy Tactics Advance).
-/// Over the top: Leave, the log and the
-/// battle's info; the turn order with
-/// Zones; what the last tap showed and
+/// Over the top: the turn order, with
+/// the menu beside it (the log, the
+/// battle's info, zones and Leave; from
+/// 0.0.47, one button for a row of
+/// them); what the last tap showed and
 /// the unit picked. Over the foot, the turn
 /// (`TurnCard`). The camera keeps the unit
 /// on turn in what they leave clear. The
@@ -21,10 +23,12 @@ import SwiftUI
 struct BattleView: View {
   /// A panel opened over the battle (a
   /// unit's card opens with the fight's
-  /// `showsCard`): the log, the battle's
-  /// info, or asking before leaving.
+  /// `showsCard`): the matchup, as it
+  /// begins; the menu, under its button;
+  /// the log, the battle's info, or
+  /// asking before leaving.
   enum Shown {
-    case log, info, leave
+    case matchup, menu, log, info, leave
   }
 
   @State private var fight: Fight
@@ -71,12 +75,14 @@ struct BattleView: View {
   /// panels left their buttons, Leave
   /// and all, reachable).
   private var isOpen: Bool {
-    fight.showsCard || shown != nil
+    fight.showsCard
+      || shown != nil && shown != .menu
   }
 
   /// The panel open over the battle: a
-  /// unit's card, the log, the battle's
-  /// info, or asking before leaving.
+  /// unit's card, the matchup, the log,
+  /// the battle's info, or asking before
+  /// leaving.
   @ViewBuilder
   private var opened: some View {
     if fight.showsCard {
@@ -84,6 +90,10 @@ struct BattleView: View {
         fight: fight, id: fight.card
       ) {
         fight.showsCard = false
+      }
+    } else if shown == .matchup {
+      MatchupPanel(fight: fight) {
+        shown = nil
       }
     } else if shown == .log {
       LogView(fight: fight) {
@@ -121,24 +131,32 @@ struct BattleView: View {
     .padding(.bottom, 4)
   }
 
-  /// The panels over the top: the buttons
-  /// and the turn order, which the arena
-  /// keeps clear of; then, over the
-  /// arena, the unit picked (on the
-  /// right) when the turn card has no
-  /// picker, and what the last tap
-  /// showed. Those two don't count: as
-  /// they came and went, the arena
-  /// jumped (from 0.0.41).
+  /// The panels over the top: the turn
+  /// order and the menu's button, which
+  /// the arena keeps clear of; then, over
+  /// the arena, the menu when it's open,
+  /// the unit picked (on the right) when
+  /// the turn card has no picker, and
+  /// what the last tap showed. Those
+  /// don't count: as they came and went,
+  /// the arena jumped (from 0.0.41).
   private var header: some View {
     VStack(
       alignment: .trailing, spacing: 6
     ) {
-      VStack(spacing: 6) {
-        buttons
-        order
+      HStack(alignment: .top, spacing: 8) {
+        TurnRow(fight: fight)
+          .panel()
+        icon("Menu", "line.3.horizontal") {
+          shown = shown == .menu
+            ? nil : .menu
+        }
+        .testID("menu")
       }
       .bottomEdge { top = $0 }
+      if shown == .menu {
+        menu
+      }
       if !fight.picksInCard,
         let picked = fight.picked {
         PickedRow(
@@ -150,11 +168,38 @@ struct BattleView: View {
     }
   }
 
-  /// Leave on the left; the log and the
-  /// battle's info on the right.
-  private var buttons: some View {
-    HStack {
-      icon("Leave", "chevron.left") {
+  /// The menu, under its button: the log,
+  /// the battle's info, the zones on or
+  /// off (from 0.0.47: beside the turn
+  /// order), and Leave. Each closes it.
+  private var menu: some View {
+    let zones: LocalizedStringKey =
+      fight.showsZones
+      ? "Hide zones" : "Show zones"
+    return VStack(
+      alignment: .leading, spacing: 14
+    ) {
+      Button(
+        "Log",
+        systemImage: "list.bullet.rectangle"
+      ) {
+        shown = .log
+      }
+      Button(
+        "Battle info",
+        systemImage: "info.circle"
+      ) {
+        shown = .info
+      }
+      Button(zones, systemImage: "scope") {
+        fight.showsZones.toggle()
+        shown = nil
+      }
+      .testID("zones")
+      Button(
+        "Leave",
+        systemImage: "door.left.hand.open"
+      ) {
         if fight.asksToLeave {
           shown = .leave
         } else {
@@ -162,29 +207,10 @@ struct BattleView: View {
         }
       }
       .testID("leave")
-      Spacer()
-      icon("Log", "list.bullet.rectangle") {
-        shown = .log
-      }
-      icon("Battle info", "info.circle") {
-        shown = .info
-      }
     }
-  }
-
-  /// The turn order, with the zones'
-  /// toggle beside it.
-  private var order: some View {
-    HStack(alignment: .bottom) {
-      TurnRow(fight: fight)
-      Toggle(
-        "Zones",
-        systemImage: "scope",
-        isOn: $fight.showsZones
-      )
-      .toggleStyle(.button)
-      .font(.caption)
-    }
+    .buttonStyle(.borderless)
+    .labelStyle(.column)
+    .fixedSize()
     .panel()
   }
 

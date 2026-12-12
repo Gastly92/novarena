@@ -65,20 +65,60 @@ final class FightStepsTests: XCTestCase {
     XCTAssertGreaterThan(moved.y, 200)
   }
 
-  /// At the last step of the foes' turns
-  /// (Kestrel-9's ending), Next and Skip
-  /// would both reach Oswin's turn, so it's
-  /// the last step; Next gets there. Ashka's
-  /// move isn't the last, nor the party's
-  /// turn.
-  func testLastStep() {
-    let last = Fight(stage: .lastStep)
-    XCTAssertTrue(last.isLastStep)
-    last.advance()
-    XCTAssertFalse(last.isFoesTurn)
-    XCTAssertFalse(last.isLastStep)
-    XCTAssertFalse(
-      Fight(stage: .foes).isLastStep
+  /// The log gives what's left of an
+  /// ally's layer in percent once it's
+  /// hit (from 0.0.47): Oswin's Tower
+  /// Shield, broken by Ashka's comet, and
+  /// Gerald's Plate after Kestrel-9's
+  /// lance; a foe's stays as logged.
+  func testLogsWhatAlliesHaveLeft() {
+    let fight = Fight()
+    fight.play(1)
+    let lines = fight.latest
+    XCTAssertTrue(lines.contains("""
+      Oswin's Tower Shield -2250 (0), \
+      0% left
+      """))
+    XCTAssertTrue(lines.contains {
+      $0.hasPrefix("Gerald's Plate -")
+        && $0.hasSuffix("% left")
+    })
+    XCTAssertFalse(lines.contains {
+      $0.hasPrefix("Ashka's")
+        && $0.hasSuffix("% left")
+    })
+  }
+
+  /// Gerald against Gerald: only the
+  /// party's Gerald's hits give what's
+  /// left in percent, though the lines
+  /// name the same unit and layer (Dot's
+  /// review).
+  func testLogsOnlyTheAllyOfTwins() {
+    let fight = Fight(
+      Battle(
+        party: [.gerald],
+        foes: [.gerald]
+      ),
+      settings: .manual
     )
+    fight.play(4)
+    let battle = fight.battle
+    let hits = battle.log.compactMap {
+      if case let .layer(hit, _, _, _) = $0 {
+        battle.units[hit.id].side
+      } else {
+        nil
+      }
+    }
+    let party = hits.filter { $0 == .party }
+    XCTAssertFalse(party.isEmpty)
+    XCTAssertGreaterThan(
+      hits.count, party.count
+    )
+    let shown = fight.latest.filter {
+      $0.hasSuffix("% left")
+    }
+    XCTAssertEqual(shown.count, party.count)
   }
 }

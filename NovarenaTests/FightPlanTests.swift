@@ -86,7 +86,8 @@ final class FightPlanTests: XCTestCase {
 
   /// Maren unhurt, with Grace picked:
   /// her row says there's nothing to mend;
-  /// a foe's says nothing.
+  /// a foe's says nothing. She can still
+  /// pick herself (from 0.0.47).
   func testNothingToMend() {
     let battle = Battle(
       party: [.maren],
@@ -102,6 +103,9 @@ final class FightPlanTests: XCTestCase {
       ["Nothing to mend"]
     )
     XCTAssertEqual(fight.preview(of: 1), [])
+    fight.select(0)
+    XCTAssertEqual(fight.picked?.id, 0)
+    XCTAssertEqual(fight.targets.last, 0)
     fight.choose(0)
     XCTAssertEqual(fight.preview(of: 0), [])
   }

@@ -72,13 +72,13 @@ final class Fight {
   /// Whether the turn card shows the
   /// skills (a skill picked does too).
   var showsSkills = false
-  /// Whether the whole turn order shows,
-  /// over as many rows as it takes,
-  /// rather than what fits in one.
-  var showsOrder = false
-  /// The unit whose card the Info button
-  /// opens: the last one picked (`select`)
-  /// or inspected.
+  /// The first seat the turn order's row
+  /// shows: More moves it along, in
+  /// place (`TurnRow`).
+  var orderFrom = 0
+  /// The unit whose card the Status
+  /// button opens: the last one picked
+  /// (`select`) or inspected.
   var inspected: Int?
   /// Whether that unit's card is up.
   var showsCard = false
@@ -149,6 +149,7 @@ final class Fight {
     turnFrom = actor?.place
     inspected = nil
     orderTarget = nil
+    orderFrom = 0
   }
 
   /// Plays `turns` turns with the plain
@@ -352,7 +353,7 @@ final class Fight {
     // start.
     shown = battle.log[mark...]
       .dropFirst()
-      .map(Self.says)
+      .map(says)
     foesGo()
   }
 

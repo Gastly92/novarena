@@ -103,11 +103,12 @@ extension Fight {
   /// turn, with the move open, clears the
   /// plan; with zones on, turns its zone
   /// on or off; with the move open, it's
-  /// walked to, up close (`upClose`); else
-  /// it's shown (`note`). Either way it's
-  /// the unit picked (`inspected`): Info
-  /// opens its card, and the move walks
-  /// toward it.
+  /// walked to, up close (`upClose`).
+  /// Either way it's the unit picked
+  /// (`inspected`): Status opens its
+  /// card, and the move walks toward
+  /// another (from 0.0.47, no note: the
+  /// card says it all).
   func select(_ id: Int) {
     note = nil
     inspected = id
@@ -118,7 +119,6 @@ extension Fight {
       aimOrder(at: id)
       return
     }
-    let unit = battle.units[id]
     guard !canAim(at: id) else {
       aim(at: id)
       return
@@ -134,11 +134,6 @@ extension Fight {
       watch(id)
     } else if moving {
       upClose()
-    } else {
-      note = String(localized: """
-        \(unit.unit.name), \
-        \(unit.unit.kind)
-        """)
     }
   }
 
@@ -193,7 +188,8 @@ extension Fight {
   /// one, or on a foe's or the
   /// commander's turn.
   var closeSpot: Point? {
-    guard let unit = picked, let actor,
+    guard let unit = approached,
+      let actor,
       !isFoesTurn, !isCommanding
     else { return nil }
     return battle.reachable(
@@ -238,7 +234,7 @@ extension Fight {
   /// turn (so the button doesn't promise
   /// what it can't do).
   func rangeSpot(_ skill: Int) -> Point? {
-    guard let id = picked?.id,
+    guard let id = approached?.id,
       !isFoesTurn, !isCommanding,
       let spot = battle.standoff(
         on: id, with: skill
@@ -257,7 +253,8 @@ extension Fight {
   /// reach or not: those the move offers
   /// to get it in reach of.
   var reachSkills: [Int] {
-    guard let actor, let id = picked?.id
+    guard let actor,
+      let id = approached?.id
     else { return [] }
     return actor.unit.abilities.indices
       .filter { canAim(at: id, with: $0) }
