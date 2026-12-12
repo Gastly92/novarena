@@ -23,7 +23,8 @@ struct NovarenaApp: App {
       ScreenHost(
         screen: launch.screen,
         defaults: launch.defaults,
-        jumpable: launch.jumpable
+        jumpable: launch.jumpable,
+        overHome: launch.overHome
       )
       .environment(
         \.arenaProbe, launch.isUITesting

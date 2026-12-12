@@ -40,6 +40,26 @@ final class AppLaunchTests: XCTestCase {
     )
   }
 
+  /// The screen over the title only in UI
+  /// tests that ask for it.
+  func testOverHome() {
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-uiTesting",
+      ]).overHome
+    )
+    XCTAssertTrue(
+      AppLaunch(arguments: [
+        "-uiTesting", "-overHome",
+      ]).overHome
+    )
+    XCTAssertFalse(
+      AppLaunch(arguments: [
+        "-overHome",
+      ]).overHome
+    )
+  }
+
   /// UI tests get an emptied settings
   /// suite; the app, the phone's.
   func testDefaults() {

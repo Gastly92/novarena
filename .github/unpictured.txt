@@ -151,3 +151,12 @@ TurnRow.swift
   fight.select(unit.id)
   fight.showsOrder = true
   fight.showsOrder = false
+
+# The screen pushed over the title, only
+# in UI tests launched with -overHome
+# (HomeTests.testLeavesOnceOver).
+ScreenHost.swift
+  HomeView(defaults: defaults)
+  .navigationDestination(
+  isPresented: $pushed
+  ) { page }
