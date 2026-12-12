@@ -76,8 +76,9 @@ don't change timing, reach or damage.
    feet stay planted when intended,
    the shield keeps its shape, and the
    impact reads without moving the unit
-   off its tile. Skip the walk cycle
-   and more angles until this reads well.
+   from where it stands. Skip the walk
+   cycle and more facings until this
+   reads well.
 
 A clean still is the reference for later
 frames. Image generation can help with
@@ -88,8 +89,8 @@ and export transparent PNGs with a fixed
 canvas and foot position for each clip.
 Show a preview at actual phone size.
 After Gerald, try one unit with a very
-different silhouette before making the
-full roster.
+different silhouette before making art
+for every unit.
 
 ## Where the two tracks meet
 
