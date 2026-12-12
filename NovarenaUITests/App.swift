@@ -62,14 +62,10 @@ extension XCUIApplication {
   static func show(
     _ screen: ScreenID
   ) -> XCUIApplication {
-    if let app = jumping {
-      let jump = app.buttons[jumpID(screen)]
-      if jump.exists, jump.isHittable {
-        jump.tap()
-        if app.shows(screen) {
-          return app
-        }
-      }
+    if let app = jumping,
+      app.jump(to: screen),
+      app.shows(screen) {
+      return app
     }
     let app = start(
       screen: screen,
@@ -93,14 +89,31 @@ extension XCUIApplication {
     return start(arguments: show + arguments)
   }
 
-  /// Whether the app shows `screen`: its
+  /// Taps `screen`'s hidden button, once
+  /// the one they fold into opens them
+  /// (`jumps`); false if it can't be
+  /// tapped (a crash).
+  @MainActor
+  func jump(to screen: ScreenID) -> Bool {
+    let open = buttons["jumps"]
+    guard open.exists, open.isHittable
+    else { return false }
+    open.tap()
+    let jump = buttons[Self.jumpID(screen)]
+    guard jump.exists, jump.isHittable
+    else { return false }
+    jump.tap()
+    return true
+  }
+
+  /// Whether the app shows `screen`: the
   /// hidden button (`jumps`) says so.
   @MainActor
   func shows(_ screen: ScreenID) -> Bool {
     let match = NSPredicate(
-      format: "identifier == %@ AND "
-        + "value == 'shown'",
-      Self.jumpID(screen)
+      format: "identifier == 'jumps' AND "
+        + "value == %@",
+      screen.rawValue
     )
     return buttons.matching(match)
       .firstMatch

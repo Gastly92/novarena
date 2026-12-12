@@ -65,7 +65,7 @@ struct LocalizationCheck {
     for screen in screens {
       let name = screen.rawValue
       if screen != screens[0] {
-        app.buttons[App.jumpID(screen)].tap()
+        _ = app.jump(to: screen)
       }
       guard app.shows(screen) else {
         XCTFail("[\(name)] didn't show")
