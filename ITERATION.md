@@ -2934,7 +2934,14 @@ Each part is one pull request:
     can't stop on one; foes still
     block. The AI walks round allies
     only when going through gives it
-    nowhere to stand.
+    nowhere to stand to strike, and
+    keeps the walk through when the way
+    round neither strikes nor moves
+    (Dot's review).
+  - The log picks out the unit hit by
+    its id, so a foe with an ally's
+    name gets no percentage (Dot's
+    review).
   - Simulator, plain choices, open
     arena, party win %, 0.0.45 →
     0.0.47:
@@ -2945,7 +2952,7 @@ Each part is one pull request:
     | Ashka     | 44 → 44 | 50 → 51    | 53 → 53 |
     | Oswin     | 55 → 55 | 51 → 50    | 50 → 50 |
     | Kestrel-9 | 44 → 44 | 54 → 54    | 51 → 51 |
-    | Maren     | 33 → 33 | 49 → 48    | 47 → 48 |
+    | Maren     | 33 → 33 | 49 → 49    | 47 → 48 |
     | Tamsin    | 44 → 44 | 51 → 52    | 50 → 51 |
     | Gorrum    | 44 → 44 | 45 → 45    | 46 → 46 |
     | Isolde    | 66 → 66 | 47 → 47    | 49 → 49 |
