@@ -157,6 +157,109 @@ final class FightTapsTests: XCTestCase {
     XCTAssertFalse(none.changes(to: nil))
   }
 
+  /// On the commander's turn, tapping a
+  /// foe with the move open walks toward
+  /// nothing. Once the battle is over,
+  /// picking a unit does nothing.
+  func testNoApproachCommanding() {
+    let over = Fight(stage: .end)
+    over.moving = true
+    over.select(0)
+    XCTAssertNil(over.ghost)
+    XCTAssertNil(over.note)
+    // Ashka's turn: picking Kestrel-9
+    // walks toward nobody.
+    let foes = Fight(stage: .foes)
+    foes.moving = true
+    foes.select(3)
+    XCTAssertNil(foes.ghost)
+    XCTAssertNil(foes.closeSpot)
+    let fight = Fight(stage: .commanding)
+    fight.moving = true
+    let foe = fight.units(.foes)[0]
+    fight.tap(foe.place)
+    XCTAssertNil(fight.ghost)
+    XCTAssertNil(fight.closeSpot)
+  }
+
+  /// With Holy Blade picked and the move
+  /// undone, tapping Ashka out of reach
+  /// plans the move just into reach from
+  /// where Gerald stands (the walk the
+  /// plain choice takes), not to the edge
+  /// of his range, and plans the strike.
+  func testAimsJustIntoReach() {
+    let fight = Fight(stage: .planned)
+    fight.undo()
+    let ashka = fight.battle.units[2]
+    fight.tap(ashka.place)
+    XCTAssertEqual(
+      fight.ghost, Point(x: 792, y: 248)
+    )
+    XCTAssertTrue(fight.inReach(2))
+    XCTAssertEqual(
+      fight.aimed, Action(0, on: 2)
+    )
+    fight.use()
+    XCTAssertTrue(fight.battle.hasActed)
+  }
+
+  /// A heal that reaches Gerald from where
+  /// Maren stands, but not from a spot
+  /// planned far off, drops the plan.
+  func testAimFromWhereItStands() {
+    let fight = Fight(stage: .healing)
+    fight.place(Point(x: 450, y: 700))
+    XCTAssertFalse(fight.inReach(0))
+    fight.aim(at: 0)
+    XCTAssertNil(fight.ghost)
+    XCTAssertTrue(fight.inReach(0))
+  }
+
+  /// With Move on, a touch that moves
+  /// drags the plan; one that doesn't is
+  /// a tap once lifted. With Move off and
+  /// no skill picked (a turn's start), a
+  /// drag plans nothing; with a skill
+  /// picked, it drags the plan.
+  func testTouches() {
+    let fight = Fight()
+    XCTAssertFalse(fight.moving)
+    XCTAssertFalse(fight.showsRange)
+    fight.touch(
+      Point(x: 420, y: 300),
+      moved: true,
+      lifted: false
+    )
+    XCTAssertNil(fight.ghost)
+    fight.moving = true
+    XCTAssertTrue(fight.showsRange)
+    let spot = Point(x: 400, y: 300)
+    fight.touch(
+      spot, moved: false, lifted: false
+    )
+    XCTAssertNil(fight.ghost)
+    fight.touch(
+      spot, moved: false, lifted: true
+    )
+    XCTAssertEqual(fight.ghost, spot)
+    let next = Point(x: 410, y: 300)
+    fight.touch(
+      next, moved: true, lifted: false
+    )
+    XCTAssertEqual(fight.ghost, next)
+    let picked = Fight()
+    picked.choose(0)
+    XCTAssertTrue(picked.showsRange)
+    picked.touch(
+      next, moved: true, lifted: false
+    )
+    XCTAssertEqual(picked.ghost, next)
+  }
+}
+
+/// Get in reach, on the planned skill.
+extension FightTapsTests {
   /// Wren 5 m from Gerald, her dagger
   /// planned on him and the walk into
   /// reach undone: Get in reach walks
@@ -288,105 +391,5 @@ final class FightTapsTests: XCTestCase {
     XCTAssertEqual(far.aimed?.target, 2)
     XCTAssertFalse(far.canUse)
     XCTAssertFalse(far.canGetInReach)
-  }
-
-  /// On the commander's turn, tapping a
-  /// foe with the move open walks toward
-  /// nothing. Once the battle is over,
-  /// picking a unit does nothing.
-  func testNoApproachCommanding() {
-    let over = Fight(stage: .end)
-    over.moving = true
-    over.select(0)
-    XCTAssertNil(over.ghost)
-    XCTAssertNil(over.note)
-    // Ashka's turn: picking Kestrel-9
-    // walks toward nobody.
-    let foes = Fight(stage: .foes)
-    foes.moving = true
-    foes.select(3)
-    XCTAssertNil(foes.ghost)
-    XCTAssertNil(foes.closeSpot)
-    let fight = Fight(stage: .commanding)
-    fight.moving = true
-    let foe = fight.units(.foes)[0]
-    fight.tap(foe.place)
-    XCTAssertNil(fight.ghost)
-    XCTAssertNil(fight.closeSpot)
-  }
-
-  /// With Holy Blade picked and the move
-  /// undone, tapping Ashka out of reach
-  /// plans the move just into reach from
-  /// where Gerald stands (the walk the
-  /// plain choice takes), not to the edge
-  /// of his range, and plans the strike.
-  func testAimsJustIntoReach() {
-    let fight = Fight(stage: .planned)
-    fight.undo()
-    let ashka = fight.battle.units[2]
-    fight.tap(ashka.place)
-    XCTAssertEqual(
-      fight.ghost, Point(x: 792, y: 248)
-    )
-    XCTAssertTrue(fight.inReach(2))
-    XCTAssertEqual(
-      fight.aimed, Action(0, on: 2)
-    )
-    fight.use()
-    XCTAssertTrue(fight.battle.hasActed)
-  }
-
-  /// A heal that reaches Gerald from where
-  /// Maren stands, but not from a spot
-  /// planned far off, drops the plan.
-  func testAimFromWhereItStands() {
-    let fight = Fight(stage: .healing)
-    fight.place(Point(x: 450, y: 700))
-    XCTAssertFalse(fight.inReach(0))
-    fight.aim(at: 0)
-    XCTAssertNil(fight.ghost)
-    XCTAssertTrue(fight.inReach(0))
-  }
-
-  /// With Move on, a touch that moves
-  /// drags the plan; one that doesn't is
-  /// a tap once lifted. With Move off and
-  /// no skill picked (a turn's start), a
-  /// drag plans nothing; with a skill
-  /// picked, it drags the plan.
-  func testTouches() {
-    let fight = Fight()
-    XCTAssertFalse(fight.moving)
-    XCTAssertFalse(fight.showsRange)
-    fight.touch(
-      Point(x: 420, y: 300),
-      moved: true,
-      lifted: false
-    )
-    XCTAssertNil(fight.ghost)
-    fight.moving = true
-    XCTAssertTrue(fight.showsRange)
-    let spot = Point(x: 400, y: 300)
-    fight.touch(
-      spot, moved: false, lifted: false
-    )
-    XCTAssertNil(fight.ghost)
-    fight.touch(
-      spot, moved: false, lifted: true
-    )
-    XCTAssertEqual(fight.ghost, spot)
-    let next = Point(x: 410, y: 300)
-    fight.touch(
-      next, moved: true, lifted: false
-    )
-    XCTAssertEqual(fight.ghost, next)
-    let picked = Fight()
-    picked.choose(0)
-    XCTAssertTrue(picked.showsRange)
-    picked.touch(
-      next, moved: true, lifted: false
-    )
-    XCTAssertEqual(picked.ghost, next)
   }
 }
