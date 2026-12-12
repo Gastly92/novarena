@@ -16,7 +16,6 @@ final class ZCrashDump: XCTestCase {
       .appending(path: "DiagnosticReports")
     let all = try FileManager.default
       .contentsOfDirectory(atPath: dir.path)
-    print("CRASHDUMP files: \(all)")
     for name in all
     where name.contains("Novarena") {
       let file = dir.appending(path: name)
@@ -33,9 +32,8 @@ final class ZCrashDump: XCTestCase {
         .filter { line in
           keys.contains { line.contains($0) }
         }
-      print("CRASHDUMP file \(name)")
       for line in lines.prefix(300) {
-        print("CRASHDUMP \(line)")
+        XCTFail("CRASHDUMP \(name) \(line)")
       }
     }
   }
