@@ -56,7 +56,10 @@ struct ScreenHost: View {
     if overHome {
       HomeView(defaults: defaults)
         .navigationDestination(
-          isPresented: $pushed
+          isPresented: Binding(
+            get: { pushed },
+            set: { pushed = $0 }
+          )
         ) { page }
     } else {
       page
