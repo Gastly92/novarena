@@ -37,16 +37,16 @@ final class FightTapsTests: XCTestCase {
 
   /// With no skill picked, zones off and
   /// the move shut, tapping shows what's
-  /// there: a unit, its name and kind; a
+  /// there: a unit is just picked (from
+  /// 0.0.47: its card says it all); a
   /// wall, its material and points; a
   /// patch of ground, what it does; plain
   /// ground, nothing. Nothing is planned.
   func testTapShows() {
     let fight = Fight()
     fight.tap(fight.battle.units[2].place)
-    XCTAssertEqual(
-      fight.note, "Ashka, fire demon"
-    )
+    XCTAssertNil(fight.note)
+    XCTAssertEqual(fight.picked?.id, 2)
     XCTAssertNil(fight.ghost)
     XCTAssertTrue(fight.watched.isEmpty)
     fight.tap(Point(x: 750, y: 600))

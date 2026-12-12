@@ -60,17 +60,21 @@ extension Fight {
   }
 
   /// The unit last picked (in the arena
-  /// or the turn order), when it isn't
-  /// the one on turn (`ringed`; none on
-  /// the commander's): the card names it,
-  /// with Info for its card.
+  /// or the turn order), the one on turn
+  /// too (from 0.0.47: Grace couldn't
+  /// pick Maren herself): the card names
+  /// it, with Status for its card.
   var picked: BattleUnit? {
-    guard let inspected,
-      inspected != ringed
-    else {
-      return nil
+    inspected.map { battle.units[$0] }
+  }
+
+  /// The unit picked, when it isn't the
+  /// one on turn: the move walks toward
+  /// it.
+  var approached: BattleUnit? {
+    picked.flatMap {
+      $0.id == ringed ? nil : $0
     }
-    return battle.units[inspected]
   }
 
   /// Opens the card of the unit on turn

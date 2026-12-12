@@ -23,7 +23,7 @@ enum ScreenID: String, CaseIterable {
   case battleFoes, battleLog
   case battleCard, battleCardExposed
   case battleCardOut, battleCardWard
-  case battleLastStep, battleApproaching
+  case battleApproaching
   case battleEdge
   case battleCommanding, battleWarded
   case battleDodging, battleCountering
@@ -34,6 +34,7 @@ enum ScreenID: String, CaseIterable {
   case battleCrowded, battleOrder
   case battlePicking, battleReaching
   case battleTapped
-  case battleLeaving
+  case battleLeaving, battleMenu
+  case battleMatchup
   case picker, settings
 }

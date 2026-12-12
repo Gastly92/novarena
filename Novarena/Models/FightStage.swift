@@ -41,10 +41,6 @@ extension Fight {
     /// moving: Ashka's turn begun, then her
     /// move shown, a step at a time.
     case foes
-    /// The same, played to the last step
-    /// of the foes' turns (Kestrel-9's
-    /// ending): Next, no Skip.
-    case lastStep
     /// Gerald's first turn, the move open,
     /// Ashka tapped: walk up close (into
     /// range greyed: no skill of his gets
@@ -108,11 +104,12 @@ extension Fight {
     /// (crush: a blade can't chip stone)
     /// aimed at it.
     case breaking
-    /// Three a side, with the commander:
+    /// Five a side, with the commander:
     /// more seats in the turn order than
     /// fit in a row.
     case crowded
-    /// The same, the whole order open.
+    /// The same, the row moved along to
+    /// its last seats.
     case order
     /// Gerald's first turn, the skills
     /// open and the picker stepped once:
@@ -237,7 +234,10 @@ extension Fight.Stage {
     case .dodging, .countering:
       [.ashka, .wren]
     case .crowded, .order:
-      [.ashka, .kestrel, .wren]
+      [
+        .ashka, .kestrel, .wren, .gorrum,
+        .axiom,
+      ]
     default:
       [.ashka, .kestrel]
     }
@@ -247,7 +247,10 @@ extension Fight.Stage {
   private var party: [Unit] {
     switch self {
     case .crowded, .order:
-      [.gerald, .oswin, .maren]
+      [
+        .gerald, .oswin, .maren, .isolde,
+        .tamsin,
+      ]
     case .healing:
       [.gerald, .maren]
     case .dodging, .countering:
@@ -262,7 +265,7 @@ extension Fight.Stage {
   var turns: Int {
     switch self {
     case .start, .moving, .aiming, .foes,
-      .lastStep, .approaching, .short,
+      .approaching, .short,
       .edge, .commanding, .warded,
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
@@ -291,10 +294,10 @@ extension Fight.Stage {
       .towers, .exposed, .crowded:
       break
     case .order:
-      fight.showsOrder = true
+      fight.orderFrom = 8
     case .picking, .reaching:
       picker(fight)
-    case .foes, .lastStep:
+    case .foes:
       foes(fight)
     case .breaking:
       breaking(fight)
@@ -382,17 +385,11 @@ extension Fight.Stage {
     fight.choose(3)
   }
 
-  /// The foes' stages: Gerald's turn ended,
-  /// Ashka's move shown, or played to the
-  /// last step.
+  /// The foes' stage: Gerald's turn
+  /// ended, Ashka's move shown.
   @MainActor
   private func foes(_ fight: Fight) {
     fight.endTurn()
     fight.advance()
-    while self == .lastStep,
-      fight.isFoesTurn,
-      !fight.isLastStep {
-      fight.advance()
-    }
   }
 }

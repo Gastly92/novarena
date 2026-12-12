@@ -107,7 +107,7 @@ extension Fight {
   }
 }
 
-/// Which card is up, and which Info
+/// Which card is up, and which Status
 /// opens.
 extension Fight {
   /// The unit Status opened the card of,

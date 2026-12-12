@@ -77,17 +77,45 @@ extension Battle {
 
 extension Battle {
   /// `mover`'s turn for `action` round
-  /// what's in the way: along its path
+  /// what's in the way (`walk`): through
+  /// allies, or if no stop on that way
+  /// reaches, round them (from 0.0.46: a
+  /// way through an ally right in front
+  /// of the target reached only from on
+  /// top of it).
+  private func detour(
+    _ action: Action,
+    by mover: BattleUnit,
+    ways: Ways
+  ) -> Turn {
+    let through = walk(
+      action, by: mover, ways: ways
+    )
+    guard through.action == nil else {
+      return through
+    }
+    return walk(
+      action,
+      by: mover,
+      ways: ways,
+      round: true
+    )
+  }
+
+  /// `mover`'s turn for `action` along its
+  /// way to the target (round allies if
+  /// `round`):
   /// toward the target, to the first spot
   /// (every 5 cm) it fits and reaches
   /// from, off burning ground if it can,
   /// then the action; else as far as it
   /// can go and fits, off burning ground,
   /// without it; else it stays put.
-  private func detour(
+  private func walk(
     _ action: Action,
     by mover: BattleUnit,
-    ways: Ways
+    ways: Ways,
+    round: Bool = false
   ) -> Turn {
     let foe = units[action.target]
     let chosen = mover.unit
@@ -96,7 +124,10 @@ extension Battle {
       in: .movement
     )
     guard let legs = ways.path(
-      to: foe.id, by: mover, in: self
+      to: foe.id,
+      by: mover,
+      in: self,
+      round: round
     ) else { return Turn() }
     let most = min(
       length(of: legs, for: mover), movement

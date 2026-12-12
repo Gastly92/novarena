@@ -50,11 +50,7 @@ extension Fight {
 
   /// The log's lines, newest first.
   var latest: [String] {
-    battle.log.reversed().map {
-      $0.description.trimmingCharacters(
-        in: .whitespaces
-      )
-    }
+    battle.log.reversed().map(logged)
   }
 
   /// The Use button's words for the planned

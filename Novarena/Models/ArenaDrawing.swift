@@ -159,8 +159,9 @@ extension Fight {
   /// too, healing itself) or the
   /// commander's order can go to it; it's
   /// the planned skill's target, out of
-  /// reach; it's the unit picked; or it's
-  /// on turn (none on the commander's).
+  /// reach; it's on turn (none on the
+  /// commander's); or it's the unit
+  /// picked.
   private func mark(
     _ id: Int
   ) -> ArenaDrawing.Mark? {
@@ -168,10 +169,10 @@ extension Fight {
       .reach
     } else if id == aimed?.target {
       .missed
-    } else if id == picked?.id {
-      .picked
     } else if id == ringed {
       .turn
+    } else if id == picked?.id {
+      .picked
     } else {
       nil
     }

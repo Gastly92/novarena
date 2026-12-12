@@ -29,6 +29,44 @@ final class PathTests: XCTestCase {
     )
   }
 
+  /// A walks straight through ally C to
+  /// the spot beyond, but can't stop on
+  /// C, and the area to stop in leaves it
+  /// out; foe B in the same place is
+  /// walked round.
+  func testThroughAllies() {
+    let lined = { (ally: Bool) in
+      let other = Fixtures.unit("C")
+      let far = Fixtures.unit(
+        "B", speed: 50
+      )
+      return Battle(
+        party: ally
+          ? [Fixtures.unit("A"), other]
+          : [Fixtures.unit("A")],
+        foes: ally ? [far] : [other, far],
+        places: [
+          place(400, 400),
+          place(500, 400),
+          place(1300, 400),
+        ]
+      )
+    }
+    let spot = place(600, 400)
+    let allies = lined(true)
+    XCTAssertEqual(
+      allies.path(to: spot), [spot]
+    )
+    let area = allies.moveArea
+    XCTAssertTrue(area.contains(spot))
+    XCTAssertFalse(
+      area.contains(place(500, 400))
+    )
+    XCTAssertNotEqual(
+      lined(false).path(to: spot), [spot]
+    )
+  }
+
   /// Nothing in the way: straight there.
   func testStraight() {
     let battle = walled()

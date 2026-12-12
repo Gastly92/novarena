@@ -48,7 +48,8 @@ struct PickerView: View {
         BattleView(
           fight: lineup.fight(
             Settings(defaults)
-          )
+          ),
+          shown: .matchup
         )
       }
       .disabled(!lineup.isReady)

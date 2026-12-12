@@ -89,6 +89,16 @@ struct ScreenHost: View {
         fight: Fight(stage: .start),
         shown: .leave
       )
+    case .battleMatchup:
+      BattleView(
+        fight: Fight(stage: .start),
+        shown: .matchup
+      )
+    case .battleMenu:
+      BattleView(
+        fight: Fight(stage: .middle),
+        shown: .menu
+      )
     case .picker:
       PickerView(defaults: defaults)
     default:

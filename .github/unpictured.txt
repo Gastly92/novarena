@@ -38,23 +38,27 @@ TurnCard.swift
   fight.restart()
   leave()
 
-# Taps: the foes' next step, or all of
-# them; a counterspell, or not.
+# Taps: the foes' next step; a
+# counterspell, or not.
 FoePanel.swift
   fight.advance()
-  fight.skip()
   fight.answer(true)
   fight.answer(false)
 
-# Opening and closing the battle's info,
-# the log, a unit's card and asking
-# before leaving (each pictured open:
-# battleInfo, battleLog, the battleCard
-# ones and battleLeaving).
+# Opening and closing the menu, the
+# battle's info, the log, a unit's card
+# and asking before leaving (each
+# pictured open: battleMenu, battleInfo,
+# battleLog, the battleCard ones and
+# battleLeaving), and turning the zones
+# on or off (battleZones).
 # Leaving the battle goes back to where
 # it was opened from (a screen of its
 # own).
 BattleView.swift
+  shown = shown == .menu
+  ? nil : .menu
+  fight.showsZones.toggle()
   if fight.asksToLeave {
   shown = .leave
   } else {
@@ -143,14 +147,14 @@ ArenaView.swift
   .secondarySystemGroupedBackground
 
 # Taps: a portrait picks its unit
-# (Fight.select, unit tested); More and
-# Less open and fold the order
-# (battleCrowded and battleOrder show
-# each).
+# (Fight.select, unit tested); More
+# moves the row along, and back to the
+# start (battleCrowded and battleOrder
+# show each).
 TurnRow.swift
   fight.select(unit.id)
-  fight.showsOrder = true
-  fight.showsOrder = false
+  fight.orderFrom = from + shown
+  fight.orderFrom = 0
 
 # The screen pushed over the title, only
 # in UI tests launched with -overHome

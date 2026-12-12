@@ -7,16 +7,24 @@ import XCTest
 @MainActor
 final class FightPickerTests: XCTestCase {
   /// Gerald's first turn: Oswin, Ashka,
-  /// then Kestrel-9, nearest first. Next
-  /// and back step through them, round
-  /// from either end; from none, back
-  /// picks the furthest. The camera moves
-  /// to each, and it's ringed gold.
+  /// then Kestrel-9, nearest first, and
+  /// Gerald himself last (from 0.0.47).
+  /// Next and back step through them,
+  /// round from either end; from none,
+  /// back picks the last. The camera
+  /// moves to each, and it's ringed gold;
+  /// Gerald keeps the ring of the unit on
+  /// turn.
   func testSteps() {
     let fight = Fight()
-    XCTAssertEqual(fight.targets, [1, 2, 3])
+    XCTAssertEqual(
+      fight.targets, [1, 2, 3, 0]
+    )
     fight.step(-1)
-    XCTAssertEqual(fight.picked?.id, 3)
+    XCTAssertEqual(fight.picked?.id, 0)
+    XCTAssertEqual(
+      fight.drawing.tokens[0].mark, .turn
+    )
     fight.step(1)
     XCTAssertEqual(fight.picked?.id, 1)
     fight.step(1)
@@ -26,6 +34,7 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(
       fight.drawing.tokens[2].mark, .picked
     )
+    fight.step(-1)
     fight.step(-1)
     fight.step(-1)
     XCTAssertEqual(fight.picked?.id, 3)
@@ -39,7 +48,9 @@ final class FightPickerTests: XCTestCase {
     fight.moving = true
     fight.place(Point(x: 750, y: 200))
     fight.commit()
-    XCTAssertEqual(fight.targets, [1, 2, 3])
+    XCTAssertEqual(
+      fight.targets, [1, 2, 3, 0]
+    )
   }
 
   /// Ashka picked first, then Holy Blade:

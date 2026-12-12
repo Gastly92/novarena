@@ -44,13 +44,14 @@ extension Fight {
       }
     }
     let from = turnFrom ?? actor.place
-    return battle.units
+    let others = battle.units
       .filter { $0.id != actor.id }
       .map {
         ($0.place.squared(to: from), $0.id)
       }
       .sorted { $0 < $1 }
       .map(\.1)
+    return others + [actor.id]
   }
 
   /// Picks the next target (`offset` 1)

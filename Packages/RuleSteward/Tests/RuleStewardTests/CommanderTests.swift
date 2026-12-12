@@ -51,10 +51,11 @@ final class CommanderTests: XCTestCase {
     }
   }
 
-  /// A restore gives back a quarter of the
-  /// most worn layer, up to whole; not to
-  /// a unit with nothing worn, a foe, or a
-  /// unit with nothing standing.
+  /// A restore gives back a quarter of
+  /// the outermost worn layer, up to
+  /// whole; not to a unit with nothing
+  /// worn, a foe, or a unit with nothing
+  /// standing.
   func testRestores() throws {
     var fight = battle()
     XCTAssertFalse(
@@ -87,10 +88,12 @@ final class CommanderTests: XCTestCase {
   }
 
   /// With two layers worn, a restore goes
-  /// to the inner one if it's the more
-  /// worn (from 0.0.29: only the outer
-  /// could be restored).
-  func testRestoresTheWornestLayer() throws {
+  /// to the outer, the more worn inner
+  /// one or not (from 0.0.46, owner's
+  /// call); with the outer broken, to the
+  /// inner (from 0.0.29: a restore was
+  /// only for the outer).
+  func testRestoresTheOuterLayer() throws {
     var inner = battle()
     let layered = Fixtures.unit(
       "A",
@@ -113,10 +116,16 @@ final class CommanderTests: XCTestCase {
       unit: layered,
       place: inner.units[0].place
     )
+    var broken = inner
     inner.units[0].layers = [60, 40]
     try inner.command(.restore(0))
     XCTAssertEqual(
-      inner.units[0].layers, [60, 65]
+      inner.units[0].layers, [85, 40]
+    )
+    broken.units[0].layers = [0, 40]
+    try broken.command(.restore(0))
+    XCTAssertEqual(
+      broken.units[0].layers, [0, 65]
     )
   }
 

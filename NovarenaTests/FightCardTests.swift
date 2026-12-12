@@ -102,14 +102,20 @@ final class FightCardTests: XCTestCase {
     XCTAssertEqual(fight.picked?.id, head.id)
   }
 
-  /// The card names the unit picked, but
-  /// not the one on turn.
+  /// The card names the unit picked, the
+  /// one on turn too, though the move
+  /// doesn't walk toward it.
   func testPicked() throws {
     let fight = Fight(stage: .short)
     XCTAssertEqual(fight.picked?.id, 3)
+    XCTAssertEqual(fight.approached?.id, 3)
     let actor = try XCTUnwrap(fight.actor)
     fight.select(actor.id)
-    XCTAssertNil(fight.picked)
+    XCTAssertEqual(
+      fight.picked?.id, actor.id
+    )
+    XCTAssertNil(fight.approached)
+    XCTAssertNil(fight.closeSpot)
   }
 
   /// Status opens the card of the unit on

@@ -35,24 +35,12 @@ struct FoePanel: View {
         counter(ask.reactor, ask.spell)
       } else {
         HStack {
-          skip
           Spacer()
           Button("Next") {
             fight.advance()
           }
           .buttonStyle(.gameMain)
         }
-      }
-    }
-  }
-
-  /// Skips to the party's turn, while
-  /// there are steps left.
-  @ViewBuilder
-  private var skip: some View {
-    if !fight.isLastStep {
-      Button("Skip to your turn") {
-        fight.skip()
       }
     }
   }

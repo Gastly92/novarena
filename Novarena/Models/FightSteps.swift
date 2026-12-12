@@ -83,39 +83,47 @@ extension Fight {
       steps.removeFirst(), reacting: reacting
     )
     shown = battle.log[mark...]
-      .map(Self.says)
+      .map(says)
   }
 
   /// What `event` says on screen: a turn's
-  /// start in words, the rest as logged.
-  static func says(
-    _ event: Event
-  ) -> String {
+  /// start in words, the rest as logged
+  /// (`logged`).
+  func says(_ event: Event) -> String {
     if case let .turn(name, _) = event {
       return String(
         localized: "\(name)'s turn begins"
       )
     }
-    return event.description
-      .trimmingCharacters(in: .whitespaces)
+    return logged(event)
   }
 
-  /// Whether the next step only ends the
-  /// foes' turns: what's left is the
-  /// turn's end, and the party (or its
-  /// commander) is up after, so Next and
-  /// Skip would do the same.
-  var isLastStep: Bool {
-    guard isFoesTurn, steps == [.end] else {
-      return false
+  /// `event`'s log line, with what's left
+  /// of an ally's layer, in percent, once
+  /// it takes a hit ("Gerald's Plate -1004
+  /// (1556), 60% left"; from 0.0.47).
+  func logged(_ event: Event) -> String {
+    let line = event.description
+      .trimmingCharacters(in: .whitespaces)
+    guard
+      case let .layer(name, layer, _, left)
+        = event,
+      let ally = battle.units.first(where: {
+        $0.side == .party
+          && $0.unit.name == name
+      }),
+      let whole = ally.unit.layers
+        .first(where: { $0.name == layer })
+    else {
+      return line
     }
-    var after = battle
-    try? after.endTurn()
-    let next = after.next.map {
-      after.units[$0].side
-    }
-    return after.commanderUp
-      || next != .foes
+    let part = BattleUnit.percent(
+      left, of: whole.points
+    )
+    .formatted(.percent)
+    return String(
+      localized: "\(line), \(part) left"
+    )
   }
 
   /// Plays the foes' turns through, to the

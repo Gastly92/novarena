@@ -1,17 +1,23 @@
 import RuleSteward
 import SwiftUI
 
-/// The turn order as a row of portraits:
-/// the order after the turn being
-/// planned, named for the unit on turn,
-/// with where it lands circled (or, on the
+/// The turn order as one row of
+/// portraits, all the same size (from
+/// 0.0.47: names made the commander's
+/// wider, and a heading said whose turn
+/// it was after): the order after the
+/// turn being planned, with where the unit
+/// on turn lands circled (or, on the
 /// commander's or a foe's turn, as it
 /// stands), the commander's turn among
-/// them. What won't fit in a row folds
-/// behind a button that opens it all,
-/// over as many rows as it takes. Names
-/// come from the rules, so they carry a
-/// `data-` identifier.
+/// them. What won't fit stays in the
+/// same row: a button at its end moves
+/// the row along to the rest, then back
+/// to the start (from 0.0.47: it opened
+/// more rows, and a battle may later
+/// have many units). Initials come from
+/// the rules, so they carry a `data-`
+/// identifier.
 struct TurnRow: View {
   let fight: Fight
   @ScaledMetric private var size = 36.0
@@ -25,64 +31,64 @@ struct TurnRow: View {
     // not per row tried or per portrait.
     let all = fight.seats
     let lands = !fight.queueAfter.isEmpty
-    return VStack(
-      alignment: .leading, spacing: 4
-    ) {
-      Group {
-        if let actor = fight.actor, lands {
-          Text("""
-            Turn order after \
-            \(actor.unit.name)'s turn
-            """)
-        } else {
-          Text("Turn order")
+    let from = min(
+      fight.orderFrom,
+      max(all.count - 1, 0)
+    )
+    return ViewThatFits(in: .horizontal) {
+      ForEach(
+        Array(
+          stride(
+            from: all.count - from,
+            to: 0,
+            by: -1
+          )
+        ),
+        id: \.self
+      ) { shown in
+        HStack(spacing: 8) {
+          seats(
+            all.dropFirst(from)
+              .prefix(shown),
+            lands: lands
+          )
+          end(
+            from: from,
+            shown: shown,
+            of: all.count
+          )
         }
-      }
-      .testID("turn-title")
-      .font(.caption)
-      .foregroundStyle(.secondary)
-      if fight.showsOrder {
-        Flow {
-          seats(all[...], lands: lands)
-          fold
-        }
-      } else {
-        row(all, lands: lands)
       }
     }
     .fullWidth(.leading)
   }
 
-  /// As many of `all` as fit in one row,
-  /// with a button for the rest when they
-  /// don't all fit (from 0.0.33: a row
-  /// that scrolled cut the last seat in
-  /// half, and the ring round the unit on
-  /// turn top and bottom). `lands`: the
-  /// order is the one after the turn being
-  /// planned, so where the unit on turn
-  /// lands is circled.
-  private func row(
-    _ all: [Seat],
-    lands: Bool
+  /// The button at the row's end, with
+  /// `shown` seats from `from` on show of
+  /// `count`: on to the rest, when there
+  /// are more; back to the start once at
+  /// the end; none when they all fit.
+  @ViewBuilder
+  private func end(
+    from: Int,
+    shown: Int,
+    of count: Int
   ) -> some View {
-    let count = all.count
-    return ViewThatFits(in: .horizontal) {
-      ForEach(
-        Array(
-          stride(from: count, to: 0, by: -1)
-        ),
-        id: \.self
-      ) { shown in
-        HStack(alignment: .top, spacing: 8) {
-          seats(
-            all.prefix(shown), lands: lands
-          )
-          if shown < count {
-            more(count - shown)
-          }
-        }
+    if from + shown < count {
+      toggle("More") {
+        fight.orderFrom = from + shown
+      } mark: {
+        Text("+\(count - from - shown)")
       }
+      .testID("order-more")
+    } else if from > 0 {
+      toggle("Back to the start") {
+        fight.orderFrom = 0
+      } mark: {
+        Image(systemName: "chevron.left")
+          .accessibilityHidden(true)
+      }
+      .testID("order-start")
     }
   }
 
@@ -100,50 +106,32 @@ struct TurnRow: View {
     }
   }
 
-  /// Opens the whole order: a seat
-  /// saying how many more there are.
-  private func more(
-    _ hidden: Int
-  ) -> some View {
-    toggle("More") {
-      fight.showsOrder = true
-    } mark: {
-      Text("+\(hidden)")
-    }
-    .testID("order-more")
-  }
-
-  /// Folds the order back into a row.
-  private var fold: some View {
-    toggle("Less") {
-      fight.showsOrder = false
-    } mark: {
-      Image(systemName: "chevron.up")
-        .accessibilityHidden(true)
-    }
-    .testID("order-less")
-  }
-
-  /// A seat-sized button: `mark` in a grey
-  /// circle, `says` under it.
+  /// A seat-sized button showing `mark`
+  /// in a grey circle, named `title` for
+  /// VoiceOver.
   private func toggle<Mark: View>(
-    _ says: LocalizedStringKey,
+    _ title: LocalizedStringKey,
     action: @escaping @MainActor () -> Void,
     mark: () -> Mark
   ) -> some View {
     Button(action: action) {
-      VStack(spacing: 2) {
-        mark()
-          .font(.headline)
-          .foregroundStyle(.white)
-          .frame(width: size, height: size)
-          .background(Circle().fill(.gray))
-        Text(says)
-          .font(.caption2)
-          .lineLimit(1)
-      }
+      circle(.gray) { mark() }
     }
     .buttonStyle(.plain)
+    .accessibilityLabel(title)
+  }
+
+  /// `mark` in white on a circle of
+  /// `color`, a seat's size.
+  private func circle<Mark: View>(
+    _ color: Color,
+    mark: () -> Mark
+  ) -> some View {
+    mark()
+      .font(.headline)
+      .foregroundStyle(.white)
+      .frame(width: size, height: size)
+      .background(Circle().fill(color))
   }
 
   /// A seat's portrait: a unit's (circled
@@ -163,63 +151,39 @@ struct TurnRow: View {
           && unit.id == fight.actor?.id
       )
     case .commander:
-      commander
+      circle(Side.party.color) {
+        Image(systemName: "crown.fill")
+          .accessibilityLabel("Commander")
+      }
     }
   }
 
-  /// The commander's portrait: a crown in
-  /// the party's color.
-  private var commander: some View {
-    VStack(spacing: 2) {
-      Image(systemName: "crown.fill")
-        .font(.headline)
-        .foregroundStyle(.white)
-        .accessibilityHidden(true)
-        .frame(width: size, height: size)
-        .background(
-          Circle().fill(Side.party.color)
-        )
-      Text("Commander")
-        .font(.caption2)
-        .lineLimit(1)
-        .testID("order-commander")
-    }
-  }
-
-  /// A unit's initial in its side's color,
-  /// with its name under it. A tap picks
-  /// the unit, as a tap on it in the arena
-  /// does (`Fight.select`), so units
-  /// crowded together are easy to tell
-  /// apart; a long press opens its card.
+  /// A unit's initial in its side's
+  /// color, named for VoiceOver (and the
+  /// tests). A tap picks the unit, as a
+  /// tap on it in the arena does
+  /// (`Fight.select`), so units crowded
+  /// together are easy to tell apart; a
+  /// long press opens its card.
   private func portrait(
     _ unit: BattleUnit,
     at place: Int,
     lands: Bool
   ) -> some View {
-    VStack(spacing: 2) {
+    circle(unit.side.color) {
       Text(verbatim: unit.initial)
-        .font(.headline)
-        .foregroundStyle(.white)
-        .testID("data-initial")
-        .frame(width: size, height: size)
-        .background(
-          Circle().fill(unit.side.color)
+        .accessibilityLabel(
+          Text(verbatim: unit.unit.name)
         )
-        .overlay {
-          if lands {
-            Circle()
-              .stroke(.primary, lineWidth: 3)
-          }
-        }
-      Text(verbatim: unit.unit.name)
-        .font(.caption2)
-        .lineLimit(1)
         .testID("data-order-\(place)")
     }
+    .overlay {
+      if lands {
+        Circle()
+          .stroke(.primary, lineWidth: 3)
+      }
+    }
     .contentShape(.rect)
-    // Its initial and name stay elements
-    // of their own, for the tests.
     .accessibilityElement(children: .contain)
     .accessibilityAddTraits(.isButton)
     .onTapGesture {
