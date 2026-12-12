@@ -3023,6 +3023,15 @@ Each part is one pull request:
     target picker shows it the same.
   - No rules change: the sample battle
     and the simulator's numbers stay.
+  - Still open, for a later build:
+    Fight again starts the battle
+    without the matchup (0.0.47 shows
+    it only when a battle opens). The
+    arena is SpriteKit, which snapshots
+    can't draw (`stillArena`), so zones
+    and the see-through units show only
+    on the phone: `battleZones` looks
+    like `battleMiddle`.
 - **D2d, skills over the top** (owner's
   call, from 0.0.42): skills are larger
   than life, as flavour and as balance.
