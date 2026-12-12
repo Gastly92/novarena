@@ -25,7 +25,8 @@ final class PlanTests: XCTestCase {
   /// move is planned up close at once, so
   /// Walk toward greys. Undo forgets
   /// the walk, not Ashka: Walk toward
-  /// can go again, and Undo greys.
+  /// can go again, and Undo greys; it
+  /// plans the walk again, and greys.
   @MainActor
   func testApproaches() {
     let app = App.show(.battleApproaching)
@@ -40,6 +41,8 @@ final class PlanTests: XCTestCase {
     XCTAssertFalse(
       app.buttons["Undo"].isEnabled
     )
+    close.tap()
+    XCTAssertFalse(close.isEnabled)
   }
 
   /// Gerald's second turn, Holy Blade
