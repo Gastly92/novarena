@@ -31,6 +31,7 @@ struct PickedRow: View {
             .font(.headline)
             .foregroundStyle(unit.side.color)
             .lineLimit(1)
+            .testID("data-picked-name")
           UnitBars(unit: unit)
         }
         .frame(width: 110)
