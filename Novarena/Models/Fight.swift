@@ -134,7 +134,10 @@ final class Fight {
   /// each starts with nothing picked
   /// (from 0.0.44: the ally an order went
   /// to stayed picked, and letting it go
-  /// moved the arena).
+  /// moved the arena), and the camera on
+  /// the unit on turn (from 0.0.48: a
+  /// pan on the commander's turn stayed
+  /// into the foe's).
   private func noteTurn() {
     let key = actor.map {
       [
@@ -150,6 +153,7 @@ final class Fight {
     inspected = nil
     orderTarget = nil
     orderFrom = 0
+    forgetPan()
   }
 
   /// Plays `turns` turns with the plain

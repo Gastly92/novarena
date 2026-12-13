@@ -39,29 +39,13 @@ struct TargetPicker: View {
     }
   }
 
-  /// The unit picked: its initial, then
-  /// its name, a button opening its card,
-  /// over its bars; or "No target".
+  /// The unit picked, a button opening
+  /// its card (`PickedRow`); or "No
+  /// target".
   @ViewBuilder
   private var picked: some View {
     if let unit = fight.picked {
-      HStack {
-        Initial(unit: unit)
-        VStack(
-          alignment: .leading, spacing: 4
-        ) {
-          Button {
-            fight.openCard()
-          } label: {
-            Text(verbatim: unit.unit.name)
-              .lineLimit(1)
-          }
-          .foregroundStyle(unit.side.color)
-          .testID("data-picked")
-          LayerBars(unit: unit)
-        }
-        .frame(width: 110)
-      }
+      PickedRow(fight: fight, unit: unit)
     } else {
       Text("No target")
         .font(.caption)

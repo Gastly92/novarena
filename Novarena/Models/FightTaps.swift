@@ -108,9 +108,19 @@ extension Fight {
   /// (`inspected`): Status opens its
   /// card, and the move walks toward
   /// another (from 0.0.47, no note: the
-  /// card says it all).
+  /// card says it all). The unit picked,
+  /// tapped again, is dropped (`unpick`,
+  /// from 0.0.48), its zone still turned
+  /// on or off with zones on.
   func select(_ id: Int) {
     note = nil
+    guard id != inspected else {
+      unpick()
+      if zoning, !isCommanding {
+        watch(id)
+      }
+      return
+    }
     inspected = id
     guard let actor else {
       return
@@ -218,48 +228,6 @@ extension Fight {
       >= least * least
   }
 
-  /// Walks to the edge of `skill`'s reach
-  /// on the unit picked (`rangeSpot`).
-  func inRange(with skill: Int) {
-    guard let spot = rangeSpot(skill) else {
-      return
-    }
-    place(spot)
-  }
-
-  /// Where `inRange(with:)` goes
-  /// (`Battle.standoff`), backing away if
-  /// nearer; none without a unit picked,
-  /// or if `skill` can't reach it this
-  /// turn (so the button doesn't promise
-  /// what it can't do).
-  func rangeSpot(_ skill: Int) -> Point? {
-    guard let id = approached?.id,
-      !isFoesTurn, !isCommanding,
-      let spot = battle.standoff(
-        on: id, with: skill
-      )
-    else { return nil }
-    let turn = Turn(
-      before: spot,
-      action: Action(skill, on: id)
-    )
-    return (try? battle.forecast(turn))
-      == nil ? nil : spot
-  }
-
-  /// The skills of the unit on turn that
-  /// can be used on the unit picked, in
-  /// reach or not: those the move offers
-  /// to get it in reach of.
-  var reachSkills: [Int] {
-    guard let actor,
-      let id = approached?.id
-    else { return [] }
-    return actor.unit.abilities.indices
-      .filter { canAim(at: id, with: $0) }
-  }
-
   /// Where `actor` would stand just
   /// touching `unit`, on the straight line
   /// between them.
@@ -332,5 +300,48 @@ extension Fight {
       return
     }
     place(backSpot)
+  }
+
+  /// Whether Get in reach can go: the
+  /// planned skill is out of reach, and
+  /// a walk this turn gets it there,
+  /// however short (Dot's review: a
+  /// centimetre counts here, as it
+  /// makes the skill usable).
+  var canGetInReach: Bool {
+    reachSpot != nil
+  }
+
+  /// Where getting in reach goes: just
+  /// into the planned skill's reach, the
+  /// walk `Battle.approach` plans (where
+  /// the unit stands, if it reaches from
+  /// there). None without a plan, in
+  /// reach (so it's never the planned
+  /// spot), or out of reach this turn.
+  private var reachSpot: Point? {
+    guard let aimed, let actor, !canUse,
+      let turn = battle.approach(
+        aimed.ability, on: aimed.target
+      ),
+      turn.action != nil
+    else { return nil }
+    return turn.before ?? actor.place
+  }
+
+  /// Moves the planned spot just into
+  /// the planned skill's reach
+  /// (`reachSpot`), the skill still
+  /// planned (from 0.0.48: the move
+  /// listed every skill's reach). The
+  /// walk is the aim's, as `aim(at:)`'s:
+  /// Cancel puts the planned spot back
+  /// (Dot's review).
+  func getInReach() {
+    guard let reachSpot else {
+      return
+    }
+    aimMoves()
+    place(reachSpot)
   }
 }

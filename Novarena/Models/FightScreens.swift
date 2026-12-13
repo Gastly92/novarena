@@ -91,7 +91,9 @@ extension Fight {
 extension Fight.Stage {
   /// The picker's stages: the skills
   /// open and the nearest unit picked; or
-  /// the move open and Ashka picked.
+  /// Holy Blade planned on Ashka with the
+  /// picker, then the walk undone: out of
+  /// reach, Get in reach on.
   @MainActor
   func picker(_ fight: Fight) {
     guard self == .reaching else {
@@ -99,7 +101,8 @@ extension Fight.Stage {
       fight.step(1)
       return
     }
-    fight.moving = true
+    fight.choose(0)
     fight.pick(2)
+    fight.undo()
   }
 }

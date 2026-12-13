@@ -93,6 +93,42 @@ struct ArenaDrawing: Equatable {
   var outline: [[CGPoint]] {
     ArenaOutline.loops(range, cell: cell)
   }
+
+  /// Whether `token`, up, stands in front
+  /// of another unit up and hides part of
+  /// it: drawn see-through then, so the
+  /// one behind shows (0.0.47).
+  func covers(_ token: Token) -> Bool {
+    let front = Self.figure(token)
+    return token.isUp && tokens.contains {
+      let back = Self.figure($0)
+      return $0.isUp
+        && back.maxY < front.maxY
+        && back.intersects(front)
+    }
+  }
+
+  /// Where `token`'s body stands, in
+  /// points from the arena's corner at
+  /// no zoom, y down.
+  private static func figure(
+    _ token: Token
+  ) -> CGRect {
+    let foot = ArenaScale.offset(
+      x: Double(token.place.x),
+      y: Double(token.place.y),
+      zoom: 1
+    )
+    let size = ArenaCamera.body(
+      radius: token.radius
+    )
+    return CGRect(
+      x: foot.dx - size.width / 2,
+      y: foot.dy - size.height,
+      width: size.width,
+      height: size.height
+    )
+  }
 }
 
 extension Fight {

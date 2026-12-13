@@ -5,7 +5,7 @@ import SwiftUI
 /// the arena): Commit move, the main
 /// thing to do, and Undo; then how far it
 /// goes and what's left; then, with a
-/// unit picked, ways to walk toward it.
+/// unit picked, Walk toward it.
 struct MovePanel: View {
   let fight: Fight
 
@@ -38,59 +38,24 @@ struct MovePanel: View {
   }
 
   /// The unit picked (its name from the
-  /// rules, so a `data-` identifier):
-  /// Walk toward it, up close, or get it
-  /// in reach of one of the skills that
-  /// can be used on it.
+  /// rules, so a `data-` identifier) and
+  /// Walk toward it, up close.
   private func toward(
     _ unit: BattleUnit
   ) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack {
-        Text(verbatim: unit.unit.name)
-          .font(.headline)
-          .testID("data-approached")
-        Spacer()
-        Button("Walk toward") {
-          fight.upClose()
-        }
-        .disabled(
-          !fight.changes(to: fight.closeSpot)
-        )
-        .testID("up-close")
+    HStack {
+      Text(verbatim: unit.unit.name)
+        .font(.headline)
+        .testID("data-approached")
+      Spacer()
+      Button("Walk toward") {
+        fight.upClose()
       }
-      if !fight.reachSkills.isEmpty {
-        Text("Get in reach of")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-        Flow { reach }
-      }
-    }
-    .buttonStyle(.game)
-  }
-
-  /// A button for each skill that can be
-  /// used on the unit picked, walking to
-  /// the edge of its reach; off if it
-  /// can't get there this turn, or is
-  /// there.
-  private var reach: some View {
-    let skills = fight.actor?.unit.abilities
-      ?? []
-    return ForEach(
-      fight.reachSkills, id: \.self
-    ) { index in
-      Button {
-        fight.inRange(with: index)
-      } label: {
-        Text(verbatim: skills[index].name)
-      }
+      .buttonStyle(.game)
       .disabled(
-        !fight.changes(
-          to: fight.rangeSpot(index)
-        )
+        !fight.changes(to: fight.closeSpot)
       )
-      .testID("data-reach-\(index)")
+      .testID("up-close")
     }
   }
 }
