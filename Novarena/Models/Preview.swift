@@ -172,30 +172,21 @@ extension Ability {
   /// passes through.
   var kindLines: [String] {
     let table = kind.matchups
+    let strong = table.list {
+      $0.percent > 100
+    }
+    let weak = table.list {
+      (1..<100).contains($0.percent)
+    }
+    let none = table.list {
+      $0.percent == 0
+    }
     let lines = [
-      table.list { $0.percent > 100 }.map {
+      strong.map {
         String(localized: "Strong on \($0)")
       },
-      table.list {
-        (1..<100).contains($0.percent)
-      }.map {
-        kind.heals
-          ? String(
-            localized: "Mends less: \($0)"
-          )
-          : String(
-            localized: "Weak on \($0)"
-          )
-      },
-      table.list { $0.percent == 0 }.map {
-        kind.heals
-          ? String(
-            localized: "Can't mend: \($0)"
-          )
-          : String(
-            localized: "Nothing on \($0)"
-          )
-      },
+      weak.map(weakLine),
+      none.map(noneLine),
       carryLine,
       depthLine,
       Self.list(ignores).map {
@@ -205,6 +196,34 @@ extension Ability {
       },
     ]
     return lines.compactMap(\.self)
+  }
+
+  /// What it does less to `names`: mends
+  /// less for a heal, else is weak on.
+  private func weakLine(
+    _ names: String
+  ) -> String {
+    kind.heals
+      ? String(
+        localized: "Mends less: \(names)"
+      )
+      : String(
+        localized: "Weak on \(names)"
+      )
+  }
+
+  /// What it does nothing to: can't mend
+  /// for a heal, else nothing on.
+  private func noneLine(
+    _ names: String
+  ) -> String {
+    kind.heals
+      ? String(
+        localized: "Can't mend: \(names)"
+      )
+      : String(
+        localized: "Nothing on \(names)"
+      )
   }
 
   /// What it carries on through, once a
@@ -256,8 +275,11 @@ extension Ability {
     guard !materials.isEmpty else {
       return nil
     }
-    return materials.map(\.name).sorted()
-      .formatted(.list(type: .and))
+    let names = materials.map(\.name)
+    let sorted = names.sorted()
+    return sorted.formatted(
+      .list(type: .and)
+    )
   }
 }
 

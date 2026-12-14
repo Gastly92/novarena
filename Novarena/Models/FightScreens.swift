@@ -1,3 +1,5 @@
+import RuleSteward
+
 /// Which sample stage each battle screen
 /// shows.
 extension Fight.Stage {
@@ -108,5 +110,31 @@ extension Fight.Stage {
     fight.choose(0)
     fight.pick(2)
     fight.undo()
+  }
+}
+
+/// The stages after Holy Blade on Ashka.
+extension Fight.Stage {
+  /// Holy Blade used on Ashka, then Hilt
+  /// of Dawn aimed at her: from the
+  /// planned spot and used too (acted);
+  /// or from where Gerald stands, Ashka
+  /// picked (finishing).
+  @MainActor
+  func blade(_ fight: Fight) {
+    let acted = self == .acted
+    if acted {
+      fight.place(Point(x: 820, y: 250))
+    }
+    fight.choose(0)
+    fight.target(2)
+    fight.use()
+    fight.choose(2)
+    fight.target(2)
+    if acted {
+      fight.use()
+    } else {
+      fight.select(2)
+    }
   }
 }

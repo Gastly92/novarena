@@ -60,23 +60,7 @@ struct UnitRow: View {
   /// if it has one.
   private var gauges: some View {
     VStack(alignment: .leading, spacing: 2) {
-      ForEach(
-        Array(unit.rows().enumerated()),
-        id: \.offset
-      ) {
-        switch $0.element {
-        case let .layer(bar):
-          gauge(
-            bar.index,
-            of: unit.unit.layers[bar.index],
-            left: bar.left
-          )
-        case let .unseen(count):
-          Text("Unseen layers: \(count)")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-      }
+      layers
       if !unit.isUp {
         Text("Knocked out")
           .font(.caption.bold())
@@ -92,6 +76,28 @@ struct UnitRow: View {
           .font(.caption.bold())
       }
       pools
+    }
+  }
+
+  /// Each layer shown, with what's left;
+  /// a foe's unseen ones a count.
+  private var layers: some View {
+    ForEach(
+      Array(unit.rows().enumerated()),
+      id: \.offset
+    ) {
+      switch $0.element {
+      case let .layer(bar):
+        gauge(
+          bar.index,
+          of: unit.unit.layers[bar.index],
+          left: bar.left
+        )
+      case let .unseen(count):
+        Text("Unseen layers: \(count)")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
     }
   }
 

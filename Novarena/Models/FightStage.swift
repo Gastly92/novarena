@@ -334,20 +334,8 @@ extension Fight.Stage {
       fight.place(Point(x: 820, y: 250))
       fight.choose(0)
       fight.target(2)
-    case .acted:
-      fight.place(Point(x: 820, y: 250))
-      fight.choose(0)
-      fight.target(2)
-      fight.use()
-      fight.choose(2)
-      fight.target(2)
-      fight.use()
-    case .finishing:
-      fight.choose(0)
-      fight.select(2)
-      fight.use()
-      fight.choose(2)
-      fight.target(2)
+    case .acted, .finishing:
+      blade(fight)
     case .healing:
       fight.choose(2)
       fight.showsZones = true

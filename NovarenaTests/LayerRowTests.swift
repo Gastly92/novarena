@@ -153,7 +153,9 @@ final class LayerRowTests: XCTestCase {
   /// another.
   func testCountsUnseen() {
     let bar = LayerBar(
-      index: 0, whole: 1, left: 1,
+      index: 0,
+      whole: 1,
+      left: 1,
       after: nil
     )
     var rows: [LayerRow] = [.unseen(1)]
