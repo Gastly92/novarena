@@ -13,7 +13,8 @@ public struct ArtStage: UIViewRepresentable {
   public init(
     _ playback: Playback,
     cursor: FrameCursor,
-    still: Bool, failure: String
+    still: Bool,
+    failure: String
   ) {
     self.cursor = cursor
     self.playback = playback
