@@ -22,7 +22,9 @@ struct PlaygroundView: View {
         }
         .pickerStyle(.menu)
         ArtStage(
-          play, cursor: cursor, still: still,
+          play,
+          cursor: cursor,
+          still: still,
           failure: String(
             localized: "Art unavailable"
           )
@@ -54,7 +56,8 @@ struct PlaygroundView: View {
       Text("Frame")
       Slider(
         value: $play.frame,
-        in: 0...play.last, step: 1
+        in: 0...play.last,
+        step: 1
       ) { Text("Frame") }
       .disabled(!play.paused)
       Text("Facing \(Int(play.angle))°")

@@ -38,15 +38,15 @@ struct Gerald {
     guard data.count == 16 + 4 * size else {
       throw Problem.invalid
     }
-    let header = data.withUnsafeBytes {
-      raw in
-      (0..<4).map {
-        Int(raw.loadUnaligned(
-          fromByteOffset: $0 * 4,
-          as: UInt32.self
-        ))
+    let header =
+      data.withUnsafeBytes { raw in
+        (0..<4).map {
+          Int(raw.loadUnaligned(
+            fromByteOffset: $0 * 4,
+            as: UInt32.self
+          ))
+        }
       }
-    }
     guard header == [
       1, Self.rate, Self.frames, Self.stride,
     ] else { throw Problem.invalid }

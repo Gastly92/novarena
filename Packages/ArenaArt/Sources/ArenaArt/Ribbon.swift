@@ -36,11 +36,13 @@ extension Gerald {
     var strip = [SIMD4<Float>]()
     for index in 24...frame {
       let tip = point(
-        index, frame,
+        index,
+        frame,
         SIMD3(-1.976, -0.822, 3.096)
       )
       let grip = point(
-        index, frame,
+        index,
+        frame,
         SIMD3(-1.33, -0.646, 1.61)
       )
       let amount = Float(index - 23)

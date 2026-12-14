@@ -22,9 +22,11 @@ public struct ArtStage: UIViewRepresentable {
   }
 
   public func makeUIView(
-    context: Context
+    context _: Context
   ) -> UIView {
-    if still { return UIView() }
+    if still {
+      return UIView()
+    }
     guard let device =
       MTLCreateSystemDefaultDevice(),
       let painter = try? Painter(device)
@@ -41,7 +43,7 @@ public struct ArtStage: UIViewRepresentable {
   }
 
   public func updateUIView(
-    _ view: UIView, context: Context
+    _ view: UIView, context _: Context
   ) {
     (view as? CanvasStage)?.apply(playback)
   }
@@ -104,7 +106,7 @@ private final class CanvasStage: UIView,
     }
   }
 
-  required init?(coder: NSCoder) {
+  required init?(coder _: NSCoder) {
     nil
   }
 
@@ -133,8 +135,8 @@ private final class CanvasStage: UIView,
   }
 
   func mtkView(
-    _ view: MTKView,
-    drawableSizeWillChange size: CGSize
+    _: MTKView,
+    drawableSizeWillChange _: CGSize
   ) {
     last = 0
   }
@@ -158,8 +160,11 @@ private final class CanvasStage: UIView,
       ring.isHidden = index >= settings.count
       if !ring.isHidden {
         let actor = Actor(
-          index, settings, painter.gerald,
-          tick: tick, size: size
+          index,
+          settings,
+          painter.gerald,
+          tick: tick,
+          size: size
         )
         ring.position = actor.base
         ring.setScale(CGFloat(settings.zoom))

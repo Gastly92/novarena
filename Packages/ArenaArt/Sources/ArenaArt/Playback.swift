@@ -1,14 +1,16 @@
 import Foundation
 
 public struct Playback: Equatable {
-  public var mode = 0
+  public var mode: Int
   public var paused = false
   public var reversed = false
   public var frame = 0.0
   public var angle = 45.0
   public var zoom = 1.0
 
-  public init() {}
+  public init() {
+    mode = 0
+  }
 
   public var last: Double {
     mode == 2 ? 119 : 131
@@ -18,8 +20,10 @@ public struct Playback: Equatable {
 
   func clip(_ index: Int) -> Gerald.Clip {
     switch mode {
-    case 1: return .idle
-    case 2: return .trot
+    case 1:
+      return .idle
+    case 2:
+      return .trot
     default:
       let blue = index.isMultiple(of: 2)
       return blue != reversed
@@ -69,15 +73,9 @@ struct Actor {
     base = CGPoint(
       x: CGFloat(x), y: CGFloat(height - y)
     )
-    let offset: Float
-    switch action {
-    case .holyBlade:
-      offset = -gerald.value(step, 0)
-    case .recoil:
-      offset = gerald.value(step, 1)
-    case .idle, .trot: offset = 0
-    }
-    let delta = side * offset
+    let delta = side * gerald.shift(
+      action, step
+    )
     let yaw = (side > 0 ? Float.zero : .pi)
       - angle
     let depth = (side * 2.04 + delta)
@@ -88,7 +86,8 @@ struct Actor {
           / width - 1,
         1 - 2 * (y - delta * vertical)
           / height,
-        2 * scale / width, 2 * scale / height
+        2 * scale / width,
+        2 * scale / height
       ),
       SIMD4(cos(yaw), sin(yaw), depth, 0),
     ]
@@ -97,9 +96,27 @@ struct Actor {
 
 /// Read once on pause. Avoid per-frame
 /// SwiftUI updates during playback.
-@MainActor
 public final class FrameCursor {
-  public internal(set) var frame = 0.0
+  /// Latest presented frame index.
+  public internal(set) var frame: Double
 
-  public init() {}
+  /// Start at the first frame.
+  public init() {
+    frame = 0
+  }
+}
+
+private extension Gerald {
+  func shift(
+    _ action: Clip, _ step: Int
+  ) -> Float {
+    switch action {
+    case .holyBlade:
+      -value(step, 0)
+    case .recoil:
+      value(step, 1)
+    case .idle, .trot:
+      0
+    }
+  }
 }

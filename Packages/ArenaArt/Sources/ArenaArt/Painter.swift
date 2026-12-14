@@ -43,7 +43,8 @@ struct Painter {
       guard Int(count) == Gerald.vertices,
         let start = raw.baseAddress,
         let result = device.makeBuffer(
-          bytes: start, length: raw.count,
+          bytes: start,
+          length: raw.count,
           options: .storageModeShared
         )
       else { throw Gerald.Problem.invalid }
@@ -58,7 +59,8 @@ struct Painter {
     let spec = MTLTextureDescriptor
       .texture2DDescriptor(
         pixelFormat: .rgba8Unorm,
-        width: 768, height: 384,
+        width: 768,
+        height: 384,
         mipmapped: false
       )
     spec.storageMode = .shared
@@ -74,7 +76,8 @@ struct Painter {
         region: MTLRegionMake2D(
           0, 0, 768, 384
         ),
-        mipmapLevel: 0, withBytes: start,
+        mipmapLevel: 0,
+        withBytes: start,
         bytesPerRow: 768 * 4
       )
     }
@@ -144,7 +147,9 @@ struct Painter {
     _ actor: Actor, _ encoder: Encoder
   ) {
     let strip = gerald.ribbon(actor.frame)
-    guard strip.count >= 6 else { return }
+    guard strip.count >= 6 else {
+      return
+    }
     encoder.setRenderPipelineState(
       glow.state
     )
@@ -166,7 +171,8 @@ struct Painter {
     data.withUnsafeBytes {
       if let start = $0.baseAddress {
         encoder.setVertexBytes(
-          start, length: $0.count,
+          start,
+          length: $0.count,
           index: index
         )
       }
