@@ -33,7 +33,7 @@ extension Fixtures {
     BattleUnit(
       id: 0,
       side: .foes,
-      unit: Fixtures.unit(
+      unit: Self.unit(
         "K",
         layers: layers,
         passives: passives
