@@ -12,6 +12,15 @@ public struct Playback: Equatable {
     mode = 0
   }
 
+  /// Restart even if all controls are
+  /// already at their default values.
+  public mutating func reset(
+    _ cursor: FrameCursor
+  ) {
+    cursor.seek(0)
+    self = Self()
+  }
+
   public var last: Double {
     mode == 2 ? 119 : 131
   }
@@ -98,11 +107,40 @@ struct Actor {
 /// SwiftUI updates during playback.
 public final class FrameCursor {
   /// Latest presented frame index.
-  public internal(set) var frame: Double
+  public private(set) var frame: Double
+  private var clock = 0.0
+  private var last: Double?
 
   /// Start at the first frame.
   public init() {
     frame = 0
+  }
+
+  func seek(_ position: Double) {
+    clock = position
+    frame = position
+    last = nil
+  }
+
+  func resize() {
+    last = nil
+  }
+
+  func tick(
+    at now: Double, play: Playback
+  ) -> Int {
+    if !play.paused {
+      if let last {
+        let elapsed = min(0.1, now - last)
+        clock += elapsed
+          * Double(Gerald.rate)
+      }
+      last = now
+    }
+    let index = Int(clock)
+      % (Int(play.last) + 1)
+    frame = Double(index)
+    return index
   }
 }
 

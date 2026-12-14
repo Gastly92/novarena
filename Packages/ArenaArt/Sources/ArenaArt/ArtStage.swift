@@ -58,8 +58,6 @@ private final class CanvasStage: UIView,
   private let floorScene = SKScene()
   private var rings = [SKShapeNode]()
   private var settings = Playback()
-  private var last = 0.0
-  private var clock = 0.0
   private let surface: MTKView
 
   init(
@@ -122,15 +120,16 @@ private final class CanvasStage: UIView,
   func apply(_ next: Playback) {
     if settings.mode != next.mode
       || settings.reversed != next.reversed {
-      clock = 0
+      cursor.seek(0)
     }
     settings = next
     surface.isPaused = next.paused
     surface.enableSetNeedsDisplay =
       next.paused
     if next.paused {
-      clock = min(next.frame, next.last)
-      last = 0
+      cursor.seek(
+        min(next.frame, next.last)
+      )
       surface.setNeedsDisplay()
     }
   }
@@ -139,23 +138,17 @@ private final class CanvasStage: UIView,
     _: MTKView,
     drawableSizeWillChange _: CGSize
   ) {
-    last = 0
+    cursor.resize()
   }
 
   func draw(in view: MTKView) {
     let size = view.bounds.size
     guard size.width > 0, size.height > 0,
       window != nil else { return }
-    let now = CACurrentMediaTime()
-    if !settings.paused {
-      if last > 0 {
-        clock += min(0.1, now - last) * 60
-      }
-      last = now
-    }
-    let tick = Int(clock)
-      % (Int(settings.last) + 1)
-    cursor.frame = Double(tick)
+    let tick = cursor.tick(
+      at: CACurrentMediaTime(),
+      play: settings
+    )
     var actors = [Actor]()
     for (index, ring) in rings.enumerated() {
       ring.isHidden = index >= settings.count

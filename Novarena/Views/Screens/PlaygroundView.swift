@@ -69,7 +69,7 @@ struct PlaygroundView: View {
         value: $play.zoom, in: 0.5...2.5
       ) { Text("Zoom") }
       Button("Reset") {
-        play = Playback()
+        play.reset(cursor)
       }
       .buttonStyle(.game)
     }

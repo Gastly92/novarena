@@ -74,6 +74,7 @@ targets:
       - NovarenaTests
     dependencies:
       - target: Novarena
+      - package: ArenaArt
       - package: TestSupport
       - package: RuleSteward
     settings:
