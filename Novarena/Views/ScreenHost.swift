@@ -75,6 +75,8 @@ struct ScreenHost: View {
     switch screen {
     case .home:
       HomeView(defaults: defaults)
+    case .playground:
+      PlaygroundView()
     case .settings:
       SettingsView(defaults: defaults)
     case .battleInfo:

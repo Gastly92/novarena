@@ -1,12 +1,66 @@
 # Novarena artwork plan
 
-This is a proposed art track that can run
-alongside battle development.
-[Iteration](ITERATION.md) still sets the
-order of battle changes and records how
-each TestFlight build felt. Art studies
-can start now. The battle can keep using
-placeholders until the art is ready.
+Gerald is the first native art experiment.
+Open **Animation playground** from Home in
+0.0.49. Battles still use tokens.
+[Iteration](ITERATION.md) tracks how battles
+feel on the phone.
+
+## Try Gerald on iPhone
+
+Start with Holy Blade. Blue faces up and
+right at 45°. Turn on Red attacks for the
+enemy facing down and left at 225°. Facing
+rotates the pair. Pause, scrub around frame
+32 and check the tip through recovery at both
+starts. Zoom out to judge readability, then
+zoom in to check the trail against the
+target. Repeat at side and rear angles.
+
+Idle should show breathing and ear shifts
+without squeezing the body. Trot loops in
+place. Crowd staggers six pairs to stress
+rendering. It does not simulate twelve
+combatants. Snapshots show the controls with
+a blank stage. Review motion on device.
+
+Keep the oak design, illustrated face, big
+ears and shield. Use continuous heading with
+the same gear on either team. The study uses
+SpriteKit rings and a shared Metal depth
+buffer for the actors and trail. It uses a
+half-height floor projection and fixed study
+spacing. Real battle placement, walls, turns,
+gestures and action events remain to be
+tested.
+
+### Edit the motion
+
+From `Packages/ArenaArt`, edit the pose,
+swing or reaction in `Tools/Source`. Run:
+
+```sh
+node Tools/export.cjs
+node Tools/check.cjs
+```
+
+Check the diff and commit the source and
+updated motion together. Xcode bundles the
+files under `Sources/ArenaArt/Assets`. No
+JavaScript runs on the phone. Keep the
+imported oak.bin mesh and paint.rgba atlas as
+masters until the editable model and painting
+pipeline are in the repo.
+
+Motion v1 starts with four little-endian
+UInt32 values (version, Hz, frames, floats
+per frame). Each of 132 samples at 60 Hz
+holds idle, trot, Holy Blade and recoil in
+order. Each pose has eight column-major 4×4
+joint matrices. Four final floats hold drive,
+recoil offset, action time and padding. Trot
+loops after 120 samples. Keep the ribbon on
+the same joint and clock as the blade.
 
 ## Art per unit
 
@@ -36,13 +90,11 @@ placeholders until the art is ready.
   pose or effect. Try shared recoil and
   impact effects before drawing a new
   reaction for every unit or skill.
-- **Directions.** Panning doesn't need
-  new camera angles. Review what unit
-  facings are readable from the current
-  arena view. Pick the fewest facings
-  that work before making whole sheets.
-  Mirror only where asymmetric gear
-  still looks right.
+- **Directions.** Derive facing from world
+  movement or an end-turn heading. Apply
+  camera rotation separately. Preserve the
+  last heading at rest. Test the wrap across
+  north.
 - **Unit info.** A full-body illustration
   can show the whole silhouette and
   equipment. It can share the portrait's
@@ -63,51 +115,211 @@ way to tell what happened. Effects show
 the result from the battle rules; they
 don't change timing, reach or damage.
 
-## First pass: Gerald
+## Next experiment in battle
 
-1. Make one portrait and try both crops.
-2. Make one ready sprite at the current
-   arena angle. Composite it into a
-   recent iPhone battle screenshot with
-   the turn card up. Check that the ears
-   and shield still read at battle size.
-3. Try one sword swing in one direction.
-   Check the loop or clip on the phone:
-   feet stay planted when intended,
-   the shield keeps its shape, and the
-   impact reads without moving the unit
-   from where it stands. Skip the walk
-   cycle and more facings until this
-   reads well.
+| What exists on main | What the first experiment should do |
+|---|---|
+| [ArenaPaint](https://github.com/Gastly92/novarena/blob/main/Novarena/Views/Components/ArenaPaint.swift) replaces its world node on repaint. | Keep the SpriteKit floor, camera, rings and input. Retain unit playback by battle instance ID outside the replaceable node. Reconcile additions and removals separately. Verify a pan does not restart a clip. |
+| [ArenaDrawing.Token](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/ArenaDrawing.swift) carries an instance ID, place, radius, side and initial. | Add a stable art key and world heading to the presentation data. Two Geralds share assets and have separate clocks, facing, equipment poses and effects. |
+| [ArenaScale](https://github.com/Gastly92/novarena/blob/main/Novarena/Support/ArenaScale.swift) uses a 45° floor rotation and 0.5 vertical scale. The duel uses 0.4226 and a view-specific spacing adjustment. | Project feet with the app’s transform at every zoom. Remove the study’s spacing adjustment for this test. Match the model camera to the floor. Solve overlap with pose, depth and effects while the base, hit target and rules position stay aligned. |
+| [Fight](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/Fight.swift) applies commands. [FightSteps](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/FightSteps.swift) advances foe steps. | Collect ordered results for both paths before formatting text. Keep a before/after snapshot for playback. Skip, restart and interruption must converge on the same rules state. |
+| [Event](https://github.com/Gastly92/novarena/blob/main/Packages/RuleSteward/Sources/RuleSteward/Event.swift) has a struck ID on layer damage, while several other cases carry names. | Capture instance IDs at resolution, including the actual recipient after interception. If ambiguity remains, extend structured output. Never infer identities from log text, initials or nearest character. |
 
-A clean still is the reference for later
-frames. Image generation can help with
-style studies and poses. Check each frame
-by eye for palette, equipment and scale.
-For handoff, keep the source reference
-and export transparent PNGs with a fixed
-canvas and foot position for each clip.
-Show a preview at actual phone size.
-After Gerald, try one unit with a very
-different silhouette before making art
-for every unit.
+Check shared depth against walls and UI,
+touch pass-through and the camera during
+impact. Use tokens for unsupported units. If
+compositing, performance or fidelity fails,
+compare baked SpriteKit frames of the same
+action before committing to a production
+format.
 
-## Where the two tracks meet
+**Evidence to bring back.** On a physical
+iPhone via TestFlight, capture the opening
+player and enemy views, a full orbit, a pan
+during impact, and the busiest supported
+battle. Compare against the placeholder build
+on the same device. Record device, build,
+frame times including slow frames, peak
+memory, load time and installed asset delta.
+Agree budgets from that evidence. Record
+whether the 3D path preserves the illustrated
+face, ears, shield and smooth rotation.
+Browser approval alone is visual approval.
 
-- **Start now:** reference art, portrait
-  crops, silhouettes, and one attack
-  study against screenshots. Keep these
-  separate from shipping app changes.
-- **Decide after the sample:** render
-  scale, direction count and frame
-  budget. Use the current arena and turn
-  UI as references, not fixed specs.
-- **Integrate separately:** once the
-  sample reads well, land a small visual
-  PR with a placeholder for units that
-  have no art yet. Test in the actual
-  arena on the owner's iPhone, including
-  a mirrored matchup. Record feedback
-  in the battle iteration doc. Keep
-  rules changes and the battle's
-  TestFlight cadence independent.
+## Proposed unit packages
+
+Use a stable unit key as the folder boundary.
+Suggested layout under `Units/<key>/` is
+`brief.md`, `manifest.json`, `source/`,
+`portraits/`, `motions/`, `effects/`,
+`runtime/` and `review/`. Preserve editable
+masters and reproducible export instructions
+separately from the assets bundled in the
+app. Pin the exporter, shared rig conventions
+and effect versions. Generated outputs must
+be reproducible from a named source revision.
+
+The manifest records the following. Proposed
+keys below are examples, pending integration.
+
+- **Identity** — schema version, unit key,
+  asset revision, compatible rig version,
+  source revision and supported renderer.
+- **Placement** — unit scale, foot origin,
+  forward axis, named attachment points,
+  portrait crop rectangles, selectable
+  footprint reference and visual bounds.
+  Allow different skeletons, locomotion and
+  attachment sets.
+- **Motion** — ready, idle, move, turn, hit
+  and downed states. Each clip declares
+  looping, interruption, return state and any
+  release, contact or recovery markers. Use a
+  list of markers for multi-hit actions. Keep
+  displacement cosmetic unless the rules
+  report movement.
+- **Bindings** — an extensible map from
+  stable skill or passive key to a clip,
+  shared effect, persistent indicator, or
+  explicitly silent presentation. Map assets
+  to rule identifiers through a versioned
+  adapter. Avoid translated names, array
+  positions and hard-coded three-slot
+  layouts.
+- **Fallbacks** — missing optional effect
+  uses a shared cue. Unknown action shows its
+  resolved result with a neutral pose.
+  Missing unit art uses the existing token.
+  Report missing bindings in review and CI.
+
+### Action and passive playback
+
+RuleSteward owns targeting, costs, order,
+damage, layer changes and timing of turns.
+The presentation layer receives a sequence
+ID, actor instance, source key, intended
+target, resolved recipients, outcomes and any
+movement. Play each sequence once. A marker
+synchronizes the visible result to the
+motion. It never applies damage or triggers
+another rule. Preserve result order for
+simultaneous targets, chained events and
+bonus actions. A single blow crossing layers
+has one swing and one reaction with separate
+layer cues.
+
+| Case | Presentation |
+|---|---|
+| Active skill | Windup, optional release, contact or result, recovery. Branch on the resolved outcome. Never show a successful hit for a dodge or counter. |
+| Triggered passive | Play a short cue once when the trigger resolves. Queue a full-body response only when required. For Oswin’s Bodyguard, show interception before impact and react on the actual recipient. |
+| Persistent passive | Derive a badge or restrained loop from current state. Restore it after a scene rebuild without replaying its activation. Remove it on expiry, knockout or restart as appropriate. |
+| Silent modifier | Show it in unit information if relevant. No forced animation. |
+| Competing cues | Preserve ordered outcomes. Let brief overlays coexist with locomotion. A downed pose supersedes ordinary recovery. Cancel stale cues on reset. Provide text or icons and a reduced-motion path. |
+
+### Gerald reference record
+
+[Current unit
+definitions](https://github.com/Gastly92/novarena/blob/main/Packages/RuleSteward/Sources/RuleSteward/Units.swift)
+are the starting reference. Keep numbers in
+the rules.
+
+| Proposed key | Direction | Status |
+|---|---|---|
+| gerald.holy-blade | Broad golden arc, ear follow-through, readable impact | Existing swing is the reference. Check 45° contact at actual game spacing. |
+| gerald.judgement-thrust | Gather light, drive forward, narrow flash, deliberate recovery | Proposed heavy action. Test after native playback. |
+| gerald.hilt-of-dawn | Short pommel motion, small burst, quick return | Proposed bonus action. Test immediately before and after a main action where legal. |
+| Gerald passives | Empty until defined in the rules | Exercise the passive path with Oswin’s existing Bodyguard. |
+
+## Parallel production and review
+
+1. **Brief.** Record the current rules
+   revision, silhouette, personality, scale,
+   gear, active skills and passives. List the
+   moving parts and required attachment
+   points. Identify one action that could
+   invalidate the design.
+2. **Visual approval.** Approve portrait,
+   same-source turn-order crop, complete
+   silhouette and arena pose at phone size.
+   Include both sides, distinct team marks
+   and a mirrored matchup.
+3. **Motion proof.** Export one
+   representative action early. Review idle,
+   movement, arbitrary turns, the signature
+   action, reaction and recovery with fixed
+   foot anchors. Record approved source
+   revisions before expanding the set.
+4. **Coverage.** Bind every current ability
+   and passive. Add downed and special
+   movement where relevant. Reuse shared
+   outcome effects. For a new skill, update
+   its binding, clip or effect and fixtures
+   without reopening approved portraits or
+   unrelated units.
+5. **Integration.** Run pack validation and
+   phone review. Record visual approval,
+   native verification and release inclusion
+   independently. A unit can be under art
+   review while its native support is
+   pending.
+
+**Parallel ownership.** One shared change
+owns the schema, native player, exporter,
+shared cues and fixtures. Pin a compatible
+version. Independent unit branches own their
+own folder, review evidence and bindings.
+Build the catalog by deterministic discovery
+and reject duplicate keys. If a shared
+feature is missing, request it separately and
+keep other units on the last compatible
+version. Avoid concurrent edits to a central
+switch or roster. Keep gameplay changes on
+the existing battle iteration track.
+
+**First parallel test.** While Gerald proves
+the native path, a second contributor can
+prepare Oswin’s brief, silhouette and
+Bodyguard storyboard against the same
+template. Use a placeholder for him in the
+first interception test. Delay full
+production until both the visual and
+technical gates pass.
+
+### Copy into each unit brief
+
+- Unit key, owner, branch, rules revision,
+  asset revision, shared version
+- Personality, shape, size, equipment,
+  forward direction, foot origin, attachments
+- Source files, export command, expected
+  runtime outputs, portrait crops
+- Active bindings and markers, passive
+  triggers and lifetimes, silent entries,
+  fallback behavior
+- Review fixtures, reference capture, latest
+  change, known limitations, approval status
+
+### Acceptance checklist
+
+- [ ] Clean export, valid IDs and references,
+  compatible rig, no missing required clips
+  or attachments. Every ability and passive
+  has an explicit disposition.
+- [ ] Same-unit opponents, reversed roles,
+  45° and 225° starts, four camera positions,
+  continuous rotation, short and maximum
+  legal range, wall overlap and moving
+  camera.
+- [ ] Verify the blade and effect together at
+  contact. Inspect real pixels at phone size.
+  A tip-coordinate test alone missed the
+  earlier overlap.
+- [ ] Check normal hit, layer break, ward,
+  immunity, dodge, counter, interception,
+  knockout and passive expiry where
+  supported. Verify duplicate names, restart,
+  skip and reduced motion.
+- [ ] Compare outcomes with animation enabled
+  and skipped. Confirm controls, rings, card,
+  turn order and tap targets remain usable.
+  Record native performance and review links.
