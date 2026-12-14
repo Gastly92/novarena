@@ -119,6 +119,7 @@ final class FightClarityTests: XCTestCase {
       Passive.bodyguard,
       .repairs(15),
       .steadyAim(10),
+      .lastStand,
     ].map(\.says)
     XCTAssertEqual(lines, [
       """
@@ -132,6 +133,10 @@ final class FightClarityTests: XCTestCase {
       """
       Steady aim: ranged hits +10% when it \
       hasn't moved this turn
+      """,
+      """
+      Last stand: with its body broken, \
+      only exposed, not knocked out
       """,
     ])
   }

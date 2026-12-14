@@ -32,7 +32,12 @@ struct PickedRow: View {
             .foregroundStyle(unit.side.color)
             .lineLimit(1)
             .testID("data-picked-name")
-          UnitBars(unit: unit)
+          UnitBars(
+            unit: unit,
+            strike: fight.projection(
+              on: unit.id
+            )
+          )
         }
         .frame(width: 110)
       }

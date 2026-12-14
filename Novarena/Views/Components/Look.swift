@@ -186,3 +186,59 @@ where Self == ColumnLabel {
     ColumnLabel()
   }
 }
+
+/// A label drawn as a round button: its
+/// icon in a slate circle edged in gold,
+/// its word small under it (from 0.0.49:
+/// the commands as four round buttons).
+struct RoundLabel: LabelStyle {
+  func makeBody(
+    configuration: Configuration
+  ) -> some View {
+    RoundLabelFace(
+      configuration: configuration
+    )
+  }
+}
+
+/// What a `RoundLabel` draws.
+private struct RoundLabelFace: View {
+  let configuration:
+    LabelStyleConfiguration
+  /// The circle's width and height.
+  @ScaledMetric private var side = 48.0
+
+  init(
+    configuration: LabelStyleConfiguration
+  ) {
+    self.configuration = configuration
+  }
+
+  var body: some View {
+    VStack(spacing: 4) {
+      configuration.icon
+        .font(.title3)
+        .frame(width: side, height: side)
+        .background(
+          Look.slate, in: .circle
+        )
+        .overlay {
+          Circle().stroke(
+            Look.gold.opacity(0.6),
+            lineWidth: 1
+          )
+        }
+      configuration.title
+        .font(.caption)
+    }
+    .foregroundStyle(Look.gold)
+  }
+}
+
+extension LabelStyle
+where Self == RoundLabel {
+  /// A label drawn as a round button.
+  static var round: RoundLabel {
+    RoundLabel()
+  }
+}

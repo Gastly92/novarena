@@ -977,6 +977,25 @@ starts.
     request (0.0.48, D2i); a unit in
     front of another turns see-through
     (owner's call).
+- **0.0.48, fixes from 0.0.47** (D2i).
+  - Felt like (owner):
+    1. Doing damage or healing with the
+       layer bars up, a blinking range
+       could show what it would do,
+       breaking and piercing layers and
+       knocking out included.
+    2. Move, Skills, Wait and Status
+       could be four round buttons.
+    3. In the skills, "range 6 steps"
+       beside "melee, 1 reach" confuses;
+       slash and pierce could be part of
+       the skill's info.
+  - Agreed: all three with D3 in one
+    pull request (0.0.49). Layers each
+    take damage on their own: a skill
+    may hit a layer under the outermost
+    directly, and the bars have to show
+    it (owner's call).
 
 ## Decisions
 
@@ -1108,13 +1127,21 @@ starts.
     natural last layer (thin flesh; a
     fire demon's ember hide; a rock
     unit's stone).
-  - With every layer, body too, gone,
-    the unit is exposed: the next hit
-    that does any damage knocks it out.
-    Breaking the last layer never knocks
-    out in the same hit. (Until D3,
-    under Next, which makes this a
-    passive for some units only.)
+  - Breaking the body, the last layer,
+    knocks the unit out in the same hit
+    (D3, from 0.0.49). A unit with Last
+    stand (Oswin, Maren) is exposed
+    instead: the next hit that does any
+    damage knocks it out. (Until D3,
+    every unit was exposed, and breaking
+    the last layer never knocked out.)
+  - Each layer takes damage on its own
+    (owner's call, 0.0.48): a hit lands
+    on the outermost layer left, or, with
+    a depth, that many under it (Wren's
+    Shadowstep Cut slips under the
+    outermost); what breaks a layer may
+    carry on to the next.
   - No physical/special split. A hit
     has a damage kind (slash, pierce,
     crush, burn, shock, …); a layer has
@@ -3131,8 +3158,9 @@ Each part is one pull request:
     (Gerald and Oswin knocked out).
   - Not yet: each skill's line of what
     it really is (a holy blade strike),
-    shown on the skill list; and its
-    kind saying how it meets each layer.
+    shown on the skill list. (Its kind
+    saying how it meets each layer came
+    in 0.0.49, with D3.)
 - **D3, layers like a boss's bars** (6,
   7): a foe shows the layer being worn
   down in full. The layers under it show
@@ -3146,9 +3174,114 @@ Each part is one pull request:
     "Layers, not health" (Decisions),
     where every unit is exposed and the
     hit that breaks the last layer
-    never knocks out. That passage
-    stays as the rule until D3 lands,
-    and then says D3 replaced it.
+    never knocks out. Built in 0.0.49
+    (below); that passage now says so.
+- **D3 as built** (0.0.49, with
+  0.0.48's three notes; to review on
+  the pull request):
+  - The body is the last layer. Breaking
+    it knocks out in the same hit, unless
+    the unit has Last stand, a new
+    passive: then it's exposed, as every
+    unit was before. Oswin (the shield
+    holds on) and Maren (a healer kept on
+    her feet) have it; the rest don't.
+  - Layers take damage each on its own
+    (owner's call): a skill's depth says
+    how many layers under the outermost
+    one left it lands on, missing those
+    above, carrying on downward. Wren's
+    Shadowstep Cut lands one under.
+  - What a foe shows: its outermost
+    layer from the start, then each
+    layer hit or mended, and each that
+    becomes the outermost. The rest are
+    a count ("Unseen layers: 2") on its
+    bars and its card. The party sees
+    all of its own.
+  - The bars, on the unit picked: what
+    it keeps in the tint, then, blinking,
+    what the planned skill would take
+    (red) or mend (green), on every layer
+    it reaches, under the outermost too
+    (a depth, a carry, a pierce). A layer
+    it would break is edged in red, and
+    "Knocked out" or "Exposed" blinks
+    under the bars. Snapshots and UI
+    tests hold the blink still
+    (`stillBlink`). New screens:
+    `battleFinishing` (Hilt of Dawn about
+    to knock Ashka out) and
+    `battleCardHidden` (Kestrel-9's card,
+    two layers unseen).
+  - The commands are four round
+    buttons, two by two: an icon in a
+    circle, its word under it. Status
+    stays (Claude's call: it's the one
+    tap to the unit on turn's card, and
+    drops out easily if it's not
+    missed).
+  - Skills: reach in steps for every
+    skill, as a move ("Melee, 1 step",
+    "Range 10 steps"). Under the kind, a
+    line each on how it meets the
+    layers: "Strong on flesh", "Weak on
+    leather, metal, and stone", "Carries
+    on through metal", "Lands under the
+    outermost layer", "Passes through
+    cloth"; for a heal "Mends less" and
+    "Can't mend".
+  - Knocking out a broken body made the
+    units without Last stand go down
+    sooner, so their bodies grew by 800
+    or so, then by hand against the
+    simulator (points, 0.0.48 → 0.0.49):
+
+    | Layer              | Was  | Now  |
+    |--------------------|------|------|
+    | Gerald's Plate     | 2560 | 2860 |
+    | Gerald's Body      | 810  | 2310 |
+    | Ashka's Ember Hide | 3800 | 4200 |
+    | Kestrel-9's Frame  | 600  | 1400 |
+    | Maren's Body       | 1170 | 1290 |
+    | Tamsin's Body      | 950  | 1750 |
+    | Gorrum's Core      | 1200 | 2000 |
+    | Isolde's Body      | 990  | 1790 |
+    | Wren's Body        | 640  | 1240 |
+    | Axiom's Core       | 1050 | 1850 |
+
+  - Simulator, plain choices, open
+    arena, party win %, 0.0.48 → 0.0.49:
+
+    | Unit      | 1v1     | Teams of 2 | Of 3    |
+    |-----------|---------|------------|---------|
+    | Gerald    | 55 → 44 | 45 → 49    | 43 → 43 |
+    | Ashka     | 44 → 66 | 51 → 49    | 53 → 46 |
+    | Oswin     | 55 → 55 | 50 → 52    | 50 → 52 |
+    | Kestrel-9 | 44 → 44 | 54 → 53    | 51 → 50 |
+    | Maren     | 33 → 33 | 49 → 54    | 48 → 54 |
+    | Tamsin    | 44 → 44 | 52 → 46    | 51 → 50 |
+    | Gorrum    | 44 → 44 | 45 → 44    | 46 → 45 |
+    | Isolde    | 66 → 55 | 47 → 46    | 49 → 48 |
+    | Wren      | 55 → 66 | 49 → 53    | 49 → 58 |
+    | Axiom     | 55 → 44 | 54 → 51    | 55 → 50 |
+
+    All in the balance bounds (33-66% one
+    on one, 40-60% in teams). Ashka and
+    Wren sit at the top one on one; Wren's
+    body went from 1440 to 1240 when teams
+    of three put her at 61%. The pillars
+    arena, teams of 1 and 2, was checked
+    with Wren at 1440: all in bounds,
+    Tamsin the lowest (40% in teams of
+    two).
+  - The sample battle is the party's
+    now: Gerald finishes Ashka with Hilt
+    of Dawn, Oswin is exposed guarding
+    Gerald, then knocked out, and Gerald
+    knocks Kestrel-9 out with 1124 of his
+    body left. The exposed screen is ten
+    turns in, not eleven.
 - **D4, facing** (4; owner's call, from
   0.0.32):
   - Each unit faces a way. A small

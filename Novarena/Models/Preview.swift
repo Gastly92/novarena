@@ -145,19 +145,131 @@ extension Ability {
       }
   }
 
-  /// How far it reaches, in its own
-  /// measure, for its row.
+  /// How far it reaches, for its row, in
+  /// steps like a move (from 0.0.48's
+  /// feedback: "1 reach" beside "6 steps"
+  /// read as two measures).
   var reachLabel: String {
-    switch reach {
+    let step = Measure.step
+    return switch reach {
     case let .melee(reach):
       String(localized: """
-        Melee, \(measure.says(reach))
+        Melee, \(step.says(reach))
         """)
     case let .ranged(reach):
       String(localized: """
-        Range \(measure.says(reach))
+        Range \(step.says(reach))
         """)
     }
+  }
+
+  /// How its kind meets each layer, a
+  /// line each (from 0.0.48's feedback,
+  /// D2d's last item): what it's strong
+  /// or weak on, what it can't touch,
+  /// what it carries on through once
+  /// broken, where it lands and what it
+  /// passes through.
+  var kindLines: [String] {
+    let table = kind.matchups
+    let lines = [
+      table.list { $0.percent > 100 }.map {
+        String(localized: "Strong on \($0)")
+      },
+      table.list {
+        (1..<100).contains($0.percent)
+      }.map {
+        kind.heals
+          ? String(
+            localized: "Mends less: \($0)"
+          )
+          : String(
+            localized: "Weak on \($0)"
+          )
+      },
+      table.list { $0.percent == 0 }.map {
+        kind.heals
+          ? String(
+            localized: "Can't mend: \($0)"
+          )
+          : String(
+            localized: "Nothing on \($0)"
+          )
+      },
+      carryLine,
+      depthLine,
+      Self.list(ignores).map {
+        String(localized: """
+          Passes through \($0)
+          """)
+      },
+    ]
+    return lines.compactMap(\.self)
+  }
+
+  /// What it carries on through, once a
+  /// layer breaks: every layer if it
+  /// pierces, else the materials its kind
+  /// carries through; none for a heal.
+  private var carryLine: String? {
+    guard !kind.heals else {
+      return nil
+    }
+    if pierces {
+      return String(localized: """
+        Carries on through every layer it \
+        breaks
+        """)
+    }
+    return kind.matchups
+      .list(\.carries)
+      .map {
+        String(localized: """
+          Carries on through \($0)
+          """)
+      }
+  }
+
+  /// Where it lands, if under the
+  /// outermost layer.
+  private var depthLine: String? {
+    switch depth {
+    case 0:
+      nil
+    case 1:
+      String(localized: """
+        Lands under the outermost layer
+        """)
+    default:
+      String(localized: """
+        Lands \(depth) layers under the \
+        outermost
+        """)
+    }
+  }
+
+  /// `materials` by name, as a list ("metal
+  /// and stone"); none if empty.
+  static func list(
+    _ materials: some Collection<Material>
+  ) -> String? {
+    guard !materials.isEmpty else {
+      return nil
+    }
+    return materials.map(\.name).sorted()
+      .formatted(.list(type: .and))
+  }
+}
+
+extension [Material: Matchup] {
+  /// The materials whose matchup `keeps`,
+  /// as a list; none if no one.
+  func list(
+    _ keeps: (Matchup) -> Bool
+  ) -> String? {
+    Ability.list(
+      filter { keeps($0.value) }.keys
+    )
   }
 }
 
@@ -260,6 +372,11 @@ extension Passive {
       String(localized: """
         Repairs \(points) of its most worn \
         layer each turn
+        """)
+    case .lastStand:
+      String(localized: """
+        Last stand: with its body broken, \
+        only exposed, not knocked out
         """)
     case let .steadyAim(percent):
       String(localized: """

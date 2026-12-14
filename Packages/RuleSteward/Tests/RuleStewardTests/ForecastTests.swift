@@ -16,7 +16,7 @@ final class ForecastTests: XCTestCase {
   /// It says exactly what acting does, and
   /// leaves the battle as it was: Holy
   /// Blade, 1000 × 120% = 1200, at 92%
-  /// 1104, off Ashka's 3800-point hide.
+  /// 1104, off Ashka's 4200-point hide.
   func testMatchesTheAction() throws {
     let battle = sample()
     let forecast = try battle.forecast(
@@ -31,7 +31,7 @@ final class ForecastTests: XCTestCase {
             Loss(
               layer: 0,
               lost: 1104,
-              left: 2696
+              left: 3096
             ),
           ],
           gains: [],
@@ -50,7 +50,7 @@ final class ForecastTests: XCTestCase {
     var acted = battle
     try acted.act(0, on: 2)
     let hide = acted.units[2].layers
-    XCTAssertEqual(hide, [2696])
+    XCTAssertEqual(hide, [3096])
     XCTAssertEqual(
       acted.queue, forecast.queue
     )
@@ -119,14 +119,34 @@ final class ForecastTests: XCTestCase {
     XCTAssertEqual(strike?.losses, [])
   }
 
-  /// Breaking the last layer exposes; it
-  /// doesn't knock out.
-  func testExposes() throws {
+  /// Breaking the last layer knocks out
+  /// (from D3, 0.0.49).
+  func testKnocksOut() throws {
     let battle = Battle(
       party: [Fixtures.unit("Gerald")],
       foes: [
         Fixtures.unit(
           "Rat", speed: 50, hide: 5
+        ),
+      ]
+    )
+    let strike = try battle.forecast(
+      0, on: 1
+    ).strike
+    XCTAssertEqual(strike?.knocksOut, true)
+  }
+
+  /// With a last stand, breaking the last
+  /// layer exposes; it doesn't knock out.
+  func testExposes() throws {
+    let battle = Battle(
+      party: [Fixtures.unit("Gerald")],
+      foes: [
+        Fixtures.unit(
+          "Rat",
+          speed: 50,
+          hide: 5,
+          passives: [.lastStand]
         ),
       ]
     )

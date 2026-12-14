@@ -11,6 +11,7 @@ extension Fight.Stage {
       .battleShort: .short,
       .battlePlanned: .planned,
       .battleActed: .acted,
+      .battleFinishing: .finishing,
       .battleMiddle: .middle,
       .battleZones: .zones,
       .battleEnd: .end,
@@ -49,8 +50,9 @@ extension Fight.Stage {
   /// The stage and unit card screen
   /// `screen` shows: the strike planned
   /// on Ashka, Oswin exposed or knocked
-  /// out, or Gerald warded; none for
-  /// other screens.
+  /// out, Gerald warded, or Kestrel-9 with
+  /// layers not seen yet; none for other
+  /// screens.
   static func card(
     _ screen: ScreenID
   ) -> (stage: Self, id: Int)? {
@@ -63,6 +65,8 @@ extension Fight.Stage {
       (.end, 1)
     case .battleCardWard:
       (.warded, 0)
+    case .battleCardHidden:
+      (.short, 3)
     default:
       nil
     }

@@ -104,6 +104,15 @@ public struct Matchup: Sendable, Equatable {
   public static let immune = Self(0)
 }
 
+public extension Kind {
+  /// How it meets each material, where it
+  /// isn't `Matchup.normal` (for a skill's
+  /// info line).
+  var matchups: [Material: Matchup] {
+    Rules.table[self] ?? [:]
+  }
+}
+
 extension Rules {
   /// Matchups by kind, then material.
   typealias Table = [

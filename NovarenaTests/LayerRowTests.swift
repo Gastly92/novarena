@@ -1,0 +1,168 @@
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+/// A unit's layers as bars (D3): what the
+/// planned strike or heal would do to
+/// each, and a foe's layers not seen yet.
+@MainActor
+final class LayerRowTests: XCTestCase {
+  /// Gerald's Holy Blade then Hilt of
+  /// Dawn would knock Ashka out: her hide
+  /// goes, all of what's left blinking.
+  func testFinishing() throws {
+    let fight = Fight(stage: .finishing)
+    let strike = try XCTUnwrap(
+      fight.projection(on: 2)
+    )
+    XCTAssertTrue(strike.knocksOut)
+    let ashka = fight.battle.units[2]
+    let rows = ashka.rows(with: strike)
+    let left = ashka.layers[0]
+    let bar = LayerBar(
+      index: 0,
+      whole: ashka.unit.layers[0].points,
+      left: left,
+      after: 0
+    )
+    XCTAssertEqual(rows, [.layer(bar)])
+    XCTAssertTrue(bar.breaks)
+    XCTAssertEqual(bar.kept, 0)
+    XCTAssertFalse(bar.mends)
+    XCTAssertGreaterThan(bar.change, 0)
+    XCTAssertEqual(fight.picked?.id, 2)
+  }
+
+  /// Only the unit the strike lands on
+  /// shows it; none on an ally for an
+  /// attack, out of reach, or with no
+  /// skill picked.
+  func testOnlyWhereItLands() throws {
+    let fight = Fight(stage: .finishing)
+    let strike = try XCTUnwrap(
+      fight.projection(on: 2)
+    )
+    let kestrel = fight.battle.units[3]
+    XCTAssertEqual(
+      kestrel.rows(with: strike),
+      kestrel.rows()
+    )
+    XCTAssertNil(fight.projection(on: 0))
+    XCTAssertNil(fight.projection(on: 3))
+    XCTAssertNil(Fight().projection(on: 2))
+  }
+
+  /// Maren's Grace on Gerald's plate:
+  /// 841 to 1141, the mended part
+  /// blinking green; his body untouched.
+  func testHeal() throws {
+    let fight = Fight(stage: .healing)
+    let strike = try XCTUnwrap(
+      fight.projection(on: 0)
+    )
+    let rows = fight.battle.units[0]
+      .rows(with: strike)
+    XCTAssertEqual(rows, [
+      .layer(LayerBar(
+        index: 0,
+        whole: 2860,
+        left: 841,
+        after: 1141
+      )),
+      .layer(LayerBar(
+        index: 1,
+        whole: 2310,
+        left: 2310,
+        after: nil
+      )),
+    ])
+    let plate = LayerBar(
+      index: 0,
+      whole: 2860,
+      left: 841,
+      after: 1141
+    )
+    XCTAssertTrue(plate.mends)
+    XCTAssertFalse(plate.breaks)
+    XCTAssertEqual(
+      plate.change, 300.0 / 2860
+    )
+  }
+
+  /// At the start, Kestrel-9 shows only
+  /// its outer layer, the other two a
+  /// count. Wren's Shadowstep Cut lands
+  /// on the one under it, which shows
+  /// with the hit; the last stays unseen.
+  func testUnder() throws {
+    let spot = Point(x: 600, y: 400)
+    let battle = Battle(
+      party: [.wren],
+      foes: [.kestrel],
+      places: [spot, spot]
+    )
+    let kestrel = battle.units[1]
+    let whole = kestrel.unit.layers
+      .map(\.points)
+    let outer = LayerRow.layer(LayerBar(
+      index: 0,
+      whole: whole[0],
+      left: whole[0],
+      after: nil
+    ))
+    XCTAssertEqual(
+      kestrel.rows(), [outer, .unseen(2)]
+    )
+    let strike = try XCTUnwrap(
+      battle.forecast(0, on: 1).strike
+    )
+    let loss = try XCTUnwrap(
+      strike.losses.first
+    )
+    XCTAssertEqual(loss.layer, 1)
+    XCTAssertEqual(
+      kestrel.rows(with: strike),
+      [
+        outer,
+        .layer(LayerBar(
+          index: 1,
+          whole: whole[1],
+          left: whole[1],
+          after: loss.left
+        )),
+        .unseen(1),
+      ]
+    )
+  }
+
+  /// The party sees all its own layers.
+  func testParty() {
+    let battle = Battle(
+      party: [.kestrel],
+      foes: [.wren]
+    )
+    let rows = battle.units[0].rows()
+    XCTAssertEqual(rows.count, 3)
+    XCTAssertFalse(rows.contains(
+      .unseen(1)
+    ))
+  }
+
+  /// Unseen layers in a row count as one
+  /// run; one after a layer starts
+  /// another.
+  func testCountsUnseen() {
+    let bar = LayerBar(
+      index: 0, whole: 1, left: 1,
+      after: nil
+    )
+    var rows: [LayerRow] = [.unseen(1)]
+    rows.countUnseen()
+    XCTAssertEqual(rows, [.unseen(2)])
+    rows.append(.layer(bar))
+    rows.countUnseen()
+    XCTAssertEqual(rows, [
+      .unseen(2), .layer(bar), .unseen(1),
+    ])
+  }
+}

@@ -10,4 +10,9 @@ extension EnvironmentValues {
   /// middle shows (`ArenaScale.says`), so
   /// a test can tap a spot in centimetres.
   @Entry var arenaProbe = false
+  /// For snapshots and UI tests: what
+  /// blinks holds still, lit, so
+  /// screens match and tests see the app
+  /// idle.
+  @Entry var stillBlink = false
 }

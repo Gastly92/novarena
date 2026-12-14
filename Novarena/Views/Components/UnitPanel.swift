@@ -31,45 +31,134 @@ struct UnitPanel: View {
 }
 
 /// A bar per layer of `unit`, then per
-/// pool (`PoolBars`).
+/// pool (`PoolBars`), with what `strike`
+/// would do to its layers, if any.
 struct UnitBars: View {
   let unit: BattleUnit
+  let strike: Strike?
 
-  init(unit: BattleUnit) {
+  init(
+    unit: BattleUnit,
+    strike: Strike? = nil
+  ) {
     self.unit = unit
+    self.strike = strike
   }
 
   var body: some View {
-    LayerBars(unit: unit)
+    LayerBars(unit: unit, strike: strike)
     PoolBars(unit: unit)
   }
 }
 
 /// A bar per layer of `unit`, outermost
-/// first, saying what's left of it.
+/// first, saying what's left of it (D3:
+/// like a boss's bars). A foe's layers
+/// not seen yet are a count. What the
+/// planned strike or heal would do
+/// blinks on each layer it reaches, even
+/// one under the outermost (from 0.0.48's
+/// feedback), then whether it knocks out
+/// or exposes.
 struct LayerBars: View {
   let unit: BattleUnit
+  let strike: Strike?
 
-  init(unit: BattleUnit) {
+  init(unit: BattleUnit, strike: Strike?) {
     self.unit = unit
+    self.strike = strike
   }
 
   var body: some View {
     ForEach(
-      Array(unit.unit.layers.enumerated()),
+      Array(unit.rows(with: strike)
+        .enumerated()),
       id: \.offset
     ) {
-      let left = unit.layers[$0.offset]
-      ProgressView(
-        value: Double(left),
-        total: Double($0.element.points)
-      )
-      .accessibilityLabel(
-        Text(unit.says(
-          $0.offset, left: left
-        ))
-      )
+      switch $0.element {
+      case let .layer(bar):
+        LayerBarView(unit: unit, bar: bar)
+      case let .unseen(count):
+        Text("Unseen layers: \(count)")
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+      }
     }
+    if let outcome {
+      Text(outcome)
+        .font(.caption2.bold())
+        .foregroundStyle(.red)
+        .blinks()
+    }
+  }
+
+  /// What the strike would leave it, if
+  /// more than worn: knocked out, or
+  /// exposed.
+  private var outcome: LocalizedStringKey? {
+    guard let strike, strike.hit == unit.id
+    else { return nil }
+    if strike.knocksOut {
+      return "Knocked out"
+    }
+    return strike.exposes ? "Exposed" : nil
+  }
+}
+
+/// One layer's bar: what it keeps in the
+/// tint, then what the strike would take
+/// (red) or the heal mend (green),
+/// blinking; edged in red, blinking, if
+/// the strike breaks it.
+struct LayerBarView: View {
+  let unit: BattleUnit
+  let bar: LayerBar
+
+  init(unit: BattleUnit, bar: LayerBar) {
+    self.unit = unit
+    self.bar = bar
+  }
+
+  var body: some View {
+    GeometryReader { proxy in
+      let width = proxy.size.width
+      HStack(spacing: 0) {
+        Rectangle()
+          .fill(.tint)
+          .frame(width: width * bar.kept)
+        Rectangle()
+          .fill(bar.mends ? .green : .red)
+          .frame(width: width * bar.change)
+          .blinks()
+        Spacer(minLength: 0)
+      }
+    }
+    .frame(height: 5)
+    .background(.quaternary)
+    .clipShape(.capsule)
+    .overlay {
+      Capsule()
+        .stroke(
+          .red, lineWidth: bar.breaks ? 1 : 0
+        )
+        .blinks()
+    }
+    .padding(.vertical, 2)
+    .accessibilityElement()
+    .accessibilityLabel(
+      Text(unit.says(
+        bar.index, left: bar.left
+      ))
+    )
+    .accessibilityValue(after)
+  }
+
+  /// What it would have after the strike,
+  /// if it touches it.
+  private var after: Text {
+    Text(bar.after.map {
+      unit.says(bar.index, left: $0)
+    } ?? "")
   }
 }
 
