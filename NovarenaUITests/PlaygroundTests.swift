@@ -13,9 +13,16 @@ final class PlaygroundTests: XCTestCase {
     frame.adjust(
       toNormalizedSliderPosition: 0.25
     )
-    app.switches["Red attacks"].tap()
+    let side = app.switches["Red attacks"]
+    side.tap()
+    app.buttons["playground-motion"].tap()
+    let trot = app.buttons["Trot"]
+    XCTAssertTrue(trot.appears())
+    trot.tap()
+    XCTAssertFalse(side.isEnabled)
     app.swipeUp()
     app.buttons["Reset"].tap()
     XCTAssertFalse(frame.isEnabled)
+    XCTAssertTrue(side.isEnabled)
   }
 }

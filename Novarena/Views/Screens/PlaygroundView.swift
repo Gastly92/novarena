@@ -21,6 +21,7 @@ struct PlaygroundView: View {
           Text("Crowd").tag(3)
         }
         .pickerStyle(.menu)
+        .testID("playground-motion")
         ArtStage(
           play,
           cursor: cursor,
