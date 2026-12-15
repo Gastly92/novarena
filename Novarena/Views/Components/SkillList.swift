@@ -77,7 +77,8 @@ struct SkillList: View {
   /// damage
   /// and discipline (from the rules, so a
   /// `data-` identifier) and what it costs
-  /// from which pools.
+  /// from which pools, then how its kind
+  /// meets each layer (`kindLines`).
   private func details(
     _ ability: Ability
   ) -> some View {
@@ -87,6 +88,11 @@ struct SkillList: View {
       Group {
         numbers(ability)
         sources(ability)
+        ForEach(
+          ability.kindLines, id: \.self
+        ) {
+          Text($0)
+        }
       }
       .font(.caption)
       .foregroundStyle(.secondary)

@@ -25,7 +25,7 @@ public extension Unit {
       Layer(
         "Body",
         material: .flesh,
-        points: 1170
+        points: 1290
       ),
     ],
     expertise: [.maces: 4, .faith: 4],
@@ -68,6 +68,7 @@ public extension Unit {
         refill: 15
       ),
     ],
+    passives: [.lastStand]
   )
 
   /// A longbow archer: leather over a
@@ -87,7 +88,7 @@ public extension Unit {
       Layer(
         "Body",
         material: .flesh,
-        points: 950
+        points: 1750
       ),
     ],
     expertise: [.bows: 5, .blades: 2],
@@ -135,7 +136,7 @@ public extension Unit {
       Layer(
         "Core",
         material: .stone,
-        points: 1200
+        points: 2000
       ),
     ],
     expertise: [.unarmed: 4],
@@ -192,7 +193,7 @@ public extension Unit {
       Layer(
         "Body",
         material: .flesh,
-        points: 990
+        points: 1790
       ),
     ],
     expertise: [.frost: 5],

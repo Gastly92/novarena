@@ -194,6 +194,21 @@ extension Fight {
       ? after : nil
   }
 
+  /// What the picked skill would do to
+  /// unit `id` from the planned spot, for
+  /// its bars (D3): none until one is
+  /// picked, if it can't be used, or if
+  /// it would land on someone else (a
+  /// bodyguard stepping in).
+  func projection(on id: Int) -> Strike? {
+    guard let turn = plan(on: id),
+      let strike = try? battle
+        .forecast(turn).strike,
+      strike.hit == id
+    else { return nil }
+    return strike
+  }
+
   /// The rest of the turn using the picked
   /// skill on unit `id` from the planned
   /// spot; none until a skill is picked.

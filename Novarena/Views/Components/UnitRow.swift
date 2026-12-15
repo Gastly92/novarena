@@ -3,7 +3,8 @@ import SwiftUI
 
 /// One unit in a battle: its name and kind,
 /// its layers (exact for the party, in
-/// percent for foes) and pools (movement
+/// percent for foes, those not seen yet
+/// a count) and pools (movement
 /// aside), its passives, and what the
 /// picked ability would do to it. Text
 /// from the rules (names, kinds) isn't
@@ -53,21 +54,13 @@ struct UnitRow: View {
   }
 
   /// Each layer, outermost first, with
-  /// what's left of it; whether it's
+  /// what's left of it (a foe's unseen
+  /// ones a count, D3); whether it's
   /// exposed or knocked out; its resource,
   /// if it has one.
   private var gauges: some View {
     VStack(alignment: .leading, spacing: 2) {
-      ForEach(
-        Array(unit.unit.layers.enumerated()),
-        id: \.offset
-      ) {
-        gauge(
-          $0.offset,
-          of: $0.element,
-          left: unit.layers[$0.offset]
-        )
-      }
+      layers
       if !unit.isUp {
         Text("Knocked out")
           .font(.caption.bold())
@@ -83,6 +76,28 @@ struct UnitRow: View {
           .font(.caption.bold())
       }
       pools
+    }
+  }
+
+  /// Each layer shown, with what's left;
+  /// a foe's unseen ones a count.
+  private var layers: some View {
+    ForEach(
+      Array(unit.rows().enumerated()),
+      id: \.offset
+    ) {
+      switch $0.element {
+      case let .layer(bar):
+        gauge(
+          bar.index,
+          of: unit.unit.layers[bar.index],
+          left: bar.left
+        )
+      case let .unseen(count):
+        Text("Unseen layers: \(count)")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
     }
   }
 

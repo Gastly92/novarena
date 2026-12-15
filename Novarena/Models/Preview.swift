@@ -145,19 +145,143 @@ extension Ability {
       }
   }
 
-  /// How far it reaches, in its own
-  /// measure, for its row.
+  /// How far it reaches, for its row, in
+  /// steps like a move (from 0.0.48's
+  /// feedback: "1 reach" beside "6 steps"
+  /// read as two measures).
   var reachLabel: String {
-    switch reach {
+    let step = Measure.step
+    return switch reach {
     case let .melee(reach):
       String(localized: """
-        Melee, \(measure.says(reach))
+        Melee, \(step.says(reach))
         """)
     case let .ranged(reach):
       String(localized: """
-        Range \(measure.says(reach))
+        Range \(step.says(reach))
         """)
     }
+  }
+
+  /// How its kind meets each layer, a
+  /// line each (from 0.0.48's feedback,
+  /// D2d's last item): what it's strong
+  /// or weak on, what it can't touch,
+  /// what it carries on through once
+  /// broken, where it lands and what it
+  /// passes through.
+  var kindLines: [String] {
+    let table = kind.matchups
+    let strong = table.list {
+      $0.percent > 100
+    }
+    let weak = table.list {
+      (1..<100).contains($0.percent)
+    }
+    let none = table.list {
+      $0.percent == 0
+    }
+    let lines = [
+      strong.map {
+        String(localized: "Strong on \($0)")
+      },
+      weak.map(weakLine),
+      none.map {
+        String(localized: """
+          No effect on \($0)
+          """)
+      },
+      carryLine,
+      depthLine,
+      Self.list(ignores).map {
+        String(localized: """
+          Passes through \($0)
+          """)
+      },
+    ]
+    return lines.compactMap(\.self)
+  }
+
+  /// What it does less to `names`: mends
+  /// less for a heal, else is weak on.
+  private func weakLine(
+    _ names: String
+  ) -> String {
+    kind.heals
+      ? String(
+        localized: "Mends less: \(names)"
+      )
+      : String(
+        localized: "Weak on \(names)"
+      )
+  }
+
+  /// What it carries on through, once a
+  /// layer breaks: every layer if it
+  /// pierces, else the materials its kind
+  /// carries through; none for a heal.
+  private var carryLine: String? {
+    guard !kind.heals else {
+      return nil
+    }
+    if pierces {
+      return String(localized: """
+        Carries on through every layer it \
+        breaks
+        """)
+    }
+    return kind.matchups
+      .list(\.carries)
+      .map {
+        String(localized: """
+          Carries on through \($0)
+          """)
+      }
+  }
+
+  /// Where it lands, if under the
+  /// outermost layer.
+  private var depthLine: String? {
+    switch depth {
+    case 0:
+      nil
+    case 1:
+      String(localized: """
+        Lands under the outermost layer
+        """)
+    default:
+      String(localized: """
+        Lands \(depth) layers under the \
+        outermost
+        """)
+    }
+  }
+
+  /// `materials` by name, as a list ("metal
+  /// and stone"); none if empty.
+  static func list(
+    _ materials: some Collection<Material>
+  ) -> String? {
+    guard !materials.isEmpty else {
+      return nil
+    }
+    let names = materials.map(\.name)
+    let sorted = names.sorted()
+    return sorted.formatted(
+      .list(type: .and)
+    )
+  }
+}
+
+extension [Material: Matchup] {
+  /// The materials whose matchup `keeps`,
+  /// as a list; none if no one.
+  func list(
+    _ keeps: (Matchup) -> Bool
+  ) -> String? {
+    Ability.list(
+      filter { keeps($0.value) }.keys
+    )
   }
 }
 
@@ -244,29 +368,5 @@ extension BattleUnit {
   ) -> Int {
     part == 0
       ? 0 : max(1, part * 100 / whole)
-  }
-}
-
-extension Passive {
-  /// What it does, for a unit's row.
-  var says: String {
-    switch self {
-    case .bodyguard:
-      String(localized: """
-        Bodyguard: takes the first hit each \
-        round on an ally within 1 m
-        """)
-    case let .repairs(points):
-      String(localized: """
-        Repairs \(points) of its most worn \
-        layer each turn
-        """)
-    case let .steadyAim(percent):
-      String(localized: """
-        Steady aim: ranged hits \
-        +\(percent)% when it hasn't moved \
-        this turn
-        """)
-    }
   }
 }

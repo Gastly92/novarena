@@ -1,3 +1,5 @@
+import RuleSteward
+
 /// Which sample stage each battle screen
 /// shows.
 extension Fight.Stage {
@@ -11,6 +13,7 @@ extension Fight.Stage {
       .battleShort: .short,
       .battlePlanned: .planned,
       .battleActed: .acted,
+      .battleFinishing: .finishing,
       .battleMiddle: .middle,
       .battleZones: .zones,
       .battleEnd: .end,
@@ -49,8 +52,9 @@ extension Fight.Stage {
   /// The stage and unit card screen
   /// `screen` shows: the strike planned
   /// on Ashka, Oswin exposed or knocked
-  /// out, or Gerald warded; none for
-  /// other screens.
+  /// out, Gerald warded, or Kestrel-9 with
+  /// layers not seen yet; none for other
+  /// screens.
   static func card(
     _ screen: ScreenID
   ) -> (stage: Self, id: Int)? {
@@ -63,6 +67,8 @@ extension Fight.Stage {
       (.end, 1)
     case .battleCardWard:
       (.warded, 0)
+    case .battleCardHidden:
+      (.short, 3)
     default:
       nil
     }
@@ -104,5 +110,31 @@ extension Fight.Stage {
     fight.choose(0)
     fight.pick(2)
     fight.undo()
+  }
+}
+
+/// The stages after Holy Blade on Ashka.
+extension Fight.Stage {
+  /// Holy Blade used on Ashka, then Hilt
+  /// of Dawn aimed at her: from the
+  /// planned spot and used too (acted);
+  /// or from where Gerald stands, Ashka
+  /// picked (finishing).
+  @MainActor
+  func blade(_ fight: Fight) {
+    let acted = self == .acted
+    if acted {
+      fight.place(Point(x: 820, y: 250))
+    }
+    fight.choose(0)
+    fight.target(2)
+    fight.use()
+    fight.choose(2)
+    fight.target(2)
+    if acted {
+      fight.use()
+    } else {
+      fight.select(2)
+    }
   }
 }

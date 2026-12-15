@@ -27,13 +27,21 @@ extension Fight {
     /// Hilt of Dawn on Ashka: the turn
     /// still to end.
     case acted
+    /// Seven turns in, Gerald's turn:
+    /// Holy Blade used on Ashka, then
+    /// Hilt of Dawn aimed at her, which
+    /// would knock her out (from 0.0.49:
+    /// the strike blinks on her bars).
+    case finishing
     /// Six turns in.
     case middle
     /// The same, with the foes' zones on,
     /// and Gerald's.
     case zones
-    /// Eleven turns in: Oswin exposed (by
-    /// Ashka's claw), his turn.
+    /// Ten turns in: Ashka knocked out,
+    /// Oswin exposed (his last stand,
+    /// guarding Gerald from Kestrel-9's
+    /// lance), his turn.
     case exposed
     /// Played to the end.
     case end
@@ -276,8 +284,10 @@ extension Fight.Stage {
       4
     case .middle, .zones, .healing:
       6
+    case .finishing:
+      7
     case .exposed:
-      11
+      10
     case .end:
       200
     }
@@ -324,14 +334,8 @@ extension Fight.Stage {
       fight.place(Point(x: 820, y: 250))
       fight.choose(0)
       fight.target(2)
-    case .acted:
-      fight.place(Point(x: 820, y: 250))
-      fight.choose(0)
-      fight.target(2)
-      fight.use()
-      fight.choose(2)
-      fight.target(2)
-      fight.use()
+    case .acted, .finishing:
+      blade(fight)
     case .healing:
       fight.choose(2)
       fight.showsZones = true

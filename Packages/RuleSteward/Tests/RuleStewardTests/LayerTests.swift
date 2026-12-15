@@ -2,35 +2,11 @@
 import XCTest
 
 /// Hits wearing down layers: what stops at
-/// a break, what carries on, and the
-/// knockout once nothing is left.
+/// a break, what carries on, a hit that
+/// lands under the outermost layer, and
+/// the knockout once the body breaks (or,
+/// with a last stand, the hit after).
 final class LayerTests: XCTestCase {
-  /// A knight: 30 points of metal plate
-  /// over a 50-point flesh body.
-  private func knight() -> BattleUnit {
-    wearing([
-      Layer(
-        "Plate", material: .metal, points: 30
-      ),
-      Layer(
-        "Body", material: .flesh, points: 50
-      ),
-    ])
-  }
-
-  private func wearing(
-    _ layers: [Layer]
-  ) -> BattleUnit {
-    BattleUnit(
-      id: 0,
-      side: .foes,
-      unit: Fixtures.unit(
-        "K", layers: layers
-      ),
-      place: Point(x: 0, y: 0)
-    )
-  }
-
   /// What each layer lost to `amount` of
   /// `ability`.
   private func hit(
@@ -38,14 +14,13 @@ final class LayerTests: XCTestCase {
     _ ability: Ability,
     on unit: inout BattleUnit
   ) -> [Int] {
-    unit.take(amount, from: ability)
-      .map(\.lost)
+    Fixtures.wear(amount, ability, on: &unit)
   }
 
   /// Slash meets metal at 50% and stops
   /// at the break: the plate soaks it.
   func testSoaksAtTheBreak() {
-    var unit = knight()
+    var unit = Fixtures.knight()
     let slash = Fixtures.hit(
       "Cut", power: 0, kind: .slash
     )
@@ -57,17 +32,32 @@ final class LayerTests: XCTestCase {
   }
 
   /// Crush carries through metal: what the
-  /// plate didn't take goes on to the body.
+  /// plate didn't take goes on to the body,
+  /// and breaking it knocks out.
   func testCarries() {
-    var unit = knight()
+    var unit = Fixtures.knight()
     let crush = Fixtures.hit(
       "Bash", power: 0
     )
     XCTAssertEqual(
       hit(100, crush, on: &unit), [30, 50]
     )
+    XCTAssertTrue(unit.isOut)
+    XCTAssertFalse(unit.isExposed)
+  }
+
+  /// With a last stand, the same hit only
+  /// exposes: the next one knocks out.
+  func testLastStand() {
+    var unit = Fixtures.knight([.lastStand])
+    let crush = Fixtures.hit(
+      "Bash", power: 0
+    )
+    _ = hit(100, crush, on: &unit)
     XCTAssertTrue(unit.isExposed)
     XCTAssertFalse(unit.isOut)
+    _ = hit(1, crush, on: &unit)
+    XCTAssertTrue(unit.isOut)
   }
 
   /// A piercing slash carries on too: 50 of
@@ -75,7 +65,7 @@ final class LayerTests: XCTestCase {
   /// 40 of the 100 goes on, at 150% to
   /// flesh.
   func testPierces() {
-    var unit = knight()
+    var unit = Fixtures.knight()
     let thrust = Ability(
       "Thrust",
       power: 0,
@@ -90,7 +80,7 @@ final class LayerTests: XCTestCase {
 
   /// A ghost blade passes metal by.
   func testIgnores() {
-    var unit = knight()
+    var unit = Fixtures.knight()
     let ghost = Ability(
       "Ghost Blade",
       power: 0,
@@ -109,14 +99,17 @@ final class LayerTests: XCTestCase {
   /// a body immune to fire can't be
   /// finished by fire.
   func testImmune() {
-    var unit = wearing([
-      Layer(
-        "Ember",
-        material: .ember,
-        points: 10,
-        matchups: [.burn: .immune]
-      ),
-    ])
+    var unit = Fixtures.wearing(
+      [
+        Layer(
+          "Ember",
+          material: .ember,
+          points: 10,
+          matchups: [.burn: .immune]
+        ),
+      ],
+      passives: [.lastStand]
+    )
     let fire = Fixtures.hit(
       "Flame", power: 0, kind: .burn
     )
@@ -138,9 +131,9 @@ final class LayerTests: XCTestCase {
   }
 
   /// With no layers at all, any hit knocks
-  /// out.
+  /// out, last stand or not.
   func testBare() {
-    var unit = wearing([])
+    var unit = Fixtures.wearing([])
     XCTAssertTrue(unit.isExposed)
     XCTAssertEqual(unit.percent, 0)
     _ = hit(1, Fixtures.poke, on: &unit)
@@ -152,7 +145,7 @@ final class LayerTests: XCTestCase {
   /// or not; a regrowing one grows back
   /// each turn, unless broken.
   func testRechargesAndRegrows() {
-    var unit = wearing([
+    var unit = Fixtures.wearing([
       Layer(
         "Shield",
         material: .energy,

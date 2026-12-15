@@ -29,6 +29,9 @@ struct NovarenaApp: App {
       .environment(
         \.arenaProbe, launch.isUITesting
       )
+      .environment(
+        \.stillBlink, launch.isUITesting
+      )
     }
   }
 }

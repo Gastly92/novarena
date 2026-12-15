@@ -19,7 +19,7 @@ public extension Unit {
       Layer(
         "Core",
         material: .metal,
-        points: 1050
+        points: 1850
       ),
     ],
     expertise: [.maces: 3, .guns: 4],
