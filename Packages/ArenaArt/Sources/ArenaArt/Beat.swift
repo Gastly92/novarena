@@ -6,40 +6,40 @@ import RuleSteward
 /// before the half-height projection.
 struct Beat: Equatable {
   let from: Point
-  let to: Point
-  let at: Double
+  let goal: Point
+  let began: Double
   var clip = Gerald.Clip.trot
   var radius = 0
   var departure = 0.0
 
   var distance: Double {
     hypot(
-      Double(to.x - from.x),
-      Double(to.y - from.y)
+      Double(goal.x - from.x),
+      Double(goal.y - from.y)
     )
   }
 
   var heading: Double {
     atan2(
-      Double(to.y - from.y),
-      Double(to.x - from.x)
+      Double(goal.y - from.y),
+      Double(goal.x - from.x)
     ) + .pi / 4
   }
 
   var end: Double {
-    at + (clip == .trot
+    began + (clip == .trot
       ? distance / 320 : 1.32)
   }
 
   func position(_ now: Double) -> CGPoint {
     let mix = clip == .trot
-      ? min(1, max(0, (now - at)
-        / max(0.001, end - at))) : 0
+      ? min(1, max(0, (now - began)
+        / max(0.001, end - began))) : 0
     return CGPoint(
       x: Double(from.x)
-        + mix * Double(to.x - from.x),
+        + mix * Double(goal.x - from.x),
       y: Double(from.y)
-        + mix * Double(to.y - from.y)
+        + mix * Double(goal.y - from.y)
     )
   }
 }
@@ -75,7 +75,7 @@ struct Pose {
       x: point.x - Double(foot.x),
       y: point.y - Double(foot.y)
     )
-    if now < next.at {
+    if now < next.began {
       heading = beats.last {
         $0.end <= now
       }?.heading ?? heading
@@ -87,7 +87,7 @@ struct Pose {
       frame = Int((now - next.departure)
         * 60) % 120
     } else {
-      frame = min(131, Int((now - next.at)
+      frame = min(131, Int((now - next.began)
         * 60))
       if clip == .holyBlade {
         extensionLength = min(40, max(

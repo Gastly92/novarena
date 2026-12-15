@@ -13,10 +13,11 @@ public struct BattleMotion: Equatable {
   public static func knights(
     _ battle: Battle
   ) -> Set<Int> {
-    Set(battle.units.filter {
+    let knights = battle.units.filter {
       $0.unit.name == RuleSteward.Unit
         .gerald.name
-    }.map(\.id))
+    }
+    return Set(knights.map(\.id))
   }
 
   public mutating func walk(
@@ -27,7 +28,9 @@ public struct BattleMotion: Equatable {
     }
     var point = old.units[id].place
     let end = new.units[id].place
-    guard point != end else { return }
+    guard point != end else {
+      return
+    }
     var route = old.path(to: end) ?? [end]
     if route.last != end {
       route.append(end)
@@ -36,7 +39,9 @@ public struct BattleMotion: Equatable {
     let start = time
     for spot in route where spot != point {
       var step = Beat(
-        from: point, to: spot, at: time
+        from: point,
+        goal: spot,
+        began: time
       )
       step.departure = start
       append(step, for: id)
@@ -47,7 +52,8 @@ public struct BattleMotion: Equatable {
 
   public mutating func perform(
     _ action: Action,
-    from old: Battle, to new: Battle
+    from old: Battle,
+    to new: Battle
   ) {
     let events = new.log.dropFirst(
       old.log.count
@@ -66,8 +72,8 @@ public struct BattleMotion: Equatable {
     let time = max(ready(id), ready(target))
     var swing = Beat(
       from: actor.place,
-      to: other.place,
-      at: time
+      goal: other.place,
+      began: time
     )
     swing.clip = .holyBlade
     swing.radius = other.unit.size.radius
@@ -75,8 +81,8 @@ public struct BattleMotion: Equatable {
     if let hit {
       var response = Beat(
         from: other.place,
-        to: actor.place,
-        at: time
+        goal: actor.place,
+        began: time
       )
       response.clip = .recoil
       append(response, for: hit)

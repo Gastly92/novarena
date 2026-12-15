@@ -6,7 +6,7 @@ import SpriteKit
 /// without blocking SpriteKit on the GPU.
 @MainActor
 final class PortraitBuffer {
-  private static let edge = 400
+  private static let pixels = 400
   private let color: any MTLTexture
   private let pass =
     MTLRenderPassDescriptor()
@@ -20,8 +20,8 @@ final class PortraitBuffer {
     let spec = MTLTextureDescriptor
       .texture2DDescriptor(
         pixelFormat: .bgra8Unorm,
-        width: Self.edge,
-        height: Self.edge,
+        width: Self.pixels,
+        height: Self.pixels,
         mipmapped: false
       )
     spec.usage = .renderTarget
@@ -96,7 +96,7 @@ final class PortraitBuffer {
   }
 
   private func texture() -> SKTexture? {
-    let edge = Self.edge
+    let edge = Self.pixels
     let row = edge * 4
     var bytes = Data(count: row * edge)
     bytes.withUnsafeMutableBytes { raw in

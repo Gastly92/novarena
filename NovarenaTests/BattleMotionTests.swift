@@ -23,11 +23,11 @@ final class BattleMotionTests: XCTestCase {
     XCTAssertEqual(walk.clip, .trot)
     XCTAssertEqual(swing.clip, .holyBlade)
     XCTAssertGreaterThanOrEqual(
-      swing.at, walk.end
+      swing.began, walk.end
     )
-    XCTAssertEqual(swing.to, target.place)
+    XCTAssertEqual(swing.goal, target.place)
     XCTAssertEqual(hit.clip, .recoil)
-    XCTAssertEqual(hit.at, swing.at)
+    XCTAssertEqual(hit.began, swing.began)
     fight.restart()
     XCTAssertTrue(
       fight.motion.tracks.isEmpty
@@ -48,18 +48,18 @@ final class BattleMotionTests: XCTestCase {
     let pose = Pose(
       [leg],
       unit: id,
-      foot: leg.to,
+      foot: leg.goal,
       enemy: true,
-      now: leg.at
+      now: leg.began
     )
     XCTAssertEqual(
       pose.offset.x,
-      Double(leg.from.x - leg.to.x)
+      Double(leg.from.x - leg.goal.x)
     )
     let landed = Pose(
       [leg],
       unit: id,
-      foot: leg.to,
+      foot: leg.goal,
       enemy: true,
       now: leg.end
     )
@@ -101,7 +101,7 @@ final class BattleMotionTests: XCTestCase {
     let start = Point(x: 200, y: 300)
     let end = Point(x: 300, y: 300)
     let step = Beat(
-      from: start, to: end, at: 0
+      from: start, goal: end, began: 0
     )
     let trot = Pose(
       [step],

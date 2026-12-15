@@ -11,8 +11,10 @@ public final class BattlePlayer {
   public init() {
     buffers = [:]
   }
+}
 
-  @MainActor
+@MainActor
+extension BattlePlayer {
   private static let painter: Painter? =
     MTLCreateSystemDefaultDevice().flatMap {
       try? Painter($0)
@@ -20,7 +22,6 @@ public final class BattlePlayer {
 
   /// Attach the model to the existing
   /// SpriteKit ordering and camera.
-  @MainActor
   public func attach(
     _ piece: Piece,
     body: SKNode,
@@ -47,15 +48,15 @@ public final class BattlePlayer {
       body: body,
       base: base
     )
-    let painter = buffer == nil
+    let renderer = buffer == nil
       ? nil : Self.painter
-    update.draw(painter)
+    update.draw(renderer)
     if buffer != nil || !beats.isEmpty {
       let draw = SKAction.customAction(
         withDuration: 60
       ) { _, _ in
         Task { @MainActor in
-          update.draw(painter)
+          update.draw(renderer)
         }
       }
       node.run(.repeatForever(draw))
@@ -63,7 +64,6 @@ public final class BattlePlayer {
     return node
   }
 
-  @MainActor
   private func buffer(
     for id: Int
   ) -> PortraitBuffer? {
@@ -90,6 +90,8 @@ public extension BattlePlayer {
     let knight: Bool
     let foot: CGPoint
 
+    /// Pair an instance with its foot in
+    /// both rule and scene coordinates.
     public init(
       id: Int,
       place: Point,
