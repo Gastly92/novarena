@@ -36,7 +36,8 @@ final class BattleCameraTests: XCTestCase {
       from: .zero, in: window, at: 1
     )
     XCTAssertEqual(
-      edge.x, Shot.project(320, 0).x - 140,
+      edge.x,
+      Shot.project(320, 0).x - 140,
       accuracy: 0.001
     )
   }
@@ -88,7 +89,8 @@ final class BattleCameraTests: XCTestCase {
     let half = pan.began + 0.2
     let spot = lens.sample(window, at: half)
     XCTAssertEqual(
-      spot.x, Shot.project(200, 0).x,
+      spot.x,
+      Shot.project(200, 0).x,
       accuracy: 0.001
     )
     lens.prepare(
@@ -102,6 +104,34 @@ final class BattleCameraTests: XCTestCase {
     )
     XCTAssertEqual(
       lens.sample(window, at: pan.end), spot
+    )
+  }
+
+  func testPanelChange() {
+    let lift = PanelShift(
+      from: 40, to: 100, began: 1
+    )
+    XCTAssertEqual(lift.value(1), 40)
+    XCTAssertTrue(lift.moves(1.125))
+    XCTAssertEqual(lift.value(1.125), 70)
+    XCTAssertFalse(lift.moves(1.25))
+    XCTAssertEqual(lift.value(1.25), 100)
+  }
+
+  func testSkipKeepsThePartySwing() throws {
+    let fight = Fight(stage: .planned)
+    fight.target(2)
+    fight.endTurn()
+    let before = try XCTUnwrap(
+      fight.motion.tracks[0]?.last
+    )
+    fight.skip()
+    XCTAssertEqual(
+      fight.motion.tracks[0]?.last, before
+    )
+    XCTAssertEqual(
+      fight.motion.shots.last?.target,
+      fight.centre
     )
   }
 
@@ -126,8 +156,8 @@ final class BattleCameraTests: XCTestCase {
         fight.battle.arena,
         size: CGSize(width: 400, height: 600)
       ),
-      visible: player.visible,
-      fight: fight
+      fight: fight,
+      visible: player.visible
     )
     XCTAssertEqual(finger.centre, spot)
   }

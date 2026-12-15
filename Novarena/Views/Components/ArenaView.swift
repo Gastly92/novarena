@@ -180,8 +180,8 @@ struct ArenaView: View {
           ),
           time: value.time,
           camera: camera,
-          visible: player.visible,
-          fight: fight
+          fight: fight,
+          visible: player.visible
         )
         down.moved(
           to: ArenaCamera.local(

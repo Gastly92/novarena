@@ -57,7 +57,9 @@ public extension BattlePlayer {
   /// Read the actual centre for a gesture
   /// that starts partway through a pan.
   var visible: Point? {
-    guard let middle else { return nil }
+    guard let middle else {
+      return nil
+    }
     let step = 0.5.squareRoot()
     let x = (middle.x / 2 + middle.y) / step
     let y = (middle.x / 2 - middle.y) / step
@@ -75,8 +77,25 @@ public extension BattlePlayer {
     motion: BattleMotion,
     view: Viewport
   ) {
-    guard let camera else { return }
+    guard let camera else {
+      return
+    }
     camera.removeAllActions()
+    let now = CACurrentMediaTime()
+    if view.shift != viewport?.shift {
+      lift = PanelShift(
+        from: lift.value(now),
+        to: view.shift,
+        began: now
+      )
+    }
+    if motion.shots.isEmpty || view.manual {
+      lift = PanelShift(
+        from: view.shift,
+        to: view.shift,
+        began: now
+      )
+    }
     viewport = view
     lens.prepare(
       motion,
@@ -84,7 +103,10 @@ public extension BattlePlayer {
       manual: view.manual
     )
     show(camera)
-    guard !lens.shots.isEmpty else { return }
+    guard !lens.shots.isEmpty
+      || lift.moves(now) else {
+      return
+    }
     let tick = SKAction.customAction(
       withDuration: 60
     ) { [weak self, weak camera] _, _ in
@@ -103,14 +125,18 @@ public extension BattlePlayer {
     guard let view = viewport else {
       return
     }
+    let now = CACurrentMediaTime()
     let spot = lens.sample(
-      view.window, at: CACurrentMediaTime()
+      view.window, at: now
     )
-    middle = spot
+    let height = spot.y - lift.value(now)
+    middle = CGPoint(
+      x: spot.x, y: height + view.shift
+    )
     camera.position = CGPoint(
-      x: spot.x, y: spot.y - view.shift
+      x: spot.x, y: height
     )
-    if lens.shots.isEmpty {
+    if lens.shots.isEmpty, !lift.moves(now) {
       camera.removeAllActions()
     }
   }
@@ -122,6 +148,7 @@ public extension BattlePlayer {
     let window: BattleWindow
     let manual: Bool
 
+    /// Frame the unobscured area.
     public init(
       centre: CGPoint,
       shift: Double,
@@ -133,5 +160,25 @@ public extension BattlePlayer {
       self.window = window
       self.manual = manual
     }
+  }
+}
+
+/// The clear area can change as the
+/// next turn's panels take their places.
+struct PanelShift {
+  var from = 0.0
+  var to = 0.0
+  var began = 0.0
+
+  func moves(_ now: Double) -> Bool {
+    from != to && now < began + 0.25
+  }
+
+  func value(_ now: Double) -> Double {
+    let part = min(1, max(
+      0, (now - began) / 0.25
+    ))
+    let eased = part * part * (3 - 2 * part)
+    return from + (to - from) * eased
   }
 }

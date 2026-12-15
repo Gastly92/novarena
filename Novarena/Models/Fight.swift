@@ -17,7 +17,7 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
-  private(set) var motion = BattleMotion()
+  var motion = BattleMotion()
   private(set) var battle: Battle {
     didSet {
       follow()
@@ -394,19 +394,5 @@ final class Fight {
       try? battle.endTurn()
       motion.focus(centre)
     }
-  }
-}
-
-extension Fight {
-  /// Resolve skipped steps immediately.
-  /// Preserve the party’s queued action.
-  func fastForward() {
-    var saved = motion
-    saved.skipFocus()
-    while isFoesTurn, question == nil {
-      advance()
-    }
-    saved.focus(centre)
-    motion = saved
   }
 }

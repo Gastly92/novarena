@@ -120,8 +120,8 @@ ArenaView.swift
   area, value.startLocation
   time: value.time,
   camera: camera,
-  visible: player.visible,
-  fight: fight
+  fight: fight,
+  visible: player.visible
   touch = down
   down.moved(
   to: ArenaCamera.local(

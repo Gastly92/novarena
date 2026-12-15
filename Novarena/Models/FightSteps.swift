@@ -128,9 +128,17 @@ extension Fight {
   /// party's turn (or the end), stopping
   /// to ask about a counterspell.
   func skip() {
-    if isFoesTurn, question == nil {
-      fastForward()
+    guard isFoesTurn, question == nil else {
+      return
     }
+    // Keep the party's queued action.
+    var saved = motion
+    saved.skipFocus()
+    while isFoesTurn, question == nil {
+      advance()
+    }
+    saved.focus(centre)
+    motion = saved
   }
 
   /// The party's answer to `question`:

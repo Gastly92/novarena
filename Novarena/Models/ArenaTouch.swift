@@ -42,8 +42,8 @@ struct ArenaTouch {
     at location: CGPoint,
     time: Date,
     camera: ArenaCamera,
-    visible: Point? = nil,
-    fight: Fight
+    fight: Fight,
+    visible: Point? = nil
   ) {
     self.camera = camera
     let middle = visible
