@@ -8,12 +8,19 @@ public enum Event: Sendable, Equatable {
   case turn(String, tick: Int)
   /// A unit moves to a spot.
   case moves(String, Point)
+  /// A unit turns to face another, or a
+  /// spot (D4).
+  case turns(String, toward: String)
   /// A unit uses an ability on a target.
   case uses(String, String, target: String)
   /// A bodyguard takes a hit for an ally.
   case guards(String, ally: String)
   /// A unit is immune to the hit.
   case immune(String)
+  /// A hit lands round from a unit's
+  /// front, for this much more, in
+  /// percent (D4).
+  case angled(String, extra: Int)
   /// A unit's layer takes damage.
   case layer(
     Struck, String, took: Int, left: Int
@@ -85,12 +92,16 @@ extension Event: CustomStringConvertible {
       "[\(tick)] \(name)"
     case let .moves(name, spot):
       "  \(name) moves to \(spot)"
+    case let .turns(name, toward):
+      "  \(name) turns to face \(toward)"
     case let .uses(name, ability, target):
       "  \(name): \(ability) → \(target)"
     case let .guards(name, ally):
       "  \(name) guards \(ally)"
     case let .immune(name):
       "  \(name) is immune"
+    case let .angled(name, extra):
+      "  Off \(name)'s front: +\(extra)%"
     case let .layer(unit, layer, took, left):
       """
         \(unit.name)'s \(layer) -\(took) \

@@ -83,6 +83,11 @@ public struct Ability: Sendable {
   /// 0 for the outermost, as most do. Past
   /// the last, it lands on the last.
   public let depth: Int
+  /// How where it lands on its target's
+  /// circle changes it (D4); none if it
+  /// doesn't care which way the target
+  /// faces.
+  public let angle: Angle?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -98,7 +103,8 @@ public struct Ability: Sendable {
     measure: Measure = .reach,
     pierces: Bool = false,
     ignores: Set<Material> = [],
-    depth: Int = 0
+    depth: Int = 0,
+    angle: Angle? = nil
   ) {
     self.name = name
     self.power = power
@@ -112,5 +118,6 @@ public struct Ability: Sendable {
     self.pierces = pierces
     self.ignores = ignores
     self.depth = depth
+    self.angle = angle
   }
 }

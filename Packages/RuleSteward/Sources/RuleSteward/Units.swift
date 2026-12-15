@@ -29,7 +29,8 @@ public extension Unit {
         "Holy Blade",
         power: 1000,
         kind: .slash,
-        discipline: .blades
+        discipline: .blades,
+        angle: .sweep(30)
       ),
       Ability(
         "Judgement Thrust",
