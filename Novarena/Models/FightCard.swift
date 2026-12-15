@@ -15,13 +15,20 @@ extension Fight {
     case skills
     /// The move: commit or undo it.
     case move
+    /// Wait: which way to face as the
+    /// turn ends (D4).
+    case face
   }
 
-  /// The turn card's level: the move
+  /// The turn card's level: the facing
+  /// while Wait chooses it, the move
   /// while it's open, the skills while
   /// they're open or one is picked, else
   /// the commands.
   var level: Level {
+    if facing {
+      return .face
+    }
     if moving {
       return .move
     }
@@ -46,8 +53,15 @@ extension Fight {
   /// close, the skill picked unpicked and
   /// its plan cancelled (a walk it
   /// planned forgotten, a move planned by
-  /// hand kept, as Cancel does).
+  /// hand kept, as Cancel does); Wait's
+  /// facing closes, the spot tapped
+  /// forgotten.
   func back() {
+    if facing {
+      facing = false
+      faced = nil
+      return
+    }
     if moving {
       moving = false
       return

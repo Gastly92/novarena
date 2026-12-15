@@ -20,7 +20,10 @@ final class BattleTests: XCTestCase {
     let planned = status.label
     XCTAssertTrue(planned.hasPrefix("Moves"))
     app.buttons["Commit move"].tap()
+    // Wait asks which way to face (D4);
+    // Wait again ends the turn.
     app.buttons["Wait"].tap()
+    app.buttons["face-wait"].tap()
     // Ashka's turn, a step at a time:
     // it has begun; next, she moves.
     app.buttons["Next"].tap()
@@ -125,6 +128,7 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(pommel.appears())
     app.buttons["back"].tap()
     app.buttons["Wait"].tap()
+    app.buttons["face-wait"].tap()
     toPartysTurn(app)
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }

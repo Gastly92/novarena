@@ -168,8 +168,10 @@ extension Ability {
   /// D2d's last item): what it's strong
   /// or weak on, what it can't touch,
   /// what it carries on through once
-  /// broken, where it lands and what it
-  /// passes through.
+  /// broken, where it lands, what it
+  /// passes through, and what a blow off
+  /// the front does (D4). Behind the info
+  /// button (0.0.49's feedback).
   var kindLines: [String] {
     let table = kind.matchups
     let strong = table.list {
@@ -193,6 +195,7 @@ extension Ability {
       },
       carryLine,
       depthLine,
+      angleLine,
       Self.list(ignores).map {
         String(localized: """
           Passes through \($0)
@@ -257,6 +260,23 @@ extension Ability {
     }
   }
 
+  /// What a blow off the front does (D4).
+  private var angleLine: String? {
+    switch angle {
+    case nil:
+      nil
+    case let .sweep(most):
+      String(localized: """
+        Up to \(most)% more the further \
+        round from the front it lands
+        """)
+    case let .backstab(more):
+      String(localized: """
+        \(more)% more from behind
+        """)
+    }
+  }
+
   /// `materials` by name, as a list ("metal
   /// and stone"); none if empty.
   static func list(
@@ -314,7 +334,8 @@ extension BattleUnit {
   /// after: exact for the party, a
   /// percentage of the layer for foes
   /// ("Plate −15, 45 left", "Plate −25%,
-  /// 75% left").
+  /// 75% left"). A foe's layer not seen
+  /// yet stays hidden (0.0.51).
   func says(
     _ index: Int,
     losing lost: Int,
@@ -322,6 +343,13 @@ extension BattleUnit {
   ) -> String {
     let layer = unit.layers[index]
     let name = layer.name
+    guard side == .party
+      || seen.contains(index)
+    else {
+      return String(localized: """
+        A hidden layer is hit
+        """)
+    }
     guard side == .foes else {
       return String(localized: """
         \(name) −\(lost), \(left) left

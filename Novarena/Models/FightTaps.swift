@@ -38,13 +38,19 @@ extension Fight {
   /// it's shown (`note`); with the move
   /// open, the spot is planned; without,
   /// the ground there is shown. Any tap
-  /// drops what the last showed.
+  /// drops what the last showed. While
+  /// Wait chooses which way to face, a
+  /// tap anywhere is the spot to face.
   func tap(
     _ point: Point,
     feet: [Int: Point] = [:]
   ) {
     note = nil
     guard let actor else {
+      return
+    }
+    guard !facing else {
+      faced = point
       return
     }
     let other = battle.units.first {
@@ -96,7 +102,7 @@ extension Fight {
     feet: [Int: Point] = [:]
   ) {
     guard battle.units[id].isUp,
-      actor != nil else {
+      actor != nil, !facing else {
       tap(place, feet: feet)
       return
     }

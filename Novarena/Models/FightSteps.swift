@@ -101,20 +101,35 @@ extension Fight {
   /// `event`'s log line, with what's left
   /// of an ally's layer, in percent, once
   /// it takes a hit ("Gerald's Plate -1004
-  /// (1556), 60% left"; from 0.0.47).
+  /// (1556), 60% left"; from 0.0.47). A
+  /// foe's layer not seen yet stays
+  /// hidden (0.0.51).
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
     guard
       case let .layer(unit, layer, _, left)
         = event,
-      battle.units[unit.id].side == .party,
-      let whole = battle.units[unit.id].unit
+      let index = battle.units[unit.id].unit
         .layers
-        .first(where: { $0.name == layer })
+        .firstIndex(where: {
+          $0.name == layer
+        })
     else {
       return line
     }
+    let struck = battle.units[unit.id]
+    if struck.side == .foes,
+      !struck.seen.contains(index) {
+      let name = unit.name
+      return String(localized: """
+        \(name)'s hidden layer is hit
+        """)
+    }
+    guard struck.side == .party else {
+      return line
+    }
+    let whole = struck.unit.layers[index]
     let part = BattleUnit.percent(
       left, of: whole.points
     )

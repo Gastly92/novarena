@@ -45,6 +45,7 @@ struct BattleView: View {
   private var dismiss
 
   init(fight: Fight, shown: Shown? = nil) {
+    fight.opening = shown == .matchup
     _fight = State(initialValue: fight)
     _shown = State(initialValue: shown)
   }
@@ -93,6 +94,7 @@ struct BattleView: View {
       }
     } else if shown == .matchup {
       MatchupPanel(fight: fight) {
+        fight.open()
         shown = nil
       }
     } else if shown == .log {

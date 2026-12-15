@@ -57,7 +57,8 @@ final class ArenaDrawingTests: XCTestCase {
       initial: "A",
       side: .party,
       isUp: isUp,
-      mark: nil
+      mark: nil,
+      facing: Point(x: 0, y: 1)
     )
   }
 }

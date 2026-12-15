@@ -74,6 +74,16 @@ final class Fight {
   /// Whether the turn card shows the
   /// skills (a skill picked does too).
   var showsSkills = false
+  /// The skill whose info button is on:
+  /// how its kind meets each layer, and
+  /// facing, under it (0.0.49's feedback).
+  var skillInfo: Int?
+  /// Whether Wait is choosing which way
+  /// to face as the turn ends (D4), and
+  /// the spot tapped to face; with none,
+  /// the nearest foe.
+  var facing = false
+  var faced: Point?
   /// The first seat the turn order's row
   /// shows: More moves it along, in
   /// place (`TurnRow`).
@@ -94,6 +104,11 @@ final class Fight {
   /// stood then (`centre`).
   var panned: Point?
   var pannedFrom: Point?
+  /// Whether the matchup is up as the
+  /// battle opens: the camera keeps the
+  /// arena's middle till it closes
+  /// (0.0.49's feedback).
+  var opening = false
   /// How close the arena is seen
   /// (`ArenaCamera.zoom`); a pinch
   /// changes it.
@@ -310,13 +325,18 @@ final class Fight {
 
   /// Carries out the plan (the planned
   /// skill too, if it reaches) and ends
-  /// the turn; then the foes act.
+  /// the turn, facing the spot tapped
+  /// (else the nearest foe); foes act.
   func endTurn() {
     carryOut()
     let before = battle
-    try? battle.act(Turn(before: ghost))
+    try? battle.act(Turn(
+      before: ghost, face: faced
+    ))
     motion.walk(from: before, to: battle)
     motion.focus(centre)
+    facing = false
+    faced = nil
     ghost = nil
     aimed = nil
     aimMoved = false
@@ -325,25 +345,6 @@ final class Fight {
     moving = false
     showsSkills = false
     note = nil
-    shown = []
-    foesGo()
-  }
-
-  /// The same battle, from the start: a
-  /// foe first begins at once.
-  func restart() {
-    motion = BattleMotion()
-    battle = start
-    forgetPan()
-    aimed = nil
-    aimMoved = false
-    lastTarget = nil
-    chosen = nil
-    ghost = nil
-    moving = false
-    showsSkills = false
-    note = nil
-    steps = []
     shown = []
     foesGo()
   }

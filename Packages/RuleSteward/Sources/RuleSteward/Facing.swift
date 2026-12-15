@@ -106,7 +106,9 @@ public extension Battle {
   ) throws(Mistake) {
     let mover = try ready()
     begin(mover)
-    turn(mover.id, toward: spot)
+    turn(
+      mover.id, toward: spot, chosen: true
+    )
     progress?.faced = true
   }
 }
@@ -131,14 +133,16 @@ extension Battle {
     }
   }
 
-  /// Turns unit `id` to face `spot`,
-  /// logged once a battle is under way if
-  /// that's a new way to face. Its own
-  /// spot (or one right above or below)
-  /// leaves it as it was.
+  /// Turns unit `id` to face `spot`;
+  /// `chosen`, it's logged if that's a
+  /// new way to face (a turn to the
+  /// nearest foe isn't: every turn would
+  /// say so). Its own spot leaves it as
+  /// it was.
   private mutating func turn(
     _ id: Int,
-    toward spot: Point
+    toward spot: Point,
+    chosen: Bool = false
   ) {
     let was = units[id].facing
     let place = units[id].place
@@ -158,7 +162,7 @@ extension Battle {
     let there = units.first {
       $0.isUp && $0.place == spot
     }
-    if turned, progress != nil {
+    if turned, chosen {
       log.append(.turns(
         units[id].unit.name,
         toward: there?.unit.name

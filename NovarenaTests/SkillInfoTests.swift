@@ -112,6 +112,24 @@ final class SkillInfoTests: XCTestCase {
     ])
   }
 
+  /// What a blow off the front does
+  /// (D4): a sweep, a backstab.
+  func testKindLinesAngle() {
+    let blade = Unit.gerald.abilities[0]
+    XCTAssertEqual(
+      blade.kindLines.last,
+      """
+      Up to 30% more the further round \
+      from the front it lands
+      """
+    )
+    let cut = Unit.wren.abilities[0]
+    XCTAssertEqual(
+      cut.kindLines.last,
+      "50% more from behind"
+    )
+  }
+
   func testWeightLabels() {
     let labels = [
       Weight.light, .normal, .heavy,

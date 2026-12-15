@@ -996,6 +996,29 @@ starts.
     may hit a layer under the outermost
     directly, and the bars have to show
     it (owner's call).
+- **0.0.49, layers like a boss's bars**
+  (D3).
+  - Felt like (owner):
+    1. At the start of a battle the
+       matchup could stay centred, then
+       the camera move to the first
+       unit (later, animations may shift
+       the screen instead).
+    2. The last bar under a unit's
+       layers looked a little thinner
+       than the others.
+    3. "Weak on" and "Strong on" lines
+       clutter the skills; an info
+       button by each skill could hold
+       them.
+    4. Unseen layers show too much. A
+       layer could show when the one
+       above it breaks, and stay shown
+       once repaired.
+  - Agreed: all four with D4 in one
+    pull request (0.0.51; owner's call,
+    0.0.50 being Gerald's animation
+    playground, #91).
 
 - **0.0.50, Animation playground**.
   - The owner liked Holy Blade and Trot.
@@ -3332,6 +3355,66 @@ Each part is one pull request:
     Previews show the difference, and
     the sample battle's log changes
     with it.
+- **D4 as built** (0.0.51, with
+  0.0.49's four notes; to review on
+  the pull request):
+  - Each unit faces a way, in the
+    arena's terms (x across, y down),
+    shown by a small arrow past its
+    circle. Everyone starts facing the
+    nearest foe up.
+  - Turning is free and can happen at
+    any point in a turn (`face`, or a
+    turn's `face`). A unit that doesn't
+    choose ends its turn facing the
+    nearest foe up. On screen the
+    choice comes at Wait: tap where to
+    face, then Wait (with no tap, the
+    nearest foe). New screen:
+    `battleFacing`.
+  - Where a blow lands on the target's
+    circle is its rear, 0 ahead, 50 at
+    the side, 100 behind, rising
+    smoothly: (L − dot) × 50 / L, with
+    L the product of the two lengths
+    (whole square roots, rounded up).
+    No floating point.
+  - A skill's angle says what that
+    does. A sweep does up to its
+    percent more, in step with the
+    rear: Holy Blade and Quickblade,
+    30% (15% from the side). A
+    backstab does its percent more from
+    75 on: Shadowstep Cut, 50%. A
+    bodyguard's facing counts for the
+    hit it takes. The log says "Off
+    Ashka's front: +15%"; a chosen turn
+    says "Gerald turns to face Ashka"
+    (the nearest-foe turn isn't logged,
+    or every turn would say it). The
+    plain choices count the angle from
+    where they'd stand.
+  - Hidden layers (note 4): a foe's
+    outermost layer shows from the
+    start, and a layer shows once the
+    one above it breaks. A hit or a mend
+    on a layer still hidden doesn't
+    show it, on the bars, in the
+    preview ("A hidden layer is hit") or
+    in the log ("Kestrel-9's hidden
+    layer is hit"); "Hits a hidden
+    layer" blinks under the bars
+    instead. Repaired, a layer stays
+    shown.
+  - The matchup stays centred while
+    it's up; the camera goes to the
+    first unit once it's closed (note
+    1). The pool bars are drawn like
+    the layer bars, 5 points high
+    (note 2). The "Strong on" and "Weak
+    on" lines, and the new angle line,
+    sit behind an info button by each
+    skill (note 3).
 - **D5, many skills and passives** (9):
   a picker for long lists (grouped,
   affordable first), passives listed on

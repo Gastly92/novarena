@@ -6,8 +6,9 @@ import SwiftUI
 /// with its word under it (from 0.0.48's
 /// feedback: a list of words read as one
 /// box). Move and Skills open their
-/// levels (`Fight.level`), Wait ends the
-/// turn, Status opens its card.
+/// levels (`Fight.level`), Wait asks
+/// which way to face as the turn ends
+/// (D4), Status opens its card.
 struct CommandMenu: View {
   let fight: Fight
 
@@ -38,7 +39,7 @@ struct CommandMenu: View {
         Button(
           "Wait", systemImage: "hourglass"
         ) {
-          fight.endTurn()
+          fight.facing = true
         }
         Button(
           "Status",

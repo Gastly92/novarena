@@ -254,7 +254,8 @@ final class ArenaCameraTests: XCTestCase {
       initial: "A",
       side: .party,
       isUp: true,
-      mark: nil
+      mark: nil,
+      facing: Point(x: 0, y: 1)
     )
   }
 
