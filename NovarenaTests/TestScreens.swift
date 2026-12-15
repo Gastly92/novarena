@@ -16,6 +16,7 @@ enum TestScreens {
       defaults: AppLaunch.clean(suite)
     )
     .environment(\.stillArena, true)
+    .environment(\.stillBlink, true)
     .transaction { $0.animation = nil }
   }
 }

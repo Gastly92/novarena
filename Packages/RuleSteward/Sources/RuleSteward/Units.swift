@@ -15,12 +15,12 @@ public extension Unit {
       Layer(
         "Plate",
         material: .metal,
-        points: 2560
+        points: 2860
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 810
+        points: 2310
       ),
     ],
     expertise: [.blades: 4],
@@ -73,7 +73,7 @@ public extension Unit {
       Layer(
         "Ember Hide",
         material: .ember,
-        points: 3800,
+        points: 4200,
         regrows: 250,
         matchups: [.burn: .immune]
       ),
@@ -157,7 +157,7 @@ public extension Unit {
         refill: 25
       ),
     ],
-    passives: [.bodyguard]
+    passives: [.bodyguard, .lastStand]
   )
 
   /// A war mech: an energy shield that
@@ -182,7 +182,7 @@ public extension Unit {
       Layer(
         "Frame",
         material: .metal,
-        points: 600
+        points: 1400
       ),
     ],
     expertise: [.unarmed: 3, .lightning: 4],

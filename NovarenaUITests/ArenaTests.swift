@@ -25,9 +25,12 @@ final class ArenaTests: XCTestCase {
   }
 
   /// Opening the skills (which grows the
-  /// turn card) and picking one leaves
-  /// the arena where it was, give or take
-  /// the probe's rounding. Then a target
+  /// turn card) and picking one moves the
+  /// arena only as far as it must to stay
+  /// clear of the card (from 0.0.49 the
+  /// skills say more, so the card can
+  /// reach it), give or take the probe's
+  /// rounding. Then a target
   /// picked by its portrait (the plan,
   /// on the card, grows it more) moves
   /// it only as far as it must to stay
@@ -43,9 +46,10 @@ final class ArenaTests: XCTestCase {
     )
     app.buttons["skills"].tap()
     app.buttons["data-ability-0"].tap()
+    let opened = min(before, app.arenaLowest)
     XCTAssertEqual(
       try XCTUnwrap(app.arenaMiddle),
-      before,
+      opened,
       accuracy: 1
     )
     let ashka = (0..<5)
@@ -55,7 +59,7 @@ final class ArenaTests: XCTestCase {
     XCTAssertTrue(
       app.buttons["data-picked"].appears()
     )
-    let moved = min(before, app.arenaLowest)
+    let moved = min(opened, app.arenaLowest)
     XCTAssertEqual(
       try XCTUnwrap(app.arenaMiddle),
       moved,

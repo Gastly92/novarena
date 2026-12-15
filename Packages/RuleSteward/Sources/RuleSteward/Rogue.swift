@@ -19,7 +19,7 @@ public extension Unit {
       Layer(
         "Body",
         material: .flesh,
-        points: 640
+        points: 1240
       ),
     ],
     expertise: [.blades: 4],
@@ -28,7 +28,8 @@ public extension Unit {
         "Shadowstep Cut",
         power: 800,
         kind: .slash,
-        discipline: .blades
+        discipline: .blades,
+        depth: 1
       ),
       Ability(
         "Dagger Throw",

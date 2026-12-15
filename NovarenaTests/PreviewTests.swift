@@ -12,7 +12,8 @@ final class PreviewTests: XCTestCase {
     _ name: String,
     speed: Int = 100,
     layers: [Layer] = [],
-    abilities: [Ability] = []
+    abilities: [Ability] = [],
+    passives: [Passive] = []
   ) -> RuleSteward.Unit {
     RuleSteward.Unit(
       name,
@@ -20,7 +21,8 @@ final class PreviewTests: XCTestCase {
       stats: Stats(speed: speed),
       layers: layers,
       expertise: [.unarmed: 3],
-      abilities: abilities
+      abilities: abilities,
+      passives: passives
     )
   }
 
@@ -52,7 +54,7 @@ final class PreviewTests: XCTestCase {
 
   /// Gerald's Holy Blade, 1000 × 120% =
   /// 1200, at 92% 1104: off Ashka's hide
-  /// (3800 to 2696, 70%), or off
+  /// (4200 to 3096, 73%), or off
   /// Kestrel-9's energy shield (1500 to
   /// 396, 26%). Foes' layers show in
   /// percent.
@@ -63,7 +65,7 @@ final class PreviewTests: XCTestCase {
     )
     XCTAssertEqual(
       try lines(battle, on: 2),
-      ["Ember Hide −30%, 70% left"]
+      ["Ember Hide −27%, 73% left"]
     )
     XCTAssertEqual(
       try lines(battle, on: 3),
@@ -97,7 +99,7 @@ final class PreviewTests: XCTestCase {
     let gerald = battle.units[0]
     XCTAssertEqual(
       gerald.says(0, left: 1500),
-      "Plate 1,500 of 2,560"
+      "Plate 1,500 of 2,860"
     )
     XCTAssertEqual(
       gerald.says(
@@ -109,7 +111,7 @@ final class PreviewTests: XCTestCase {
       gerald.says(
         1, gaining: 200, now: 500
       ),
-      "Body +200: 300 → 500 of 810"
+      "Body +200: 300 → 500 of 2,310"
     )
     let ashka = battle.units[1]
     XCTAssertEqual(
@@ -142,18 +144,28 @@ final class PreviewTests: XCTestCase {
     )
   }
 
-  /// Breaking the last layer exposes.
-  func testExposes() throws {
-    let hide = Layer(
-      "Hide", material: .flesh, points: 10
-    )
+  /// Breaking the last layer, the body,
+  /// knocks out (D3).
+  func testBreaksTheBody() throws {
     let battle = together(
       party: [.gerald],
-      foes: [
-        Self.unit(
-          "Rat", speed: 50, layers: [hide]
-        ),
+      foes: [rat()]
+    )
+    XCTAssertEqual(
+      try lines(battle, on: 1),
+      [
+        "Hide −100%, 0% left",
+        "Knocked out",
+        "Wins the battle",
       ]
+    )
+  }
+
+  /// With a last stand, it only exposes.
+  func testExposes() throws {
+    let battle = together(
+      party: [.gerald],
+      foes: [rat([.lastStand])]
     )
     XCTAssertEqual(
       try lines(battle, on: 1),
@@ -161,6 +173,21 @@ final class PreviewTests: XCTestCase {
         "Hide −100%, 0% left",
         "Exposed: the next hit knocks out",
       ]
+    )
+  }
+
+  /// A rat with 10 points of hide.
+  private func rat(
+    _ passives: [Passive] = []
+  ) -> RuleSteward.Unit {
+    let hide = Layer(
+      "Hide", material: .flesh, points: 10
+    )
+    return Self.unit(
+      "Rat",
+      speed: 50,
+      layers: [hide],
+      passives: passives
     )
   }
 
@@ -186,50 +213,6 @@ final class PreviewTests: XCTestCase {
     let lines = try battle.forecast(Turn())
       .lines(for: 1, in: battle)
     XCTAssertTrue(lines.isEmpty)
-  }
-
-  /// Costs, a line per pool, by name.
-  func testCostLines() {
-    let rush = Ability(
-      "Rush",
-      power: 10,
-      kind: .crush,
-      discipline: .unarmed,
-      costs: [.stamina: 30, .movement: 200]
-    )
-    XCTAssertEqual(
-      rush.costLines,
-      [
-        "Costs 200 movement",
-        "Costs 30 stamina",
-      ]
-    )
-  }
-
-  /// Reach in each skill's own measure.
-  func testReachLabels() {
-    typealias Unit = RuleSteward.Unit
-    let cut = Unit.gerald.abilities[0]
-    XCTAssertEqual(
-      cut.reachLabel, "Melee, 1 reach"
-    )
-    let fireball = Unit.ashka.abilities[1]
-    XCTAssertEqual(
-      fireball.reachLabel, "Range 10 casts"
-    )
-    let beam = Unit.kestrel.abilities[1]
-    XCTAssertEqual(
-      beam.reachLabel, "Range 9 arcs"
-    )
-  }
-
-  func testWeightLabels() {
-    let labels = [
-      Weight.light, .normal, .heavy,
-    ].map(\.label)
-    XCTAssertEqual(
-      labels, ["Light", nil, "Heavy"]
-    )
   }
 
   /// The screen's previews: none until an

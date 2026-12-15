@@ -2,7 +2,7 @@
 
 Gerald is the first native art experiment.
 Open **Animation playground** from Home in
-0.0.49. Battles still use tokens.
+0.0.50. Battles still use tokens.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 

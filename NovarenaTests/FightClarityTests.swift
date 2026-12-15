@@ -40,9 +40,9 @@ final class FightClarityTests: XCTestCase {
 
   /// The Use button names the target, or
   /// "self" for the unit itself: Maren's
-  /// Grace on Maren, once Wren (the
-  /// quicker) has cut her; none without a
-  /// plan.
+  /// Grace on Maren, once Gerald (the
+  /// quicker) has struck her; none
+  /// without a plan.
   func testUseTitle() {
     let planned = Fight(stage: .planned)
     XCTAssertEqual(
@@ -51,7 +51,7 @@ final class FightClarityTests: XCTestCase {
     )
     let battle = Battle(
       party: [.maren],
-      foes: [.wren],
+      foes: [.gerald],
       places: [
         Point(x: 400, y: 400),
         Point(x: 700, y: 400),
@@ -119,6 +119,7 @@ final class FightClarityTests: XCTestCase {
       Passive.bodyguard,
       .repairs(15),
       .steadyAim(10),
+      .lastStand,
     ].map(\.says)
     XCTAssertEqual(lines, [
       """
@@ -132,6 +133,10 @@ final class FightClarityTests: XCTestCase {
       """
       Steady aim: ranged hits +10% when it \
       hasn't moved this turn
+      """,
+      """
+      Last stand: with its body broken, \
+      only exposed, not knocked out
       """,
     ])
   }

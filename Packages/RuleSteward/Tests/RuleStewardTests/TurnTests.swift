@@ -127,7 +127,7 @@ final class TurnTests: XCTestCase {
       "  Ashka is immune"
     )
     let hide = battle.units[0].layers
-    XCTAssertEqual(hide, [3800])
+    XCTAssertEqual(hide, [4200])
   }
 
   /// Plain choices stop once there's a

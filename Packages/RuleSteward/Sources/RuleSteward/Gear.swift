@@ -79,9 +79,20 @@ public enum Passive: Sendable, Equatable {
   /// Its ranged hits do this many percent
   /// more if it hasn't moved this turn.
   case steadyAim(Int)
+  /// Its body broken, it isn't knocked
+  /// out yet but exposed: the next hit
+  /// that does any damage knocks it out
+  /// (D3: every unit was, until 0.0.49).
+  case lastStand
 }
 
 public extension Unit {
+  /// Whether it holds on, exposed, once
+  /// its body breaks (`Passive.lastStand`).
+  var holdsOn: Bool {
+    passives.contains(.lastStand)
+  }
+
   /// What its passives repair each turn.
   var repairs: Int {
     passives.reduce(0) {

@@ -70,7 +70,11 @@ final class TacticTests: XCTestCase {
   func testUsesBonuses() {
     let battle = Battle(
       party: [.gerald],
-      foes: [Fixtures.unit("B", speed: 50)],
+      foes: [
+        Fixtures.unit(
+          "B", speed: 50, hide: 3000
+        ),
+      ],
       places: Fixtures.together(2)
     )
     let choice = battle.plainChoice

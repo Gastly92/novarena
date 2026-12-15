@@ -164,7 +164,7 @@ final class BattleTests: XCTestCase {
 
   /// With Grace picked, tapping
   /// Gerald's portrait plans the heal: his
-  /// plate, 541 to 841, in reach; using it
+  /// plate, 841 to 1141, in reach; using it
   /// clears the plan.
   @MainActor
   func testHealsByPortrait() {
@@ -175,7 +175,7 @@ final class BattleTests: XCTestCase {
     names.first { $0.label == "Gerald" }?
       .tap()
     let mend = app.text(
-      "Plate +300: 541 → 841 of 2,560"
+      "Plate +300: 841 → 1,141 of 2,860"
     )
     XCTAssertTrue(mend.appears())
     let reach = app.text("reach")

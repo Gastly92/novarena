@@ -54,12 +54,32 @@ public struct BattleUnit: Sendable,
   /// Still in the fight.
   public var isUp: Bool { !isOut }
 
-  /// Every layer gone, its body too: the
-  /// next hit that does any damage knocks
-  /// it out.
+  /// Its body (the last layer) broken, or
+  /// it has none, but still up: the next
+  /// hit that does any damage knocks it
+  /// out. From D3 (0.0.49), only a unit
+  /// with a last stand is ever left so;
+  /// for the rest, a broken body knocks
+  /// out in the same hit.
   public var isExposed: Bool {
-    layers.allSatisfy { $0 == 0 }
+    isUp && bodyBroken
   }
+
+  /// Its body broken, or none at all.
+  var bodyBroken: Bool {
+    (layers.last ?? 0) == 0
+  }
+
+  /// Its layers the other side has seen,
+  /// by index: the outermost one left
+  /// from the start, each one hit or
+  /// mended, and each one left outermost
+  /// as those above it break (D3: a foe's
+  /// layers show like a boss's bars, those
+  /// unseen as a count). Its own side
+  /// knows them all.
+  public internal(set) var seen: Set<Int>
+    = []
 
   init(
     id: Int,
@@ -77,6 +97,20 @@ public struct BattleUnit: Sendable,
       speed: unit.stats.speed,
       weight: .normal
     )
+    notice([])
+  }
+
+  /// Marks `layers` (indices) seen, and the
+  /// outermost one left.
+  private mutating func notice(
+    _ changed: [Int]
+  ) {
+    seen.formUnion(changed)
+    if let outer = layers.firstIndex(
+      where: { $0 > 0 }
+    ) {
+      seen.insert(outer)
+    }
   }
 
   /// What's left of its layers in percent,
@@ -175,15 +209,19 @@ public struct BattleUnit: Sendable,
 
   /// Takes `amount` of `ability`'s damage,
   /// unless its ward soaks the hit whole.
-  /// It wears down the outermost layer
-  /// left (skipping materials the ability
+  /// It lands on the outermost layer left,
+  /// or as many under it as the ability's
+  /// depth (skipping materials the ability
   /// ignores), scaled by how its kind meets
-  /// the layer. What's left of a hit that
-  /// breaks a layer goes on only if the
-  /// matchup carries or the ability
-  /// pierces. Once exposed, any damage
-  /// knocks it out. Returns what each
-  /// layer lost.
+  /// the layer, and wears it down. What's
+  /// left of a hit that breaks a layer
+  /// goes on to the next one down only if
+  /// the matchup carries or the ability
+  /// pierces. A broken body knocks it out,
+  /// unless it makes a last stand: then
+  /// it's exposed, and any damage after
+  /// knocks it out. Returns what each layer
+  /// lost.
   mutating func take(
     _ amount: Int,
     from ability: Ability
@@ -192,26 +230,46 @@ public struct BattleUnit: Sendable,
       wards -= 1
       return []
     }
-    if isExposed {
+    let exposed = bodyBroken
+    if exposed, layers.allSatisfy({
+      $0 == 0
+    }) {
       let body = unit.layers.last?
         .matchup(ability.kind) ?? .normal
       isOut = amount * body.percent / 100 > 0
       return []
     }
+    let losses = wear(amount, by: ability)
+    wasHit = wasHit || !losses.isEmpty
+    notice(losses.map(\.layer))
+    if exposed {
+      isOut = !losses.isEmpty
+    } else if bodyBroken, !unit.holdsOn {
+      isOut = true
+    }
+    return losses
+  }
+
+  /// Wears its layers down by `amount` of
+  /// `ability`, from the layer it lands
+  /// on (`take`). Returns what each lost.
+  private mutating func wear(
+    _ amount: Int,
+    by ability: Ability
+  ) -> [(layer: Int, lost: Int)] {
+    let open = layers.indices.filter {
+      layers[$0] > 0 && !ability.ignores
+        .contains(unit.layers[$0].material)
+    }
+    let first = min(
+      ability.depth, max(open.count - 1, 0)
+    )
     var left = amount
     var losses: [(layer: Int, lost: Int)]
     losses = []
-    for index in layers.indices
-    where layers[index] > 0 {
-      let layer = unit.layers[index]
-      if ability.ignores.contains(
-        layer.material
-      ) {
-        continue
-      }
-      let matchup = layer.matchup(
-        ability.kind
-      )
+    for index in open.dropFirst(first) {
+      let matchup = unit.layers[index]
+        .matchup(ability.kind)
       let dealt = left * matchup.percent
         / 100
       let lost = min(layers[index], dealt)
@@ -225,7 +283,6 @@ public struct BattleUnit: Sendable,
       else { break }
       left = left * (dealt - lost) / dealt
     }
-    wasHit = wasHit || !losses.isEmpty
     return losses
   }
 
@@ -265,6 +322,7 @@ public struct BattleUnit: Sendable,
       layer.points - layers[index], scaled
     )
     layers[index] += gained
+    notice([index])
     return [(index, gained)]
   }
 }

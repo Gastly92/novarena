@@ -131,16 +131,16 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.aimed?.target, 1)
   }
 
-  /// Oswin, worn the most, stands across
-  /// the arena; Maren, worn nearly as
-  /// much, is on turn: Grace, with nobody
-  /// picked, looks to her, whom it can
-  /// reach, not to Oswin, whom it can't
-  /// this turn (Dot's review). Picked,
-  /// Oswin is kept.
+  /// Gerald, worn the most, stands across
+  /// the arena; Maren, worn less, is on
+  /// turn: Grace, with nobody picked,
+  /// looks to her, whom it can reach, not
+  /// to Gerald, whom it can't this turn
+  /// (Dot's review). Picked, Gerald is
+  /// kept.
   func testHealPrefersReach() {
     let battle = Battle(
-      party: [.maren, .oswin, .gerald],
+      party: [.maren, .gerald, .isolde],
       foes: [.wren, .tamsin],
       places: [
         Point(x: 200, y: 400),

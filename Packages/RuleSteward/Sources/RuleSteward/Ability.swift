@@ -77,6 +77,12 @@ public struct Ability: Sendable {
   public let pierces: Bool
   /// Materials it passes straight through.
   public let ignores: Set<Material>
+  /// How many layers under the outermost
+  /// one left it lands on, missing those
+  /// above (a blade slipped under plate):
+  /// 0 for the outermost, as most do. Past
+  /// the last, it lands on the last.
+  public let depth: Int
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -91,7 +97,8 @@ public struct Ability: Sendable {
     reach: Reach = .melee(50),
     measure: Measure = .reach,
     pierces: Bool = false,
-    ignores: Set<Material> = []
+    ignores: Set<Material> = [],
+    depth: Int = 0
   ) {
     self.name = name
     self.power = power
@@ -104,5 +111,6 @@ public struct Ability: Sendable {
     self.measure = measure
     self.pierces = pierces
     self.ignores = ignores
+    self.depth = depth
   }
 }
