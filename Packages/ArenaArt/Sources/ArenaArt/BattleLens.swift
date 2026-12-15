@@ -85,14 +85,14 @@ public extension BattlePlayer {
     if view.shift != viewport?.shift {
       lift = PanelShift(
         from: lift.value(now),
-        to: view.shift,
+        goal: view.shift,
         began: now
       )
     }
     if motion.shots.isEmpty || view.manual {
       lift = PanelShift(
         from: view.shift,
-        to: view.shift,
+        goal: view.shift,
         began: now
       )
     }
@@ -167,11 +167,11 @@ public extension BattlePlayer {
 /// next turn's panels take their places.
 struct PanelShift {
   var from = 0.0
-  var to = 0.0
+  var goal = 0.0
   var began = 0.0
 
   func moves(_ now: Double) -> Bool {
-    from != to && now < began + 0.25
+    from != goal && now < began + 0.25
   }
 
   func value(_ now: Double) -> Double {
@@ -179,6 +179,6 @@ struct PanelShift {
       0, (now - began) / 0.25
     ))
     let eased = part * part * (3 - 2 * part)
-    return from + (to - from) * eased
+    return from + (goal - from) * eased
   }
 }

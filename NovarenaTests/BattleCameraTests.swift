@@ -109,7 +109,7 @@ final class BattleCameraTests: XCTestCase {
 
   func testPanelChange() {
     let lift = PanelShift(
-      from: 40, to: 100, began: 1
+      from: 40, goal: 100, began: 1
     )
     XCTAssertEqual(lift.value(1), 40)
     XCTAssertTrue(lift.moves(1.125))
