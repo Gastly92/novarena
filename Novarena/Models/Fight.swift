@@ -74,14 +74,10 @@ final class Fight {
   /// Whether the turn card shows the
   /// skills (a skill picked does too).
   var showsSkills = false
-  /// The skill whose info button is on:
-  /// how its kind meets each layer, and
-  /// facing, under it (0.0.49's feedback).
+  /// The skill whose info is open.
   var skillInfo: Int?
   /// Whether Wait is choosing which way
-  /// to face as the turn ends (D4), and
-  /// the spot tapped to face; with none,
-  /// the nearest foe.
+  /// to face (D4), and the spot tapped.
   var facing = false
   var faced: Point?
   /// The first seat the turn order's row
@@ -105,9 +101,7 @@ final class Fight {
   var panned: Point?
   var pannedFrom: Point?
   /// Whether the matchup is up as the
-  /// battle opens: the camera keeps the
-  /// arena's middle till it closes
-  /// (0.0.49's feedback).
+  /// battle opens (`centre`).
   var opening = false
   /// How close the arena is seen
   /// (`ArenaCamera.zoom`); a pinch
@@ -148,13 +142,8 @@ final class Fight {
   /// Notes where the unit on turn stands
   /// when a new turn is up (`turnFrom`),
   /// the commander's a turn of its own;
-  /// each starts with nothing picked
-  /// (from 0.0.44: the ally an order went
-  /// to stayed picked, and letting it go
-  /// moved the arena), and the camera on
-  /// the unit on turn (from 0.0.48: a
-  /// pan on the commander's turn stayed
-  /// into the foe's).
+  /// each starts with nothing picked and
+  /// the camera on the unit on turn.
   private func noteTurn() {
     let key = actor.map {
       [
@@ -325,8 +314,7 @@ final class Fight {
 
   /// Carries out the plan (the planned
   /// skill too, if it reaches) and ends
-  /// the turn, facing the spot tapped
-  /// (else the nearest foe); foes act.
+  /// the turn; then the foes act.
   func endTurn() {
     carryOut()
     let before = battle
@@ -347,6 +335,17 @@ final class Fight {
     note = nil
     shown = []
     foesGo()
+  }
+
+  /// Back to the battle as it began, with
+  /// nothing planned (`restart`).
+  func rewind() {
+    battle = start
+    aimed = nil
+    aimMoved = false
+    lastTarget = nil
+    chosen = nil
+    ghost = nil
   }
 
   /// The party's commander gives `order`,

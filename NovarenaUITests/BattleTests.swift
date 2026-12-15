@@ -22,8 +22,7 @@ final class BattleTests: XCTestCase {
     app.buttons["Commit move"].tap()
     // Wait asks which way to face (D4);
     // Wait again ends the turn.
-    app.buttons["Wait"].tap()
-    app.buttons["face-wait"].tap()
+    app.waitTurn()
     // Ashka's turn, a step at a time:
     // it has begun; next, she moves.
     app.buttons["Next"].tap()
@@ -127,8 +126,7 @@ final class BattleTests: XCTestCase {
     ]
     XCTAssertTrue(pommel.appears())
     app.buttons["back"].tap()
-    app.buttons["Wait"].tap()
-    app.buttons["face-wait"].tap()
+    app.waitTurn()
     toPartysTurn(app)
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }

@@ -7,6 +7,13 @@ import XCTest
 /// zoom (`ArenaScale.says`), so a test
 /// finds a spot wherever the camera is.
 extension XCUIApplication {
+  /// Waits, then Waits again to face the
+  /// nearest foe as the turn ends (D4).
+  func waitTurn() {
+    buttons["Wait"].tap()
+    buttons["face-wait"].tap()
+  }
+
   /// The arena.
   var arena: XCUIElement {
     buttons["arena"]

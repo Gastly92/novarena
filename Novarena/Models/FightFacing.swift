@@ -28,13 +28,8 @@ extension Fight {
   /// foe first begins at once.
   func restart() {
     motion = BattleMotion()
-    battle = start
+    rewind()
     forgetPan()
-    aimed = nil
-    aimMoved = false
-    lastTarget = nil
-    chosen = nil
-    ghost = nil
     moving = false
     showsSkills = false
     facing = false

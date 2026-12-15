@@ -80,9 +80,9 @@ final class FacingTests: XCTestCase {
     XCTAssertEqual(
       sweep.extra(rear: 100), 30
     )
-    let stab = Angle.backstab(50)
-    XCTAssertEqual(stab.extra(rear: 74), 0)
-    XCTAssertEqual(stab.extra(rear: 75), 50)
+    let back = Angle.backstab(50)
+    XCTAssertEqual(back.extra(rear: 74), 0)
+    XCTAssertEqual(back.extra(rear: 75), 50)
   }
 
   /// Everyone starts facing the nearest
@@ -121,7 +121,7 @@ final class FacingTests: XCTestCase {
     try fight.act(0, on: 2)
     let now = fight.units[2].layers[0]
     XCTAssertEqual(left, now)
-    XCTAssert(
+    XCTAssertTrue(
       Fixtures.lines(fight).contains(
         "  Off B's front: +30%"
       )
@@ -165,8 +165,7 @@ final class FacingTests: XCTestCase {
   /// turn; a chosen way holds as the turn
   /// ends, its own spot keeps the way it
   /// faced, and a unit that didn't choose
-  /// ends facing the nearest foe. Only a
-  /// chosen new way is logged.
+  /// ends facing the nearest foe.
   func testTurning() throws {
     var fight = battle(with: swing)
     let left = fight.moveLeft
@@ -197,10 +196,14 @@ final class FacingTests: XCTestCase {
     try fight.act(Turn(
       face: Point(x: 0, y: 0)
     ))
-    XCTAssertEqual(
-      fight.units[next].facing.x < 0,
-      true
+    XCTAssertTrue(
+      fight.units[next].facing.x < 0
     )
+  }
+
+  /// Only a chosen new way is logged:
+  /// not the turn to the nearest foe.
+  func testLogsChosenTurns() throws {
     var chosen = battle(with: swing)
     try chosen.act(Turn(
       before: Point(x: 300, y: 600)
@@ -219,7 +222,7 @@ final class FacingTests: XCTestCase {
       before: Point(x: 300, y: 600),
       face: Point(x: 600, y: 400)
     ))
-    XCTAssert(
+    XCTAssertTrue(
       Fixtures.lines(named).contains(
         "  A turns to face B"
       )
