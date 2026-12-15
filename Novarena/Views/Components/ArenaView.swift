@@ -103,7 +103,15 @@ struct ArenaView: View {
       drawing: fight.drawing,
       centre: centre,
       shift: space.size.height / 2 - middle,
-      zoom: fight.zoom
+      zoom: fight.zoom,
+      window: BattleWindow(
+        width: area.width / fight.zoom,
+        above: (middle - area.minY)
+          / fight.zoom,
+        below: (area.maxY - middle)
+          / fight.zoom
+      ),
+      manual: fight.panned != nil
     ))
     .contentShape(.rect)
     .gesture(drag(camera, in: area))
@@ -172,6 +180,7 @@ struct ArenaView: View {
           ),
           time: value.time,
           camera: camera,
+          visible: player.visible,
           fight: fight
         )
         down.moved(

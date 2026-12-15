@@ -150,10 +150,24 @@ Check both sides at minimum and maximum
 reach. Pan and zoom during movement and
 impact. Try rapid steps, a restart, two
 Geralds, an intercepted hit and overlapping
-units. Look for delayed feedback. Rules,
-taps and the camera still use the committed
-position immediately. A knockout still
-uses the faded treatment.
+units. A knockout still uses the faded
+treatment.
+
+### Camera and timing in 0.0.52
+
+Rules resolve immediately. The camera
+samples the same clock and path as the
+unit. Player walks keep the scene still
+until the unit needs room. Follow enemy
+feet without the bounce. Fit both sides
+of a strike where possible. The swing
+and recoil share all 132 frames at 60 Hz.
+After the action, allow 0.2 seconds to
+see the result and ease to the next unit
+over 0.4 seconds. Skip bypasses queued
+turns it resolves. Panning takes control.
+Touches use the visible camera centre
+and committed unit positions.
 
 ## Battle integration roadmap
 

@@ -128,8 +128,8 @@ extension Fight {
   /// party's turn (or the end), stopping
   /// to ask about a counterspell.
   func skip() {
-    while isFoesTurn, question == nil {
-      advance()
+    if isFoesTurn, question == nil {
+      fastForward()
     }
   }
 

@@ -42,10 +42,12 @@ struct ArenaTouch {
     at location: CGPoint,
     time: Date,
     camera: ArenaCamera,
+    visible: Point? = nil,
     fight: Fight
   ) {
     self.camera = camera
-    let middle = camera.clamp(fight.centre)
+    let middle = visible
+      ?? camera.clamp(fight.centre)
     let hit = camera.hit(
       at: location,
       centre: middle,
