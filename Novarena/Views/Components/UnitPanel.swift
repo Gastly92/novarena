@@ -95,7 +95,7 @@ struct LayerBars: View {
   /// What the strike would leave it, if
   /// more than worn: knocked out, or
   /// exposed. Or, landing on a layer not
-  /// seen yet, that it does (0.0.51: the
+  /// seen yet, that it does (0.0.53: the
   /// layer itself stays hidden).
   private var outcome: LocalizedStringKey? {
     guard let strike, strike.hit == unit.id

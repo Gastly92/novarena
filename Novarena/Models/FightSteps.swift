@@ -103,7 +103,7 @@ extension Fight {
   /// it takes a hit ("Gerald's Plate -1004
   /// (1556), 60% left"; from 0.0.47). A
   /// foe's layer not seen yet stays
-  /// hidden (0.0.51).
+  /// hidden (0.0.53).
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)

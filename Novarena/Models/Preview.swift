@@ -335,7 +335,7 @@ extension BattleUnit {
   /// percentage of the layer for foes
   /// ("Plate −15, 45 left", "Plate −25%,
   /// 75% left"). A foe's layer not seen
-  /// yet stays hidden (0.0.51).
+  /// yet stays hidden (0.0.53).
   func says(
     _ index: Int,
     losing lost: Int,

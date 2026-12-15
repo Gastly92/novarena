@@ -82,7 +82,7 @@ public struct BattleUnit: Sendable,
   /// by index: the outermost from the
   /// start, and each one under a layer
   /// once that layer breaks, seen from
-  /// then on, mended or not (0.0.51: a
+  /// then on, mended or not (0.0.53: a
   /// hit or a mend on a layer still hidden
   /// doesn't show it). Its own side knows
   /// them all.

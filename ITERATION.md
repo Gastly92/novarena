@@ -1016,9 +1016,8 @@ starts.
        above it breaks, and stay shown
        once repaired.
   - Agreed: all four with D4 in one
-    pull request (0.0.51; owner's call,
-    0.0.50 being Gerald's animation
-    playground, #91).
+    pull request (0.0.53; 0.0.50 to
+    0.0.52 went to Gerald's animation).
 
 - **0.0.50, Animation playground**.
   - The owner liked Holy Blade and Trot.
@@ -3355,7 +3354,7 @@ Each part is one pull request:
     Previews show the difference, and
     the sample battle's log changes
     with it.
-- **D4 as built** (0.0.51, with
+- **D4 as built** (0.0.53, with
   0.0.49's four notes; to review on
   the pull request):
   - Each unit faces a way, in the

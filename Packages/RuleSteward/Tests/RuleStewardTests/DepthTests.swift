@@ -147,7 +147,7 @@ final class DepthTests: XCTestCase {
   /// under one that breaks; once seen, a
   /// layer stays seen, mended or not. A
   /// hit or a mend on a hidden layer
-  /// doesn't show it (0.0.51).
+  /// doesn't show it (0.0.53).
   func testSeen() {
     var unit = Fixtures.wearing([
       Layer(
