@@ -186,7 +186,11 @@ extension Ability {
         String(localized: "Strong on \($0)")
       },
       weak.map(weakLine),
-      none.map(noneLine),
+      none.map {
+        String(localized: """
+          No effect on \($0)
+          """)
+      },
       carryLine,
       depthLine,
       Self.list(ignores).map {
@@ -209,20 +213,6 @@ extension Ability {
       )
       : String(
         localized: "Weak on \(names)"
-      )
-  }
-
-  /// What it does nothing to: can't mend
-  /// for a heal, else nothing on.
-  private func noneLine(
-    _ names: String
-  ) -> String {
-    kind.heals
-      ? String(
-        localized: "Can't mend: \(names)"
-      )
-      : String(
-        localized: "Nothing on \(names)"
       )
   }
 

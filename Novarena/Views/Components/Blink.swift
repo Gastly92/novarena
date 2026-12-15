@@ -20,17 +20,9 @@ private struct Blink: ViewModifier {
     content
       .opacity(dim ? 0.3 : 1)
       .onAppear {
-        withAnimation(pulse) {
+        withAnimation(.blink(still: still)) {
           dim = !still
         }
       }
-  }
-
-  /// The fade, repeated; none while still.
-  private var pulse: Animation? {
-    still
-      ? nil
-      : .easeInOut(duration: 0.6)
-        .repeatForever()
   }
 }

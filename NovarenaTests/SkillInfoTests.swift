@@ -108,7 +108,7 @@ final class SkillInfoTests: XCTestCase {
       Mends less: cloth, ember, leather, \
       metal, and wood
       """,
-      "Can't mend: energy and stone",
+      "No effect on energy and stone",
     ])
   }
 

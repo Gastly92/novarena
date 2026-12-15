@@ -163,3 +163,11 @@ ScreenHost.swift
   get: { pushed },
   set: { pushed = $0 }
   ) { page }
+
+# A planned strike that leaves a unit
+# exposed: only a unit with Last stand
+# (Oswin, Maren) is, and no screen's
+# party plans a strike on one
+# (PreviewTests covers the forecast).
+UnitPanel.swift
+  return strike.exposes ? "Exposed" : nil

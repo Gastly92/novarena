@@ -16,3 +16,16 @@ extension EnvironmentValues {
   /// idle.
   @Entry var stillBlink = false
 }
+
+extension Animation {
+  /// The fade of what blinks, repeated
+  /// (`blinks()`); none while `still`.
+  static func blink(
+    still: Bool
+  ) -> Self? {
+    still
+      ? nil
+      : .easeInOut(duration: 0.6)
+        .repeatForever()
+  }
+}
