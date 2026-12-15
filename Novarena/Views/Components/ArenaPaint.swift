@@ -30,10 +30,8 @@ enum ArenaPaint {
     let shift: Double
     /// How close it's seen.
     let zoom: Double
-    var window = BattleWindow(
-      width: 0, above: 0, below: 0
-    )
-    var manual = false
+    let window: BattleWindow
+    let manual: Bool
   }
 
   /// A scene for the arena, sized to its
