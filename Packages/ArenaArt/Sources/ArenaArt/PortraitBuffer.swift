@@ -1,0 +1,160 @@
+import MetalKit
+import SpriteKit
+
+/// One reusable pair of render targets
+/// per knight. Poll the last submission
+/// without blocking SpriteKit on the GPU.
+@MainActor
+final class PortraitBuffer {
+  private static let edge = 400
+  private let color: any MTLTexture
+  private let pass =
+    MTLRenderPassDescriptor()
+  private var pending:
+    (any MTLCommandBuffer)?
+  private var previous: Actor?
+  private var foot = CGPoint.zero
+  let sprite = SKSpriteNode()
+
+  init?(_ device: any MTLDevice) {
+    let spec = MTLTextureDescriptor
+      .texture2DDescriptor(
+        pixelFormat: .bgra8Unorm,
+        width: Self.edge,
+        height: Self.edge,
+        mipmapped: false
+      )
+    spec.usage = .renderTarget
+    spec.storageMode = .shared
+    guard let rgba = device.makeTexture(
+      descriptor: spec
+    ) else { return nil }
+    color = rgba
+    guard let target =
+      pass.colorAttachments[0]
+    else { return nil }
+    target.texture = rgba
+    target.loadAction = .clear
+    target.storeAction = .store
+    target.clearColor = MTLClearColorMake(
+      0, 0, 0, 0
+    )
+    spec.pixelFormat = .depth32Float
+    spec.storageMode = .private
+    guard let depth = device.makeTexture(
+      descriptor: spec
+    ) else { return nil }
+    pass.depthAttachment.texture = depth
+    pass.depthAttachment.loadAction = .clear
+    pass.depthAttachment.storeAction =
+      .dontCare
+    pass.depthAttachment.clearDepth = 1
+    sprite.size = CGSize(
+      width: 160, height: 160
+    )
+    sprite.anchorPoint = CGPoint(
+      x: 0.5, y: 0.375
+    )
+  }
+
+  func draw(
+    _ pose: Pose, using painter: Painter
+  ) {
+    if let pending {
+      if pending.status == .completed {
+        sprite.texture = texture()
+        sprite.position = foot
+      } else if pending.status != .error {
+        return
+      }
+      self.pending = nil
+    }
+    let actor = Actor(pose)
+    if let previous,
+      previous.clip == actor.clip,
+      previous.frame == actor.frame,
+      previous.camera == actor.camera,
+      sprite.texture != nil {
+      return
+    }
+    guard let batch = painter.queue
+      .makeCommandBuffer(),
+      let encoder = batch
+        .makeRenderCommandEncoder(
+          descriptor: pass
+        )
+    else { return }
+    painter.paint(actor, encoder)
+    if pose.clip == .holyBlade {
+      painter.trail(actor, encoder)
+    }
+    encoder.endEncoding()
+    foot = pose.drive(painter.gerald)
+    previous = actor
+    pending = batch
+    batch.commit()
+  }
+
+  private func texture() -> SKTexture? {
+    let edge = Self.edge
+    let row = edge * 4
+    var bytes = Data(count: row * edge)
+    bytes.withUnsafeMutableBytes { raw in
+      if let start = raw.baseAddress {
+        color.getBytes(
+          start,
+          bytesPerRow: row,
+          from: MTLRegionMake2D(
+            0, 0, edge, edge
+          ),
+          mipmapLevel: 0
+        )
+      }
+    }
+    let alpha = CGImageAlphaInfo
+      .premultipliedFirst
+    let flags = CGBitmapInfo
+      .byteOrder32Little
+      .union(CGBitmapInfo(
+        rawValue: alpha.rawValue
+      ))
+    guard let source = CGDataProvider(
+      data: bytes as CFData
+    ), let image = CGImage(
+      width: edge,
+      height: edge,
+      bitsPerComponent: 8,
+      bitsPerPixel: 32,
+      bytesPerRow: row,
+      space: CGColorSpaceCreateDeviceRGB(),
+      bitmapInfo: flags,
+      provider: source,
+      decode: nil,
+      shouldInterpolate: true,
+      intent: .defaultIntent
+    ) else { return nil }
+    return SKTexture(cgImage: image)
+  }
+}
+
+private extension Pose {
+  func drive(_ gerald: Gerald) -> CGPoint {
+    let step: Double
+    switch clip {
+    case .holyBlade:
+      let reach = 50 / 3.3
+        + extensionLength / 0.47
+      step = Double(gerald.value(frame, 0))
+        * reach
+    case .recoil:
+      step = -Double(gerald.value(frame, 1))
+        * 50 / 3.3
+    case .idle, .trot:
+      return .zero
+    }
+    return CGPoint(
+      x: sin(heading) * step,
+      y: cos(heading) * step / 2
+    )
+  }
+}

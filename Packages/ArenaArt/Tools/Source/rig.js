@@ -14,17 +14,17 @@ function chain(a,b){
  return r
 }
 const stride=2.82
-function pose(time,phase,m,lean=0,look=0){
+function pose(time,phase,m,lean=0,look=0,loop=0){
  const {sin,cos,PI,max,exp}=Math
- const t=time*2*PI/2.75,s=sin(phase),up=cos(phase),rest=1-m
- const breath=rest*sin(t),sway=rest*sin(t*.47),hop=m*(.085+.104*cos(phase*2-.29))
+ const t=time*2*PI/(loop||2.75),s=sin(phase),up=cos(phase),rest=1-m
+ const breath=rest*sin(t),sway=rest*sin(t*(loop?1:.47)),hop=m*(.085+.104*cos(phase*2-.29))
  const body=pivot(0,0,.84,.024*breath+.078*m,.032*sway-.042*m*up+.068*lean,-.102*s*m+.013*sway,
  .043*sway-.06*m*up,0,.042*breath+hop)
  const head=chain(body,pivot(0,0,2.31,-.041*m+.028*m*sin(2*phase-.27)-.027*rest*sin(t-.56),
- -.017*sway+.023*m*up+.027*lean,.068*m*s+.033*rest*sin(t*.58)+look,0,0,.018*rest*sin(t-.57)))
+ -.017*sway+.023*m*up+.027*lean,.068*m*s+.033*rest*sin(t*(loop?1:.58))+look,0,0,.018*rest*sin(t-.57)))
  let parts=[body,head]
  for(const j of [-1,1]){
-  let pulse=(time+ (j<0?0:2.35))%6.8
+  let pulse=loop ? time-(j<0?0:.96) : (time+(j<0?0:2.35))%6.8
   let flick=(exp(-(((pulse-.53)/.07)**2))-.48*exp(-(((pulse-.67)/.105)**2)))*rest
   parts.push(chain(head,pivot(j*.61,.12,3.04,.047*m*sin(2*phase-.88),j*(.028*rest*sin(t-.9)+.13*flick+.081*m*sin(2*phase-.85)),j*.043*flick)))
  }

@@ -5,7 +5,7 @@ const {beat,pose,pivot,period}=new Function(source+';return {beat,pose,pivot,per
 const rate=60, count=Math.round(period*rate),values=[]
 for(let i=0;i<count;i++){
  const t=i/rate,b=beat(t)
- const a=pose(t,0,0),walk=pose(t,t*4*Math.PI,1)
+ const a=pose(t,0,0,0,0,period),walk=pose(t,t*4*Math.PI,1)
  for(const p of [a,walk,b.attack,b.defend]){
   assert.equal(p.length,128);assert(p.every(Number.isFinite))
   for(let j=0;j<128;j+=16)assert.equal(p[j+15],1)

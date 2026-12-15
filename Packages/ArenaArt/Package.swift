@@ -10,9 +10,13 @@ let package = Package(
       targets: ["ArenaArt"]
     ),
   ],
+  dependencies: [
+    .package(path: "../RuleSteward"),
+  ],
   targets: [
     .target(
       name: "ArenaArt",
+      dependencies: ["RuleSteward"],
       resources: [
         .process("Gerald.metal"),
         .copy("Assets"),

@@ -2,7 +2,8 @@
 
 Gerald is the first native art experiment.
 Open **Animation playground** from Home in
-0.0.50. Battles still use tokens.
+0.0.50 or later. Battle integration starts
+in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
@@ -115,7 +116,46 @@ way to tell what happened. Effects show
 the result from the battle rules; they
 don't change timing, reach or damage.
 
-## Next experiment in battle
+## Battle trial in 0.0.51
+
+Build 53 felt smooth on the owner's iPhone,
+including Crowd. Keep that playground for
+comparison. Idle jumped at the seam. Its
+breath, sway and ear flicks now share the
+clip period. The exporter checks the wrap
+for position and velocity.
+
+Fight supplies the before and after states
+of committed moves and skills. BattleMotion
+keeps a timeline by instance ID, following
+the walk's corners. Heading is continuous
+and persists at rest. Ghost plans stay
+instant. Committing a move and Holy Blade
+together schedules the swing after arrival.
+One layer hit or several cue one response
+on the struck ID. Other skills and walls
+still use the existing outcome UI.
+
+BattlePlayer keeps a Metal render target
+per Gerald and copies completed frames to
+SpriteKit textures. This lets the existing
+scene order models and blobs together.
+Measure this transfer on device. Crowd
+uses a direct Metal surface and does not
+measure this part. Missing art retains the
+token. Blobs sway on the walk and recoil
+on a landed Holy Blade.
+
+Check both sides at minimum and maximum
+reach. Pan and zoom during movement and
+impact. Try rapid steps, a restart, two
+Geralds, an intercepted hit and overlapping
+units. Look for delayed feedback. Rules,
+taps and the camera still use the committed
+position immediately. A knockout still
+uses the faded treatment.
+
+## Battle integration roadmap
 
 | What exists on main | What the first experiment should do |
 |---|---|
