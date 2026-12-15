@@ -12,6 +12,24 @@ public struct BattleMotion: Equatable {
     tracks = [:]
   }
 
+  /// Sample moving feet for picking. A
+  /// queued walk waits at its first spot.
+  /// Finished tracks use the rules again.
+  public func feet(
+    at now: Double
+  ) -> [Int: Point] {
+    tracks.compactMapValues { beats in
+      guard let beat = beats.first(where: {
+        $0.end > now
+      }) else { return nil }
+      let spot = beat.position(now)
+      return Point(
+        x: Int(spot.x.rounded()),
+        y: Int(spot.y.rounded())
+      )
+    }
+  }
+
   public static func knights(
     _ battle: Battle
   ) -> Set<Int> {

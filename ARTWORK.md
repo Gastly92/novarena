@@ -166,8 +166,10 @@ After the action, allow 0.2 seconds to
 see the result and ease to the next unit
 over 0.4 seconds. Skip bypasses queued
 turns it resolves. Panning takes control.
-Touches use the visible camera centre
-and committed unit positions.
+A press captures the camera and animated
+feet together at touch-down. Body and
+circle picks use those positions through
+lift. Rules still use committed positions.
 
 ## Battle integration roadmap
 

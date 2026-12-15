@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import QuartzCore
 import RuleSteward
 
 /// A finger on the arena, from when it
@@ -20,6 +21,11 @@ struct ArenaTouch {
   /// card, in seconds.
   static let long = 0.5
 
+  /// Freeze the camera and feet together
+  /// so a walk during a press cannot
+  /// change which unit was touched.
+  private let feet: [Int: Point]
+  private let tokens: [ArenaDrawing.Token]
   let camera: ArenaCamera
   /// The spot the arena showed in its
   /// middle as the finger went down.
@@ -43,21 +49,30 @@ struct ArenaTouch {
     time: Date,
     camera: ArenaCamera,
     fight: Fight,
-    visible: Point? = nil
+    visible: Point? = nil,
+    now: Double = CACurrentMediaTime()
   ) {
     self.camera = camera
+    let spots = fight.motion.feet(at: now)
+    feet = spots
+    tokens = fight.drawing.tokens.map {
+      var token = $0
+      token.place = spots[token.id]
+        ?? token.place
+      return token
+    }
     let middle = visible
       ?? camera.clamp(fight.centre)
     let hit = camera.hit(
       at: location,
       centre: middle,
-      among: fight.drawing.tokens
+      among: tokens
     )
     let drawn = camera.location(
       of: hit.spot, centre: middle
     )
     centre = middle
-    grabs = fight.grabs(on: hit)
+    grabs = fight.grabs(on: hit, feet: feet)
     hold = CGVector(
       dx: location.x - drawn.x,
       dy: location.y - drawn.y
@@ -137,7 +152,7 @@ struct ArenaTouch {
     let hit = camera.hit(
       at: location,
       centre: centre,
-      among: fight.drawing.tokens
+      among: tokens
     )
     let held = time.timeIntervalSince(
       began
@@ -146,12 +161,17 @@ struct ArenaTouch {
     case let .unit(id, _) where held:
       fight.inspect(id)
     case let .floor(spot) where held:
-      fight.inspect(at: spot)
+      fight.inspect(at: spot, feet: feet)
     case let .unit(id, place):
-      fight.tap(unit: id, at: place)
+      fight.tap(
+        unit: id, at: place, feet: feet
+      )
     case let .floor(spot):
       fight.touch(
-        spot, moved: false, lifted: true
+        spot,
+        moved: false,
+        lifted: true,
+        feet: feet
       )
     }
   }

@@ -13,14 +13,15 @@ extension Fight {
   func touch(
     _ point: Point,
     moved: Bool,
-    lifted: Bool
+    lifted: Bool,
+    feet: [Int: Point] = [:]
   ) {
     if moved {
       if moving || chosen != nil {
         place(point)
       }
     } else if lifted {
-      tap(point)
+      tap(point, feet: feet)
     }
   }
 
@@ -38,17 +39,22 @@ extension Fight {
   /// open, the spot is planned; without,
   /// the ground there is shown. Any tap
   /// drops what the last showed.
-  func tap(_ point: Point) {
+  func tap(
+    _ point: Point,
+    feet: [Int: Point] = [:]
+  ) {
     note = nil
     guard let actor else {
       return
     }
     let other = battle.units.first {
       $0.isUp && $0.id != actor.id
-        && Self.covers($0, point, by: 30)
+        && Self.covers(
+          $0, point, by: 30, feet: feet
+        )
     }
     let mine = Self.covers(
-      actor, point, by: 0
+      actor, point, by: 0, feet: feet
     )
     let unit = other ?? (mine ? actor : nil)
     if let unit {
@@ -84,10 +90,14 @@ extension Fight {
   /// nearer. A knocked-out unit's, or one
   /// with no unit on turn, is a tap on
   /// the floor it stands on (`tap`).
-  func tap(unit id: Int, at place: Point) {
+  func tap(
+    unit id: Int,
+    at place: Point,
+    feet: [Int: Point] = [:]
+  ) {
     guard battle.units[id].isUp,
       actor != nil else {
-      tap(place)
+      tap(place, feet: feet)
       return
     }
     select(id)
@@ -247,12 +257,14 @@ extension Fight {
   static func covers(
     _ unit: BattleUnit,
     _ point: Point,
-    by slack: Int
+    by slack: Int,
+    feet: [Int: Point] = [:]
   ) -> Bool {
     let radius = unit.unit.size.radius
       + slack
-    let across = point.x - unit.place.x
-    let down = point.y - unit.place.y
+    let foot = feet[unit.id] ?? unit.place
+    let across = point.x - foot.x
+    let down = point.y - foot.y
     return across * across + down * down
       <= radius * radius
   }

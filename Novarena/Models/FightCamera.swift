@@ -49,12 +49,15 @@ extension Fight {
   /// turn or its ghost (give or take 30
   /// cm), while it can plan a move (Move
   /// on, or a skill picked).
-  func grabs(_ point: Point) -> Bool {
+  func grabs(
+    _ point: Point,
+    feet: [Int: Point] = [:]
+  ) -> Bool {
     guard showsRange, let actor else {
       return false
     }
     let mine = Self.covers(
-      actor, point, by: 30
+      actor, point, by: 30, feet: feet
     )
     guard !mine, let ghost else {
       return mine
@@ -71,13 +74,14 @@ extension Fight {
   /// unit on turn stands, or on the floor
   /// as `grabs(_:)` says.
   func grabs(
-    on hit: ArenaCamera.Hit
+    on hit: ArenaCamera.Hit,
+    feet: [Int: Point] = [:]
   ) -> Bool {
     switch hit {
-    case let .unit(id, place):
-      id == actor?.id && grabs(place)
+    case let .unit(id, _):
+      id == actor?.id && showsRange
     case let .floor(spot):
-      grabs(spot)
+      grabs(spot, feet: feet)
     }
   }
 
@@ -94,12 +98,19 @@ extension Fight {
   /// 30 cm, if there's one there. A hold
   /// on a unit's circle opens its card,
   /// though a neighbour's is within 30 cm.
-  func inspect(at point: Point) {
+  func inspect(
+    at point: Point,
+    feet: [Int: Point] = [:]
+  ) {
     let units = battle.units
     let held = units.first {
-      Self.covers($0, point, by: 0)
+      Self.covers(
+        $0, point, by: 0, feet: feet
+      )
     } ?? units.first {
-      Self.covers($0, point, by: 30)
+      Self.covers(
+        $0, point, by: 30, feet: feet
+      )
     }
     if let held {
       inspect(held.id)

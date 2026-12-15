@@ -12,7 +12,7 @@ struct ArenaDrawing: Equatable {
   struct Token: Equatable {
     /// The unit's id.
     let id: Int
-    let place: Point
+    var place: Point
     let radius: Int
     /// Its initial (from the rules).
     let initial: String
