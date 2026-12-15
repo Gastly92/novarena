@@ -54,6 +54,11 @@ struct HomeView: View {
       NavigationLink("Choose who fights") {
         picker
       }
+      NavigationLink(
+        "Animation playground"
+      ) {
+        PlaygroundView()
+      }
       NavigationLink("Settings") {
         SettingsView(defaults: defaults)
       }

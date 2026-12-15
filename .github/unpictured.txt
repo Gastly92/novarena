@@ -171,3 +171,9 @@ ScreenHost.swift
 # (PreviewTests covers the forecast).
 UnitPanel.swift
   return strike.exposes ? "Exposed" : nil
+
+# Pause, reset and change motion.
+PlaygroundView.swift
+  play.frame = cursor.frame
+  play.reset(cursor)
+  play.frame = 0
