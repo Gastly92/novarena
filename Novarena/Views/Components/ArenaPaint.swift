@@ -30,6 +30,8 @@ enum ArenaPaint {
     let shift: Double
     /// How close it's seen.
     let zoom: Double
+    let window: BattleWindow
+    let manual: Bool
   }
 
   /// A scene for the arena, sized to its
@@ -54,10 +56,15 @@ enum ArenaPaint {
     _ shown: Shown,
     player: BattlePlayer = BattlePlayer()
   ) {
-    let middle = placed(shown.centre)
-    scene.camera?.position = CGPoint(
-      x: middle.x,
-      y: middle.y - shown.shift / shown.zoom
+    player.direct(
+      scene.camera,
+      motion: shown.drawing.motion,
+      view: BattlePlayer.Viewport(
+        centre: placed(shown.centre),
+        shift: shown.shift / shown.zoom,
+        window: shown.window,
+        manual: shown.manual
+      )
     )
     scene.camera?.setScale(1 / shown.zoom)
     scene.childNode(withName: world)?

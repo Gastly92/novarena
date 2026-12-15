@@ -17,7 +17,7 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
-  private(set) var motion = BattleMotion()
+  var motion = BattleMotion()
   private(set) var battle: Battle {
     didSet {
       follow()
@@ -316,6 +316,7 @@ final class Fight {
     let before = battle
     try? battle.act(Turn(before: ghost))
     motion.walk(from: before, to: battle)
+    motion.focus(centre)
     ghost = nil
     aimed = nil
     aimMoved = false
@@ -356,6 +357,7 @@ final class Fight {
     orderTarget = nil
     let mark = battle.log.count
     try? battle.command(order)
+    motion.focus(centre)
     // What it did, without its turn's
     // start.
     shown = battle.log[mark...]
@@ -390,6 +392,7 @@ final class Fight {
       )
     case .end:
       try? battle.endTurn()
+      motion.focus(centre)
     }
   }
 }

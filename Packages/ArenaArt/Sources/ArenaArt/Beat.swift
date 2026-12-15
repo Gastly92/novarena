@@ -27,8 +27,10 @@ struct Beat: Equatable {
   }
 
   var end: Double {
-    began + (clip == .trot
-      ? distance / 320 : 1.32)
+    let duration = Double(Gerald.frames)
+      / Double(Gerald.rate)
+    return began + (clip == .trot
+      ? distance / 320 : duration)
   }
 
   func position(_ now: Double) -> CGPoint {
@@ -87,8 +89,11 @@ struct Pose {
       frame = Int((now - next.departure)
         * 60) % 120
     } else {
-      frame = min(131, Int((now - next.began)
-        * 60))
+      frame = min(
+        Gerald.frames - 1,
+        Int((now - next.began)
+          * Double(Gerald.rate))
+      )
       if clip == .holyBlade {
         extensionLength = min(40, max(
           0, next.distance

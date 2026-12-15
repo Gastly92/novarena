@@ -6,8 +6,28 @@ import RuleSteward
 public struct BattleMotion: Equatable {
   var tracks: [Int: [Beat]]
 
+  var shots: [Shot] = []
+
   public init() {
     tracks = [:]
+  }
+
+  /// Sample moving feet for picking. A
+  /// queued walk waits at its first spot.
+  /// Finished tracks use the rules again.
+  public func feet(
+    at now: Double
+  ) -> [Int: Point] {
+    tracks.compactMapValues { beats in
+      guard let beat = beats.first(where: {
+        $0.end > now
+      }) else { return nil }
+      let spot = beat.position(now)
+      return Point(
+        x: Int(spot.x.rounded()),
+        y: Int(spot.y.rounded())
+      )
+    }
   }
 
   public static func knights(
@@ -35,7 +55,7 @@ public struct BattleMotion: Equatable {
     if route.last != end {
       route.append(end)
     }
-    var time = ready(id)
+    var time = ready
     let start = time
     for spot in route where spot != point {
       var step = Beat(
@@ -45,6 +65,10 @@ public struct BattleMotion: Equatable {
       )
       step.departure = start
       append(step, for: id)
+      frame(Shot(
+        beat: step,
+        follows: old.units[id].side == .foes
+      ))
       time = step.end
       point = spot
     }
@@ -75,7 +99,7 @@ public struct BattleMotion: Equatable {
     else { return }
     let actor = old.units[id]
     let other = old.units[target]
-    let time = max(ready(id), ready(target))
+    let time = ready
     var swing = Beat(
       from: actor.place,
       goal: other.place,
@@ -84,6 +108,7 @@ public struct BattleMotion: Equatable {
     swing.clip = .holyBlade
     swing.radius = other.unit.size.radius
     append(swing, for: id)
+    frame(Shot(beat: swing, follows: false))
     if let hit {
       var response = Beat(
         from: other.place,
@@ -114,11 +139,42 @@ public struct BattleMotion: Equatable {
     return nil
   }
 
-  private func ready(_ id: Int) -> Double {
+  /// The camera arrives before another
+  /// unit starts moving, even if the
+  /// player steps through turns quickly.
+  private var ready: Double {
     max(
       CACurrentMediaTime(),
-      tracks[id]?.last?.end ?? 0
+      shots.last?.end ?? 0
     )
+  }
+
+  private mutating func frame(
+    _ shot: Shot
+  ) {
+    let now = CACurrentMediaTime()
+    shots.removeAll { $0.end <= now }
+    shots.append(shot)
+  }
+
+  /// Leave time to see the last result.
+  public mutating func focus(
+    _ spot: Point
+  ) {
+    let pause = (shots.last?.end ?? 0) + 0.2
+    frame(Shot(
+      spot: spot,
+      began: max(CACurrentMediaTime(), pause)
+    ))
+  }
+
+  /// Drop the pending pan into a turn
+  /// the player just skipped.
+  public mutating func skipFocus() {
+    if shots.last?.beat == nil,
+      !shots.isEmpty {
+      shots.removeLast()
+    }
   }
 
   private mutating func append(

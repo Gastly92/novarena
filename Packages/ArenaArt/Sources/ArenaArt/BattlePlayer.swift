@@ -5,6 +5,10 @@ import SpriteKit
 /// One cache per arena, retained through
 /// camera repaints.
 public final class BattlePlayer {
+  var lift = PanelShift()
+  var viewport: Viewport?
+  var lens = BattleLens()
+  var middle: CGPoint?
   private var buffers: [Int: PortraitBuffer]
 
   /// Allocate render targets on demand.

@@ -1008,6 +1008,19 @@ starts.
     playground. See ARTWORK.md for the
     phone checks.
 
+- **0.0.51, Gerald in battle**.
+  - On the phone the camera jumped ahead
+    of the walk and cut straight to the
+    next turn. Holy Blade seemed absent.
+- **0.0.52, battle camera**.
+  - Keep a player move in the current
+    view until it approaches the edge.
+    Follow a foe along its path. Finish
+    the action before easing across to
+    the next unit. Check Holy Blade both
+    standing and after a move, including
+    with automatic turn ending enabled.
+
 ## Decisions
 
 - **The turn order is a row of
