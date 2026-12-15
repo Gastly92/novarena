@@ -97,6 +97,45 @@ final class BattleMotionTests: XCTestCase {
     )
   }
 
+  func testWardedBodyguard() throws {
+    var battle = Battle(
+      party: [.ashka, .oswin],
+      foes: [.gerald],
+      places: [
+        Point(x: 500, y: 400),
+        Point(x: 500, y: 500),
+        Point(x: 590, y: 400),
+      ],
+      commander: .party
+    )
+    // Gerald waits for the commander, then
+    // Ashka and Oswin wait for Gerald.
+    try battle.act(Turn())
+    try battle.command(.ward(1))
+    try battle.act(Turn())
+    try battle.act(Turn())
+    XCTAssertEqual(battle.next, 2)
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    fight.take(.use(Action(0, on: 0)))
+    let oswin = fight.battle.units[1]
+    XCTAssertEqual(
+      oswin.wards, Battle.wardHits - 1
+    )
+    let tracks = fight.motion.tracks
+    let swing = try XCTUnwrap(
+      tracks[2]?.last
+    )
+    XCTAssertEqual(swing.clip, .holyBlade)
+    XCTAssertEqual(swing.goal, oswin.place)
+    XCTAssertEqual(
+      swing.radius, oswin.unit.size.radius
+    )
+    XCTAssertNil(tracks[0])
+    XCTAssertNil(tracks[1])
+  }
+
   func testFacingAndBounce() {
     let start = Point(x: 200, y: 300)
     let end = Point(x: 300, y: 300)

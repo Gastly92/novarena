@@ -64,7 +64,13 @@ public struct BattleMotion: Equatable {
     else { return }
     let hit = events.compactMap(Self.victim)
       .first
-    let target = hit ?? action.target
+    // Interception precedes ward and dodge.
+    // Only the guard spends this reaction.
+    let guardID = new.units.first {
+      $0.guarded != old.units[$0.id].guarded
+    }?.id
+    let target = guardID ?? hit
+      ?? action.target
     guard old.units.indices.contains(target)
     else { return }
     let actor = old.units[id]
