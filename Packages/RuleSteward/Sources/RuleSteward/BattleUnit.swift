@@ -46,7 +46,7 @@ public struct BattleUnit: Sendable,
   var wasHit = false
   /// The round it last stood in for an
   /// ally (`Passive.bodyguard`).
-  var guarded: Int?
+  public internal(set) var guarded: Int?
   /// The round it last reacted (a
   /// bodyguard's step in included).
   var reacted: Int?

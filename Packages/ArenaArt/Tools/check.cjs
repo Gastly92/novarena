@@ -24,6 +24,14 @@ for (let i = 0; i < 132; i++) {
   const time = value(i,514)
   if (time > .398 && time < .78) assert((i-23)*64 < 4096)
 }
+// Bound the idle seam on every joint, including ears and head sway.
+for (let field=0; field<128; field++) {
+  const delta = i => value((i+1)%132,field)-value(i,field)
+  const seam = delta(131)
+  const peak = Math.max(...Array.from({length:131},(_,i)=>Math.abs(delta(i))))
+  assert(Math.abs(seam)<=peak*1.02+1e-6, 'idle jump at '+field)
+  assert(Math.abs(seam-delta(0))<=peak*.15+1e-6, 'idle velocity at '+field)
+}
 assert.equal(value(31,514), value(33,514))
 assert(value(44,513) > 0 && value(110,513) === 0)
 console.log('Gerald mesh, atlas, motion, contact hold and recovery passed')

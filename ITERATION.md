@@ -997,6 +997,17 @@ starts.
     directly, and the bars have to show
     it (owner's call).
 
+- **0.0.50, Animation playground**.
+  - The owner liked Holy Blade and Trot.
+    Twelve animated units in Crowd ran
+    smoothly. Idle jumped at the loop.
+  - Agreed for 0.0.51: fix idle, bring
+    Gerald into battle on both sides,
+    and animate movement for the other
+    units' placeholders too. Keep the
+    playground. See ARTWORK.md for the
+    phone checks.
+
 ## Decisions
 
 - **The turn order is a row of

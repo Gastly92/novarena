@@ -47,6 +47,20 @@ struct Actor {
   let base: CGPoint
   let camera: [SIMD4<Float>]
 
+  /// Centred in a transparent square, with
+  /// room above the foot for the ears.
+  init(_ pose: Pose) {
+    frame = pose.frame
+    clip = pose.clip
+    base = .zero
+    let yaw = Float.pi - Float(pose.heading)
+    let scale = Float(50.0 / 3.3 / 80)
+    camera = [
+      SIMD4(0, -0.25, scale, scale),
+      SIMD4(cos(yaw), sin(yaw), 0, 0),
+    ]
+  }
+
   init(
     _ index: Int,
     _ settings: Playback,

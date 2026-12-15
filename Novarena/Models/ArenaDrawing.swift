@@ -1,3 +1,4 @@
+import ArenaArt
 import CoreGraphics
 import RuleSteward
 
@@ -86,6 +87,8 @@ struct ArenaDrawing: Equatable {
   let tokens: [Token]
   let ghost: Ghost?
   let reach: Ring?
+  var motion = BattleMotion()
+  var knights = Set<Int>()
 
   /// `range` as the scene draws it: one
   /// smooth outline round it, and one
@@ -171,7 +174,9 @@ extension Fight {
           center: $0.center,
           radius: $0.radius
         )
-      }
+      },
+      motion: motion,
+      knights: BattleMotion.knights(battle)
     )
   }
 

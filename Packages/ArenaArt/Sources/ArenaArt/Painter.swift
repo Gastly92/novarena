@@ -109,7 +109,7 @@ struct Painter {
     batch.commit()
   }
 
-  private func paint(
+  func paint(
     _ actor: Actor, _ encoder: Encoder
   ) {
     encoder.setRenderPipelineState(
@@ -143,7 +143,7 @@ struct Painter {
     )
   }
 
-  private func trail(
+  func trail(
     _ actor: Actor, _ encoder: Encoder
   ) {
     let strip = gerald.ribbon(actor.frame)

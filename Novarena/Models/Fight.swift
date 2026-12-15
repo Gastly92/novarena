@@ -1,3 +1,4 @@
+import ArenaArt
 import Foundation
 import Observation
 import RuleSteward
@@ -16,6 +17,7 @@ import RuleSteward
 @MainActor
 @Observable
 final class Fight {
+  private(set) var motion = BattleMotion()
   private(set) var battle: Battle {
     didSet {
       follow()
@@ -231,7 +233,7 @@ final class Fight {
   /// Walks the planned move.
   private func walk() {
     if let ghost {
-      try? battle.move(to: ghost)
+      take(.move(ghost))
     }
     ghost = nil
   }
@@ -299,9 +301,7 @@ final class Fight {
       return
     }
     walk()
-    try? battle.use(
-      aimed.ability, on: aimed.target
-    )
+    take(.use(aimed))
     lastTarget = aimed.target
     self.aimed = nil
     aimMoved = false
@@ -313,7 +313,9 @@ final class Fight {
   /// the turn; then the foes act.
   func endTurn() {
     carryOut()
+    let before = battle
     try? battle.act(Turn(before: ghost))
+    motion.walk(from: before, to: battle)
     ghost = nil
     aimed = nil
     aimMoved = false
@@ -329,6 +331,7 @@ final class Fight {
   /// The same battle, from the start: a
   /// foe first begins at once.
   func restart() {
+    motion = BattleMotion()
     battle = start
     forgetPan()
     aimed = nil
@@ -372,12 +375,18 @@ final class Fight {
     case .begin:
       try? battle.beginTurn()
     case let .move(spot):
+      let before = battle
       try? battle.move(to: spot)
+      motion.walk(from: before, to: battle)
     case let .use(action):
+      let before = battle
       try? battle.use(
         action.ability,
         on: action.target,
         reacting: reacting
+      )
+      motion.perform(
+        action, from: before, to: battle
       )
     case .end:
       try? battle.endTurn()

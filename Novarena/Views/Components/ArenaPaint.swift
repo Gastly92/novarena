@@ -1,9 +1,10 @@
+import ArenaArt
 import RuleSteward
 import SpriteKit
 import UIKit
 
 /// Draws the arena in a SpriteKit scene,
-/// still in placeholder shapes, seen at a
+/// with models and tokens, seen at a
 /// slant (`ArenaScale`). On the floor,
 /// back to front: the floor (the shape of
 /// a running track), its ground, the
@@ -50,7 +51,8 @@ enum ArenaPaint {
   /// what it showed.
   static func paint(
     _ scene: SKScene,
-    _ shown: Shown
+    _ shown: Shown,
+    player: BattlePlayer = BattlePlayer()
   ) {
     let middle = placed(shown.centre)
     scene.camera?.position = CGPoint(
@@ -62,11 +64,26 @@ enum ArenaPaint {
       .removeFromParent()
     let node = SKNode()
     node.name = world
-    node.addChild(floor(shown.drawing))
-    for token in standing(shown.drawing) {
-      node.addChild(figure(
-        token,
-        covers: shown.drawing.covers(token)
+    let drawing = shown.drawing
+    let bases = drawing.tokens.map(base)
+    node.addChild(floor(drawing, bases))
+    for token in standing(drawing) {
+      let piece = BattlePlayer.Piece(
+        id: token.id,
+        place: token.place,
+        enemy: token.side == .foes,
+        knight: drawing.knights
+          .contains(token.id),
+        foot: placed(token.place)
+      )
+      let body = figure(
+        token, covers: drawing.covers(token)
+      )
+      node.addChild(player.attach(
+        piece,
+        body: body,
+        base: bases[token.id],
+        motion: drawing.motion
       ))
     }
     scene.addChild(node)
@@ -76,7 +93,8 @@ enum ArenaPaint {
   /// turned an eighth of a turn
   /// counter-clockwise and squashed.
   private static func floor(
-    _ drawing: ArenaDrawing
+    _ drawing: ArenaDrawing,
+    _ bases: [SKShapeNode]
   ) -> SKNode {
     let flat = SKNode()
     flat.zRotation = Double.pi / 4
@@ -91,8 +109,8 @@ enum ArenaPaint {
       flat.addChild(wall(block))
     }
     flat.addChild(range(drawing))
-    for token in drawing.tokens {
-      flat.addChild(base(token))
+    for disc in bases {
+      flat.addChild(disc)
     }
     if let ghost = drawing.ghost {
       flat.addChild(walk(ghost))

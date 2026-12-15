@@ -1,3 +1,4 @@
+import ArenaArt
 import RuleSteward
 import SpriteKit
 import SwiftUI
@@ -27,6 +28,7 @@ struct ArenaView: View {
   private var still
   @Environment(\.arenaProbe)
   private var probe
+  @State private var player = BattlePlayer()
   @State private var scene: SKScene
   /// The finger on the arena, if one is.
   @State private var touch: ArenaTouch?
@@ -147,7 +149,9 @@ struct ArenaView: View {
       SpriteView(scene: scene)
         .allowsHitTesting(false)
         .onChange(of: shown, initial: true) {
-          ArenaPaint.paint(scene, shown)
+          ArenaPaint.paint(
+            scene, shown, player: player
+          )
         }
     }
   }
