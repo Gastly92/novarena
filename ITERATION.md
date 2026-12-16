@@ -3414,6 +3414,16 @@ Each part is one pull request:
     on" lines, and the new angle line,
     sit behind an info button by each
     skill (note 3).
+  - Simulator, plain choices, open
+    arena, party win %, 0.0.52 → 0.0.53:
+    all as before but Gorrum in teams of
+    two, 44 → 43. Units mostly meet face
+    to face, so sweeps and backstabs
+    seldom land off the front yet. All
+    in the balance bounds (33-66% one on
+    one, 40-60% in teams).
+  - The sample battle plays out as
+    before, its log unchanged.
 - **D5, many skills and passives** (9):
   a picker for long lists (grouped,
   affordable first), passives listed on
