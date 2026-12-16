@@ -88,6 +88,13 @@ final class FacingTests: XCTestCase {
       Rules.ray(Point(x: 0, y: 0)),
       Point(x: 0, y: 0)
     )
+    XCTAssertEqual(
+      Rules.rear(
+        facing: Point(x: 2_999, y: 1_999),
+        offset: Point(x: -2_999, y: -1_999)
+      ),
+      100
+    )
     var near = battle(with: stab)
     var far = battle(with: stab)
     try near.face(Point(x: 400, y: 300))

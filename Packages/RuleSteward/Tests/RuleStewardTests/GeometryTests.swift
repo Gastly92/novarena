@@ -10,6 +10,9 @@ final class GeometryTests: XCTestCase {
     XCTAssertEqual(Geometry.root(16), 4)
     XCTAssertEqual(Geometry.rootUp(15), 4)
     XCTAssertEqual(Geometry.rootUp(16), 4)
+    XCTAssertEqual(
+      Geometry.root(Int.max), 3_037_000_499
+    )
   }
 
   /// The arena is a running track: a

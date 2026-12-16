@@ -300,10 +300,14 @@ public struct Arena: Sendable {
 /// roots of non-squares, no floating point.
 enum Geometry {
   /// The square root of `value`, rounded
-  /// down.
+  /// down. The search starts below the
+  /// root of the largest Int, so no square
+  /// it tries overflows.
   static func root(_ value: Int) -> Int {
+    let most = 3_037_000_500
     var low = 0
-    var high = value + 1
+    var high = value < most
+      ? value + 1 : most
     // The largest whole number whose
     // square is at most `value`.
     while high - low > 1 {
