@@ -17,6 +17,10 @@ final class LayerRowTests: XCTestCase {
     )
     XCTAssertTrue(strike.knocksOut)
     let ashka = fight.battle.units[2]
+    XCTAssertEqual(
+      ashka.outcome(of: strike),
+      "Knocked out"
+    )
     let rows = ashka.rows(with: strike)
     let left = ashka.layers[0]
     let bar = LayerBar(
@@ -139,6 +143,42 @@ final class LayerRowTests: XCTestCase {
       battle.forecast(1, on: 1).strike
     )
     XCTAssertFalse(kestrel.hitsHidden(top))
+    XCTAssertEqual(
+      kestrel.outcome(of: strike),
+      "Hits a hidden layer"
+    )
+    XCTAssertNil(kestrel.outcome(of: top))
+    XCTAssertNil(kestrel.outcome(of: nil))
+  }
+
+  /// A unit with Last stand whose last
+  /// layer would break is only exposed.
+  func testExposed() throws {
+    let hide = Layer(
+      "Hide", material: .flesh, points: 10
+    )
+    let rat = RuleSteward.Unit(
+      "Rat",
+      kind: "test",
+      stats: Stats(speed: 50),
+      layers: [hide],
+      expertise: [:],
+      abilities: [],
+      passives: [.lastStand]
+    )
+    let spot = Point(x: 600, y: 400)
+    let battle = Battle(
+      party: [.gerald],
+      foes: [rat],
+      places: [spot, spot]
+    )
+    let strike = try XCTUnwrap(
+      battle.forecast(0, on: 1).strike
+    )
+    XCTAssertEqual(
+      battle.units[1].outcome(of: strike),
+      "Exposed"
+    )
   }
 
   /// The log keeps the layer hidden too:

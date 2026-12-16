@@ -97,6 +97,28 @@ extension BattleUnit {
     }
   }
 
+  /// What `strike` would leave it, if
+  /// more than worn: knocked out, or
+  /// exposed. Or, landing on a layer not
+  /// seen yet, that it does (0.0.53: the
+  /// layer itself stays hidden).
+  func outcome(
+    of strike: Strike?
+  ) -> String? {
+    guard let strike, strike.hit == id
+    else { return nil }
+    if strike.knocksOut {
+      return String(localized: "Knocked out")
+    }
+    if strike.exposes {
+      return String(localized: "Exposed")
+    }
+    return hitsHidden(strike)
+      ? String(localized: """
+        Hits a hidden layer
+        """) : nil
+  }
+
   /// What `strike` leaves in each layer
   /// it touches.
   private static func after(
