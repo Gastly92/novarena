@@ -28,21 +28,21 @@ public enum Event: Sendable, Equatable {
   /// A layer regrows at the start of its
   /// unit's turn.
   case regrows(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A layer recharges at the start of its
   /// unit's turn.
   case recharges(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A layer is repaired at the start of
   /// its unit's turn (a passive).
   case repairs(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A unit's layer is mended.
   case mends(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A unit's ward soaks a hit, with this
   /// many hits left in it.
@@ -108,29 +108,29 @@ extension Event: CustomStringConvertible {
       (\(left))
       """
     case let .regrows(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) regrows \
+        \(unit.name)'s \(layer) regrows \
       +\(gain) (\(now))
       """
     case let .recharges(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) recharges \
+        \(unit.name)'s \(layer) recharges \
       +\(gain) (\(now))
       """
     case let .repairs(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) repaired \
+        \(unit.name)'s \(layer) repaired \
       +\(gain) (\(now))
       """
-    case let .mends(name, layer, gain, now):
+    case let .mends(unit, layer, gain, now):
       """
-        \(name)'s \(layer) +\(gain) \
+        \(unit.name)'s \(layer) +\(gain) \
       (\(now))
       """
     case let .ward(name, left):

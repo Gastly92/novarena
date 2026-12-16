@@ -262,7 +262,10 @@ public struct Battle: Sendable {
     let healed = units[target]
     for (layer, gained) in gains {
       log.append(.mends(
-        healed.unit.name,
+        Struck(
+          name: healed.unit.name,
+          id: target
+        ),
         healed.unit.layers[layer].name,
         gained: gained,
         now: healed.layers[layer]

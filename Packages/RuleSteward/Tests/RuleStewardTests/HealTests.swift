@@ -69,6 +69,28 @@ final class HealTests: XCTestCase {
     )
   }
 
+  /// A mend says whose layer it mends, by
+  /// id as well as name, so the other
+  /// side can keep a layer it hasn't
+  /// seen hidden (Dot's review).
+  func testMendSaysWho() throws {
+    var battle = battle([
+      layer(.flesh, "Plate"),
+      layer(.flesh, "Body"),
+    ])
+    battle.units[1].layers = [100, 40]
+    try battle.act(1, on: 1)
+    XCTAssertEqual(
+      battle.log.last,
+      .mends(
+        Struck(name: "B", id: 1),
+        "Body",
+        gained: 30,
+        now: 70
+      )
+    )
+  }
+
   /// Armor mends by half; energy not at
   /// all, so the plate under it mends;
   /// never past whole.

@@ -11,9 +11,12 @@ extension Battle {
   ) -> Event {
     let layer = unit.unit.layers[index]
     let now = unit.layers[index]
+    let struck = Struck(
+      name: unit.unit.name, id: unit.id
+    )
     if layer.recharge > 0 {
       return .recharges(
-        unit.unit.name,
+        struck,
         layer.name,
         gained: now - was,
         now: now
@@ -21,14 +24,14 @@ extension Battle {
     }
     if layer.regrows == 0 {
       return .repairs(
-        unit.unit.name,
+        struck,
         layer.name,
         gained: now - was,
         now: now
       )
     }
     return .regrows(
-      unit.unit.name,
+      struck,
       layer.name,
       gained: now - was,
       now: now

@@ -3376,8 +3376,13 @@ Each part is one pull request:
     the side, 100 behind, rising
     smoothly: (L − dot) × 50 / L, with
     L the product of the two lengths
-    (whole square roots, rounded up).
-    No floating point.
+    (one whole square root of their
+    squares, rounded up). No floating
+    point. A facing is kept as its
+    smallest whole step that way, so
+    a blow from one spot lands the
+    same however far away the spot
+    faced was (Dot's review).
   - A skill's angle says what that
     does. A sweep does up to its
     percent more, in step with the
@@ -3401,7 +3406,11 @@ Each part is one pull request:
     show it, on the bars, in the
     preview ("A hidden layer is hit") or
     in the log ("Kestrel-9's hidden
-    layer is hit"); "Hits a hidden
+    layer is hit", "Maren's hidden
+    layer is mended": mends, regrowth,
+    recharges and repairs say whose
+    layer, so the log can tell; Dot's
+    review); "Hits a hidden
     layer" blinks under the bars
     instead. Repaired, a layer stays
     shown.

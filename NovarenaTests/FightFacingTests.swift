@@ -26,7 +26,7 @@ final class FightFacingTests: XCTestCase {
     let arrow = fight.drawing.tokens[
       actor.id
     ].facing
-    XCTAssertEqual(
+    sameWay(
       arrow,
       Point(
         x: spot.x - actor.place.x,
@@ -56,12 +56,31 @@ final class FightFacingTests: XCTestCase {
     fight.endTurn()
     XCTAssertFalse(fight.facing)
     XCTAssertNil(fight.faced)
-    XCTAssertEqual(
+    sameWay(
       fight.battle.units[actor.id].facing,
       Point(
         x: foe.place.x - actor.place.x,
         y: foe.place.y - actor.place.y
       )
+    )
+  }
+
+  /// `way` points along `step`: facings
+  /// are kept as their smallest step.
+  private func sameWay(
+    _ way: Point,
+    _ step: Point,
+    line: UInt = #line
+  ) {
+    XCTAssertEqual(
+      way.x * step.y - way.y * step.x,
+      0,
+      line: line
+    )
+    XCTAssertGreaterThan(
+      way.x * step.x + way.y * step.y,
+      0,
+      line: line
     )
   }
 

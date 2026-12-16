@@ -103,13 +103,13 @@ extension Fight {
   /// it takes a hit ("Gerald's Plate -1004
   /// (1556), 60% left"; from 0.0.47). A
   /// foe's layer not seen yet stays
-  /// hidden (0.0.53).
+  /// hidden, hit or mended (0.0.53).
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
     guard
-      case let .layer(unit, layer, _, left)
-        = event,
+      case let (unit, layer)? =
+        Self.layer(of: event),
       let index = battle.units[unit.id].unit
         .layers
         .firstIndex(where: {
@@ -121,12 +121,13 @@ extension Fight {
     let struck = battle.units[unit.id]
     if struck.side == .foes,
       !struck.seen.contains(index) {
-      let name = unit.name
-      return String(localized: """
-        \(name)'s hidden layer is hit
-        """)
+      return Self.hidden(
+        unit.name, event: event
+      )
     }
-    guard struck.side == .party else {
+    guard struck.side == .party,
+      case let .layer(_, _, _, left) = event
+    else {
       return line
     }
     let whole = struck.unit.layers[index]
@@ -137,6 +138,40 @@ extension Fight {
     return String(
       localized: "\(line), \(part) left"
     )
+  }
+
+  /// The unit and layer `event` hits or
+  /// mends, if it's about one layer.
+  static func layer(
+    of event: Event
+  ) -> (Struck, String)? {
+    switch event {
+    case let .layer(unit, layer, _, _),
+      let .mends(unit, layer, _, _),
+      let .regrows(unit, layer, _, _),
+      let .recharges(unit, layer, _, _),
+      let .repairs(unit, layer, _, _):
+      (unit, layer)
+    default:
+      nil
+    }
+  }
+
+  /// What `event` on `name`'s layer still
+  /// hidden says: that one is hit or
+  /// mended, not which or by how much.
+  static func hidden(
+    _ name: String,
+    event: Event
+  ) -> String {
+    if case .layer = event {
+      return String(localized: """
+        \(name)'s hidden layer is hit
+        """)
+    }
+    return String(localized: """
+      \(name)'s hidden layer is mended
+      """)
   }
 
   /// Plays the foes' turns through, to the

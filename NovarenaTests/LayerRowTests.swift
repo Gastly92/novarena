@@ -206,6 +206,46 @@ final class LayerRowTests: XCTestCase {
     )
   }
 
+  /// A mend on a foe's layer still hidden
+  /// keeps it hidden in the log too:
+  /// Maren's Grace on the body Wren cut
+  /// under her gambeson (Dot's review).
+  func testHiddenMendInLog() throws {
+    let spot = Point(x: 600, y: 400)
+    var battle = Battle(
+      party: [.wren],
+      foes: [.maren],
+      places: [spot, spot]
+    )
+    try battle.act(Turn(
+      action: Action(0, on: 1)
+    ))
+    try battle.act(Turn(
+      action: Action(2, on: 1)
+    ))
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    let lines = battle.log.map {
+      fight.logged($0)
+    }
+    XCTAssertEqual(
+      lines.filter {
+        $0.contains("Body")
+      },
+      []
+    )
+    XCTAssertEqual(
+      lines.filter {
+        $0.contains("hidden layer")
+      },
+      [
+        "Maren's hidden layer is hit",
+        "Maren's hidden layer is mended",
+      ]
+    )
+  }
+
   /// The party sees all its own layers.
   func testParty() {
     let battle = Battle(

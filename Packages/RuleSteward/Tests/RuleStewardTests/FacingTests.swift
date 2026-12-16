@@ -71,6 +71,33 @@ final class FacingTests: XCTestCase {
     )
   }
 
+  /// One way to face lands a blow the
+  /// same however long its step: a
+  /// backstab's line can't hang on how
+  /// far away the spot faced was (Dot's
+  /// review).
+  func testSameRay() throws {
+    let rears = [1, 7, 100].map {
+      Rules.rear(
+        facing: Point(x: $0, y: $0),
+        offset: Point(x: 50, y: -200)
+      )
+    }
+    XCTAssertEqual(rears, [75, 75, 75])
+    XCTAssertEqual(
+      Rules.ray(Point(x: 0, y: 0)),
+      Point(x: 0, y: 0)
+    )
+    var near = battle(with: stab)
+    var far = battle(with: stab)
+    try near.face(Point(x: 400, y: 300))
+    try far.face(Point(x: 900, y: -200))
+    XCTAssertEqual(
+      near.units[0].facing,
+      far.units[0].facing
+    )
+  }
+
   /// A sweep grows with rear; a backstab
   /// counts only on the back.
   func testExtra() {
@@ -92,9 +119,9 @@ final class FacingTests: XCTestCase {
     XCTAssertEqual(
       fight.units.map(\.facing),
       [
-        Point(x: 300, y: 0),
-        Point(x: -200, y: 0),
-        Point(x: 200, y: 0),
+        Point(x: 1, y: 0),
+        Point(x: -1, y: 0),
+        Point(x: 1, y: 0),
       ]
     )
     XCTAssertEqual(
@@ -173,18 +200,18 @@ final class FacingTests: XCTestCase {
     XCTAssertEqual(fight.moveLeft, left)
     XCTAssertEqual(
       fight.units[0].facing,
-      Point(x: 0, y: -100)
+      Point(x: 0, y: -1)
     )
     try fight.face(Point(x: 300, y: 200))
     try fight.face(Point(x: 300, y: 400))
     XCTAssertEqual(
       fight.units[0].facing,
-      Point(x: 0, y: -200)
+      Point(x: 0, y: -1)
     )
     try fight.endTurn()
     XCTAssertEqual(
       fight.units[0].facing,
-      Point(x: 0, y: -200)
+      Point(x: 0, y: -1)
     )
     XCTAssertEqual(
       Fixtures.lines(fight).filter {
@@ -210,7 +237,7 @@ final class FacingTests: XCTestCase {
     ))
     XCTAssertEqual(
       chosen.units[0].facing,
-      Point(x: 300, y: -200)
+      Point(x: 3, y: -2)
     )
     XCTAssertFalse(
       Fixtures.lines(chosen).contains {

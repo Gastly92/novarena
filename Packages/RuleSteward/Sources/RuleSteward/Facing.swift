@@ -42,18 +42,23 @@ extension Rules {
   /// ahead, 50 square on a side, 100
   /// straight behind, rising smoothly
   /// with the angle (half of one less its
-  /// cosine), from whole numbers alone.
-  /// 0 with no direction to go by.
+  /// cosine), from whole numbers alone:
+  /// `facing` as its smallest step and
+  /// one root of the two lengths
+  /// squared, so it hangs on the way
+  /// faced, not how long `facing` is
+  /// (Dot's review). 0 with no direction
+  /// to go by.
   static func rear(
-    facing: Point,
+    facing way: Point,
     offset: Point
   ) -> Int {
+    let facing = ray(way)
     let length = Geometry.rootUp(
-      facing.x * facing.x
-        + facing.y * facing.y
-    ) * Geometry.rootUp(
-      offset.x * offset.x
-        + offset.y * offset.y
+      (facing.x * facing.x
+        + facing.y * facing.y)
+        * (offset.x * offset.x
+          + offset.y * offset.y)
     )
     guard length > 0 else {
       return 0
@@ -61,6 +66,31 @@ extension Rules {
     let dot = facing.x * offset.x
       + facing.y * offset.y
     return (length - dot) * 50 / length
+  }
+}
+
+extension Rules {
+  /// `step` as the smallest whole step
+  /// the same way; (0, 0) as it is.
+  static func ray(_ step: Point) -> Point {
+    let most = divisor(
+      abs(step.x), abs(step.y)
+    )
+    guard most > 0 else {
+      return step
+    }
+    return Point(
+      x: step.x / most, y: step.y / most
+    )
+  }
+
+  /// The greatest common divisor of
+  /// `first` and `second`.
+  private static func divisor(
+    _ first: Int, _ second: Int
+  ) -> Int {
+    second == 0 ? first
+      : divisor(second, first % second)
   }
 }
 
@@ -133,7 +163,11 @@ extension Battle {
     }
   }
 
-  /// Turns unit `id` to face `spot`;
+  /// Turns unit `id` to face `spot`, as
+  /// the smallest whole step along that
+  /// ray, so one way to face is always
+  /// the same `facing` however far the
+  /// spot (Dot's review);
   /// `chosen`, it's logged if that's a
   /// new way to face (a turn to the
   /// nearest foe isn't: every turn would
@@ -153,11 +187,12 @@ extension Battle {
     guard now.x != 0 || now.y != 0 else {
       return
     }
-    units[id].facing = now
-    let across = was.x * now.y
-      - was.y * now.x
-    let along = was.x * now.x
-      + was.y * now.y
+    let ray = Rules.ray(now)
+    units[id].facing = ray
+    let across = was.x * ray.y
+      - was.y * ray.x
+    let along = was.x * ray.x
+      + was.y * ray.y
     let turned = across != 0 || along <= 0
     let there = units.first {
       $0.isUp && $0.place == spot
