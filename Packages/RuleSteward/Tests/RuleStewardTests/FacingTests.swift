@@ -90,8 +90,8 @@ final class FacingTests: XCTestCase {
     )
     XCTAssertEqual(
       Rules.rear(
-        facing: Point(x: 2_999, y: 1_999),
-        offset: Point(x: -2_999, y: -1_999)
+        facing: Point(x: 2999, y: 1999),
+        offset: Point(x: -2999, y: -1999)
       ),
       100
     )
