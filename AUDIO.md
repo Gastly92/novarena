@@ -1,60 +1,79 @@
-# Novarena audio plan
+# Novarena audio
 
-**For review.** The main menu reference
-comes from the owner. The arrangements,
-workflow and technical choices below are
-proposals. No audio has been approved or
-added to the app.
+Before any public preview or release,
+record rights for the rendered sound
+and any required notices. Keep renders
+local while permission is unverified.
 
-## Start with the main menu
+## Title and main menu
 
-The reference is the fight with Souther,
-the clawed second boss in the original
-Streets of Rage. The likely cue is Yuzo
-Koshiro's **Attack the Barbarian**,
-track 4 on the [official soundtrack][ost].
-Confirm the reference by ear at the first
-listening review.
+**Listening approved.** Vanguard v17
+is the title cue. The main menu is the
+next study. Neither plays in the app.
+See the [editing guide][edit] to rebuild
+the reference, audition the menu voice
+or start a new sound.
+
+[edit]: Audio/Vanguard/README.md
+
+### Title screen
+
+Open with the deep sustained "boemmm"
+and horns together on beat one. Keep
+the individual round drum hits under
+the melody. The first four bars happen
+once. Then repeat the eight-bar phrase.
+Keep the bass and room tails moving
+through the joins. No lead-in, synth
+buildup or repeated opening impact.
+
+The owner preferred the original
+orchestral melody and a stronger first
+hit. Earlier versions traded synth and
+orchestra in a long handoff that felt
+busy. Starting the horns immediately
+worked best. Avoid alarms, high squeaks,
+clacking drums and a hiss on every beat.
+
+The early reference was the Souther
+fight in Streets of Rage, Yuzo Koshiro's
+[Attack the Barbarian][ost]. It informed
+the weight and timing of the opening.
+Keep recordings and game samples out
+of sources, previews and exports.
 
 [ost]: https://music.apple.com/us/album/streets-of-rage-official-game-soundtrack/1513110952
 
-Aim for the feeling of waiting at the
-arena gate and hearing the fight inside.
-Give the player a pulse to latch onto in
-the first two seconds. Leave enough space
-to read a roster or change settings.
+### Next study — tap into the menu
 
-- Start with syncopated synth bass,
-  punchy drums and a short, bright FM
-  synth answer. Make the bass audible
-  through a phone speaker.
-- Write an original hook, bass line,
-  rhythm and arrangement. Keep reference
-  recordings and game samples out of the
-  project.
-- Let the hook drop out for a few bars.
-  Keep the groove through the loop seam
-  so the opening never feels like a
-  repeated title announcement.
+Keep the pulse at 128 BPM. Bring back
+the earlier plucked synth and low keys.
+Try a quieter groove under roster and
+settings screens. Echo a short horn
+interval, leave space between answers
+and let the hook rest every few bars.
 
-### First listening review
-
-After plan approval, make two comparable
-menu sketches. Use the same original
-motif, tempo and loudness in both.
-
-| Take | What to listen for |
-|---|---|
-| A. Arcade | Dry drums, elastic bass and clipped metallic replies. Does it have the urgency of the boss entrance? |
-| B. Arena | Keep that bass and pulse. Answer with plucked strings, low brass and a small bell. Does it feel at home with the illustrated units? |
-
-Share phone-playable previews with two
-passes through each loop. Mark the seam.
-Listen once at low volume and once while
-reading the menu. Pick a direction based
-on the opening, clarity and how it feels
-on repeat. Stop for feedback before
-producing full tracks or wiring playback.
+1. Make title and menu arrangements on
+   the same grid. Use compatible chords
+   at each handoff. Print one shared
+   drum bed, with the title impact on
+   its own one-shot track.
+2. On tap, respond visually at once.
+   Try fading between the two pitched
+   parts over a bar from the next beat.
+   Use the current musical position.
+   Keep the drums playing once, let
+   reverb decay and never restart the
+   title hit. Plan for a tap during
+   the entrance as well as in the loop.
+3. Compare with a shorter handoff.
+   Preview taps on the first beat, late
+   in a bar and just before a repeat.
+   Listen for doubled kicks, a late UI
+   response, a volume dip or two chords
+   fighting. Test repeated taps and
+   back navigation. Ask for listening
+   approval before building playback.
 
 ## Music after the menu
 

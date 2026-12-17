@@ -1,0 +1,4 @@
+*.wav
+.venv/
+*.mp3
+!Novarena-Vanguard-v17.mp3
