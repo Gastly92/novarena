@@ -186,9 +186,10 @@ final class FightTests: XCTestCase {
   /// planned spot; from where Gerald
   /// stands, out of reach by so much,
   /// though a walk this turn gets there;
-  /// nothing for a pillar out of reach
-  /// (its row says), nor without a plan.
-  func testReachSays() {
+  /// for a pillar out of reach, what its
+  /// row would say; nothing without a
+  /// plan.
+  func testReachSays() throws {
     let fight = Fight(stage: .planned)
     XCTAssertEqual(
       fight.reachSays, "In reach"
@@ -200,8 +201,12 @@ final class FightTests: XCTestCase {
     )
     let pillar = Fight(stage: .breaking)
     pillar.place(Point(x: 300, y: 600))
-    XCTAssertNotNil(pillar.aimed)
-    XCTAssertNil(pillar.reachSays)
+    let wall = try XCTUnwrap(pillar.aimed)
+    XCTAssertEqual(
+      pillar.reachSays,
+      pillar.preview(of: wall.target).first
+    )
+    XCTAssertNotNil(pillar.reachSays)
     XCTAssertNil(Fight().reachSays)
   }
 

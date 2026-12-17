@@ -65,13 +65,31 @@ extension Ability {
   }
 
   /// Whether it's the turn's main action
-  /// or a bonus one, and how many a turn.
-  var actionSays: String {
+  /// or a bonus one, how many a turn, and
+  /// which of `all` (its unit's skills)
+  /// share those uses: Isolde's two
+  /// cantrips spend one a turn between
+  /// them (Dot, on 0.0.54).
+  func actionSays(
+    among all: [Ability]
+  ) -> String {
     guard let bonus else {
       return String(localized: "Main action")
     }
-    return String(localized: """
+    let uses = String(localized: """
       Bonus action, \(bonus.perTurn) a turn
+      """)
+    let others = all.filter {
+      $0.name != name
+        && $0.bonus?.group == bonus.group
+    }
+    guard !others.isEmpty else {
+      return uses
+    }
+    let names = others.map(\.name)
+      .formatted(.list(type: .and))
+    return String(localized: """
+      \(uses), shared with \(names)
       """)
   }
 

@@ -76,6 +76,43 @@ final class FightSkillsTests: XCTestCase {
     )
   }
 
+  /// Brimstone Comet planned on Oswin, in
+  /// range behind a pillar: Use is off,
+  /// and the foot says why, with Info
+  /// open too, while the row says nothing
+  /// (Dot, on 0.0.54).
+  func testBlockedPlanSaysWhy() {
+    let battle = Battle(
+      party: [.ashka],
+      foes: [.oswin],
+      arena: .pillars,
+      places: [
+        Point(x: 450, y: 200),
+        Point(x: 750, y: 200),
+      ]
+    )
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    fight.showsSkills = true
+    fight.choose(1)
+    fight.target(1)
+    XCTAssertNotNil(fight.aimed)
+    XCTAssertFalse(fight.canUse)
+    XCTAssertEqual(
+      fight.reachSays, "Out of sight"
+    )
+    XCTAssertTrue(
+      fight.rowPreview(1).isEmpty
+    )
+    fight.readInfo(1)
+    XCTAssertEqual(fight.skillInfo, 1)
+    XCTAssertEqual(
+      fight.reachSays, "Out of sight"
+    )
+    XCTAssertFalse(fight.canUse)
+  }
+
   /// Reading a skill's Info keeps the
   /// skill, the target and the move
   /// planned; Back closes it, back to the

@@ -12,9 +12,13 @@ import SwiftUI
 /// own; reading it changes nothing.
 struct SkillDetail: View {
   let ability: Ability
+  /// Its unit's skills, to name those
+  /// sharing its bonus uses.
+  let all: [Ability]
 
-  init(ability: Ability) {
+  init(ability: Ability, all: [Ability]) {
     self.ability = ability
+    self.all = all
   }
 
   var body: some View {
@@ -52,7 +56,7 @@ struct SkillDetail: View {
         Text(ability.weight.says)
       }
       fact("Action") {
-        Text(ability.actionSays)
+        Text(ability.actionSays(among: all))
       }
       fact("Kind") {
         Text(verbatim: ability.kind.name)

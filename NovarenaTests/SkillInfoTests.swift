@@ -67,7 +67,8 @@ final class SkillInfoTests: XCTestCase {
     )
     XCTAssertEqual(cut.costSays, "Free")
     XCTAssertEqual(
-      cut.actionSays, "Main action"
+      cut.actionSays(among: [cut]),
+      "Main action"
     )
   }
 
@@ -89,8 +90,35 @@ final class SkillInfoTests: XCTestCase {
       "200 movement and 30 stamina"
     )
     XCTAssertEqual(
-      jab.actionSays,
+      jab.actionSays(among: [jab]),
       "Bonus action, 2 a turn"
+    )
+  }
+
+  /// Isolde's two cantrips share one
+  /// bonus a turn, so each names the
+  /// other (Dot, on 0.0.54).
+  func testSharedBonus() throws {
+    let all = Unit.isolde.abilities
+    let shard = try XCTUnwrap(
+      all.first { $0.name == "Ice Shard" }
+    )
+    let touch = try XCTUnwrap(
+      all.first { $0.name == "Chill Touch" }
+    )
+    XCTAssertEqual(
+      shard.actionSays(among: all),
+      """
+      Bonus action, 1 a turn, shared with \
+      Chill Touch
+      """
+    )
+    XCTAssertEqual(
+      touch.actionSays(among: all),
+      """
+      Bonus action, 1 a turn, shared with \
+      Ice Shard
+      """
     )
   }
 

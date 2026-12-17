@@ -35,7 +35,8 @@ struct SkillsPanel: View {
       TargetPicker(fight: fight)
       if let index = fight.skillInfo {
         SkillDetail(
-          ability: skill(index)
+          ability: skill(index),
+          all: actor.unit.abilities
         )
       } else {
         list
