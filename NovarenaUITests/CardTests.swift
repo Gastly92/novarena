@@ -48,9 +48,22 @@ final class CardTests: XCTestCase {
     )
   }
 
-  /// A skill's info button shows how its
-  /// kind meets each layer, and a second
-  /// tap hides it (0.0.49's feedback).
+  /// Back from planning a move goes back
+  /// to the commands.
+  @MainActor
+  func testBacksOutOfAMove() {
+    let app = App.show(.battleMoving)
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["move"].appears()
+    )
+  }
+
+  /// A skill's info button opens its Info
+  /// in place of the list (0.0.54): what
+  /// facing does, its kind of damage; Back
+  /// comes back to the list, the skills
+  /// still open.
   @MainActor
   func testOpensSkillInfo() {
     let app = App.show(.battle)
@@ -63,10 +76,13 @@ final class CardTests: XCTestCase {
       from the front it lands
       """)
     XCTAssertTrue(line.appears())
-    info.tap()
     XCTAssertTrue(
-      line.waitForNonExistence(timeout: 5)
+      app.text("data-info-kind").exists
     )
+    XCTAssertFalse(info.exists)
+    app.buttons["back"].tap()
+    XCTAssertTrue(info.appears())
+    XCTAssertFalse(line.exists)
   }
 
   /// Status opens the card of the unit

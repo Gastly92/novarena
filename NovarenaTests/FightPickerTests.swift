@@ -1,3 +1,4 @@
+@testable import ArenaArt
 @testable import Novarena
 import RuleSteward
 import XCTest
@@ -12,10 +13,11 @@ final class FightPickerTests: XCTestCase {
   /// Next and back step through them,
   /// round from either end; from none,
   /// back picks the last. The camera
-  /// moves to each, and it's ringed gold;
+  /// eases toward each (a pan by hand
+  /// forgotten), and it's ringed gold;
   /// Gerald keeps the ring of the unit on
   /// turn.
-  func testSteps() {
+  func testSteps() throws {
     let fight = Fight()
     XCTAssertEqual(
       fight.targets, [1, 2, 3, 0]
@@ -30,7 +32,12 @@ final class FightPickerTests: XCTestCase {
     fight.step(1)
     XCTAssertEqual(fight.picked?.id, 2)
     let ashka = fight.battle.units[2]
-    XCTAssertEqual(fight.panned, ashka.place)
+    XCTAssertNil(fight.panned)
+    let glide = try XCTUnwrap(
+      fight.motion.shots.last
+    )
+    XCTAssertEqual(glide.target, ashka.place)
+    XCTAssertTrue(glide.glides)
     XCTAssertEqual(
       fight.drawing.tokens[2].mark, .picked
     )

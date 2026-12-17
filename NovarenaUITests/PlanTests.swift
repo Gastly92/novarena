@@ -79,15 +79,43 @@ final class PlanTests: XCTestCase {
   }
 
   /// Cancel forgets a planned skill, so
-  /// its Use button goes.
+  /// Use greys and the line saying it
+  /// reaches goes (from 0.0.54, Use stays
+  /// put at the foot).
   @MainActor
   func testCancelsASkill() {
     let app = App.show(.battlePlanned)
     let use = app.buttons["use-skill"]
-    XCTAssertTrue(use.appears())
+    let reach = app.text("reach")
+    XCTAssertTrue(reach.appears())
+    XCTAssertTrue(use.isEnabled)
     app.buttons["Cancel"].tap()
     XCTAssertTrue(
-      use.waitForNonExistence(timeout: 5)
+      reach.waitForNonExistence(timeout: 5)
+    )
+    XCTAssertFalse(use.isEnabled)
+  }
+
+  /// Reading another skill's Info keeps
+  /// the plan: back from it, Holy Blade
+  /// still reaches Ashka, and Use is on.
+  @MainActor
+  func testInfoKeepsThePlan() {
+    let app = App.show(.battlePlanned)
+    let use = app.buttons["use-skill"]
+    XCTAssertTrue(use.appears())
+    app.buttons["skill-info-1"].tap()
+    XCTAssertTrue(
+      app.text("data-info-name").appears()
+    )
+    XCTAssertTrue(use.isEnabled)
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["skill-info-1"].appears()
+    )
+    XCTAssertTrue(use.isEnabled)
+    XCTAssertEqual(
+      app.text("reach").label, "In reach"
     )
   }
 
@@ -107,8 +135,9 @@ final class PlanTests: XCTestCase {
     }
     XCTAssertNotNil(ashka)
     ashka?.tap()
-    let use = app.buttons["use-skill"]
-    XCTAssertTrue(use.appears())
+    XCTAssertTrue(
+      app.text("reach").appears()
+    )
   }
 
   /// The picker's arrows, on the card

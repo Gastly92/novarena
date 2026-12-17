@@ -16,6 +16,9 @@ import SwiftUI
 /// is over, with Fight again and Leave
 /// (from 0.0.45: back to the title, or
 /// to the picker if opened from there).
+/// The skills keep one height, `tall`
+/// (it grows with the text size) up to
+/// `most`, and scroll inside (0.0.54).
 struct TurnCard: View {
   let fight: Fight
   /// The most the panel across the foot
@@ -27,6 +30,8 @@ struct TurnCard: View {
   /// Leaves the battle, once it's over:
   /// the battle's own dismiss, passed in.
   let leave: DismissAction
+  /// The skills' height, in points.
+  @ScaledMetric private var tall = 380.0
 
   init(
     fight: Fight,
@@ -50,6 +55,15 @@ struct TurnCard: View {
           .panel()
       }
       .topEdge(edge)
+    } else if fight.holdsCard {
+      sheet
+        .frame(
+          maxHeight: .infinity,
+          alignment: .top
+        )
+        .panel()
+        .topEdge(edge)
+        .frame(height: min(most, tall))
     } else {
       ViewThatFits(in: .vertical) {
         sheet

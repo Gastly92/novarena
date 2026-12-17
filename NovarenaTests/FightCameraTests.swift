@@ -140,10 +140,14 @@ final class FightCameraTests: XCTestCase {
   /// A pan on the commander's turn goes
   /// when the next turn begins: the
   /// camera's on the unit on turn (from
-  /// 0.0.48).
+  /// 0.0.48). A pick forgets it too, and
+  /// eases instead (from 0.0.54).
   func testTurnForgetsPan() {
     let fight = Fight(stage: .commanding)
+    fight.pan(to: Point(x: 300, y: 300))
     fight.pick(0)
+    XCTAssertNil(fight.panned)
+    fight.pan(to: Point(x: 300, y: 300))
     XCTAssertNotNil(fight.panned)
     fight.command(.pass)
     XCTAssertNil(fight.panned)

@@ -107,6 +107,73 @@ final class BattleCameraTests: XCTestCase {
     )
   }
 
+  /// A pick eases only as far as keeps
+  /// its target in view: none for one
+  /// already in view.
+  func testGlideKeepsInView() {
+    let near = Shot(
+      spot: Point(x: 50, y: 50),
+      began: 0,
+      glides: true
+    )
+    XCTAssertEqual(
+      near.aim(
+        from: .zero, in: window, at: 0.4
+      ),
+      .zero
+    )
+    let far = Shot(
+      spot: Point(x: 600, y: 600),
+      began: 0,
+      glides: true
+    )
+    let goal = Shot.project(600, 600)
+    let rest = far.aim(
+      from: .zero, in: window, at: 0.4
+    )
+    XCTAssertEqual(
+      rest.x, goal.x - 140, accuracy: 0.001
+    )
+    XCTAssertEqual(
+      rest.y, 0, accuracy: 0.001
+    )
+  }
+
+  /// Picks in quick succession: each
+  /// takes the last one's place, and the
+  /// view goes on from where it got to.
+  func testRapidPicks() throws {
+    var motion = BattleMotion()
+    motion.glide(to: Point(x: 600, y: 600))
+    let first = try XCTUnwrap(
+      motion.shots.last
+    )
+    var lens = BattleLens(origin: .zero)
+    lens.prepare(
+      motion, centre: .zero, manual: false
+    )
+    let half = first.began + 0.2
+    let partway = lens.sample(
+      window, at: half
+    )
+    XCTAssertGreaterThan(partway.x, 0)
+    motion.glide(to: Point(x: 0, y: 900))
+    XCTAssertEqual(motion.shots.count, 1)
+    let second = try XCTUnwrap(
+      motion.shots.last
+    )
+    XCTAssertTrue(second.glides)
+    lens.prepare(
+      motion, centre: .zero, manual: false
+    )
+    XCTAssertEqual(lens.origin, partway)
+    let start = second.began
+    XCTAssertEqual(
+      lens.sample(window, at: start),
+      partway
+    )
+  }
+
   func testPanelChange() {
     let lift = PanelShift(
       from: 40, goal: 100, began: 1

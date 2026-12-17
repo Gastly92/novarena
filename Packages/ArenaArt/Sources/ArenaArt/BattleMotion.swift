@@ -168,6 +168,24 @@ public struct BattleMotion: Equatable {
     ))
   }
 
+  /// Ease to a target picked, with the
+  /// turn start's easing, from wherever
+  /// the view is: a pick still easing
+  /// gives way to the latest.
+  public mutating func glide(
+    to spot: Point
+  ) {
+    let now = CACurrentMediaTime()
+    shots.removeAll {
+      $0.glides && $0.end > now
+    }
+    frame(Shot(
+      spot: spot,
+      began: max(now, shots.last?.end ?? 0),
+      glides: true
+    ))
+  }
+
   /// Drop the pending pan into a turn
   /// the player just skipped.
   public mutating func skipFocus() {

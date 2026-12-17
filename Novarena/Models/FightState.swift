@@ -137,11 +137,11 @@ extension Fight {
   /// target from the planned spot: "In
   /// reach", or how far short it falls in
   /// the unit's own measure, and whether
-  /// no walk this turn gets there. None
-  /// without a plan, or when it's in
-  /// range but can't reach (out of
-  /// sight, or a wall: the target's row
-  /// says why).
+  /// no walk this turn gets there; in
+  /// range but blocked, why ("Out of
+  /// sight" for a wall between), so the
+  /// foot says it with Info open too (Dot,
+  /// on 0.0.54). None without a plan.
   var reachSays: String? {
     guard let aimed, let actor else {
       return nil
@@ -153,7 +153,9 @@ extension Fight {
       aimed.ability,
       from: ghost ?? actor.place,
       to: aimed.target
-    ), short > 0 else { return nil }
+    ), short > 0 else {
+      return preview(of: aimed.target).first
+    }
     let measure = actor.unit.pools.first {
       $0.kind == .movement
     }?.measure ?? .step
