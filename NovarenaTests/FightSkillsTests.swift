@@ -113,6 +113,20 @@ final class FightSkillsTests: XCTestCase {
     XCTAssertFalse(fight.canUse)
   }
 
+  /// A pillar out of reach: the foot says
+  /// what its row would have said.
+  func testPillarSaysWhy() throws {
+    let pillar = Fight(stage: .breaking)
+    pillar.place(Point(x: 300, y: 600))
+    let wall = try XCTUnwrap(pillar.aimed)
+    XCTAssertFalse(pillar.canUse)
+    XCTAssertNotNil(pillar.reachSays)
+    XCTAssertEqual(
+      pillar.reachSays,
+      pillar.preview(of: wall.target).first
+    )
+  }
+
   /// Reading a skill's Info keeps the
   /// skill, the target and the move
   /// planned; Back closes it, back to the
