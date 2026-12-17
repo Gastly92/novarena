@@ -74,7 +74,7 @@ BattleView.swift
   shown = nil
 
 # Taps: pick a skill, open its Info
-# (battleFocus has it open), or get in
+# (battleReading has it open), or get in
 # reach with, back away with or cancel
 # the planned skill.
 SkillList.swift

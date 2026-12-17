@@ -131,6 +131,17 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(isTurn(of: "Oswin", app))
   }
 
+  /// Back from planning a move goes back
+  /// to the commands.
+  @MainActor
+  func testBacksOutOfAMove() {
+    let app = App.show(.battleMoving)
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["move"].appears()
+    )
+  }
+
   /// Undo forgets a planned move.
   @MainActor
   func testUndoes() {

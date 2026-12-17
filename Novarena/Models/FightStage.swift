@@ -72,8 +72,12 @@ extension Fight {
     /// The approaching stage with Move off
     /// again and the skills open: each
     /// previewed against Ashka, the foe
-    /// walked toward, Holy Blade's info on.
+    /// walked toward.
     case focused
+    /// The focused stage with Holy Blade's
+    /// Info open in place of the list
+    /// (0.0.54).
+    case reading
     /// Gerald's first turn on the ramparts:
     /// the upper one tapped with Move off
     /// (what it does shown), then a
@@ -280,7 +284,8 @@ extension Fight.Stage {
       .approaching, .short,
       .edge, .commanding, .warded,
       .dodging, .countering, .walled,
-      .breaking, .fen, .focused, .ramparts,
+      .breaking, .fen, .focused, .reading,
+      .ramparts,
       .ordering, .towers, .crowded,
       .order, .picking, .tapped, .facing:
       0
@@ -317,12 +322,14 @@ extension Fight.Stage {
       breaking(fight)
     case .approaching, .tapped:
       fight.tap(fight.battle.units[2].place)
-    case .focused:
+    case .focused, .reading:
       fight.moving = true
       fight.tap(fight.battle.units[2].place)
       fight.moving = false
       fight.showsSkills = true
-      fight.skillInfo = 0
+      if self == .reading {
+        fight.skillInfo = 0
+      }
     case .dodging, .countering:
       reactions(fight)
     case .commanding, .warded, .ordering:
