@@ -167,7 +167,7 @@ final class BattleTests: XCTestCase {
   /// With Grace picked, tapping
   /// Gerald's portrait plans the heal: his
   /// plate, 841 to 1141, in reach; using it
-  /// clears the plan.
+  /// clears the plan (its line goes).
   @MainActor
   func testHealsByPortrait() {
     let app = App.show(.battleHealing)
@@ -183,10 +183,9 @@ final class BattleTests: XCTestCase {
     let reach = app.text("reach")
     XCTAssertTrue(reach.appears())
     XCTAssertEqual(reach.label, "In reach")
-    let use = app.buttons["use-skill"]
-    use.tap()
+    app.buttons["use-skill"].tap()
     XCTAssertTrue(
-      use.waitForNonExistence(timeout: 5)
+      reach.waitForNonExistence(timeout: 5)
     )
   }
 

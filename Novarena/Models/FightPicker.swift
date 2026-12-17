@@ -76,7 +76,11 @@ extension Fight {
   }
 
   /// Unit `id` picked by the picker: the
-  /// camera moves to it; on the
+  /// camera eases from where it is, a pan
+  /// by hand forgotten, only as far as
+  /// keeps it in view (`BattleMotion
+  /// .glide`; from 0.0.53, it jumped to
+  /// centre it); on the
   /// commander's turn, the order picked
   /// aims at it; a skill picked that can
   /// be used on it aims at it (as a tap
@@ -86,7 +90,8 @@ extension Fight {
   func pick(_ id: Int) {
     note = nil
     inspected = id
-    pan(to: battle.units[id].place)
+    forgetPan()
+    motion.glide(to: battle.units[id].place)
     if isCommanding {
       aimOrder(at: id)
     } else if canAim(at: id) {

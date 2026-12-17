@@ -3477,6 +3477,50 @@ version targets after each phone trial.
     return and go in and out of reach.
     Check the panel edges, camera and
     button positions through every step.
+  - As built (to review on the pull
+    request):
+    - The picker's arrows ease the
+      camera over 0.4 s with the turn
+      start's smoothstep, from wherever
+      the view is, and only as far as
+      keeps the target in view (none if
+      it is). A pick still easing gives
+      way to the next, which starts from
+      where the view got to. A pan by
+      hand is forgotten; zoom is kept;
+      a drag takes over at once. Taps on
+      a unit or its portrait don't move
+      the camera, as before.
+    - The skills keep one height: 380
+      points at the usual text size,
+      growing with it, up to half the
+      screen. The level's name and the
+      unit on turn, then the target
+      picker, then the list, which
+      scrolls; each row keeps its name,
+      numbers, costs, target preview and
+      Info. The planned skill's row says
+      what the plan does, with Get in
+      reach, Back away and Cancel under
+      it.
+    - Info opens in place of the list,
+      scrolling on its own: reach or
+      range, weight (and what it does to
+      the next turn), main or bonus
+      action, kind of damage,
+      discipline, costs, then
+      matchups, facing and special
+      effects (what it carries through,
+      where it lands, what it passes
+      through, or "None"). Back closes
+      it, the list scrolled as it was;
+      the skill, target and planned move
+      never change.
+    - The foot holds Back and Use. Use
+      names the plan once there is one
+      and stays off until it reaches.
+      Above them, in reach or how far
+      short, or what to pick first.
 - **0.0.55, long lists.** Group skills by
   kind and put affordable choices first
   within each group. Keep unavailable

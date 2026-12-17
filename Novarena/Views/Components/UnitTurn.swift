@@ -2,12 +2,13 @@ import RuleSteward
 import SwiftUI
 
 /// A level below a party unit's commands
-/// (`Fight.level`), with Back and the
-/// target picker: the plan and the
-/// skills, or the move; or Wait, which
-/// way to face as the turn ends. The unit
-/// on turn's name comes from the rules,
-/// so a `data-` identifier.
+/// (`Fight.level`): the skills, at one
+/// height (`SkillsPanel`); or, with Back,
+/// the target picker and the move, or
+/// Wait, which way to face as the turn
+/// ends. The unit on turn's name comes
+/// from the rules, so a `data-`
+/// identifier.
 struct UnitTurn: View {
   let fight: Fight
   /// The unit on turn.
@@ -28,10 +29,9 @@ struct UnitTurn: View {
         TargetPicker(fight: fight)
         MovePanel(fight: fight)
       } else {
-        back("Skills")
-        TargetPicker(fight: fight)
-        PlanPanel(fight: fight)
-        SkillList(fight: fight, actor: actor)
+        SkillsPanel(
+          fight: fight, actor: actor
+        )
       }
     }
   }

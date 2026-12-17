@@ -4,10 +4,16 @@ import SwiftUI
 /// The unit on turn's skills, a button
 /// each (its numbers, then what it would
 /// do to its target from the planned
-/// spot), under a line naming the target
-/// in focus and why (`focusSays`).
-/// Names come from the rules, so they carry
-/// a `data-` identifier.
+/// spot) with its Info beside it, under a
+/// line naming the target in focus and
+/// why (`focusSays`); under the skill
+/// planned, Get in reach (walking just
+/// into it), Back away (to the edge of
+/// its reach) and Cancel. Each row is
+/// known by its skill's index, so the
+/// list can come back to it. Names come
+/// from the rules, so they carry a
+/// `data-` identifier.
 struct SkillList: View {
   let fight: Fight
   /// The unit on turn.
@@ -28,14 +34,13 @@ struct SkillList: View {
     skills
   }
 
-  /// What skill `index` would do to its
-  /// target (`Fight.skillPreview`), a
-  /// line each.
+  /// What skill `index` would do
+  /// (`Fight.rowPreview`), a line each.
   private func preview(
     _ index: Int
   ) -> some View {
     ForEach(
-      fight.skillPreview(index),
+      fight.rowPreview(index),
       id: \.self
     ) {
       Text(verbatim: $0)
@@ -47,20 +52,47 @@ struct SkillList: View {
   /// One button per skill, with its
   /// cost, reach and weight, an info
   /// button beside it; the picked one is
-  /// checked.
+  /// checked, the planned one has its
+  /// plan's buttons under it.
   private var skills: some View {
     let all = actor.unit.abilities
     return ForEach(
       all.indices, id: \.self
     ) { index in
-      HStack(alignment: .top) {
-        skill(index, all[index])
-        info(index)
+      VStack(alignment: .leading) {
+        HStack(alignment: .top) {
+          skill(index, all[index])
+          info(index)
+        }
+        if fight.aimed?.ability == index {
+          tools
+        }
       }
-      if fight.skillInfo == index {
-        lines(all[index])
+      .id(index)
+    }
+  }
+
+  /// The plan's buttons: Get in reach,
+  /// Back away, and Cancel.
+  private var tools: some View {
+    HStack(spacing: 16) {
+      Button("Get in reach") {
+        fight.getInReach()
+      }
+      .disabled(!fight.canGetInReach)
+      .testID("get-in-reach")
+      Button("Back away") {
+        fight.backAway()
+      }
+      .disabled(!fight.canBackAway)
+      .testID("back-away")
+      Spacer()
+      Button("Cancel", role: .cancel) {
+        fight.cancel()
       }
     }
+    .buttonStyle(.borderless)
+    .font(.caption)
   }
 
   /// Skill `index`'s button.
@@ -87,41 +119,20 @@ struct SkillList: View {
     .testID("data-ability-\(index)")
   }
 
-  /// The button that shows or hides skill
-  /// `index`'s info (`lines`).
+  /// The button that opens skill
+  /// `index`'s Info, in place of the
+  /// list (`SkillDetail`).
   private func info(
     _ index: Int
   ) -> some View {
-    let open = fight.skillInfo == index
-    return Button {
-      fight.skillInfo = open ? nil : index
+    Button {
+      fight.readInfo(index)
     } label: {
-      Image(
-        systemName: open
-          ? "info.circle.fill"
-          : "info.circle"
-      )
-      .accessibilityLabel("Skill info")
+      Image(systemName: "info.circle")
+        .accessibilityLabel("Skill info")
     }
     .buttonStyle(.borderless)
     .testID("skill-info-\(index)")
-  }
-
-  /// How its kind meets each layer, and
-  /// what facing does (`kindLines`).
-  private func lines(
-    _ ability: Ability
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      ForEach(
-        ability.kindLines, id: \.self
-      ) {
-        Text($0)
-      }
-    }
-    .font(.caption)
-    .foregroundStyle(.secondary)
-    .testID("skill-info")
   }
 
   /// A skill's name, then its

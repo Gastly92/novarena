@@ -8,6 +8,9 @@ struct Shot: Equatable {
   let follows: Bool
   let began: Double
   let end: Double
+  /// A pick's pan: only as far as keeps
+  /// the target in view, none if it is.
+  let glides: Bool
 
   init(beat: Beat, follows: Bool) {
     self.beat = beat
@@ -15,14 +18,20 @@ struct Shot: Equatable {
     target = beat.goal
     began = beat.began
     end = beat.end
+    glides = false
   }
 
-  init(spot: Point, began: Double) {
+  init(
+    spot: Point,
+    began: Double,
+    glides: Bool = false
+  ) {
     beat = nil
     follows = true
     target = spot
     self.began = began
     end = began + 0.4
+    self.glides = glides
   }
 
   /// Project into SpriteKit's y-up plane.
@@ -56,8 +65,11 @@ struct Shot: Equatable {
       Double(target.x), Double(target.y)
     )
     guard let beat else {
+      let rest = glides
+        ? window.room(for: goal, from: start)
+        : goal
       return start.toward(
-        goal, by: ease(now, over: 0.4)
+        rest, by: ease(now, over: 0.4)
       )
     }
     let step = beat.position(now)

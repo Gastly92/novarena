@@ -48,7 +48,9 @@ extension Fight {
     isCommanding || level != .commands
   }
 
-  /// Up a level: the move closes (a move
+  /// Up a level: a skill's Info closes,
+  /// back to the list as it was (from
+  /// 0.0.54); the move closes (a move
   /// planned stays planned); the skills
   /// close, the skill picked unpicked and
   /// its plan cancelled (a walk it
@@ -57,6 +59,10 @@ extension Fight {
   /// facing closes, the spot tapped
   /// forgotten.
   func back() {
+    if skillInfo != nil {
+      skillInfo = nil
+      return
+    }
     if facing {
       facing = false
       faced = nil

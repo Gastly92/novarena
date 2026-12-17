@@ -159,6 +159,7 @@ final class Fight {
     inspected = nil
     orderTarget = nil
     orderFrom = 0
+    skillInfo = nil
     forgetPan()
   }
 

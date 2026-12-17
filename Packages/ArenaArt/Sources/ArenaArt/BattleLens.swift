@@ -5,10 +5,14 @@ import SpriteKit
 /// Keep the origin of an in-flight pan
 /// across repaints. Apply finished shots
 /// once, even if a display frame drops.
+/// A pan dropped partway (a newer pick)
+/// leaves the view where it got to.
 struct BattleLens {
   var origin: CGPoint?
   var finished = 0.0
   var shots: [Shot] = []
+  /// The spot last shown.
+  var at: CGPoint?
 
   mutating func prepare(
     _ motion: BattleMotion,
@@ -24,10 +28,15 @@ struct BattleLens {
       shots = []
       finished = motion.shots.last?.end ?? 0
     } else {
-      origin = origin ?? centre
-      shots = motion.shots.filter {
+      let kept = motion.shots.filter {
         $0.end > finished
       }
+      if let first = shots.first,
+        !kept.contains(first) {
+        origin = at ?? origin
+      }
+      origin = origin ?? centre
+      shots = kept
     }
   }
 
@@ -48,6 +57,7 @@ struct BattleLens {
       finished = shot.end
       shots.removeFirst()
     }
+    at = spot
     return spot
   }
 }

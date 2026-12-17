@@ -27,13 +27,12 @@ UnitTurn.swift
 PickedRow.swift
   fight.openCard()
 
-# Taps: use, get in reach with, back
-# away with or cancel the planned skill.
-PlanPanel.swift
+# Taps: Back (up a level, or from a
+# skill's Info to the list), or use the
+# planned skill.
+SkillsPanel.swift
+  fight.back()
   fight.use()
-  fight.getInReach()
-  fight.backAway()
-  fight.cancel()
 
 # Taps: start again, or leave once
 # it's over (back to where the battle
@@ -74,11 +73,16 @@ BattleView.swift
   fight.open()
   shown = nil
 
-# Taps: pick a skill, or open or close
-# its info (battleFocused has it open).
+# Taps: pick a skill, open its Info
+# (battleFocus has it open), or get in
+# reach with, back away with or cancel
+# the planned skill.
 SkillList.swift
   fight.choose(index)
-  fight.skillInfo = open ? nil : index
+  fight.readInfo(index)
+  fight.getInReach()
+  fight.backAway()
+  fight.cancel()
 
 # Taps: take a pick off, add a unit to a
 # side, or shuffle (new picks at random).
