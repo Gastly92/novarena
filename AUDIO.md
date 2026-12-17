@@ -97,8 +97,8 @@ the phone muted.
 | Turn handoff | Short ally or enemy accent | Once on arrival. Camera motion itself stays silent. |
 | Gerald trots | Light steps with a small armor rattle | On footfalls. Stop at rest. |
 | Holy Blade | Bright rising tone, quick sweep, brief shimmer | Windup, arc, recovery. Add contact only for the resolved outcome. |
-| Layer hit or break | Metal ring, soft thud or magical crackle | One impact per blow. Accentuate a break without stacking a hit per layer. |
-| Oswin intercepts | Shield movement followed by the actual impact | Play Bodyguard once, then use the recipient's material. |
+| Layer hit or break | Neutral impact while hidden. Once revealed, use a metal ring, soft thud or magical crackle. | One impact per blow. Accent a visible break without stacking a hit per layer. |
+| Oswin intercepts | Shield movement followed by the actual impact | Play Bodyguard once. Apply the same visibility rule to the actual recipient’s layer. |
 | Dodge, ward or counter | Passing air, muffled chime or sharp reply | Follow the resolved event order. Suppress any hit that never landed. |
 
 Reuse shared outcome sounds across units.
@@ -106,6 +106,22 @@ Vary repeated steps subtly. Give contact
 and reactions priority over footsteps and
 UI ticks. Check the loudest combination
 on speakers and headphones.
+
+### Hidden layers
+
+Use the same information as the battle log
+at each event in playback (D4). For a hit
+or mend on a hidden layer, play a neutral
+hit or mend cue. Keep the sound identical
+across hidden materials. Apply this to
+repairs, regrowth and recharges too.
+
+Capture visibility in event order. A later
+break in the same sequence must never
+change an earlier queued sound. Once the
+layer above breaks, subsequent events may
+use the revealed material. Repairing the
+outer layer keeps the inner one known.
 
 ## Playback contract
 
@@ -175,6 +191,14 @@ the handoff before adding more units.
 - [ ] Test Holy Blade from rest and after
   walking, a layer break and Bodyguard.
   Repeat with two Geralds and both teams.
+- [ ] Hit and mend a hidden layer beneath
+  an intact outer layer. Queue the outer
+  break before playback starts. Verify
+  neutral cues for both earlier events.
+  Repeat the hit after reveal and after
+  outer repair. Expect the material cue
+  both times. Run with two materials and
+  compare the hidden cues for equality.
 - [ ] Verify one cue per marker, correct
   recipient, silent previews and no stale
   cues after skip, restart or interruption.
