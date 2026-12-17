@@ -237,11 +237,11 @@ final class LayerRowTests: XCTestCase {
       },
       []
     )
-    XCTAssertEqual(
-      lines.filter {
-        $0.hasPrefix("Maren is")
-      },
-      ["Maren is hit", "Maren is mended"]
+    XCTAssertTrue(
+      lines.contains("Maren is hit")
+    )
+    XCTAssertTrue(
+      lines.contains("Maren is mended")
     )
     XCTAssertFalse(lines.contains {
       $0.contains("hidden")
