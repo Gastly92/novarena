@@ -7,6 +7,61 @@ in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
+## Animation status in 0.0.53
+
+Gerald is the working example. His motion
+can be edited and exported today. The
+[unit brief](#copy-into-each-unit-brief)
+and [checklist](#acceptance-checklist)
+are ready to copy. The shared package
+format below is still a proposal.
+
+| Part | Shipped | Next check or change |
+|---|---|---|
+| Gerald | Idle, trot, Holy Blade and recoil on both teams | Verify the full sequence in a real battle on iPhone. |
+| Other units | Token movement and recoil on a landed Holy Blade | Prove the same workflow on a second unit. |
+| Facing | D4 adds the facing arrow. The model uses team defaults and action headings. | Feed the chosen resting direction into the model and check agreement with the arrow after Wait. |
+| Skills | BattleMotion matches Gerald and Holy Blade by name. Other skills use the outcome UI. | Introduce stable bindings before adding more unit-specific cases. |
+| Source | Editable motion scripts and packed geometry and paint | Preserve editable model and texture sources and document their export. |
+
+### Phone checks for 0.0.53
+
+**Pending.** Playground results apply to
+the study. Record battle results separately
+with the build, device, scenario and a
+short capture or observation.
+
+- [ ] Watch two idle loops. Check the
+  seam, ears, shield and planted feet.
+- [ ] Try Holy Blade standing still and
+  after walking. Check impact, the trail
+  and recovery before the camera leaves.
+  Repeat with automatic turn ending.
+- [ ] Watch both teams move. Tap a moving
+  unit and its empty destination. Try
+  rapid steps, manual pan and Skip.
+- [ ] Pick a facing at Wait and compare
+  the resting model to its arrow. Repeat
+  with an enemy Gerald and after a hit.
+
+### Order of work alongside D5
+
+1. Run the phone checks before tuning
+   Gerald again. Keep the skills panel
+   work independent of art approval.
+2. Use the long-list and passive work to
+   identify each source and its outcomes.
+   Prototype stable bindings, fallback
+   checks and an interception fixture.
+3. Prove the shared path with Oswin's
+   Bodyguard and a second unit export.
+   Check two instances on opposing teams
+   and a clean rebuild before scaling up.
+4. Add Judgement Thrust and Hilt of Dawn
+   as separate clips. Cover downed state,
+   portraits and remaining abilities in
+   each unit's own brief.
+
 ## Try Gerald on iPhone
 
 Start with Holy Blade. Blue faces up and
@@ -37,8 +92,11 @@ tested.
 
 ### Edit the motion
 
-From `Packages/ArenaArt`, edit the pose,
-swing or reaction in `Tools/Source`. Run:
+From `Packages/ArenaArt`, change only the
+relevant source under `Tools/Source`.
+Start with `rig.js` for the base pose,
+`swing.js` for the attack or `reaction.js`
+for the response. Run:
 
 ```sh
 node Tools/export.cjs
@@ -173,10 +231,10 @@ lift. Rules still use committed positions.
 
 ## Battle integration roadmap
 
-| What exists on main | What the first experiment should do |
+| Integration point | Target behavior and remaining checks |
 |---|---|
 | [ArenaPaint](https://github.com/Gastly92/novarena/blob/main/Novarena/Views/Components/ArenaPaint.swift) replaces its world node on repaint. | Keep the SpriteKit floor, camera, rings and input. Retain unit playback by battle instance ID outside the replaceable node. Reconcile additions and removals separately. Verify a pan does not restart a clip. |
-| [ArenaDrawing.Token](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/ArenaDrawing.swift) carries an instance ID, place, radius, side and initial. | Add a stable art key and world heading to the presentation data. Two Geralds share assets and have separate clocks, facing, equipment poses and effects. |
+| [ArenaDrawing.Token](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/ArenaDrawing.swift) includes an instance ID and D4 facing. | Add a stable art key and pass resting facing through BattlePlayer.Piece. Two Geralds share assets and have separate clocks, facing, equipment poses and effects. |
 | [ArenaScale](https://github.com/Gastly92/novarena/blob/main/Novarena/Support/ArenaScale.swift) uses a 45° floor rotation and 0.5 vertical scale. The duel uses 0.4226 and a view-specific spacing adjustment. | Project feet with the app’s transform at every zoom. Remove the study’s spacing adjustment for this test. Match the model camera to the floor. Solve overlap with pose, depth and effects while the base, hit target and rules position stay aligned. |
 | [Fight](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/Fight.swift) applies commands. [FightSteps](https://github.com/Gastly92/novarena/blob/main/Novarena/Models/FightSteps.swift) advances foe steps. | Collect ordered results for both paths before formatting text. Keep a before/after snapshot for playback. Skip, restart and interruption must converge on the same rules state. |
 | [Event](https://github.com/Gastly92/novarena/blob/main/Packages/RuleSteward/Sources/RuleSteward/Event.swift) has a struck ID on layer damage, while several other cases carry names. | Capture instance IDs at resolution, including the actual recipient after interception. If ambiguity remains, extend structured output. Never infer identities from log text, initials or nearest character. |
@@ -282,8 +340,8 @@ the rules.
 | Proposed key | Direction | Status |
 |---|---|---|
 | gerald.holy-blade | Broad golden arc, ear follow-through, readable impact | Existing swing is the reference. Check 45° contact at actual game spacing. |
-| gerald.judgement-thrust | Gather light, drive forward, narrow flash, deliberate recovery | Proposed heavy action. Test after native playback. |
-| gerald.hilt-of-dawn | Short pommel motion, small burst, quick return | Proposed bonus action. Test immediately before and after a main action where legal. |
+| gerald.judgement-thrust | Gather light, drive forward, narrow flash, deliberate recovery | Outcome UI only. Test heavy recovery once animated. |
+| gerald.hilt-of-dawn | Short pommel motion, small burst, quick return | Outcome UI only. Test before and after a main action where legal. |
 | Gerald passives | Empty until defined in the rules | Exercise the passive path with Oswin’s existing Bodyguard. |
 
 ## Parallel production and review
@@ -354,6 +412,22 @@ technical gates pass.
   fallback behavior
 - Review fixtures, reference capture, latest
   change, known limitations, approval status
+
+### Iterating on an approved unit
+
+- [ ] Record the build, source revision,
+  owner and issue. Keep a before capture.
+- [ ] Change one motion or binding. Export
+  twice, compare outputs and run checks.
+  Review the diff for unrelated changes.
+- [ ] Replay the same angle, range and
+  outcome. Check the neighboring actions
+  and the return to idle on both teams.
+- [ ] Attach the comparison to the unit
+  brief. Record visual approval, tests,
+  phone result and shipped build separately.
+  Mark missing evidence pending. Explain
+  any checks that do not apply.
 
 ### Acceptance checklist
 

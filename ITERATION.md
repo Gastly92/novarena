@@ -1043,6 +1043,17 @@ starts.
     standing and after a move, including
     with automatic turn ending enabled.
 
+- **0.0.53, facing** (D4, #95).
+  - Selecting a target jumps the camera.
+    Info expands the list and Use changes
+    its height when an action is ready.
+    The owner wants range, damage kind
+    and discipline in the detail view.
+  - Battle animation checks are pending.
+    Keep the playground feedback separate
+    from the live fight. See
+    [phone checks][phone].
+
 ## Decisions
 
 - **The turn order is a row of
@@ -3433,13 +3444,58 @@ Each part is one pull request:
     one, 40-60% in teams).
   - The sample battle plays out as
     before, its log unchanged.
-- **D5, many skills and passives** (9):
-  a picker for long lists (grouped,
-  affordable first), passives listed on
-  a unit's own screen, and traits
-  (from [After that](#after-that)).
-  More skills for the units come with
-  it.
+### D5, many skills and passives (9)
+
+Proposed order after D4. Revisit these
+version targets after each phone trial.
+
+- **0.0.54, steady targeting and skills.**
+  - Use the turn-start camera easing when
+    picking or cycling targets. Keep the
+    view still when the target already
+    fits. Rapid picks should pan from the
+    current view to the latest pick.
+    Preserve zoom and let a drag take over.
+  - Give Skills a stable height for the
+    available space and text size. Scroll
+    the contents. Keep name, cost, target
+    preview and Info on each row.
+  - Info replaces the list inside the
+    same panel. Show reach or range,
+    weight, bonus status, damage kind,
+    discipline, costs, strong and weak
+    matchups, facing and special effects.
+    Back restores scroll position, skill,
+    target and planned move. Reading info
+    must never commit or change a plan.
+  - Reserve a footer for Back and Use.
+    Keep Use disabled until the plan is
+    legal. Keep the reason visible. Allow
+    detail text to scroll independently.
+  - On iPhone, try a long list at large
+    text sizes. Switch targets, read Info,
+    return and go in and out of reach.
+    Check the panel edges, camera and
+    button positions through every step.
+- **0.0.55, long lists.** Group skills by
+  kind and put affordable choices first
+  within each group. Keep unavailable
+  skills inspectable. Preserve selection
+  when affordability changes.
+- **0.0.56, passives and traits.** Show
+  them on the unit's own screen. Explain
+  triggers, ongoing effects and duration
+  where relevant. Distinguish always-on
+  modifiers from triggered responses.
+- **0.0.57 onward, more skills.** Add
+  skills in small batches. For each one,
+  record the intended animation, shared
+  cue or fallback and the outcomes to
+  test in the [unit brief][brief].
+  Keep rules and presentation separate.
+
+[phone]: ARTWORK.md#phone-checks-for-0053
+[brief]: ARTWORK.md#copy-into-each-unit-brief
 
 ## Next: movement
 
