@@ -67,18 +67,27 @@ struct SkillsPanel: View {
   /// The skills, scrolling: as Info
   /// closes, the list comes back
   /// scrolled to the skill it showed at
-  /// the top (`top`).
+  /// the top (`top`; none, at its top).
   private var list: some View {
-    ScrollView {
-      VStack(
-        alignment: .leading, spacing: 8
-      ) {
-        SkillList(fight: fight, actor: actor)
+    ScrollViewReader { reader in
+      ScrollView {
+        VStack(
+          alignment: .leading, spacing: 8
+        ) {
+          SkillList(
+            fight: fight, actor: actor
+          )
+        }
+        .fullWidth(.leading)
+        .scrollTargetLayout()
       }
-      .fullWidth(.leading)
-      .scrollTargetLayout()
+      .scrollPosition(
+        id: $top, anchor: .top
+      )
+      .onAppear {
+        reader.scrollTo(top, anchor: .top)
+      }
     }
-    .scrollPosition(id: $top, anchor: .top)
   }
 }
 

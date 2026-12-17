@@ -12,7 +12,7 @@ struct BattleLens {
   var finished = 0.0
   var shots: [Shot] = []
   /// The spot last shown.
-  var at: CGPoint?
+  var last: CGPoint?
 
   mutating func prepare(
     _ motion: BattleMotion,
@@ -33,7 +33,7 @@ struct BattleLens {
       }
       if let first = shots.first,
         !kept.contains(first) {
-        origin = at ?? origin
+        origin = last ?? origin
       }
       origin = origin ?? centre
       shots = kept
@@ -57,7 +57,7 @@ struct BattleLens {
       finished = shot.end
       shots.removeFirst()
     }
-    at = spot
+    last = spot
     return spot
   }
 }
