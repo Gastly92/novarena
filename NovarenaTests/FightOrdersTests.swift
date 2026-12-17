@@ -1,3 +1,4 @@
+@testable import ArenaArt
 @testable import Novarena
 import RuleSteward
 import XCTest
@@ -142,11 +143,47 @@ final class FightOrdersTests: XCTestCase {
   }
 
   /// The ordering stage: Restore aimed at
-  /// Oswin.
+  /// Oswin, the diamond over him alone.
   func testOrderingStage() {
     let fight = Fight(stage: .ordering)
     XCTAssertEqual(
       fight.plannedOrder, .restore(1)
     )
+    XCTAssertEqual(
+      fight.drawing.tokens
+        .filter(\.targeted).map(\.id),
+      [1]
+    )
+  }
+
+  /// An ally picked on the commander's
+  /// turn is centred, by the arrows or a
+  /// tap, a pan by hand forgotten
+  /// (0.0.54's notes); a foe tapped
+  /// isn't.
+  func testCentresAlly() throws {
+    let fight = Fight(stage: .commanding)
+    fight.pan(to: Point(x: 0, y: 0))
+    fight.step(1)
+    XCTAssertNil(fight.panned)
+    let first = try XCTUnwrap(
+      fight.motion.shots.last
+    )
+    let ally = try XCTUnwrap(fight.picked)
+    XCTAssertEqual(first.target, ally.place)
+    XCTAssertTrue(first.centres)
+    fight.select(2)
+    XCTAssertEqual(
+      fight.motion.shots.last, first
+    )
+    fight.select(0)
+    let gerald = try XCTUnwrap(
+      fight.motion.shots.last
+    )
+    XCTAssertEqual(
+      gerald.target,
+      fight.battle.units[0].place
+    )
+    XCTAssertTrue(gerald.centres)
   }
 }

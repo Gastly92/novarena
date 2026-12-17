@@ -22,6 +22,11 @@ struct ArenaDrawing: Equatable {
     /// Which way it faces (D4), in the
     /// arena's terms: its arrow.
     let facing: Point
+    /// Whether it's the target: of the
+    /// skill or order planned, else the
+    /// unit picked. A diamond floats over
+    /// it (0.0.54's notes).
+    var targeted = false
   }
 
   /// The ring round a token.
@@ -195,8 +200,17 @@ extension Fight {
       side: unit.side,
       isUp: unit.isUp,
       mark: mark(unit.id),
-      facing: heading(of: unit)
+      facing: heading(of: unit),
+      targeted: unit.id == marked
     )
+  }
+
+  /// The target the diamond marks: the
+  /// planned skill's or order's, else
+  /// the unit picked.
+  private var marked: Int? {
+    aimed?.target ?? orderTarget
+      ?? picked?.id
   }
 
   /// The ring on unit `id`: the picked

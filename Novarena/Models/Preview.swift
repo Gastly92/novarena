@@ -27,14 +27,16 @@ extension Forecast {
         localized: "\(name) takes it instead"
       ))
     }
-    for loss in strike.losses {
+    for loss in strike.losses
+    where struck.shows(loss.layer) {
       lines.append(struck.says(
         loss.layer,
         losing: loss.lost,
         left: loss.left
       ))
     }
-    for gain in strike.gains {
+    for gain in strike.gains
+    where struck.shows(gain.layer) {
       lines.append(struck.says(
         gain.layer,
         gaining: gain.gained,
@@ -49,6 +51,10 @@ extension Forecast {
       lines.append(String(localized: """
         Exposed: the next hit knocks out
         """))
+    } else if struck.landsUnseen(strike) {
+      lines.append(
+        String(localized: "Lands a hit")
+      )
     }
     if winner == .party {
       lines.append(
@@ -146,8 +152,8 @@ extension BattleUnit {
   /// after: exact for the party, a
   /// percentage of the layer for foes
   /// ("Plate −15, 45 left", "Plate −25%,
-  /// 75% left"). A foe's layer not seen
-  /// yet stays hidden (0.0.53).
+  /// 75% left"). Only for a layer shown
+  /// (`shows`).
   func says(
     _ index: Int,
     losing lost: Int,
@@ -155,13 +161,6 @@ extension BattleUnit {
   ) -> String {
     let layer = unit.layers[index]
     let name = layer.name
-    guard side == .party
-      || seen.contains(index)
-    else {
-      return String(localized: """
-        A hidden layer is hit
-        """)
-    }
     guard side == .foes else {
       return String(localized: """
         \(name) −\(lost), \(left) left

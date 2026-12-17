@@ -198,6 +198,9 @@ extension ArenaPaint {
     }
     node.alpha = covers ? 0.55
       : token.isUp ? 1 : 0.4
+    if token.targeted {
+      node.addChild(diamond(over: box))
+    }
     node.addChild(initial(
       token,
       at: CGPoint(
@@ -205,6 +208,38 @@ extension ArenaPaint {
         y: box.maxY - size.width / 2
       )
     ))
+    return node
+  }
+
+  /// The target's diamond, floating a
+  /// little over the top of its figure
+  /// (`box`): gold, edged dark, like a
+  /// marker over a picked character
+  /// (0.0.54's notes).
+  private static func diamond(
+    over box: CGRect
+  ) -> SKShapeNode {
+    let half = max(8, box.width / 5)
+    let mid = CGPoint(
+      x: box.midX,
+      y: box.maxY + half * 2.4
+    )
+    let tall = half * 1.5
+    let path = CGMutablePath()
+    path.addLines(between: [
+      CGPoint(x: mid.x, y: mid.y + tall),
+      CGPoint(x: mid.x + half, y: mid.y),
+      CGPoint(x: mid.x, y: mid.y - tall),
+      CGPoint(x: mid.x - half, y: mid.y),
+    ])
+    path.closeSubpath()
+    let node = filled(
+      path, UIColor(Look.gold)
+    )
+    node.strokeColor = .black
+      .withAlphaComponent(0.6)
+    node.lineWidth = 1.5
+    node.name = "target-diamond"
     return node
   }
 

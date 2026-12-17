@@ -1054,6 +1054,23 @@ starts.
     from the live fight. See
     [phone checks][phone].
 
+- **0.0.54, steady targeting and
+  skills** (D5, #99).
+  - Felt like (owner):
+    1. Commander ally targeting could
+       centre the ally targeted.
+    2. The commander's targeting card
+       changes height with how many
+       layers the ally has.
+    3. Targeted units could have a clear
+       marker on screen, like a Sims
+       diamond.
+    4. No "Unseen layers" at all (said
+       after 0.0.49 too): layers show
+       up as they're revealed, and stay.
+  - Agreed: all four in one pull
+    request, 0.0.55, before long lists.
+
 ## Decisions
 
 - **The turn order is a row of
@@ -3255,7 +3272,8 @@ Each part is one pull request:
     becomes the outermost. The rest are
     a count ("Unseen layers: 2") on its
     bars and its card. The party sees
-    all of its own.
+    all of its own. (From 0.0.55, no
+    count: see the D5 notes.)
   - The bars, on the unit picked: what
     it keeps in the tint, then, blinking,
     what the planned skill would take
@@ -3424,7 +3442,9 @@ Each part is one pull request:
     review); "Hits a hidden
     layer" blinks under the bars
     instead. Repaired, a layer stays
-    shown.
+    shown. (From 0.0.55, none of these
+    mention a hidden layer: see the D5
+    notes.)
   - The matchup stays centred while
     it's up; the camera goes to the
     first unit once it's closed (note
@@ -3521,17 +3541,62 @@ version targets after each phone trial.
       and stays off until it reaches.
       Above them, in reach or how far
       short, or what to pick first.
-- **0.0.55, long lists.** Group skills by
+- **0.0.55, commander targeting and
+  layers** (0.0.54's phone notes, ahead
+  of long lists).
+  - Why the unseen layers still showed:
+    #95 changed when a layer is seen
+    (0.0.49's note 4) but kept the
+    "Unseen layers: N" rows for those
+    that weren't, on the bars, the card
+    and the unit's row, and the "hidden
+    layer" lines in the preview and log.
+    The note was about the rows
+    themselves.
+  - As built (to review on the pull
+    request):
+    - A foe's layers not seen yet don't
+      show at all: no row, no count. A
+      layer shows once the one above it
+      breaks, and stays shown, mended or
+      not (as since 0.0.53).
+    - A hit or mend on a layer not seen
+      yet says nothing of a layer: the
+      preview and the bars say "Lands a
+      hit" when no shown layer changes;
+      the log says "Kestrel-9 is hit" or
+      "Maren is mended". Knocked out and
+      exposed still say so.
+    - On the commander's turn, picking
+      an ally up (arrows, a tap, its
+      portrait) eases the camera all the
+      way to it, centred, a pan by hand
+      forgotten. A unit's turn still
+      eases only as far as keeps the
+      target in view.
+    - The commander's card keeps one
+      height, as the skills do: its
+      title and Pass, the picker, the
+      orders (scrolling), and at the
+      foot the button giving the order
+      with what it would do, or how to
+      pick the ally.
+    - A gold diamond, edged dark, floats
+      over the target in the arena: the
+      planned skill's or order's target,
+      else the unit picked. The rings
+      stay as they were.
+- **0.0.56, long lists.** Group skills by
   kind and put affordable choices first
   within each group. Keep unavailable
   skills inspectable. Preserve selection
   when affordability changes.
-- **0.0.56, passives and traits.** Show
+- **0.0.57, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.57 onward, more skills.** Add
+- **0.0.58 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

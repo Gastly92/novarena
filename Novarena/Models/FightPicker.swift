@@ -82,7 +82,8 @@ extension Fight {
   /// .glide`; from 0.0.53, it jumped to
   /// centre it); on the
   /// commander's turn, the order picked
-  /// aims at it; a skill picked that can
+  /// aims at it, an ally centred
+  /// (`pickAlly`); a skill picked that can
   /// be used on it aims at it (as a tap
   /// does), else its plan goes. The move
   /// then offers to walk toward it;
@@ -93,7 +94,7 @@ extension Fight {
     forgetPan()
     motion.glide(to: battle.units[id].place)
     if isCommanding {
-      aimOrder(at: id)
+      pickAlly(id)
     } else if canAim(at: id) {
       aim(at: id)
     } else {

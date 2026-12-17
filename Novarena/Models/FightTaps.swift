@@ -112,7 +112,8 @@ extension Fight {
   /// Unit `id` picked, by a tap on it in
   /// the arena or on its portrait: on the
   /// commander's turn, the order picked is
-  /// aimed at it (`aimOrder`); with a
+  /// aimed at it, an ally centred
+  /// (`pickAlly`); with a
   /// skill picked that can be used on it,
   /// aims it (`aim(at:)`), else a plan
   /// on another unit goes; the unit on
@@ -142,7 +143,7 @@ extension Fight {
       return
     }
     guard !isCommanding else {
-      aimOrder(at: id)
+      pickAlly(id)
       return
     }
     guard !canAim(at: id) else {

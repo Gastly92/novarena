@@ -1,15 +1,6 @@
 import RuleSteward
 
-/// One row of a unit's layer bars (D3):
-/// a layer shown, or a run of layers a
-/// foe hasn't shown yet.
-enum LayerRow: Equatable {
-  case layer(LayerBar)
-  /// How many layers in the run.
-  case unseen(Int)
-}
-
-/// A layer's bar: its points, what's
+/// A layer's bar (D3): its points, what's
 /// left, and what the planned strike or
 /// heal would leave (none if it doesn't
 /// touch it).
@@ -55,53 +46,54 @@ extension BattleUnit {
   /// Its layers as bars, outermost first,
   /// with what `strike` would do to them
   /// if it lands on this unit. The party
-  /// sees all of its own; a foe shows the
-  /// layers seen so far, the rest a count
-  /// for each run: a strike on a hidden
-  /// layer doesn't show it (0.0.49's
-  /// feedback; `hitsHidden` says so).
+  /// sees all of its own; a foe shows only
+  /// the layers seen so far, nothing for
+  /// the rest, not even a count (0.0.54's
+  /// feedback): each shows up once the
+  /// one above it breaks, and stays.
   func rows(
     with strike: Strike? = nil
-  ) -> [LayerRow] {
+  ) -> [LayerBar] {
     let after = strike?.hit == id
       ? strike.map(Self.after) ?? [:] : [:]
-    var rows: [LayerRow] = []
-    for (index, layer) in
-      unit.layers.enumerated() {
-      let shown = side == .party
-        || seen.contains(index)
-      guard shown else {
-        rows.countUnseen()
-        continue
+    return unit.layers.indices
+      .filter(shows)
+      .map {
+        LayerBar(
+          index: $0,
+          whole: unit.layers[$0].points,
+          left: layers[$0],
+          after: after[$0]
+        )
       }
-      rows.append(.layer(LayerBar(
-        index: index,
-        whole: layer.points,
-        left: layers[index],
-        after: after[index]
-      )))
-    }
-    return rows
   }
 
-  /// Whether `strike` lands on a layer
-  /// the other side hasn't seen yet.
-  func hitsHidden(
+  /// Whether the party sees its layer at
+  /// `index`: all of its own, a foe's
+  /// once seen.
+  func shows(_ index: Int) -> Bool {
+    side == .party || seen.contains(index)
+  }
+
+  /// Whether `strike` lands on it but
+  /// only on layers not seen yet, so no
+  /// bar shows it.
+  func landsUnseen(
     _ strike: Strike?
   ) -> Bool {
     guard let strike, strike.hit == id,
-      side == .foes
+      !strike.losses.isEmpty
     else { return false }
-    return strike.losses.contains {
-      !seen.contains($0.layer)
+    return !strike.losses.contains {
+      shows($0.layer)
     }
   }
 
   /// What `strike` would leave it, if
   /// more than worn: knocked out, or
-  /// exposed. Or, landing on a layer not
-  /// seen yet, that it does (0.0.53: the
-  /// layer itself stays hidden).
+  /// exposed. Or, landing only on layers
+  /// not seen yet, that it lands, without
+  /// a word on what's under (0.0.54).
   func outcome(
     of strike: Strike?
   ) -> String? {
@@ -113,10 +105,9 @@ extension BattleUnit {
     if strike.exposes {
       return String(localized: "Exposed")
     }
-    return hitsHidden(strike)
-      ? String(localized: """
-        Hits a hidden layer
-        """) : nil
+    return landsUnseen(strike)
+      ? String(localized: "Lands a hit")
+      : nil
   }
 
   /// What `strike` leaves in each layer
@@ -132,17 +123,5 @@ extension BattleUnit {
       after[gain.layer] = gain.now
     }
     return after
-  }
-}
-
-extension [LayerRow] {
-  /// Counts one more unseen layer: on the
-  /// run that ends the rows, or a new one.
-  mutating func countUnseen() {
-    if case let .unseen(count) = last {
-      self[endIndex - 1] = .unseen(count + 1)
-    } else {
-      append(.unseen(1))
-    }
   }
 }

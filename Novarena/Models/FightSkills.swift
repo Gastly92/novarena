@@ -10,11 +10,15 @@ extension Fight {
   /// so it holds still as Info opens or
   /// a plan comes and goes (0.0.53's
   /// feedback: Info grew the list, and
-  /// Use changed its height).
+  /// Use changed its height); and on the
+  /// commander's turn, whichever ally is
+  /// picked (0.0.54's: it grew with the
+  /// ally's layers).
   var holdsCard: Bool {
-    outcome == nil && !isCommanding
-      && !isFoesTurn && actor != nil
-      && level == .skills
+    guard outcome == nil, !isFoesTurn
+    else { return false }
+    return isCommanding
+      || actor != nil && level == .skills
   }
 
   /// What skill `index`'s row says it
