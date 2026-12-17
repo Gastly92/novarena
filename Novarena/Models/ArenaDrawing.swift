@@ -19,6 +19,9 @@ struct ArenaDrawing: Equatable {
     let side: Side
     let isUp: Bool
     let mark: Mark?
+    /// Which way it faces (D4), in the
+    /// arena's terms: its arrow.
+    let facing: Point
   }
 
   /// The ring round a token.
@@ -191,7 +194,8 @@ extension Fight {
       initial: unit.initial,
       side: unit.side,
       isUp: unit.isUp,
-      mark: mark(unit.id)
+      mark: mark(unit.id),
+      facing: heading(of: unit)
     )
   }
 

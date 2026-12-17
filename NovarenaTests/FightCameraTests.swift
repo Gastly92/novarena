@@ -1,3 +1,4 @@
+@testable import ArenaArt
 @testable import Novarena
 import RuleSteward
 import XCTest
@@ -26,6 +27,25 @@ final class FightCameraTests: XCTestCase {
     XCTAssertNil(end.actor)
     XCTAssertEqual(
       end.centre, Point(x: 750, y: 400)
+    )
+  }
+
+  /// While the matchup opens the battle,
+  /// the camera keeps the arena's middle;
+  /// once it closes, the unit on turn.
+  func testOpening() throws {
+    let fight = Fight(stage: .moving)
+    fight.opening = true
+    XCTAssertEqual(
+      fight.centre, Point(x: 750, y: 400)
+    )
+    fight.open()
+    XCTAssertFalse(fight.opening)
+    let actor = try XCTUnwrap(fight.actor)
+    XCTAssertEqual(fight.centre, actor.place)
+    XCTAssertEqual(
+      fight.motion.shots.last?.target,
+      actor.place
     )
   }
 

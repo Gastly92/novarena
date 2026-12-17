@@ -56,11 +56,10 @@ extension BattleUnit {
   /// with what `strike` would do to them
   /// if it lands on this unit. The party
   /// sees all of its own; a foe shows the
-  /// layers seen so far and those the
-  /// strike reaches, the rest a count
-  /// for each run (so a skill landing
-  /// under the outermost layer shows
-  /// where it lands).
+  /// layers seen so far, the rest a count
+  /// for each run: a strike on a hidden
+  /// layer doesn't show it (0.0.49's
+  /// feedback; `hitsHidden` says so).
   func rows(
     with strike: Strike? = nil
   ) -> [LayerRow] {
@@ -71,7 +70,6 @@ extension BattleUnit {
       unit.layers.enumerated() {
       let shown = side == .party
         || seen.contains(index)
-        || after[index] != nil
       guard shown else {
         rows.countUnseen()
         continue
@@ -84,6 +82,41 @@ extension BattleUnit {
       )))
     }
     return rows
+  }
+
+  /// Whether `strike` lands on a layer
+  /// the other side hasn't seen yet.
+  func hitsHidden(
+    _ strike: Strike?
+  ) -> Bool {
+    guard let strike, strike.hit == id,
+      side == .foes
+    else { return false }
+    return strike.losses.contains {
+      !seen.contains($0.layer)
+    }
+  }
+
+  /// What `strike` would leave it, if
+  /// more than worn: knocked out, or
+  /// exposed. Or, landing on a layer not
+  /// seen yet, that it does (0.0.53: the
+  /// layer itself stays hidden).
+  func outcome(
+    of strike: Strike?
+  ) -> String? {
+    guard let strike, strike.hit == id
+    else { return nil }
+    if strike.knocksOut {
+      return String(localized: "Knocked out")
+    }
+    if strike.exposes {
+      return String(localized: "Exposed")
+    }
+    return hitsHidden(strike)
+      ? String(localized: """
+        Hits a hidden layer
+        """) : nil
   }
 
   /// What `strike` leaves in each layer

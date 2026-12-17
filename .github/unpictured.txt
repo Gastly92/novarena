@@ -9,16 +9,19 @@
 
 # Taps on the commands: open the move,
 # the skills or the card of the unit on
-# turn, or wait (end the turn).
+# turn, or wait (choose which way to
+# face, battleFacing).
 CommandMenu.swift
   fight.moving = true
   fight.showsSkills = true
-  fight.endTurn()
+  fight.facing = true
   fight.status()
 
-# Tap: back up a level.
+# Taps: back up a level, or end the
+# turn facing the spot chosen.
 UnitTurn.swift
   fight.back()
+  fight.endTurn()
 
 # Tap: open the picked unit's card.
 PickedRow.swift
@@ -55,7 +58,8 @@ FoePanel.swift
 # on or off (battleZones).
 # Leaving the battle goes back to where
 # it was opened from (a screen of its
-# own).
+# own). Closing the matchup moves the
+# camera to the first unit.
 BattleView.swift
   shown = shown == .menu
   ? nil : .menu
@@ -67,11 +71,14 @@ BattleView.swift
   shown = .info
   shown = .log
   fight.showsCard = false
+  fight.open()
   shown = nil
 
-# Tap: pick a skill.
+# Taps: pick a skill, or open or close
+# its info (battleFocused has it open).
 SkillList.swift
   fight.choose(index)
+  fight.skillInfo = open ? nil : index
 
 # Taps: take a pick off, add a unit to a
 # side, or shuffle (new picks at random).
@@ -164,14 +171,6 @@ ScreenHost.swift
   get: { pushed },
   set: { pushed = $0 }
   ) { page }
-
-# A planned strike that leaves a unit
-# exposed: only a unit with Last stand
-# (Oswin, Maren) is, and no screen's
-# party plans a strike on one
-# (PreviewTests covers the forecast).
-UnitPanel.swift
-  return strike.exposes ? "Exposed" : nil
 
 # Pause, reset and change motion.
 PlaygroundView.swift

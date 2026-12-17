@@ -143,10 +143,11 @@ final class DepthTests: XCTestCase {
   }
 
   /// The other side sees the outermost
-  /// layer left from the start, then each
-  /// layer hit or mended, and each left
-  /// outermost as those above break; once
-  /// seen, a layer stays seen.
+  /// layer from the start, and each layer
+  /// under one that breaks; once seen, a
+  /// layer stays seen, mended or not. A
+  /// hit or a mend on a hidden layer
+  /// doesn't show it (0.0.53).
   func testSeen() {
     var unit = Fixtures.wearing([
       Layer(
@@ -170,16 +171,20 @@ final class DepthTests: XCTestCase {
     _ = Fixtures.wear(
       10, under(2, kind: .slash), on: &unit
     )
-    XCTAssertEqual(unit.seen, [0, 2])
+    XCTAssertEqual(unit.seen, [0])
     let bash = Fixtures.hit(
       "Bash", power: 0
     )
     _ = Fixtures.wear(10, bash, on: &unit)
+    XCTAssertEqual(unit.layers[0], 0)
+    XCTAssertEqual(unit.seen, [0, 1])
+    _ = Fixtures.wear(100, bash, on: &unit)
+    XCTAssertEqual(unit.layers[1], 0)
     XCTAssertEqual(unit.seen, [0, 1, 2])
     let mend = Fixtures.hit(
       "Mend", power: 0, kind: .mend
     )
-    _ = unit.mend(5, from: mend)
+    _ = unit.mend(50, from: mend)
     XCTAssertEqual(unit.seen, [0, 1, 2])
   }
 

@@ -38,6 +38,7 @@ extension Fight.Stage {
       .battlePicking: .picking,
       .battleReaching: .reaching,
       .battleTapped: .tapped,
+      .battleFacing: .facing,
     ]
     guard let stage = stages[screen] else {
       return nil

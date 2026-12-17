@@ -4,7 +4,8 @@ import SwiftUI
 /// A level below a party unit's commands
 /// (`Fight.level`), with Back and the
 /// target picker: the plan and the
-/// skills, or the move. The unit
+/// skills, or the move; or Wait, which
+/// way to face as the turn ends. The unit
 /// on turn's name comes from the rules,
 /// so a `data-` identifier.
 struct UnitTurn: View {
@@ -19,7 +20,10 @@ struct UnitTurn: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if fight.level == .move {
+      if fight.level == .face {
+        back("Wait")
+        face
+      } else if fight.level == .move {
         back("Planning a move")
         TargetPicker(fight: fight)
         MovePanel(fight: fight)
@@ -29,6 +33,24 @@ struct UnitTurn: View {
         PlanPanel(fight: fight)
         SkillList(fight: fight, actor: actor)
       }
+    }
+  }
+
+  /// Which way to face as the turn ends
+  /// (D4), then Wait again to end it.
+  private var face: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("""
+        Tap where to face, then Wait. With \
+        no tap, it faces the nearest foe.
+        """)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      Button("Wait") {
+        fight.endTurn()
+      }
+      .buttonStyle(.gameMain)
+      .testID("face-wait")
     }
   }
 

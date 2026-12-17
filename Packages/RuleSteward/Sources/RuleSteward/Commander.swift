@@ -180,7 +180,9 @@ extension Battle {
       )
       units[id].layers[index] += gained
       log.append(.mends(
-        units[id].unit.name,
+        Struck(
+          name: units[id].unit.name, id: id
+        ),
         layer.name,
         gained: gained,
         now: left + gained

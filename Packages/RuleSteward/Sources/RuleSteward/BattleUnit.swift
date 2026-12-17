@@ -29,6 +29,14 @@ public struct BattleUnit: Sendable,
   public internal(set) var nextTurn: Int
   /// Where it stands.
   public internal(set) var place: Point
+  /// Which way it faces (D4): a direction
+  /// on the ground, in the arena's own
+  /// terms (x across, y down), whatever
+  /// way a screen turns the drawing; any
+  /// length. It starts toward the nearest
+  /// foe.
+  public internal(set) var facing =
+    Point(x: 0, y: 1)
   /// The furthest it has moved in one
   /// turn, as the other side has seen.
   public internal(set) var furthest = 0
@@ -71,13 +79,13 @@ public struct BattleUnit: Sendable,
   }
 
   /// Its layers the other side has seen,
-  /// by index: the outermost one left
-  /// from the start, each one hit or
-  /// mended, and each one left outermost
-  /// as those above it break (D3: a foe's
-  /// layers show like a boss's bars, those
-  /// unseen as a count). Its own side
-  /// knows them all.
+  /// by index: the outermost from the
+  /// start, and each one under a layer
+  /// once that layer breaks, seen from
+  /// then on, mended or not (0.0.53: a
+  /// hit or a mend on a layer still hidden
+  /// doesn't show it). Its own side knows
+  /// them all.
   public internal(set) var seen: Set<Int>
     = []
 
@@ -97,19 +105,16 @@ public struct BattleUnit: Sendable,
       speed: unit.stats.speed,
       weight: .normal
     )
-    notice([])
+    notice()
   }
 
-  /// Marks `layers` (indices) seen, and the
-  /// outermost one left.
-  private mutating func notice(
-    _ changed: [Int]
-  ) {
-    seen.formUnion(changed)
-    if let outer = layers.firstIndex(
-      where: { $0 > 0 }
-    ) {
-      seen.insert(outer)
+  /// Marks seen the outermost layer and
+  /// each one under a broken layer.
+  private mutating func notice() {
+    for index in layers.indices
+    where index == 0
+      || layers[index - 1] == 0 {
+      seen.insert(index)
     }
   }
 
@@ -241,7 +246,7 @@ public struct BattleUnit: Sendable,
     }
     let losses = wear(amount, by: ability)
     wasHit = wasHit || !losses.isEmpty
-    notice(losses.map(\.layer))
+    notice()
     if exposed {
       isOut = !losses.isEmpty
     } else if bodyBroken, !unit.holdsOn {
@@ -322,7 +327,6 @@ public struct BattleUnit: Sendable,
       layer.points - layers[index], scaled
     )
     layers[index] += gained
-    notice([index])
     return [(index, gained)]
   }
 }

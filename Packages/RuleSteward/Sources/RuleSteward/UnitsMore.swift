@@ -105,7 +105,8 @@ public extension Unit {
         "Quickblade",
         power: 800,
         kind: .slash,
-        discipline: .blades
+        discipline: .blades,
+        angle: .sweep(30)
       ),
     ],
     pools: [

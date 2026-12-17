@@ -72,7 +72,7 @@ extension Fight {
     /// The approaching stage with Move off
     /// again and the skills open: each
     /// previewed against Ashka, the foe
-    /// walked toward.
+    /// walked toward, Holy Blade's info on.
     case focused
     /// Gerald's first turn on the ramparts:
     /// the upper one tapped with Move off
@@ -133,6 +133,10 @@ extension Fight {
     /// commands, Ashka tapped: she's the
     /// unit picked, at the top.
     case tapped
+    /// Gerald's first turn, Wait choosing
+    /// which way to face, a spot to the
+    /// south west tapped (D4).
+    case facing
   }
 }
 
@@ -278,7 +282,7 @@ extension Fight.Stage {
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .ramparts,
       .ordering, .towers, .crowded,
-      .order, .picking, .tapped:
+      .order, .picking, .tapped, .facing:
       0
     case .planned, .acted, .reaching:
       4
@@ -318,6 +322,7 @@ extension Fight.Stage {
       fight.tap(fight.battle.units[2].place)
       fight.moving = false
       fight.showsSkills = true
+      fight.skillInfo = 0
     case .dodging, .countering:
       reactions(fight)
     case .commanding, .warded, .ordering:
@@ -339,61 +344,9 @@ extension Fight.Stage {
     case .healing:
       fight.choose(2)
       fight.showsZones = true
+    case .facing:
+      fight.facing = true
+      fight.tap(Point(x: 200, y: 700))
     }
-  }
-
-  /// The commander's stages: its second
-  /// turn, two rounds on (Oswin worn),
-  /// there Restore picked and aimed at
-  /// Oswin; or Gerald warded on its
-  /// first.
-  @MainActor
-  private func commander(_ fight: Fight) {
-    fight.endTurn()
-    guard self != .warded else {
-      fight.command(.ward(0))
-      return
-    }
-    fight.command(.pass)
-    for _ in 0..<2 {
-      fight.skip()
-      fight.endTurn()
-    }
-    if self == .ordering {
-      fight.pick(.restore)
-      fight.select(1)
-    }
-  }
-
-  /// The breaking stage: beside the top
-  /// left pillar, Holy Blade aimed at it.
-  @MainActor
-  private func breaking(_ fight: Fight) {
-    fight.place(Point(x: 505, y: 200))
-    fight.choose(2)
-    let pillar = fight.battle.target(wall: 0)
-    fight.target(pillar)
-  }
-
-  /// The reactions' stages: after
-  /// Gerald's turn, Isolde's.
-  @MainActor
-  private func reactions(_ fight: Fight) {
-    fight.endTurn()
-    guard self == .dodging else {
-      fight.endTurn()
-      fight.advance()
-      return
-    }
-    fight.place(Point(x: 840, y: 340))
-    fight.choose(3)
-  }
-
-  /// The foes' stage: Gerald's turn
-  /// ended, Ashka's move shown.
-  @MainActor
-  private func foes(_ fight: Fight) {
-    fight.endTurn()
-    fight.advance()
   }
 }

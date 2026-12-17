@@ -6,6 +6,9 @@ struct Progress: Sendable {
   var weight: Weight?
   /// Bonus uses so far, by group.
   var bonuses: [String: Int] = [:]
+  /// Whether it has chosen which way to
+  /// face.
+  var faced = false
 }
 
 /// A turn, a step at a time: the unit on
@@ -177,10 +180,15 @@ public extension Battle {
   /// scaled by its main action's weight
   /// and by how much of its movement it
   /// used (`Rules.pace`). Burning ground
-  /// it ends on burns it (`scorch`).
+  /// it ends on burns it (`scorch`). If
+  /// it didn't choose which way to face,
+  /// it faces the nearest foe.
   mutating func endTurn() throws(Mistake) {
     let mover = try ready()
     begin(mover)
+    if progress?.faced != true {
+      faceFoe(mover.id)
+    }
     let range = mover.unit.pools.first {
       $0.kind == .movement
     }?.maximum ?? 0
@@ -199,8 +207,8 @@ public extension Battle {
 
   /// Plays the rest of the unit on turn's
   /// turn: a move, an action, bonus
-  /// actions, another move and the end,
-  /// each if given. It all
+  /// actions, another move, a facing and
+  /// the end, each if given. It all
   /// happens or, if a step can't be taken,
   /// none of it.
   mutating func act(
@@ -224,6 +232,9 @@ public extension Battle {
     if after.winner == nil {
       if let spot = turn.after {
         try after.move(to: spot)
+      }
+      if let spot = turn.face {
+        try after.face(spot)
       }
       try after.endTurn()
     }

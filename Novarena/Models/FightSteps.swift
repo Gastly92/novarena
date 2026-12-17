@@ -101,20 +101,36 @@ extension Fight {
   /// `event`'s log line, with what's left
   /// of an ally's layer, in percent, once
   /// it takes a hit ("Gerald's Plate -1004
-  /// (1556), 60% left"; from 0.0.47).
+  /// (1556), 60% left"; from 0.0.47). A
+  /// foe's layer not seen yet stays
+  /// hidden, hit or mended (0.0.53).
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
     guard
-      case let .layer(unit, layer, _, left)
-        = event,
-      battle.units[unit.id].side == .party,
-      let whole = battle.units[unit.id].unit
+      case let (unit, layer)? =
+        Self.layer(of: event),
+      let index = battle.units[unit.id].unit
         .layers
-        .first(where: { $0.name == layer })
+        .firstIndex(where: {
+          $0.name == layer
+        })
     else {
       return line
     }
+    let struck = battle.units[unit.id]
+    if struck.side == .foes,
+      !struck.seen.contains(index) {
+      return Self.hidden(
+        unit.name, event: event
+      )
+    }
+    guard struck.side == .party,
+      case let .layer(_, _, _, left) = event
+    else {
+      return line
+    }
+    let whole = struck.unit.layers[index]
     let part = BattleUnit.percent(
       left, of: whole.points
     )
@@ -122,6 +138,40 @@ extension Fight {
     return String(
       localized: "\(line), \(part) left"
     )
+  }
+
+  /// The unit and layer `event` hits or
+  /// mends, if it's about one layer.
+  static func layer(
+    of event: Event
+  ) -> (Struck, String)? {
+    switch event {
+    case let .layer(unit, layer, _, _),
+      let .mends(unit, layer, _, _),
+      let .regrows(unit, layer, _, _),
+      let .recharges(unit, layer, _, _),
+      let .repairs(unit, layer, _, _):
+      (unit, layer)
+    default:
+      nil
+    }
+  }
+
+  /// What `event` on `name`'s layer still
+  /// hidden says: that one is hit or
+  /// mended, not which or by how much.
+  static func hidden(
+    _ name: String,
+    event: Event
+  ) -> String {
+    if case .layer = event {
+      return String(localized: """
+        \(name)'s hidden layer is hit
+        """)
+    }
+    return String(localized: """
+      \(name)'s hidden layer is mended
+      """)
   }
 
   /// Plays the foes' turns through, to the

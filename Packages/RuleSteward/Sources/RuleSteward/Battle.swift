@@ -63,7 +63,8 @@ public struct Battle: Sendable {
   /// Everyone's first turn comes after one
   /// usual wait. A `commander` side gets
   /// one, its first turn after a usual
-  /// wait too.
+  /// wait too. Each unit starts facing
+  /// the nearest foe.
   public init(
     party: [Unit],
     foes: [Unit],
@@ -88,6 +89,9 @@ public struct Battle: Sendable {
         unit: $0.element.1,
         place: spots[$0.offset]
       )
+    }
+    for id in units.indices {
+      faceFoe(id)
     }
   }
 
@@ -258,7 +262,10 @@ public struct Battle: Sendable {
     let healed = units[target]
     for (layer, gained) in gains {
       log.append(.mends(
-        healed.unit.name,
+        Struck(
+          name: healed.unit.name,
+          id: target
+        ),
         healed.unit.layers[layer].name,
         gained: gained,
         now: healed.layers[layer]
@@ -286,9 +293,21 @@ public struct Battle: Sendable {
     guard !dodge(target, ability) else {
       return
     }
+    let extra = extra(
+      ability,
+      on: target,
+      from: units[actor].place
+    )
+    if extra > 0 {
+      log.append(.angled(
+        units[target].unit.name,
+        extra: extra
+      ))
+    }
     strike(
       target,
-      by: damage(ability, from: actor),
+      by: damage(ability, from: actor)
+        * (100 + extra) / 100,
       with: ability
     )
   }

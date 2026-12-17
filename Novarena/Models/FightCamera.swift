@@ -4,17 +4,23 @@ import RuleSteward
 /// and opening a unit's card.
 extension Fight {
   /// The spot the arena shows in its
-  /// middle: where it was panned to, if
-  /// it still is (`follow`); else the
-  /// unit on turn (a foe too, as it
-  /// acts), so the camera follows it;
-  /// with none, the arena's middle.
+  /// middle: the arena's middle while the
+  /// matchup opens the battle (`opening`);
+  /// else where it was panned to, if it
+  /// still is (`follow`); else the unit
+  /// on turn (a foe too, as it acts), so
+  /// the camera follows it; with none,
+  /// the arena's middle.
   var centre: Point {
     let arena = battle.arena
-    return panned ?? actor?.place ?? Point(
+    let middle = Point(
       x: arena.width / 2,
       y: arena.height / 2
     )
+    guard !opening else {
+      return middle
+    }
+    return panned ?? actor?.place ?? middle
   }
 
   /// After any change to the battle: once
@@ -27,6 +33,14 @@ extension Fight {
     if actor?.place != pannedFrom {
       forgetPan()
     }
+  }
+
+  /// Closes the matchup that opens the
+  /// battle: the camera goes from the
+  /// arena's middle to the first unit.
+  func open() {
+    opening = false
+    motion.focus(centre)
   }
 
   /// Forgets where the arena was panned

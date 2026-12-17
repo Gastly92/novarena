@@ -19,8 +19,10 @@ public struct Action: Sendable, Equatable {
 /// and takes its main action, in either
 /// order, the move split around it if it
 /// likes, with bonus actions after the
-/// main one. Each part is optional; a turn
-/// with none of them waits.
+/// main one, then turns to face a spot.
+/// Each part is optional; a turn with
+/// none of them waits, and one with no
+/// facing ends toward the nearest foe.
 public struct Turn: Sendable, Equatable {
   /// Where it moves first, in a straight
   /// line.
@@ -32,17 +34,22 @@ public struct Turn: Sendable, Equatable {
   /// Where it moves after, in a straight
   /// line, with what's left of its Move.
   public var after: Point?
+  /// The spot it turns to face as it
+  /// ends (D4).
+  public var face: Point?
 
   /// A turn.
   public init(
     before: Point? = nil,
     action: Action? = nil,
     bonuses: [Action] = [],
-    after: Point? = nil
+    after: Point? = nil,
+    face: Point? = nil
   ) {
     self.before = before
     self.action = action
     self.bonuses = bonuses
     self.after = after
+    self.face = face
   }
 }

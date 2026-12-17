@@ -29,7 +29,8 @@ public extension Unit {
         power: 800,
         kind: .slash,
         discipline: .blades,
-        depth: 1
+        depth: 1,
+        angle: .backstab(50)
       ),
       Ability(
         "Dagger Throw",

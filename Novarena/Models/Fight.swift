@@ -74,6 +74,12 @@ final class Fight {
   /// Whether the turn card shows the
   /// skills (a skill picked does too).
   var showsSkills = false
+  /// The skill whose info is open.
+  var skillInfo: Int?
+  /// Whether Wait is choosing which way
+  /// to face (D4), and the spot tapped.
+  var facing = false
+  var faced: Point?
   /// The first seat the turn order's row
   /// shows: More moves it along, in
   /// place (`TurnRow`).
@@ -94,6 +100,9 @@ final class Fight {
   /// stood then (`centre`).
   var panned: Point?
   var pannedFrom: Point?
+  /// Whether the matchup is up as the
+  /// battle opens (`centre`).
+  var opening = false
   /// How close the arena is seen
   /// (`ArenaCamera.zoom`); a pinch
   /// changes it.
@@ -133,13 +142,8 @@ final class Fight {
   /// Notes where the unit on turn stands
   /// when a new turn is up (`turnFrom`),
   /// the commander's a turn of its own;
-  /// each starts with nothing picked
-  /// (from 0.0.44: the ally an order went
-  /// to stayed picked, and letting it go
-  /// moved the arena), and the camera on
-  /// the unit on turn (from 0.0.48: a
-  /// pan on the commander's turn stayed
-  /// into the foe's).
+  /// each starts with nothing picked and
+  /// the camera on the unit on turn.
   private func noteTurn() {
     let key = actor.map {
       [
@@ -314,9 +318,13 @@ final class Fight {
   func endTurn() {
     carryOut()
     let before = battle
-    try? battle.act(Turn(before: ghost))
+    try? battle.act(Turn(
+      before: ghost, face: faced
+    ))
     motion.walk(from: before, to: battle)
     motion.focus(centre)
+    facing = false
+    faced = nil
     ghost = nil
     aimed = nil
     aimMoved = false
@@ -329,23 +337,15 @@ final class Fight {
     foesGo()
   }
 
-  /// The same battle, from the start: a
-  /// foe first begins at once.
-  func restart() {
-    motion = BattleMotion()
+  /// Back to the battle as it began, with
+  /// nothing planned (`restart`).
+  func rewind() {
     battle = start
-    forgetPan()
     aimed = nil
     aimMoved = false
     lastTarget = nil
     chosen = nil
     ghost = nil
-    moving = false
-    showsSkills = false
-    note = nil
-    steps = []
-    shown = []
-    foesGo()
   }
 
   /// The party's commander gives `order`,

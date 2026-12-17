@@ -35,7 +35,7 @@ enum ScreenID: String, CaseIterable {
   case battleTowers
   case battleCrowded, battleOrder
   case battlePicking, battleReaching
-  case battleTapped
+  case battleTapped, battleFacing
   case battleLeaving, battleMenu
   case battleMatchup
   case picker, settings

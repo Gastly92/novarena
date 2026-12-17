@@ -84,24 +84,14 @@ struct LayerBars: View {
           .foregroundStyle(.secondary)
       }
     }
-    if let outcome {
-      Text(outcome)
+    if let outcome = unit.outcome(
+      of: strike
+    ) {
+      Text(verbatim: outcome)
         .font(.caption2.bold())
         .foregroundStyle(.red)
         .blinks()
     }
-  }
-
-  /// What the strike would leave it, if
-  /// more than worn: knocked out, or
-  /// exposed.
-  private var outcome: LocalizedStringKey? {
-    guard let strike, strike.hit == unit.id
-    else { return nil }
-    if strike.knocksOut {
-      return "Knocked out"
-    }
-    return strike.exposes ? "Exposed" : nil
   }
 }
 
@@ -165,7 +155,9 @@ struct LayerBarView: View {
 /// A bar per pool of `unit` but movement
 /// (the move shows that), each in its
 /// kind's color, saying what's in it
-/// (from 0.0.48).
+/// (from 0.0.48); as thick as a layer's
+/// bar, so the last bar doesn't look
+/// thinner (0.0.49's feedback).
 struct PoolBars: View {
   let unit: BattleUnit
 
@@ -192,13 +184,22 @@ struct PoolBars: View {
     ) {
       let pool = $0.element
       let left = unit.pools[$0.offset]
-      ProgressView(
-        value: Double(left),
-        total: Double(pool.maximum)
-      )
-      .tint(
-        Self.colors[pool.kind] ?? .gray
-      )
+      GeometryReader { proxy in
+        Rectangle()
+          .fill(
+            Self.colors[pool.kind] ?? .gray
+          )
+          .frame(
+            width: proxy.size.width
+              * Double(left)
+              / Double(max(pool.maximum, 1))
+          )
+      }
+      .frame(height: 5)
+      .background(.quaternary)
+      .clipShape(.capsule)
+      .padding(.vertical, 2)
+      .accessibilityElement()
       .accessibilityLabel(Text("""
         \(pool.kind.name) \(left) of \
         \(pool.maximum)

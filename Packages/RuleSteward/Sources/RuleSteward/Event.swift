@@ -8,12 +8,19 @@ public enum Event: Sendable, Equatable {
   case turn(String, tick: Int)
   /// A unit moves to a spot.
   case moves(String, Point)
+  /// A unit turns to face another, or a
+  /// spot (D4).
+  case turns(String, toward: String)
   /// A unit uses an ability on a target.
   case uses(String, String, target: String)
   /// A bodyguard takes a hit for an ally.
   case guards(String, ally: String)
   /// A unit is immune to the hit.
   case immune(String)
+  /// A hit lands round from a unit's
+  /// front, for this much more, in
+  /// percent (D4).
+  case angled(String, extra: Int)
   /// A unit's layer takes damage.
   case layer(
     Struck, String, took: Int, left: Int
@@ -21,21 +28,21 @@ public enum Event: Sendable, Equatable {
   /// A layer regrows at the start of its
   /// unit's turn.
   case regrows(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A layer recharges at the start of its
   /// unit's turn.
   case recharges(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A layer is repaired at the start of
   /// its unit's turn (a passive).
   case repairs(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A unit's layer is mended.
   case mends(
-    String, String, gained: Int, now: Int
+    Struck, String, gained: Int, now: Int
   )
   /// A unit's ward soaks a hit, with this
   /// many hits left in it.
@@ -85,41 +92,45 @@ extension Event: CustomStringConvertible {
       "[\(tick)] \(name)"
     case let .moves(name, spot):
       "  \(name) moves to \(spot)"
+    case let .turns(name, toward):
+      "  \(name) turns to face \(toward)"
     case let .uses(name, ability, target):
       "  \(name): \(ability) → \(target)"
     case let .guards(name, ally):
       "  \(name) guards \(ally)"
     case let .immune(name):
       "  \(name) is immune"
+    case let .angled(name, extra):
+      "  Off \(name)'s front: +\(extra)%"
     case let .layer(unit, layer, took, left):
       """
         \(unit.name)'s \(layer) -\(took) \
       (\(left))
       """
     case let .regrows(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) regrows \
+        \(unit.name)'s \(layer) regrows \
       +\(gain) (\(now))
       """
     case let .recharges(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) recharges \
+        \(unit.name)'s \(layer) recharges \
       +\(gain) (\(now))
       """
     case let .repairs(
-      name, layer, gain, now
+      unit, layer, gain, now
     ):
       """
-        \(name)'s \(layer) repaired \
+        \(unit.name)'s \(layer) repaired \
       +\(gain) (\(now))
       """
-    case let .mends(name, layer, gain, now):
+    case let .mends(unit, layer, gain, now):
       """
-        \(name)'s \(layer) +\(gain) \
+        \(unit.name)'s \(layer) +\(gain) \
       (\(now))
       """
     case let .ward(name, left):

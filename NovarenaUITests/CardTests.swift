@@ -48,6 +48,27 @@ final class CardTests: XCTestCase {
     )
   }
 
+  /// A skill's info button shows how its
+  /// kind meets each layer, and a second
+  /// tap hides it (0.0.49's feedback).
+  @MainActor
+  func testOpensSkillInfo() {
+    let app = App.show(.battle)
+    app.buttons["skills"].tap()
+    let info = app.buttons["skill-info-0"]
+    XCTAssertTrue(info.appears())
+    info.tap()
+    let line = app.text("""
+      Up to 30% more the further round \
+      from the front it lands
+      """)
+    XCTAssertTrue(line.appears())
+    info.tap()
+    XCTAssertTrue(
+      line.waitForNonExistence(timeout: 5)
+    )
+  }
+
   /// Status opens the card of the unit
   /// on turn.
   @MainActor
