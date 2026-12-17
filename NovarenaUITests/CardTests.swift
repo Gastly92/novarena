@@ -48,6 +48,17 @@ final class CardTests: XCTestCase {
     )
   }
 
+  /// Back from planning a move goes back
+  /// to the commands.
+  @MainActor
+  func testBacksOutOfAMove() {
+    let app = App.show(.battleMoving)
+    app.buttons["back"].tap()
+    XCTAssertTrue(
+      app.buttons["move"].appears()
+    )
+  }
+
   /// A skill's info button opens its Info
   /// in place of the list (0.0.54): what
   /// facing does, its kind of damage; Back
