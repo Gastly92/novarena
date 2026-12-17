@@ -60,7 +60,9 @@ extension Fight {
   /// only far enough to keep it in view).
   func pickAlly(_ id: Int) {
     aimOrder(at: id)
-    guard isAllyUp(id) else { return }
+    guard isAllyUp(id) else {
+      return
+    }
     forgetPan()
     motion.glide(
       to: battle.units[id].place,

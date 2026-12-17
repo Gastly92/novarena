@@ -43,18 +43,8 @@ extension Forecast {
         now: gain.now
       ))
     }
-    if strike.knocksOut {
-      lines.append(
-        String(localized: "Knocked out")
-      )
-    } else if strike.exposes {
-      lines.append(String(localized: """
-        Exposed: the next hit knocks out
-        """))
-    } else if struck.landsUnseen(strike) {
-      lines.append(
-        String(localized: "Lands a hit")
-      )
+    if let end = Self.end(strike, struck) {
+      lines.append(end)
     }
     if winner == .party {
       lines.append(
@@ -62,6 +52,27 @@ extension Forecast {
       )
     }
     return lines
+  }
+
+  /// What `strike` leaves `struck`, if
+  /// more than worn: knocked out,
+  /// exposed, or, landing only on layers
+  /// not seen yet, that it lands.
+  private static func end(
+    _ strike: Strike,
+    _ struck: BattleUnit
+  ) -> String? {
+    if strike.knocksOut {
+      return String(localized: "Knocked out")
+    }
+    if strike.exposes {
+      return String(localized: """
+        Exposed: the next hit knocks out
+        """)
+    }
+    return struck.landsUnseen(strike)
+      ? String(localized: "Lands a hit")
+      : nil
   }
 
   /// What `strike` does to `wall`: points
