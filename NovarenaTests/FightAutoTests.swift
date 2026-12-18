@@ -80,4 +80,94 @@ final class FightAutoTests: XCTestCase {
         || fight.outcome != nil
     )
   }
+
+  /// Behind the matchup nothing plays;
+  /// Begin (`open`) starts it.
+  func testWaitsForBegin() async {
+    let fight = Fight(stage: .watching)
+    fight.opening = true
+    XCTAssertFalse(fight.playsOn)
+    let first = fight.battle.log.count
+    await fight.playOn(
+      now: { 0 },
+      wait: { _ in true }
+    )
+    XCTAssertEqual(
+      fight.battle.log.count, first
+    )
+    fight.open()
+    XCTAssertTrue(fight.playsOn)
+  }
+
+  /// Next during a wait takes the step;
+  /// the wait starts again from it, not
+  /// taking another as it ends.
+  func testNextRestartsTheWait() async {
+    let fight = Fight(stage: .watching)
+    let waits = Waits()
+    let start = fight.battle.log.count
+    await fight.playOn(
+      now: { 0 },
+      wait: { _ in
+        await MainActor.run {
+          waits.count += 1
+          if waits.count == 1 {
+            fight.advance()
+            waits.after = fight.battle.log
+              .count
+          }
+          return waits.count == 1
+        }
+      }
+    )
+    XCTAssertEqual(waits.count, 2)
+    XCTAssertGreaterThan(waits.after, start)
+    XCTAssertEqual(
+      fight.battle.log.count, waits.after
+    )
+  }
+
+  /// A party unit playing itself can be
+  /// countered by a foe whatever the
+  /// party's setting; a foe's spell is
+  /// countered only as the setting says.
+  func testReactsBothWays() {
+    var never = Settings.manual
+    never.counters = .never
+    var auto = never
+    auto.autoParty = true
+    let party = Fight(
+      Fight.Stage.start.battle,
+      settings: auto
+    )
+    XCTAssertEqual(
+      party.actor?.side, .party
+    )
+    XCTAssertTrue(party.reacts)
+    let foe = Fight(
+      Fight.Stage.countering.battle,
+      settings: never
+    )
+    foe.play(0)
+    foe.endTurn()
+    foe.endTurn()
+    XCTAssertEqual(foe.actor?.side, .foes)
+    XCTAssertFalse(foe.reacts)
+    var ask = never
+    ask.counters = .ask
+    XCTAssertTrue(
+      Fight(
+        Fight.Stage.start.battle,
+        settings: ask
+      ).reacts
+    )
+  }
+}
+
+/// How often a test's wait ran, and the
+/// log's length after its Next.
+@MainActor
+private final class Waits {
+  var count = 0
+  var after = 0
 }

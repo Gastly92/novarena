@@ -31,11 +31,13 @@ extension Fight {
 
   /// Whether the turns play by
   /// themselves (`playOn`): with auto
-  /// battle, on a played turn, nothing
+  /// battle, on a played turn, once the
+  /// matchup is closed (Begin), nothing
   /// asked and the battle not over.
   var playsOn: Bool {
     settings.autoParty && isPlayed
-      && question == nil && outcome == nil
+      && !opening && question == nil
+      && outcome == nil
   }
 
   /// How long to wait before the next
@@ -51,14 +53,21 @@ extension Fight {
   /// step after each `wait` (in seconds,
   /// `pause`), while it `playsOn` and
   /// `wait` says to go on (false once the
-  /// screen has gone).
+  /// screen has gone). A step taken
+  /// during the wait (Next) starts the
+  /// wait again, from that step, so it
+  /// gets its whole pause.
   func playOn(
     now: @Sendable () -> Double,
     wait: @Sendable (Double) async -> Bool
   ) async {
-    while playsOn,
-      await wait(pause(at: now())) {
-      advance()
+    while playsOn {
+      let mark = battle.log.count
+      guard await wait(pause(at: now()))
+      else { return }
+      if playsOn, battle.log.count == mark {
+        advance()
+      }
     }
   }
 
@@ -95,14 +104,23 @@ extension Fight {
   /// `shown`. A turn's end, which shows
   /// nothing, goes with the step after
   /// (the next turn's start), so each step
-  /// shows something. Nothing on the
-  /// party's turn. The party counters a
-  /// spell it can unless the settings say
-  /// never.
+  /// shows something. Nothing on a turn
+  /// played by hand. The party counters a
+  /// foe's spell it can unless the
+  /// settings say never (`reacts`).
   func advance() {
-    advance(
-      reacting: settings.counters != .never
-    )
+    advance(reacting: reacts)
+  }
+
+  /// Whether the step up may be met by a
+  /// reaction: always on a party unit's
+  /// turn (playing itself, a foe's
+  /// counter isn't the party's to turn
+  /// down); on a foe's, unless the
+  /// settings say never.
+  var reacts: Bool {
+    actor?.side != .foes
+      || settings.counters != .never
   }
 
   /// The same, the party countering a
@@ -220,7 +238,7 @@ extension Fight {
   /// while watching: those play by
   /// themselves (`playOn`).
   func skip() {
-    guard isPlayed, !playsOn,
+    guard isPlayed, !settings.autoParty,
       question == nil
     else { return }
     // Keep the party's queued action.

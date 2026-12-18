@@ -211,9 +211,8 @@ extension Fight {
   /// battle), it plays by itself
   /// (`playOn`) instead.
   func foesGo() {
-    guard isPlayed, !playsOn else {
-      return
-    }
+    guard isPlayed, !settings.autoParty
+    else { return }
     if settings.stepsFoes {
       advance()
     } else {
