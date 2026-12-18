@@ -1131,17 +1131,65 @@ starts.
        `SIMULATE_PARTY_MIND`), so auto
        battle needs the screen, not new
        rules.
-  - Proposed for 0.0.56 (to agree): the
-    two fixes (pools labelled apart
-    from layers, and on the card; a
-    tap on the unit's own figure while
-    facing is the floor there; Gerald
-    turned to his facing), an Auto
-    battle setting, and the turn order
-    headed by the unit on turn. Long
-    lists move to 0.0.57.
+  - The owner, on these:
+    1. A unit can have several pools,
+       and a foe's aren't known unless
+       an ability shows them. So foe
+       pools stay hidden, like unseen
+       layers, until something reveals
+       them; the party's own are
+       labelled apart from layers.
+    2. The taps were a little in front
+       of Gerald, and the arrow stayed
+       pointing behind him, shifting a
+       little with each tap. The
+       figure-tap reading above doesn't
+       explain that (it would leave the
+       arrow as it was), so the cause is
+       still open. One fit: the facing
+       is worked out from where a
+       planned move ends (`heading`, from
+       the ghost), while the arrow is
+       drawn on the unit where it
+       stands; a tap between the two
+       faces back from the move's end.
+       0.0.56 pins it with a test first.
+    3. Auto battle as the default, and
+       a selling point: the arena's free
+       ground, with no grid, makes a
+       battle feel like watching one
+       unfold, turn by turn. The
+       granular controls tried (the pad,
+       the clockwise arrows) are tedious
+       for most players; Get in reach,
+       Back away and the like are what
+       an auto choice can optimise. Hand
+       control stays for those who want
+       it (see [Decisions](#decisions)).
+  - Proposed for 0.0.56 (to agree):
+    auto battle on by default (the
+    tactical AI plays the party; a
+    setting turns it off), foe pools
+    hidden and the party's labelled,
+    the facing fix with a test, Gerald
+    turned to his facing, and the turn
+    order headed by the unit on turn.
+    Long lists move to 0.0.57.
 
 ## Decisions
+
+- **Auto battle is the default**
+  (owner's call, from 0.0.55): the
+  party plays itself, and watching the
+  battle unfold on free ground is the
+  point, a selling point even. Playing
+  by hand is a setting, for players
+  who want every move. This reverses
+  `brainstorm-2.md`'s "no unit runs on
+  autopilot". The AI's choices are
+  where tactics show; later, players
+  may program them (gambits, in
+  `brainstorm-3.md`).
 
 - **The turn order is a row of
   portraits.** Picking a move shows where

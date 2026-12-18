@@ -111,11 +111,11 @@ played. It fits the Auto facility, and
 could be something to unlock or tune
 between runs. It stays deterministic:
 the same rules, the same battle.
-`brainstorm-2.md` says no unit runs on
-autopilot; auto battle and gambits
-would be the player's choice, not the
-default, unless the owner decides it
-is.
+Auto battle is now the default (owner's
+call after 0.0.55, in `ITERATION.md`),
+so gambits are how players would shape
+a battle without playing every turn by
+hand.
 
 ## Runs and bosses
 
