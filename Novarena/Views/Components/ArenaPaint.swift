@@ -86,12 +86,18 @@ enum ArenaPaint {
       let body = figure(
         token, covers: drawing.covers(token)
       )
-      node.addChild(player.attach(
+      let root = player.attach(
         piece,
         body: body,
         base: bases[token.id],
         motion: drawing.motion
-      ))
+      )
+      if token.targeted {
+        root.addChild(diamond(
+          over: token, knight: piece.knight
+        ))
+      }
+      node.addChild(root)
     }
     scene.addChild(node)
   }

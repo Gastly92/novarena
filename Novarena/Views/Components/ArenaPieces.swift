@@ -1,3 +1,4 @@
+import ArenaArt
 import RuleSteward
 import SpriteKit
 import SwiftUI
@@ -198,9 +199,6 @@ extension ArenaPaint {
     }
     node.alpha = covers ? 0.55
       : token.isUp ? 1 : 0.4
-    if token.targeted {
-      node.addChild(diamond(over: box))
-    }
     node.addChild(initial(
       token,
       at: CGPoint(
@@ -212,19 +210,33 @@ extension ArenaPaint {
   }
 
   /// The target's diamond, floating a
-  /// little over the top of its figure
-  /// (`box`): gold, edged dark, like a
-  /// marker over a picked character
-  /// (0.0.54's notes).
-  private static func diamond(
-    over box: CGRect
+  /// little over `token`'s figure: over
+  /// its sprite's frame, if it's a
+  /// `knight`, else its placeholder.
+  /// Gold, edged dark, like a marker
+  /// over a picked character (0.0.54's
+  /// notes). It goes on the unit's
+  /// moving root, not its placeholder,
+  /// which hides once a sprite shows
+  /// (Dot's review).
+  static func diamond(
+    over token: ArenaDrawing.Token,
+    knight: Bool
   ) -> SKShapeNode {
-    let half = max(8, box.width / 5)
-    let mid = CGPoint(
-      x: box.midX,
-      y: box.maxY + half * 2.4
+    let size = ArenaCamera.body(
+      radius: token.radius
     )
+    let foot = placed(token.place)
+    let sprite = BattlePlayer.headroom
+    let top = knight
+      ? max(size.height, sprite)
+      : size.height
+    let half = max(8, size.width / 5)
     let tall = half * 1.5
+    let mid = CGPoint(
+      x: foot.x,
+      y: foot.y + top + half * 2.4
+    )
     let path = CGMutablePath()
     path.addLines(between: [
       CGPoint(x: mid.x, y: mid.y + tall),
@@ -239,9 +251,12 @@ extension ArenaPaint {
     node.strokeColor = .black
       .withAlphaComponent(0.6)
     node.lineWidth = 1.5
-    node.name = "target-diamond"
+    node.name = diamondName
     return node
   }
+
+  /// The diamond's node name.
+  static let diamondName = "target-diamond"
 
   /// A unit's color: its side's while
   /// it's up, grey once knocked out.
