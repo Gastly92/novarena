@@ -75,6 +75,48 @@ are to be decided.
 `brainstorm-2.md` has more (a party
 gauntlet, a boss rush, trials, survival).
 
+### The arena as a playground (0.0.55)
+
+The owner's thoughts after 0.0.55, not
+decided:
+
+- The party nearly always beats the
+  computer, thanks to the commander, and
+  layered damage is maybe a quarter
+  done. The one-team-against-another
+  arena may be a testing playground
+  for now, and a mode later, once
+  drafting (the Draft facility) exists.
+- The main game might set the party's
+  named units against swarms of weaker
+  foes, closer to the Dungeon above:
+  a handful of heroes holding off many.
+  Swarms would ask for cheap foe turns
+  (grouped, or played fast), area
+  skills mattering more, and a screen
+  that copes with many units.
+
+### Programming units (gambits)
+
+Auto battle comes first, as a setting
+(the AI plays the party; it already can,
+`SIMULATE_PARTY_MIND`). Later, players
+could "program" their units: an ordered
+list of rules per unit, each a condition
+and a skill ("an ally under half its
+outer layer: heal it"; "a foe's back in
+reach: backstab it"; else "attack the
+nearest"), the first that holds is
+played. It fits the Auto facility, and
+could be something to unlock or tune
+between runs. It stays deterministic:
+the same rules, the same battle.
+`brainstorm-2.md` says no unit runs on
+autopilot; auto battle and gambits
+would be the player's choice, not the
+default, unless the owner decides it
+is.
+
 ## Runs and bosses
 
 - **Every 10th battle is a boss battle**: the

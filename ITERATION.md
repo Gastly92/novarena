@@ -1071,6 +1071,76 @@ starts.
   - Agreed: all four in one pull
     request, 0.0.55, before long lists.
 
+- **0.0.55, commander targeting and
+  layers** (#101).
+  - Felt like (owner):
+    1. Targeting a foe shows two bars,
+       but its card tells of one layer
+       only. What's the second?
+    2. Tapping to face after Wait only
+       takes taps pointing backwards,
+       and Gerald's figure doesn't turn
+       to the way he faces.
+    3. Auto battle should be an option,
+       maybe the default. Later, a way
+       to "program" units, like
+       gambits (in `brainstorm-3.md`).
+    4. The party nearly always wins
+       against the computer, thanks to
+       the commander. The layered
+       damage feels about a quarter
+       done. Maybe this arena is a
+       testing playground, a mode once
+       drafting exists, and the real
+       game sets the units against
+       swarms of weaker foes (in
+       `brainstorm-3.md`).
+    5. The turn order as in two other
+       tactics games (screenshots): the
+       unit on turn's portrait, name
+       and health are one piece at the
+       head of the row, not apart.
+  - Found, reading the code:
+    1. The second bar is a pool
+       (stamina green, mana blue,
+       charge orange): since 0.0.53
+       drawn like a layer bar, 5 points
+       high, unlabelled
+       (`PoolBars`), right under the
+       layers. The card lists no pools
+       at all.
+    2. A tap over a unit's figure
+       counts as a tap on that unit
+       (`ArenaCamera.hit`), and the
+       figure stands up the screen from
+       its circle. While facing, a tap
+       on the unit's own figure is its
+       own spot, which keeps the way it
+       faced; so a tap just in front
+       (up the screen) changes nothing,
+       and one farther up, on a foe,
+       faces the nearest foe, as it
+       already did. Taps behind miss
+       the figure and work. Gerald's
+       figure is never told the facing:
+       `BattlePlayer.Piece` has no
+       facing, only the arrow on the
+       floor follows it.
+    4. The tactical AI can already play
+       either side (the simulator's
+       `SIMULATE_PARTY_MIND`), so auto
+       battle needs the screen, not new
+       rules.
+  - Proposed for 0.0.56 (to agree): the
+    two fixes (pools labelled apart
+    from layers, and on the card; a
+    tap on the unit's own figure while
+    facing is the floor there; Gerald
+    turned to his facing), an Auto
+    battle setting, and the turn order
+    headed by the unit on turn. Long
+    lists move to 0.0.57.
+
 ## Decisions
 
 - **The turn order is a row of
