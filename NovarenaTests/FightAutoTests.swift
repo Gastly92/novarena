@@ -83,7 +83,8 @@ final class FightAutoTests: XCTestCase {
 
   /// Paused, nothing plays by itself;
   /// Next still takes a step; Play lets
-  /// it run on (0.0.56's notes).
+  /// it run on (0.0.56's notes). Fight
+  /// again plays on, paused or not.
   func testPauses() async {
     let fight = Fight(stage: .watching)
     fight.paused = true
@@ -101,6 +102,10 @@ final class FightAutoTests: XCTestCase {
       fight.battle.log.count, first
     )
     fight.paused = false
+    XCTAssertTrue(fight.playsOn)
+    fight.paused = true
+    fight.restart()
+    XCTAssertFalse(fight.paused)
     XCTAssertTrue(fight.playsOn)
   }
 
