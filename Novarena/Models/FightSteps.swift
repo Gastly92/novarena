@@ -32,12 +32,14 @@ extension Fight {
   /// Whether the turns play by
   /// themselves (`playOn`): with auto
   /// battle, on a played turn, once the
-  /// matchup is closed (Begin), nothing
-  /// asked and the battle not over.
+  /// matchup is closed (Begin), not
+  /// paused (0.0.56's notes: Next then
+  /// steps through), nothing asked and
+  /// the battle not over.
   var playsOn: Bool {
     settings.autoParty && isPlayed
-      && !opening && question == nil
-      && outcome == nil
+      && !opening && !paused
+      && question == nil && outcome == nil
   }
 
   /// How long to wait before the next

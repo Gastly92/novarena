@@ -1,12 +1,13 @@
 import RuleSteward
 import SwiftUI
 
-/// A foe's turn, a step at a time: what
-/// the last step did, then buttons to
-/// skip to the party's turn and, on the
-/// right under the thumb (from 0.0.42),
-/// for the next step; or the counter
-/// question.
+/// A turn the game plays (a foe's, or
+/// with auto battle a party unit's), a
+/// step at a time: what the last step
+/// did, then, on the right under the
+/// thumb (from 0.0.42), Pause or Play
+/// (auto battle) and Next; or the
+/// counter question.
 /// The log lines and names come from the
 /// rules, so a `data-` identifier.
 struct FoePanel: View {
@@ -36,6 +37,9 @@ struct FoePanel: View {
       } else {
         HStack {
           Spacer()
+          if fight.settings.autoParty {
+            pause
+          }
           Button("Next") {
             fight.advance()
           }
@@ -43,6 +47,22 @@ struct FoePanel: View {
         }
       }
     }
+  }
+
+  /// With auto battle, Pause stops the
+  /// turns playing by themselves (Next
+  /// then steps through), Play lets them
+  /// run on.
+  private var pause: some View {
+    let title: LocalizedStringKey =
+      fight.paused ? "Play" : "Pause"
+    let icon = fight.paused
+      ? "play.fill" : "pause.fill"
+    return Button(title, systemImage: icon) {
+      fight.paused.toggle()
+    }
+    .buttonStyle(.game)
+    .testID("pause")
   }
 
   /// Asks whether `reactor` counters the

@@ -1,8 +1,10 @@
 import RuleSteward
 import SwiftUI
 
-/// The turn order as one row of
-/// portraits, all the same size (from
+/// The turn order as one row of small
+/// portraits (from 0.0.57, in its own
+/// box beside whose turn it is,
+/// `TurnHead`), all the same size (from
 /// 0.0.47: names made the commander's
 /// wider, and a heading said whose turn
 /// it was after): the order after the
@@ -20,7 +22,7 @@ import SwiftUI
 /// identifier.
 struct TurnRow: View {
   let fight: Fight
-  @ScaledMetric private var size = 36.0
+  @ScaledMetric private var size = 30.0
 
   init(fight: Fight) {
     self.fight = fight
@@ -46,7 +48,7 @@ struct TurnRow: View {
         ),
         id: \.self
       ) { shown in
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
           seats(
             all.dropFirst(from)
               .prefix(shown),

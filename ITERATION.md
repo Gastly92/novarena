@@ -1177,6 +1177,24 @@ starts.
     the unit on turn. Long lists move
     to 0.0.57.
 
+- **0.0.56, auto battle** (#103).
+  - Felt like (owner):
+    1. The turn order's box is too big.
+       It could sit with the unit's
+       portrait and bars more smoothly,
+       as in the screenshots.
+    2. Even with auto on, stepping
+       through turns would be nice.
+  - Agreed (owner's calls): whose turn
+    it is in its own box in the top
+    left, and the turn order's smaller
+    portraits in a separate box beside
+    it, both lined up at the top; a
+    Pause / Play button on the turn
+    panel, Next stepping while paused.
+    In 0.0.57; long lists move to
+    0.0.58.
+
 ## Decisions
 
 - **Auto battle is the default**
@@ -3752,17 +3770,38 @@ version targets after each phone trial.
       turn). The corner panel with the
       unit's bars is gone; the commands
       stay bottom right.
-- **0.0.57, long lists.** Group skills by
+- **0.0.57, boxes and pause** (0.0.56's
+  phone notes).
+  - As built (to review on the pull
+    request):
+    - Top left, whose turn it is in a
+      box of its own: a portrait (44
+      points), the name and the bars,
+      100 points wide (the crown on the
+      commander's turn; none once
+      over). Beside it, the turn order
+      in its own box, its portraits
+      smaller (30 points, 6 apart),
+      More for the rest; the menu
+      button on the right. All three
+      line up at the top.
+    - With auto battle, the turn panel
+      has Pause beside Next. Paused,
+      the turns wait and Next takes one
+      step at a time; Play runs them on
+      again. It holds for the rest of
+      the battle.
+- **0.0.58, long lists.** Group skills by
   kind and put affordable choices first
   within each group. Keep unavailable
   skills inspectable. Preserve selection
   when affordability changes.
-- **0.0.58, passives and traits.** Show
+- **0.0.59, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.59 onward, more skills.** Add
+- **0.0.60 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

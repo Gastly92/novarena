@@ -3,13 +3,11 @@ import Foundation
 import Observation
 import RuleSteward
 
-/// A battle on screen, a step at a time.
-/// On a turn played by hand the player
-/// plans a move (a ghost, moved and undone
-/// freely), commits it, picks a skill and
-/// a foe in reach, and ends the turn.
-/// Other turns play their side's mind's
-/// choice a step at a time (`advance()`).
+/// A battle on screen. On a turn played
+/// by hand the player plans a move,
+/// picks a skill and a foe, and ends the
+/// turn; other turns play their side's
+/// mind's choice a step at a time.
 @MainActor
 @Observable
 final class Fight {
@@ -76,6 +74,8 @@ final class Fight {
   /// to face (D4), and the spot tapped.
   var facing = false
   var faced: Point?
+  /// Whether auto battle waits for Next.
+  var paused = false
   /// The first seat the turn order's row
   /// shows: More moves it along, in
   /// place (`TurnRow`).
