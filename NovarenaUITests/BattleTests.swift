@@ -46,11 +46,7 @@ final class BattleTests: XCTestCase {
     )
     XCTAssertTrue(title.appears())
     app.buttons["order-restore"].tap()
-    let names = (0..<5).map {
-      app.text("data-order-\($0)")
-    }
-    names.first { $0.label == "Oswin" }?
-      .tap()
+    app.portrait("Oswin").tap()
     let give = app.buttons["give-order"]
     XCTAssertTrue(give.appears())
     give.tap()
@@ -171,11 +167,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testHealsByPortrait() {
     let app = App.show(.battleHealing)
-    let names = (0..<5).map {
-      app.text("data-order-\($0)")
-    }
-    names.first { $0.label == "Gerald" }?
-      .tap()
+    app.portrait("Gerald").tap()
     let mend = app.text(
       "Plate +300: 841 → 1,141 of 2,860"
     )
@@ -213,10 +205,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testHoldsAPortrait() {
     let app = App.show(.battle)
-    let names = (0..<5).map {
-      app.text("data-order-\($0)")
-    }
-    names.first { $0.label == "Ashka" }?
+    app.portrait("Ashka")
       .press(forDuration: 1)
     XCTAssertTrue(
       app.text("data-name-2").appears()

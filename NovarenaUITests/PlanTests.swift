@@ -127,14 +127,7 @@ final class PlanTests: XCTestCase {
   @MainActor
   func testPicksByPortrait() {
     let app = App.show(.battlePlanned)
-    let names = (0..<5).map {
-      app.text("data-order-\($0)")
-    }
-    let ashka = names.first {
-      $0.label == "Ashka"
-    }
-    XCTAssertNotNil(ashka)
-    ashka?.tap()
+    app.portrait("Ashka").tap()
     XCTAssertTrue(
       app.text("reach").appears()
     )
