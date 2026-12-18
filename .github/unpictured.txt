@@ -41,10 +41,11 @@ TurnCard.swift
   fight.restart()
   leave()
 
-# Taps: the foes' next step; a
-# counterspell, or not.
+# Taps: the foes' next step; pause
+# or play; a counterspell, or not.
 FoePanel.swift
   fight.advance()
+  fight.paused.toggle()
   fight.answer(true)
   fight.answer(false)
 
@@ -181,8 +182,3 @@ PlaygroundView.swift
   play.frame = cursor.frame
   play.reset(cursor)
   play.frame = 0
-
-# What Pause does, a tap: AutoTests
-# taps it.
-FoePanel.swift
-  fight.paused.toggle()
