@@ -47,7 +47,7 @@ final class ArenaMarkerTests: XCTestCase {
     let body = try XCTUnwrap(
       root.children.first
     )
-    XCTAssertFalse(body === mark)
+    XCTAssertNotIdentical(body, mark)
     body.isHidden = true
     XCTAssertFalse(
       mark.inParentHierarchy(body)
