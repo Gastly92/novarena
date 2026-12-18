@@ -52,10 +52,7 @@ final class ArenaTests: XCTestCase {
       opened,
       accuracy: 1
     )
-    let ashka = (0..<5)
-      .map { app.text("data-order-\($0)") }
-      .first { $0.label == "Ashka" }
-    try XCTUnwrap(ashka).tap()
+    app.portrait("Ashka").tap()
     XCTAssertTrue(
       app.buttons["data-picked"].appears()
     )

@@ -42,8 +42,9 @@ extension Fight {
     return after.units[actor.id].facing
   }
 
-  /// The same battle, from the start: a
-  /// foe first begins at once.
+  /// The same battle, from the start,
+  /// playing on (not paused): a foe first
+  /// begins at once.
   func restart() {
     motion = BattleMotion()
     rewind()
@@ -55,6 +56,7 @@ extension Fight {
     note = nil
     steps = []
     shown = []
+    paused = false
     foesGo()
   }
 }

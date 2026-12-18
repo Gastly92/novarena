@@ -70,8 +70,8 @@ final class HomeTests: XCTestCase {
   /// then Ashka and Gerald join the party
   /// and Gerald and Ashka twice the foes
   /// (the first units, in view), so the
-  /// turn order (always in view) has
-  /// those five.
+  /// turn order (always in view, More
+  /// for the rest) has those five.
   @MainActor
   func testChoosesWhoFights() {
     // By hand, so the order holds still.
@@ -102,8 +102,16 @@ final class HomeTests: XCTestCase {
     app.buttons["begin"].tap()
     let first = app.text("data-order-0")
     XCTAssertTrue(first.appears())
-    let names = (0..<5).map {
-      app.text("data-order-\($0)").label
+    // What doesn't fit is a More away.
+    var names: [String] = []
+    for place in 0..<5 {
+      let seat = app.text(
+        "data-order-\(place)"
+      )
+      if !seat.exists {
+        app.buttons["order-more"].tap()
+      }
+      names.append(seat.label)
     }
     let want = [
       "Ashka", "Ashka", "Ashka",

@@ -125,6 +125,27 @@ extension XCUIApplication {
   func text(_ id: String) -> XCUIElement {
     staticTexts[id]
   }
+
+  /// The turn order's portrait of the
+  /// first unit named `name`, moving the
+  /// row along with More until it shows.
+  @MainActor
+  func portrait(
+    _ name: String
+  ) -> XCUIElement {
+    let match = NSPredicate(
+      format: "identifier BEGINSWITH "
+        + "'data-order-' AND label == %@",
+      name
+    )
+    let seat = staticTexts.matching(match)
+      .firstMatch
+    let more = buttons["order-more"]
+    while !seat.exists, more.exists {
+      more.tap()
+    }
+    return seat
+  }
 }
 
 extension XCUIElement {

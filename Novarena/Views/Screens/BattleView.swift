@@ -157,13 +157,13 @@ struct BattleView: View {
       alignment: .trailing, spacing: 6
     ) {
       HStack(alignment: .top, spacing: 8) {
-        VStack(
-          alignment: .leading, spacing: 8
-        ) {
-          TurnHead(fight: fight)
-          TurnRow(fight: fight)
-        }
-        .panel()
+        TurnHead(fight: fight)
+        // All the width the others leave:
+        // offered less first, it showed
+        // fewer seats than fit.
+        TurnRow(fight: fight)
+          .panel()
+          .layoutPriority(1)
         menuButton
       }
       .fixedSize(

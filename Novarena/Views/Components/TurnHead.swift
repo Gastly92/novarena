@@ -1,29 +1,35 @@
 import RuleSteward
 import SwiftUI
 
-/// The head of the turn order, over its
-/// row (from 0.0.55's notes: like other
-/// tactics games, whose turn it is and
-/// how it stands are one piece, not
-/// apart): the unit on turn's portrait,
-/// larger, with its name and bars (its
-/// layers, then its pools); on the
-/// commander's turn, the crown; nothing
-/// once the battle is over. Names come
+/// Whose turn it is, in its own box in
+/// the top left, the turn order's box
+/// beside it (0.0.56's notes: one box
+/// over the row was too tall): the unit
+/// on turn's portrait, larger, with its
+/// name and bars (its layers, then its
+/// pools); on the commander's turn, the
+/// crown; nothing once the battle is
+/// over. Names come
 /// from the rules, so a `data-`
 /// identifier.
 struct TurnHead: View {
   let fight: Fight
-  @ScaledMetric private var size = 48.0
+  @ScaledMetric private var size = 44.0
 
   init(fight: Fight) {
     self.fight = fight
   }
 
   var body: some View {
-    if fight.outcome != nil {
-      EmptyView()
-    } else if fight.isCommanding {
+    if fight.outcome == nil {
+      content.panel()
+    }
+  }
+
+  /// The crown, or the unit on turn.
+  @ViewBuilder
+  private var content: some View {
+    if fight.isCommanding {
       HStack(spacing: 8) {
         mark(Side.party.color) {
           Image(systemName: "crown.fill")
@@ -58,7 +64,7 @@ struct TurnHead: View {
           .testID("data-head-name")
         UnitBars(unit: unit)
       }
-      .frame(width: 140)
+      .frame(width: 100)
     }
   }
 

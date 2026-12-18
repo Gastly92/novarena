@@ -22,11 +22,7 @@ final class CardTests: XCTestCase {
   @MainActor
   func testPicksOnAFoesTurn() {
     let app = App.show(.battleFoes)
-    let names = (0..<5).map {
-      app.text("data-order-\($0)")
-    }
-    names.first { $0.label == "Gerald" }?
-      .tap()
+    app.portrait("Gerald").tap()
     app.buttons["data-picked"].tap()
     XCTAssertTrue(
       app.text("data-name-0").appears()

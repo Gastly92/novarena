@@ -81,6 +81,34 @@ final class FightAutoTests: XCTestCase {
     )
   }
 
+  /// Paused, nothing plays by itself;
+  /// Next still takes a step; Play lets
+  /// it run on (0.0.56's notes). Fight
+  /// again plays on, paused or not.
+  func testPauses() async {
+    let fight = Fight(stage: .watching)
+    fight.paused = true
+    XCTAssertFalse(fight.playsOn)
+    let first = fight.battle.log.count
+    await fight.playOn(
+      now: { 0 },
+      wait: { _ in true }
+    )
+    XCTAssertEqual(
+      fight.battle.log.count, first
+    )
+    fight.advance()
+    XCTAssertGreaterThan(
+      fight.battle.log.count, first
+    )
+    fight.paused = false
+    XCTAssertTrue(fight.playsOn)
+    fight.paused = true
+    fight.restart()
+    XCTAssertFalse(fight.paused)
+    XCTAssertTrue(fight.playsOn)
+  }
+
   /// Behind the matchup nothing plays;
   /// Begin (`open`) starts it.
   func testWaitsForBegin() async {
