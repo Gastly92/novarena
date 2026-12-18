@@ -181,3 +181,8 @@ PlaygroundView.swift
   play.frame = cursor.frame
   play.reset(cursor)
   play.frame = 0
+
+# What Pause does, a tap: AutoTests
+# taps it.
+FoePanel.swift
+  fight.paused.toggle()
