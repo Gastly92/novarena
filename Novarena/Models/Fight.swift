@@ -4,16 +4,12 @@ import Observation
 import RuleSteward
 
 /// A battle on screen, a step at a time.
-/// On the party's turn the player plans a
-/// move (dragging a ghost, which can be
-/// moved and undone freely),
-/// commits it, picks a skill and a foe in
-/// reach, and ends the turn; acting or
-/// ending the turn commits a planned move.
-/// Foes take the choice of their mind
-/// (`Battle.choice(by:)`), played a step
-/// at a time (`advance()`), until it's the
-/// party's turn again.
+/// On a turn played by hand the player
+/// plans a move (a ghost, moved and undone
+/// freely), commits it, picks a skill and
+/// a foe in reach, and ends the turn.
+/// Other turns play their side's mind's
+/// choice a step at a time (`advance()`).
 @MainActor
 @Observable
 final class Fight {
@@ -206,7 +202,7 @@ final class Fight {
   /// spot (or nowhere to go, with no
   /// movement left) clears the plan.
   func place(_ point: Point) {
-    guard !isFoesTurn, !isCommanding else {
+    guard !isPlayed, !isCommanding else {
       return
     }
     if point == actor?.place {
@@ -379,8 +375,13 @@ final class Fight {
       try? battle.beginTurn()
     case let .move(spot):
       let before = battle
+      let follows = isPlayed
       try? battle.move(to: spot)
-      motion.walk(from: before, to: battle)
+      motion.walk(
+        from: before,
+        to: battle,
+        follows: follows
+      )
     case let .use(action):
       let before = battle
       try? battle.use(

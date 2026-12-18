@@ -1,35 +1,6 @@
 import RuleSteward
 import SwiftUI
 
-/// The unit on turn, in the bottom left
-/// corner: its initial, name and a bar
-/// per layer and pool. Its name comes
-/// from the rules, so a `data-`
-/// identifier.
-struct UnitPanel: View {
-  /// The unit on turn.
-  let unit: BattleUnit
-
-  init(unit: BattleUnit) {
-    self.unit = unit
-  }
-
-  var body: some View {
-    HStack(alignment: .top) {
-      Initial(unit: unit)
-      VStack(
-        alignment: .leading, spacing: 4
-      ) {
-        Text(verbatim: unit.unit.name)
-          .font(.headline)
-          .testID("data-actor")
-        UnitBars(unit: unit)
-      }
-      .frame(width: 110)
-    }
-  }
-}
-
 /// A bar per layer of `unit`, then per
 /// pool (`PoolBars`), with what `strike`
 /// would do to its layers, if any.
@@ -149,7 +120,11 @@ struct LayerBarView: View {
 /// kind's color, saying what's in it
 /// (from 0.0.48); as thick as a layer's
 /// bar, so the last bar doesn't look
-/// thinner (0.0.49's feedback).
+/// thinner (0.0.49's feedback). Each is
+/// named, small, beside its bar, so it
+/// can't pass for a layer; a foe's don't
+/// show (`BattleUnit.shownPools`, from
+/// 0.0.55's notes).
 struct PoolBars: View {
   let unit: BattleUnit
 
@@ -167,15 +142,26 @@ struct PoolBars: View {
   ]
 
   var body: some View {
-    ForEach(
-      Array(unit.unit.pools.enumerated())
-        .filter {
-          $0.element.kind != .movement
-        },
-      id: \.offset
-    ) {
-      let pool = $0.element
-      let left = unit.pools[$0.offset]
+    ForEach(unit.shownPools, id: \.self) {
+      bar(
+        unit.unit.pools[$0],
+        left: unit.pools[$0]
+      )
+    }
+  }
+
+  /// `pool`'s name beside its bar, `left`
+  /// of it full. The name comes from the
+  /// rules, so a `data-` identifier.
+  private func bar(
+    _ pool: Pool,
+    left: Int
+  ) -> some View {
+    HStack(spacing: 4) {
+      Text(verbatim: pool.kind.name)
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .testID("data-pool")
       GeometryReader { proxy in
         Rectangle()
           .fill(
@@ -190,12 +176,12 @@ struct PoolBars: View {
       .frame(height: 5)
       .background(.quaternary)
       .clipShape(.capsule)
-      .padding(.vertical, 2)
-      .accessibilityElement()
-      .accessibilityLabel(Text("""
-        \(pool.kind.name) \(left) of \
-        \(pool.maximum)
-        """))
     }
+    .padding(.vertical, 2)
+    .accessibilityElement()
+    .accessibilityLabel(Text("""
+      \(pool.kind.name) \(left) of \
+      \(pool.maximum)
+      """))
   }
 }

@@ -1107,8 +1107,9 @@ starts.
        drawn like a layer bar, 5 points
        high, unlabelled
        (`PoolBars`), right under the
-       layers. The card lists no pools
-       at all.
+       layers. The card lists pools as
+       text ("stamina 60 of 100"), not
+       as a bar.
     2. A tap over a unit's figure
        counts as a tap on that unit
        (`ArenaCamera.hit`), and the
@@ -1166,15 +1167,15 @@ starts.
        an auto choice can optimise. Hand
        control stays for those who want
        it (see [Decisions](#decisions)).
-  - Proposed for 0.0.56 (to agree):
-    auto battle on by default (the
-    tactical AI plays the party; a
-    setting turns it off), foe pools
-    hidden and the party's labelled,
-    the facing fix with a test, Gerald
-    turned to his facing, and the turn
-    order headed by the unit on turn.
-    Long lists move to 0.0.57.
+  - Agreed: all of it in 0.0.56: auto
+    battle on by default, the commander
+    still the player's by default
+    (owner's call); foe pools hidden
+    and the party's labelled; the
+    facing fixes; Gerald turned to his
+    facing; the turn order headed by
+    the unit on turn. Long lists move
+    to 0.0.57.
 
 ## Decisions
 
@@ -3704,17 +3705,64 @@ version targets after each phone trial.
       planned skill's or order's target,
       else the unit picked. The rings
       stay as they were.
-- **0.0.56, long lists.** Group skills by
+- **0.0.56, auto battle** (0.0.55's phone
+  notes).
+  - As built (to review on the pull
+    request):
+    - A setting, Units play themselves,
+      on by default: the party's units
+      take the tactical AI's choice,
+      the foes their mind's, and the
+      commander's turn waits for the
+      player. Off, every unit's turn is
+      played by hand, as before.
+    - Watching, turns play by
+      themselves, a step at a time, in
+      the foes' panel ("Gerald's
+      turn", what the last step did,
+      Next to hurry): each step waits
+      for what the arena still has to
+      show (a walk, a swing, the
+      camera), then 0.7 s to read it.
+      The camera follows a party unit's
+      walk as it does a foe's. It stops
+      for the commander, a counterspell
+      to answer, or the end.
+    - A foe's pools don't show, on the
+      bars or the card, until something
+      reveals them (nothing does yet).
+      The party's bars name each pool,
+      small, beside its bar.
+    - Wait: a tap is the floor under the
+      finger, even over a figure (one
+      over the unit's own faced its own
+      spot). With a move planned, the
+      planned circle gets the arrow of
+      the way the turn would end
+      facing; the unit keeps its own.
+      Whether that was the cause the
+      owner saw, the phone will tell.
+    - Gerald's figure, at rest, turns
+      the way the rules say he faces,
+      while choosing too.
+    - The unit on turn heads the turn
+      order, in its panel: a larger
+      portrait, its name, its bars
+      (the crown on the commander's
+      turn). The corner panel with the
+      unit's bars is gone; the commands
+      stay bottom right.
+- **0.0.57, long lists.** Group skills by
   kind and put affordable choices first
   within each group. Keep unavailable
   skills inspectable. Preserve selection
   when affordability changes.
-- **0.0.57, passives and traits.** Show
+- **0.0.58, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.58 onward, more skills.** Add
+- **0.0.59 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

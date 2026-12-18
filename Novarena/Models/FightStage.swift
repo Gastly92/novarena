@@ -141,12 +141,26 @@ extension Fight {
     /// which way to face, a spot to the
     /// south west tapped (D4).
     case facing
+    /// Gerald's first turn with auto
+    /// battle on: the party plays itself,
+    /// before its first step.
+    case watching
   }
 }
 
 /// How each stage of the sample battle is
 /// set up for its screen.
 extension Fight.Stage {
+  /// How it plays: by hand (turns ended
+  /// by hand too), so the screens don't
+  /// move with the defaults; watching,
+  /// auto battle on.
+  var settings: Settings {
+    var played = Settings.manual
+    played.autoParty = self == .watching
+    return played
+  }
+
   /// Whether it starts with Move on.
   private var moves: Bool {
     [
@@ -287,7 +301,8 @@ extension Fight.Stage {
       .breaking, .fen, .focused, .reading,
       .ramparts,
       .ordering, .towers, .crowded,
-      .order, .picking, .tapped, .facing:
+      .order, .picking, .tapped, .facing,
+      .watching:
       0
     case .planned, .acted, .reaching:
       4
@@ -310,7 +325,8 @@ extension Fight.Stage {
     switch self {
     case .start, .middle, .end, .edge,
       .walled, .fen, .ramparts, .moving,
-      .towers, .exposed, .crowded:
+      .towers, .exposed, .crowded,
+      .watching:
       break
     case .order:
       fight.orderFrom = 8

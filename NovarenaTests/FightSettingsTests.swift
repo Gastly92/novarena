@@ -39,6 +39,14 @@ final class FightSettingsTests: XCTestCase {
     )
   }
 
+  /// The defaults, but the party played
+  /// by hand (auto battle off).
+  private static var byHand: Settings {
+    var settings = Settings()
+    settings.autoParty = false
+    return settings
+  }
+
   /// A (quick) against B (slow), with no
   /// commander, as `settings` say.
   private func fight(
@@ -85,7 +93,7 @@ final class FightSettingsTests: XCTestCase {
   /// action not yet taken); by hand, it
   /// waits, A's action taken.
   func testEndsTurns() {
-    let ends = fight(Settings())
+    let ends = fight(Self.byHand)
     XCTAssertEqual(ends.actor?.id, 0)
     ends.choose(0)
     ends.target(1)
@@ -105,7 +113,7 @@ final class FightSettingsTests: XCTestCase {
     settings.stepsFoes = false
     let through = fight(settings)
     through.endTurn()
-    XCTAssertFalse(through.isFoesTurn)
+    XCTAssertFalse(through.isPlayed)
     XCTAssertEqual(through.actor?.id, 0)
   }
 
@@ -152,7 +160,7 @@ final class FightSettingsTests: XCTestCase {
     let ask = countering(.ask)
     ask.skip()
     XCTAssertNotNil(ask.question)
-    XCTAssertTrue(ask.isFoesTurn)
+    XCTAssertTrue(ask.isPlayed)
   }
 
   /// Answering while foes play through goes
@@ -169,7 +177,7 @@ final class FightSettingsTests: XCTestCase {
     fight.endTurn()
     XCTAssertNotNil(fight.question)
     fight.answer(true)
-    XCTAssertFalse(fight.isFoesTurn)
+    XCTAssertFalse(fight.isPlayed)
     let asked = countering(.ask)
     asked.answer(false)
     XCTAssertNil(asked.question)
@@ -196,10 +204,10 @@ final class FightSettingsTests: XCTestCase {
         settings: settings
       )
     }
-    let ends = far(Settings())
+    let ends = far(Self.byHand)
     XCTAssertEqual(ends.actor?.id, 0)
     ends.commit()
-    XCTAssertTrue(ends.isFoesTurn)
+    XCTAssertTrue(ends.isPlayed)
     let waits = far(.manual)
     waits.commit()
     XCTAssertEqual(waits.actor?.id, 0)

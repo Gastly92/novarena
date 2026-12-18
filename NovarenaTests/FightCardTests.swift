@@ -86,7 +86,7 @@ final class FightCardTests: XCTestCase {
   /// named on the card too.
   func testPickedOnAFoesTurn() {
     let fight = Fight(stage: .foes)
-    XCTAssertTrue(fight.isFoesTurn)
+    XCTAssertTrue(fight.isPlayed)
     fight.select(0)
     XCTAssertEqual(fight.picked?.id, 0)
   }

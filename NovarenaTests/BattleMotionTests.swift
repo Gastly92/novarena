@@ -159,5 +159,48 @@ final class BattleMotionTests: XCTestCase {
       now: 1
     )
     XCTAssertEqual(foe.heading, 5 * .pi / 4)
+    // At rest, the way the rules say it
+    // faces (0.0.55's notes), not the way
+    // it last walked.
+    let turned = Pose(
+      [step],
+      unit: 0,
+      foot: end,
+      enemy: false,
+      now: step.end,
+      facing: Point(x: 0, y: 1)
+    )
+    XCTAssertEqual(
+      turned.heading,
+      3 * .pi / 4,
+      accuracy: 0.0001
+    )
+  }
+
+  /// The motion settles once its last
+  /// walk and camera move have played;
+  /// a party unit playing itself is
+  /// followed as a foe is.
+  func testSettlesAndFollows() throws {
+    var motion = BattleMotion()
+    XCTAssertEqual(motion.settles, 0)
+    let old = Fight(stage: .start).battle
+    var new = old
+    let id = try XCTUnwrap(old.next)
+    let goal = Point(
+      x: old.units[id].place.x + 100,
+      y: old.units[id].place.y
+    )
+    try new.move(to: goal)
+    motion.walk(
+      from: old, to: new, follows: true
+    )
+    let walk = try XCTUnwrap(
+      motion.tracks[id]?.last
+    )
+    XCTAssertEqual(motion.settles, walk.end)
+    XCTAssertEqual(
+      motion.shots.last?.follows, true
+    )
   }
 }

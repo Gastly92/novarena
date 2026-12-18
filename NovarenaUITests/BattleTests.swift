@@ -329,7 +329,7 @@ final class BattleTests: XCTestCase {
     of name: String,
     _ app: XCUIApplication
   ) -> Bool {
-    let actor = app.text("data-actor")
+    let actor = app.text("data-head-name")
     return actor.appears()
       && actor.label == name
   }

@@ -1,3 +1,4 @@
+import QuartzCore
 import RuleSteward
 import SwiftUI
 
@@ -66,6 +67,15 @@ struct BattleView: View {
     }
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
+    .task(id: fight.playsOn) {
+      await fight.playOn(
+        now: CACurrentMediaTime
+      ) {
+        let slept: Void? = try? await Task
+          .sleep(for: .seconds($0))
+        return slept != nil
+      }
+    }
   }
 
   /// Whether a panel is open over the
@@ -147,8 +157,13 @@ struct BattleView: View {
       alignment: .trailing, spacing: 6
     ) {
       HStack(alignment: .top, spacing: 8) {
-        TurnRow(fight: fight)
-          .panel()
+        VStack(
+          alignment: .leading, spacing: 8
+        ) {
+          TurnHead(fight: fight)
+          TurnRow(fight: fight)
+        }
+        .panel()
         menuButton
       }
       .fixedSize(

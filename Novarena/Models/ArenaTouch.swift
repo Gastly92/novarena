@@ -133,7 +133,14 @@ struct ArenaTouch {
   /// `time`: a drag ends there; a tap
   /// picks what's there, or held long
   /// enough, opens a card: on a unit
-  /// standing there, that unit's.
+  /// standing there, that unit's. While
+  /// Wait chooses which way to face, a
+  /// tap is the floor under the finger,
+  /// even over a unit's figure (0.0.55's
+  /// notes: one over the unit's own,
+  /// which stands up the screen from its
+  /// circle, faced its own spot, so taps
+  /// just in front did nothing).
   func lifted(
     at location: CGPoint,
     by translation: CGSize,
@@ -149,11 +156,15 @@ struct ArenaTouch {
     guard !touch.drags else {
       return
     }
-    let hit = camera.hit(
-      at: location,
-      centre: centre,
-      among: tokens
-    )
+    let hit = fight.facing
+      ? ArenaCamera.Hit.floor(camera.floor(
+        at: location, centre: centre
+      ))
+      : camera.hit(
+        at: location,
+        centre: centre,
+        among: tokens
+      )
     let held = time.timeIntervalSince(
       began
     ) >= Self.long

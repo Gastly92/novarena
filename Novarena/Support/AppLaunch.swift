@@ -24,7 +24,8 @@ struct AppLaunch {
   /// to (`ScreenHost`).
   let overHome: Bool
   /// Where settings are kept: the phone's,
-  /// or in UI tests an emptied suite.
+  /// or in UI tests an emptied suite
+  /// (with `-byHand`, auto battle off).
   let defaults: UserDefaults
 
   init(arguments args: [String]) {
@@ -45,6 +46,11 @@ struct AppLaunch {
     defaults = testing
       ? Self.clean(Self.testSuite)
       : .standard
+    if testing, args.contains("-byHand") {
+      defaults.set(
+        false, forKey: Settings.autoKey
+      )
+    }
   }
 
   /// The suite `name`, emptied.

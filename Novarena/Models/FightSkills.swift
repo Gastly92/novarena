@@ -15,7 +15,7 @@ extension Fight {
   /// picked (0.0.54's: it grew with the
   /// ally's layers).
   var holdsCard: Bool {
-    guard outcome == nil, !isFoesTurn
+    guard outcome == nil, !isPlayed
     else { return false }
     return isCommanding
       || actor != nil && level == .skills

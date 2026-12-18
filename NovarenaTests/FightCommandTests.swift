@@ -16,7 +16,7 @@ final class FightCommandTests: XCTestCase {
   func testCommands() {
     let fight = Fight(stage: .commanding)
     XCTAssertTrue(fight.isCommanding)
-    XCTAssertFalse(fight.isFoesTurn)
+    XCTAssertFalse(fight.isPlayed)
     guard case .commander = fight.seats.first
     else {
       XCTFail("Commander not first")
@@ -61,7 +61,7 @@ final class FightCommandTests: XCTestCase {
     XCTAssertEqual(
       fight.battle.units[0].wards, 3
     )
-    XCTAssertTrue(fight.isFoesTurn)
+    XCTAssertTrue(fight.isPlayed)
     XCTAssertFalse(
       fight.battle.canCommand(.ward(0))
     )

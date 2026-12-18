@@ -74,7 +74,10 @@ final class HomeTests: XCTestCase {
   /// those five.
   @MainActor
   func testChoosesWhoFights() {
-    let app = App.start()
+    // By hand, so the order holds still.
+    let app = App.start(
+      arguments: ["-byHand"]
+    )
     app.buttons["Choose who fights"].tap()
     let shuffle = app.buttons["Shuffle"]
     XCTAssertTrue(shuffle.appears())

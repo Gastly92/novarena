@@ -174,7 +174,7 @@ extension Fight {
   /// the commander's turn, once it's over,
   /// or if it would end the battle.
   private var afterTurn: Forecast? {
-    guard !isFoesTurn, !isCommanding else {
+    guard !isPlayed, !isCommanding else {
       return nil
     }
     let mine = aimed.map {

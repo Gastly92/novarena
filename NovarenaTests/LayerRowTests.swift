@@ -8,6 +8,25 @@ import XCTest
 /// don't show at all.
 @MainActor
 final class LayerRowTests: XCTestCase {
+  /// The party sees its own pools but
+  /// movement; none of a foe's (0.0.55's
+  /// notes: they aren't known).
+  func testPoolsShown() {
+    let battle = Fight().battle
+    let gerald = battle.units[0]
+    let pools = gerald.unit.pools
+    XCTAssertEqual(
+      gerald.shownPools,
+      pools.indices.filter {
+        pools[$0].kind != .movement
+      }
+    )
+    XCTAssertFalse(gerald.shownPools.isEmpty)
+    XCTAssertEqual(
+      battle.units[2].shownPools, []
+    )
+  }
+
   /// Gerald's Holy Blade then Hilt of
   /// Dawn would knock Ashka out: her hide
   /// goes, all of what's left blinking.

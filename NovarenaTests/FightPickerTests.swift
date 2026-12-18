@@ -167,7 +167,7 @@ final class FightPickerTests: XCTestCase {
       battle, settings: .manual
     )
     while fight.actor?.id != 0 {
-      if fight.isFoesTurn {
+      if fight.isPlayed {
         fight.skip()
       } else {
         fight.endTurn()

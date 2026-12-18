@@ -84,6 +84,39 @@ final class FightFacingTests: XCTestCase {
     )
   }
 
+  /// With a move planned, the planned
+  /// spot shows the way the turn would
+  /// end facing, from there; the unit
+  /// keeps its arrow as it stands
+  /// (0.0.55's notes: the unit's arrow
+  /// turned back from the move's end).
+  func testFacesFromThePlannedSpot() throws {
+    let fight = Fight(stage: .moving)
+    let actor = try XCTUnwrap(fight.actor)
+    let ghost = try XCTUnwrap(fight.ghost)
+    fight.moving = false
+    fight.facing = true
+    let spot = Point(
+      x: ghost.x + 300, y: ghost.y
+    )
+    fight.tap(spot)
+    let drawing = fight.drawing
+    XCTAssertEqual(
+      drawing.tokens[actor.id].facing,
+      actor.facing
+    )
+    let shown = try XCTUnwrap(
+      drawing.ghost
+    )
+    sameWay(
+      shown.facing,
+      Point(
+        x: spot.x - ghost.x,
+        y: spot.y - ghost.y
+      )
+    )
+  }
+
   /// A fresh start forgets the facing.
   func testRestartForgets() {
     let fight = Fight(stage: .start)
