@@ -8,20 +8,38 @@ import RuleSteward
 extension Fight {
   /// Which way `unit` faces in the arena:
   /// the unit on turn, while Wait
-  /// chooses, as it would end its turn
-  /// (toward the spot tapped, else the
-  /// nearest foe, from where its planned
-  /// move leaves it); else as it stands.
+  /// chooses and with no move planned,
+  /// as it would end its turn (toward
+  /// the spot tapped, else the nearest
+  /// foe); else as it stands. With a
+  /// move planned, the planned spot
+  /// shows the way it would end facing
+  /// (`ending(of:)`), not the unit (0.0.55's
+  /// notes: worked out from the move's
+  /// end but drawn on the unit, a tap
+  /// between the two turned it back).
   func heading(
     of unit: BattleUnit
   ) -> Point {
-    guard facing, unit.id == actor?.id
+    guard facing, ghost == nil,
+      unit.id == actor?.id
     else { return unit.facing }
+    return ending(of: unit)
+  }
+
+  /// Which way `actor`, on turn, would
+  /// face as its turn ends: walking the
+  /// planned move, toward the spot
+  /// tapped while Wait chooses, else the
+  /// nearest foe from there.
+  func ending(
+    of actor: BattleUnit
+  ) -> Point {
     var after = battle
     try? after.act(Turn(
       before: ghost, face: faced
     ))
-    return after.units[unit.id].facing
+    return after.units[actor.id].facing
   }
 
   /// The same battle, from the start: a

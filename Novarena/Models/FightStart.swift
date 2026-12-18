@@ -9,7 +9,7 @@ extension Fight {
   ) {
     self.init(
       stage.battle,
-      settings: .manual
+      settings: stage.settings
     )
     play(stage.turns)
     stage.setUp(self)

@@ -79,6 +79,9 @@ struct ArenaDrawing: Equatable {
     let radius: Int
     let side: Side
     let route: [Point]
+    /// The way the unit would end its
+    /// turn facing, there.
+    let facing: Point
   }
 
   let width: Int
@@ -247,7 +250,8 @@ extension Fight {
       spot: ghost,
       radius: actor.unit.size.radius,
       side: actor.side,
-      route: route
+      route: route,
+      facing: ending(of: actor)
     )
   }
 }

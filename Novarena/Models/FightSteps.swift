@@ -13,14 +13,62 @@ enum Step: Equatable {
   case end
 }
 
-/// Playing the foes' turns a step at a
+/// Playing the foes' turns, and with
+/// auto battle the party's, a step at a
 /// time.
 extension Fight {
-  /// Whether it's a foe's turn, to be
-  /// played a step at a time.
-  var isFoesTurn: Bool {
-    !battle.commanderUp
-      && actor?.side == .foes
+  /// Whether the game plays the turn up,
+  /// a step at a time: a foe's, or, with
+  /// auto battle (`Settings.autoParty`,
+  /// from 0.0.56), a party unit's. The
+  /// commander's is always the player's.
+  var isPlayed: Bool {
+    guard !battle.commanderUp, let actor
+    else { return false }
+    return actor.side == .foes
+      || settings.autoParty
+  }
+
+  /// Whether the turns play by
+  /// themselves (`playOn`): with auto
+  /// battle, on a played turn, once the
+  /// matchup is closed (Begin), nothing
+  /// asked and the battle not over.
+  var playsOn: Bool {
+    settings.autoParty && isPlayed
+      && !opening && question == nil
+      && outcome == nil
+  }
+
+  /// How long to wait before the next
+  /// step, in seconds: until what the
+  /// arena still has to show has played
+  /// (`BattleMotion.settles`), then a
+  /// moment to read what it did.
+  func pause(at now: Double) -> Double {
+    max(motion.settles - now, 0) + 0.7
+  }
+
+  /// Plays the turns by themselves, a
+  /// step after each `wait` (in seconds,
+  /// `pause`), while it `playsOn` and
+  /// `wait` says to go on (false once the
+  /// screen has gone). A step taken
+  /// during the wait (Next) starts the
+  /// wait again, from that step, so it
+  /// gets its whole pause.
+  func playOn(
+    now: @Sendable () -> Double,
+    wait: @Sendable (Double) async -> Bool
+  ) async {
+    while playsOn {
+      let mark = battle.log.count
+      guard await wait(pause(at: now()))
+      else { return }
+      if playsOn, battle.log.count == mark {
+        advance()
+      }
+    }
   }
 
   /// The party's unit who could counter
@@ -32,7 +80,7 @@ extension Fight {
     reactor: BattleUnit, spell: String
   )? {
     guard settings.counters == .ask,
-      isFoesTurn, let actor,
+      isPlayed, let actor,
       case let .use(action) = steps.first,
       let id = battle.counter(
         action.ability, on: action.target
@@ -56,14 +104,23 @@ extension Fight {
   /// `shown`. A turn's end, which shows
   /// nothing, goes with the step after
   /// (the next turn's start), so each step
-  /// shows something. Nothing on the
-  /// party's turn. The party counters a
-  /// spell it can unless the settings say
-  /// never.
+  /// shows something. Nothing on a turn
+  /// played by hand. The party counters a
+  /// foe's spell it can unless the
+  /// settings say never (`reacts`).
   func advance() {
-    advance(
-      reacting: settings.counters != .never
-    )
+    advance(reacting: reacts)
+  }
+
+  /// Whether the step up may be met by a
+  /// reaction: always on a party unit's
+  /// turn (playing itself, a foe's
+  /// counter isn't the party's to turn
+  /// down); on a foe's, unless the
+  /// settings say never.
+  var reacts: Bool {
+    actor?.side != .foes
+      || settings.counters != .never
   }
 
   /// The same, the party countering a
@@ -177,15 +234,17 @@ extension Fight {
 
   /// Plays the foes' turns through, to the
   /// party's turn (or the end), stopping
-  /// to ask about a counterspell.
+  /// to ask about a counterspell. Not
+  /// while watching: those play by
+  /// themselves (`playOn`).
   func skip() {
-    guard isFoesTurn, question == nil else {
-      return
-    }
+    guard isPlayed, !settings.autoParty,
+      question == nil
+    else { return }
     // Keep the party's queued action.
     var saved = motion
     saved.skipFocus()
-    while isFoesTurn, question == nil {
+    while isPlayed, question == nil {
       advance()
     }
     saved.focus(centre)
@@ -194,20 +253,27 @@ extension Fight {
 
   /// The party's answer to `question`:
   /// counter the spell, or not. Foes'
-  /// turns go on as the settings say.
+  /// turns go on as the settings say
+  /// (watching, they play on by
+  /// themselves).
   func answer(_ counters: Bool) {
     advance(reacting: counters)
-    if !settings.stepsFoes {
+    if !settings.stepsFoes,
+      !settings.autoParty {
       skip()
     }
   }
 
-  /// The foe on turn's choice, by the
-  /// foes' mind, as steps; none on the
-  /// party's turn.
+  /// The choice of the unit on turn, a
+  /// foe's by the foes' mind, a party
+  /// unit's (auto battle) tactical, as
+  /// steps; none on a turn the player
+  /// plays.
   private func plan() -> [Step] {
-    guard isFoesTurn,
-      let turn = battle.choice(by: mind)
+    let side = actor?.side == .foes
+      ? mind : .tactical
+    guard isPlayed,
+      let turn = battle.choice(by: side)
     else { return [] }
     var steps = [Step.begin]
     steps += [turn.before].compactMap(\.self)

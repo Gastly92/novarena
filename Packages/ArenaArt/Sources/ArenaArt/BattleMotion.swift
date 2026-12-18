@@ -40,8 +40,24 @@ public struct BattleMotion: Equatable {
     return Set(knights.map(\.id))
   }
 
+  /// When everything queued has played:
+  /// the last walk, swing or camera move.
+  public var settles: Double {
+    let beats = tracks.values
+      .compactMap { $0.last?.end }
+    return (beats + [shots.last?.end ?? 0])
+      .max() ?? 0
+  }
+
+  /// Walk the unit on turn from where it
+  /// stood in `old` to where it stands in
+  /// `new`, the camera following it if
+  /// `follows` (a foe's walk, or a party
+  /// unit's playing itself).
   public mutating func walk(
-    from old: Battle, to new: Battle
+    from old: Battle,
+    to new: Battle,
+    follows: Bool = false
   ) {
     guard let id = old.next else {
       return
@@ -67,7 +83,8 @@ public struct BattleMotion: Equatable {
       append(step, for: id)
       frame(Shot(
         beat: step,
-        follows: old.units[id].side == .foes
+        follows: follows
+          || old.units[id].side == .foes
       ))
       time = step.end
       point = spot

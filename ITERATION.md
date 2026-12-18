@@ -1071,7 +1071,126 @@ starts.
   - Agreed: all four in one pull
     request, 0.0.55, before long lists.
 
+- **0.0.55, commander targeting and
+  layers** (#101).
+  - Felt like (owner):
+    1. Targeting a foe shows two bars,
+       but its card tells of one layer
+       only. What's the second?
+    2. Tapping to face after Wait only
+       takes taps pointing backwards,
+       and Gerald's figure doesn't turn
+       to the way he faces.
+    3. Auto battle should be an option,
+       maybe the default. Later, a way
+       to "program" units, like
+       gambits (in `brainstorm-3.md`).
+    4. The party nearly always wins
+       against the computer, thanks to
+       the commander. The layered
+       damage feels about a quarter
+       done. Maybe this arena is a
+       testing playground, a mode once
+       drafting exists, and the real
+       game sets the units against
+       swarms of weaker foes (in
+       `brainstorm-3.md`).
+    5. The turn order as in two other
+       tactics games (screenshots): the
+       unit on turn's portrait, name
+       and health are one piece at the
+       head of the row, not apart.
+  - Found, reading the code:
+    1. The second bar is a pool
+       (stamina green, mana blue,
+       charge orange): since 0.0.53
+       drawn like a layer bar, 5 points
+       high, unlabelled
+       (`PoolBars`), right under the
+       layers. The card lists pools as
+       text ("stamina 60 of 100"), not
+       as a bar.
+    2. A tap over a unit's figure
+       counts as a tap on that unit
+       (`ArenaCamera.hit`), and the
+       figure stands up the screen from
+       its circle. While facing, a tap
+       on the unit's own figure is its
+       own spot, which keeps the way it
+       faced; so a tap just in front
+       (up the screen) changes nothing,
+       and one farther up, on a foe,
+       faces the nearest foe, as it
+       already did. Taps behind miss
+       the figure and work. Gerald's
+       figure is never told the facing:
+       `BattlePlayer.Piece` has no
+       facing, only the arrow on the
+       floor follows it.
+    4. The tactical AI can already play
+       either side (the simulator's
+       `SIMULATE_PARTY_MIND`), so auto
+       battle needs the screen, not new
+       rules.
+  - The owner, on these:
+    1. A unit can have several pools,
+       and a foe's aren't known unless
+       an ability shows them. So foe
+       pools stay hidden, like unseen
+       layers, until something reveals
+       them; the party's own are
+       labelled apart from layers.
+    2. The taps were a little in front
+       of Gerald, and the arrow stayed
+       pointing behind him, shifting a
+       little with each tap. The
+       figure-tap reading above doesn't
+       explain that (it would leave the
+       arrow as it was), so the cause is
+       still open. One fit: the facing
+       is worked out from where a
+       planned move ends (`heading`, from
+       the ghost), while the arrow is
+       drawn on the unit where it
+       stands; a tap between the two
+       faces back from the move's end.
+       0.0.56 pins it with a test first.
+    3. Auto battle as the default, and
+       a selling point: the arena's free
+       ground, with no grid, makes a
+       battle feel like watching one
+       unfold, turn by turn. The
+       granular controls tried (the pad,
+       the clockwise arrows) are tedious
+       for most players; Get in reach,
+       Back away and the like are what
+       an auto choice can optimise. Hand
+       control stays for those who want
+       it (see [Decisions](#decisions)).
+  - Agreed: all of it in 0.0.56: auto
+    battle on by default, the commander
+    still the player's by default
+    (owner's call); foe pools hidden
+    and the party's labelled; the
+    facing fixes; Gerald turned to his
+    facing; the turn order headed by
+    the unit on turn. Long lists move
+    to 0.0.57.
+
 ## Decisions
+
+- **Auto battle is the default**
+  (owner's call, from 0.0.55): the
+  party plays itself, and watching the
+  battle unfold on free ground is the
+  point, a selling point even. Playing
+  by hand is a setting, for players
+  who want every move. This reverses
+  `brainstorm-2.md`'s "no unit runs on
+  autopilot". The AI's choices are
+  where tactics show; later, players
+  may program them (gambits, in
+  `brainstorm-3.md`).
 
 - **The turn order is a row of
   portraits.** Picking a move shows where
@@ -3586,17 +3705,64 @@ version targets after each phone trial.
       planned skill's or order's target,
       else the unit picked. The rings
       stay as they were.
-- **0.0.56, long lists.** Group skills by
+- **0.0.56, auto battle** (0.0.55's phone
+  notes).
+  - As built (to review on the pull
+    request):
+    - A setting, Units play themselves,
+      on by default: the party's units
+      take the tactical AI's choice,
+      the foes their mind's, and the
+      commander's turn waits for the
+      player. Off, every unit's turn is
+      played by hand, as before.
+    - Watching, turns play by
+      themselves, a step at a time, in
+      the foes' panel ("Gerald's
+      turn", what the last step did,
+      Next to hurry): each step waits
+      for what the arena still has to
+      show (a walk, a swing, the
+      camera), then 0.7 s to read it.
+      The camera follows a party unit's
+      walk as it does a foe's. It stops
+      for the commander, a counterspell
+      to answer, or the end.
+    - A foe's pools don't show, on the
+      bars or the card, until something
+      reveals them (nothing does yet).
+      The party's bars name each pool,
+      small, beside its bar.
+    - Wait: a tap is the floor under the
+      finger, even over a figure (one
+      over the unit's own faced its own
+      spot). With a move planned, the
+      planned circle gets the arrow of
+      the way the turn would end
+      facing; the unit keeps its own.
+      Whether that was the cause the
+      owner saw, the phone will tell.
+    - Gerald's figure, at rest, turns
+      the way the rules say he faces,
+      while choosing too.
+    - The unit on turn heads the turn
+      order, in its panel: a larger
+      portrait, its name, its bars
+      (the crown on the commander's
+      turn). The corner panel with the
+      unit's bars is gone; the commands
+      stay bottom right.
+- **0.0.57, long lists.** Group skills by
   kind and put affordable choices first
   within each group. Keep unavailable
   skills inspectable. Preserve selection
   when affordability changes.
-- **0.0.57, passives and traits.** Show
+- **0.0.58, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.58 onward, more skills.** Add
+- **0.0.59 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

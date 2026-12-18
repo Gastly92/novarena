@@ -82,4 +82,22 @@ final class AppLaunchTests: XCTestCase {
       )
     )
   }
+
+  /// With `-byHand`, a UI test's battles
+  /// are played by hand (auto battle
+  /// off); without, auto, the default.
+  func testByHand() {
+    let hand = AppLaunch(arguments: [
+      "-uiTesting", "-byHand",
+    ])
+    XCTAssertFalse(
+      Settings(hand.defaults).autoParty
+    )
+    let auto = AppLaunch(arguments: [
+      "-uiTesting",
+    ])
+    XCTAssertTrue(
+      Settings(auto.defaults).autoParty
+    )
+  }
 }

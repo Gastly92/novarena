@@ -179,7 +179,7 @@ extension Fight {
   /// stands (none it can pay for, or none
   /// that reaches) and no movement left.
   func endIfDone() {
-    guard settings.endsTurns, !isFoesTurn,
+    guard settings.endsTurns, !isPlayed,
       !isCommanding, let actor
     else { return }
     let left = actor.unit.abilities.indices
@@ -207,11 +207,12 @@ extension Fight {
 
   /// The foes' turn, if one is up, begins:
   /// a step at a time, or played through,
-  /// as the settings say.
+  /// as the settings say. Watching (auto
+  /// battle), it plays by itself
+  /// (`playOn`) instead.
   func foesGo() {
-    guard isFoesTurn else {
-      return
-    }
+    guard isPlayed, !settings.autoParty
+    else { return }
     if settings.stepsFoes {
       advance()
     } else {

@@ -4,8 +4,8 @@ import SwiftUI
 /// One unit in a battle: its name and kind,
 /// its layers (exact for the party, in
 /// percent for foes, only those seen)
-/// and pools (movement
-/// aside), its passives, and what the
+/// and pools (movement aside; the
+/// party's only), its passives, and what the
 /// picked ability would do to it. Text
 /// from the rules (names, kinds) isn't
 /// translated yet, so it carries a `data-`
@@ -90,20 +90,15 @@ struct UnitRow: View {
     }
   }
 
-  /// Each pool but movement, with what's
-  /// in it.
+  /// Each pool shown (`shownPools`: none
+  /// of a foe's), with what's in it.
   private var pools: some View {
-    ForEach(
-      Array(unit.unit.pools.enumerated())
-        .filter {
-          $0.element.kind != .movement
-        },
-      id: \.offset
-    ) {
+    ForEach(unit.shownPools, id: \.self) {
+      let pool = unit.unit.pools[$0]
       Text("""
-        \($0.element.kind.name) \
-        \(unit.pools[$0.offset]) of \
-        \($0.element.maximum)
+        \(pool.kind.name) \
+        \(unit.pools[$0]) of \
+        \(pool.maximum)
         """)
         .font(.caption)
     }

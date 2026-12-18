@@ -334,8 +334,9 @@ extension ArenaPaint {
   }
 
   /// The planned move: a dashed line along
-  /// the walk there, and a dashed circle
-  /// the unit's size.
+  /// the walk there, a dashed circle the
+  /// unit's size, and the arrow of the
+  /// way it would end facing there.
   static func walk(
     _ ghost: ArenaDrawing.Ghost
   ) -> SKShapeNode {
@@ -346,10 +347,19 @@ extension ArenaPaint {
     let node = dashed(
       line, .secondaryLabel, width: 2
     )
+    let color = UIColor(ghost.side.color)
     node.addChild(dashed(
       disc(ghost.spot, ghost.radius),
-      UIColor(ghost.side.color),
+      color,
       width: 2
+    ))
+    node.addChild(filled(
+      arrow(
+        at: ghost.spot,
+        radius: ghost.radius,
+        facing: ghost.facing
+      ),
+      color.withAlphaComponent(0.6)
     ))
     return node
   }

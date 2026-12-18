@@ -217,7 +217,7 @@ extension Fight {
   var closeSpot: Point? {
     guard let unit = approached,
       let actor,
-      !isFoesTurn, !isCommanding
+      !isPlayed, !isCommanding
     else { return nil }
     return battle.reachable(
       toward: Self.touching(

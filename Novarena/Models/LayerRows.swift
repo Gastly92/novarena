@@ -68,6 +68,21 @@ extension BattleUnit {
       }
   }
 
+  /// Where its pools the party sees are,
+  /// but movement (the move shows that):
+  /// all of its own; none of a foe's
+  /// (0.0.55's notes: a foe's pools aren't
+  /// known, until a skill some day shows
+  /// them).
+  var shownPools: [Int] {
+    guard side == .party else {
+      return []
+    }
+    return unit.pools.indices.filter {
+      unit.pools[$0].kind != .movement
+    }
+  }
+
   /// Whether the party sees its layer at
   /// `index`: all of its own, a foe's
   /// once seen.

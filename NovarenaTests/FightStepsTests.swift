@@ -14,7 +14,7 @@ final class FightStepsTests: XCTestCase {
   /// step to take.
   func testFoesStepByStep() {
     let fight = Fight(stage: .foes)
-    XCTAssertTrue(fight.isFoesTurn)
+    XCTAssertTrue(fight.isPlayed)
     XCTAssertEqual(
       fight.shown,
       ["Ashka moves to (867, 333)"]

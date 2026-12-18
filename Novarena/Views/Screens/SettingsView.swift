@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// How battles play: whether turns end by
-/// themselves, foes' turns step, and
-/// counterspells are asked. Kept in
+/// How battles play: whether the party
+/// plays itself, turns end by themselves,
+/// foes' turns step, and counterspells
+/// are asked. Kept in
 /// `UserDefaults` (`Settings`), for the
 /// next fight.
 struct SettingsView: View {
   @AppStorage private var endsTurns: Bool
   @AppStorage private var stepsFoes: Bool
   @AppStorage private var counters: Answer
+  @AppStorage private var autoParty: Bool
 
   private typealias Answer = Settings.Answer
 
@@ -29,10 +31,16 @@ struct SettingsView: View {
       Settings.countersKey,
       store: defaults
     )
+    _autoParty = AppStorage(
+      wrappedValue: start.autoParty,
+      Settings.autoKey,
+      store: defaults
+    )
   }
 
   var body: some View {
     Form {
+      auto
       turns
       foes
       counterspells
@@ -40,6 +48,22 @@ struct SettingsView: View {
     .scrollContentBackground(.hidden)
     .background(Look.ground)
     .navigationTitle("Settings")
+  }
+
+  /// Whether the party plays itself.
+  private var auto: some View {
+    Section {
+      Toggle(
+        "Units play themselves",
+        isOn: $autoParty
+      )
+    } footer: {
+      Text("""
+        Your commander still waits for \
+        you. Off, you play every unit's \
+        turn by hand.
+        """)
+    }
   }
 
   /// Whether turns end by themselves.
@@ -66,8 +90,8 @@ struct SettingsView: View {
       )
     } footer: {
       Text("""
-        Off, they play straight through to \
-        your turn.
+        Playing by hand. Off, they play \
+        straight through to your turn.
         """)
     }
   }

@@ -55,12 +55,19 @@ struct Pose {
   var clip = Gerald.Clip.idle
   var extensionLength = 0.0
 
+  /// The pose at `now`, along `beats`;
+  /// at rest, turned the way the rules
+  /// say it faces (`facing`, from 0.0.56:
+  /// the figure kept the way it last
+  /// walked or swung), else the way it
+  /// last moved, else its side's way.
   init(
     _ beats: [Beat],
     unit: Int,
     foot: Point,
     enemy: Bool,
-    now: Double
+    now: Double,
+    facing: Point? = nil
   ) {
     heading = enemy ? 5 * .pi / 4 : .pi / 4
     frame = (Int(now * 60) + unit * 23)
@@ -68,8 +75,8 @@ struct Pose {
     guard let next = beats.first(where: {
       $0.end > now
     }) else {
-      heading = beats.last?.heading
-        ?? heading
+      heading = facing.map(Self.way)
+        ?? beats.last?.heading ?? heading
       return
     }
     let point = next.position(now)
@@ -101,6 +108,16 @@ struct Pose {
         ))
       }
     }
+  }
+
+  /// The heading of a way to face on
+  /// the ground, as a beat's is.
+  static func way(
+    _ facing: Point
+  ) -> Double {
+    atan2(
+      Double(facing.y), Double(facing.x)
+    ) + .pi / 4
   }
 
   /// Shift a placeholder sideways and

@@ -20,6 +20,7 @@ struct Settings: Equatable {
   static let endsKey = "endsTurns"
   static let stepsKey = "stepsFoes"
   static let countersKey = "counters"
+  static let autoKey = "autoParty"
 
   /// Whether a turn ends by itself once
   /// nothing's left to do.
@@ -29,9 +30,18 @@ struct Settings: Equatable {
   var stepsFoes = true
   /// Whether to counter foes' spells.
   var counters = Answer.ask
+  /// Whether the party's units play
+  /// their own turns (auto battle, the
+  /// default from 0.0.56), the commander
+  /// still the player's; their turns and
+  /// the foes' then play by themselves,
+  /// a step at a time, at the pace the
+  /// arena shows them.
+  var autoParty = true
 
   /// The defaults: turns end by themselves,
-  /// foes step, counters are asked.
+  /// foes step, counters are asked, the
+  /// party plays itself.
   init() {
     // Each as declared above.
   }
@@ -52,14 +62,18 @@ struct Settings: Equatable {
     counters = saved
       .flatMap(Answer.init(rawValue:))
       ?? start.counters
+    autoParty = defaults.object(
+      forKey: Self.autoKey
+    ) as? Bool ?? start.autoParty
   }
 
-  /// As the screens for tests play: turns
-  /// end by hand, foes step, counters are
-  /// asked.
+  /// As the screens for tests play: the
+  /// party by hand, turns ended by hand,
+  /// foes step, counters are asked.
   static var manual: Self {
     var settings = Self()
     settings.endsTurns = false
+    settings.autoParty = false
     return settings
   }
 }

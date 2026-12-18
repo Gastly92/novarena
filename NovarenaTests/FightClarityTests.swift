@@ -159,7 +159,7 @@ final class FightClarityTests: XCTestCase {
       foes: [.wren],
       settings: .manual
     )
-    XCTAssertTrue(fight.isFoesTurn)
+    XCTAssertTrue(fight.isPlayed)
     XCTAssertFalse(fight.shown.isEmpty)
   }
 }

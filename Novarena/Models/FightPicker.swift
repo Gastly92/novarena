@@ -11,7 +11,7 @@ extension Fight {
   /// unit's or the commander's turn, the
   /// battle not over.
   var picks: Bool {
-    outcome == nil && !isFoesTurn
+    outcome == nil && !isPlayed
       && actor != nil
   }
 
