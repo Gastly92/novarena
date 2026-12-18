@@ -38,8 +38,14 @@ final class FightPickerTests: XCTestCase {
     )
     XCTAssertEqual(glide.target, ashka.place)
     XCTAssertTrue(glide.glides)
+    XCTAssertFalse(glide.centres)
     XCTAssertEqual(
       fight.drawing.tokens[2].mark, .picked
+    )
+    XCTAssertEqual(
+      fight.drawing.tokens
+        .filter(\.targeted).map(\.id),
+      [2]
     )
     fight.step(-1)
     fight.step(-1)

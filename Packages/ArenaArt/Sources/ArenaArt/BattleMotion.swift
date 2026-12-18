@@ -171,9 +171,13 @@ public struct BattleMotion: Equatable {
   /// Ease to a target picked, with the
   /// turn start's easing, from wherever
   /// the view is: a pick still easing
-  /// gives way to the latest.
+  /// gives way to the latest. Only as far
+  /// as keeps it in view, or, `centring`,
+  /// all the way to it (0.0.54's notes:
+  /// the commander's ally).
   public mutating func glide(
-    to spot: Point
+    to spot: Point,
+    centring: Bool = false
   ) {
     let now = CACurrentMediaTime()
     shots.removeAll {
@@ -182,7 +186,8 @@ public struct BattleMotion: Equatable {
     frame(Shot(
       spot: spot,
       began: max(now, shots.last?.end ?? 0),
-      glides: true
+      glides: true,
+      centres: centring
     ))
   }
 

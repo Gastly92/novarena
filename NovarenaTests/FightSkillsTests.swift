@@ -8,9 +8,10 @@ import XCTest
 /// changes nothing.
 @MainActor
 final class FightSkillsTests: XCTestCase {
-  /// Only the skills hold the card's
-  /// height: not the commands, the
-  /// commander's turn or the outcome.
+  /// The skills and the commander's turn
+  /// hold the card's height (0.0.54's
+  /// notes); not the commands or the
+  /// outcome.
   func testHoldsCard() {
     let fight = Fight()
     XCTAssertFalse(fight.holdsCard)
@@ -19,7 +20,7 @@ final class FightSkillsTests: XCTestCase {
     fight.moving = true
     XCTAssertFalse(fight.holdsCard)
     let orders = Fight(stage: .commanding)
-    XCTAssertFalse(orders.holdsCard)
+    XCTAssertTrue(orders.holdsCard)
     let over = Fight(stage: .end)
     over.showsSkills = true
     XCTAssertFalse(over.holdsCard)

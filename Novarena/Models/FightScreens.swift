@@ -55,7 +55,8 @@ extension Fight.Stage {
   /// `screen` shows: the strike planned
   /// on Ashka, Oswin exposed or knocked
   /// out, Gerald warded, or Kestrel-9 with
-  /// layers not seen yet; none for other
+  /// only its outer layer shown (the
+  /// others not seen yet); none for other
   /// screens.
   static func card(
     _ screen: ScreenID

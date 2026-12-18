@@ -86,6 +86,14 @@ extension BattlePlayer {
 }
 
 public extension BattlePlayer {
+  /// How far a sprite's frame reaches
+  /// above its foot, in points: where a
+  /// marker over it can go.
+  static var headroom: CGFloat {
+    PortraitBuffer.side
+      * (1 - PortraitBuffer.rise)
+  }
+
   /// World-space binding for one figure.
   struct Piece {
     let id: Int

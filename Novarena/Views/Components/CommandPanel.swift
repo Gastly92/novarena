@@ -2,13 +2,15 @@ import RuleSteward
 import SwiftUI
 
 /// The party's commander's turn, like a
-/// unit's skills: pick an order (restore
-/// or ward), then an ally, by a tap in
-/// the arena or on its portrait or with
-/// the target picker; the order, what it
-/// would do, and the button to give it
-/// show on top. Or pass. Names come from
-/// the rules, so they carry a `data-`
+/// unit's skills, at one height (0.0.54's
+/// notes): pick an order (restore or
+/// ward), then an ally, by a tap in the
+/// arena or on its portrait or with the
+/// target picker; the orders scroll, and
+/// at the foot the button to give the
+/// order and what it would do, or what to
+/// pick. Or pass. Names come from the
+/// rules, so they carry a `data-`
 /// identifier.
 struct CommandPanel: View {
   let fight: Fight
@@ -18,7 +20,7 @@ struct CommandPanel: View {
   }
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: 8) {
       HStack {
         Text("Your commander's turn")
           .font(.headline)
@@ -29,21 +31,35 @@ struct CommandPanel: View {
         .buttonStyle(.game)
       }
       TargetPicker(fight: fight)
-      if let title = fight.orderTitle {
-        planned(title)
-      } else if fight.ordered != nil {
-        Text("""
-          Pick an ally: tap it, or step \
-          with the arrows
-          """)
-          .font(.caption)
-          .foregroundStyle(.secondary)
+      ScrollView {
+        VStack(
+          alignment: .leading, spacing: 8
+        ) {
+          ForEach(
+            OrderKind.allCases, id: \.self
+          ) {
+            order($0)
+          }
+        }
+        .fullWidth(.leading)
       }
-      ForEach(
-        OrderKind.allCases, id: \.self
-      ) {
-        order($0)
-      }
+      foot
+    }
+  }
+
+  /// The foot: the order aimed, or, with
+  /// one picked, how to pick the ally.
+  @ViewBuilder
+  private var foot: some View {
+    if let title = fight.orderTitle {
+      planned(title)
+    } else if fight.ordered != nil {
+      Text("""
+        Pick an ally: tap it, or step \
+        with the arrows
+        """)
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
   }
 

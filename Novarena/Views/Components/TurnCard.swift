@@ -18,7 +18,8 @@ import SwiftUI
 /// to the picker if opened from there).
 /// The skills keep one height, `tall`
 /// (it grows with the text size) up to
-/// `most`, and scroll inside (0.0.54).
+/// `most`, and scroll inside (0.0.54);
+/// so does the commander's turn (0.0.55).
 struct TurnCard: View {
   let fight: Fight
   /// The most the panel across the foot

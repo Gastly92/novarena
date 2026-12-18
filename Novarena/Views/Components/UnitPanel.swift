@@ -54,7 +54,7 @@ struct UnitBars: View {
 /// A bar per layer of `unit`, outermost
 /// first, saying what's left of it (D3:
 /// like a boss's bars). A foe's layers
-/// not seen yet are a count. What the
+/// not seen yet don't show. What the
 /// planned strike or heal would do
 /// blinks on each layer it reaches, even
 /// one under the outermost (from 0.0.48's
@@ -71,18 +71,10 @@ struct LayerBars: View {
 
   var body: some View {
     ForEach(
-      Array(unit.rows(with: strike)
-        .enumerated()),
-      id: \.offset
+      unit.rows(with: strike),
+      id: \.index
     ) {
-      switch $0.element {
-      case let .layer(bar):
-        LayerBarView(unit: unit, bar: bar)
-      case let .unseen(count):
-        Text("Unseen layers: \(count)")
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-      }
+      LayerBarView(unit: unit, bar: $0)
     }
     if let outcome = unit.outcome(
       of: strike

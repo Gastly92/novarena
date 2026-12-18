@@ -48,11 +48,33 @@ extension Fight {
   /// Any other unit drops the aim, so the
   /// order follows what's picked.
   func aimOrder(at id: Int) {
+    orderTarget = ordered != nil
+      && isAllyUp(id) ? id : nil
+  }
+
+  /// Unit `id` picked on the commander's
+  /// turn, by a tap or the picker: the
+  /// order aims at it, and an ally up is
+  /// centred, the camera easing all the
+  /// way to it (0.0.54's notes: it eased
+  /// only far enough to keep it in view).
+  func pickAlly(_ id: Int) {
+    aimOrder(at: id)
+    guard isAllyUp(id) else {
+      return
+    }
+    forgetPan()
+    motion.glide(
+      to: battle.units[id].place,
+      centring: true
+    )
+  }
+
+  /// Whether unit `id` is an ally up.
+  private func isAllyUp(_ id: Int) -> Bool {
     let unit = battle.units[id]
-    let ally = unit.isUp
+    return unit.isUp
       && unit.side == .party
-    orderTarget = ordered != nil && ally
-      ? id : nil
   }
 
   /// The order picked, on the ally picked,

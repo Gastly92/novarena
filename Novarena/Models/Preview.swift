@@ -27,28 +27,24 @@ extension Forecast {
         localized: "\(name) takes it instead"
       ))
     }
-    for loss in strike.losses {
+    for loss in strike.losses
+    where struck.shows(loss.layer) {
       lines.append(struck.says(
         loss.layer,
         losing: loss.lost,
         left: loss.left
       ))
     }
-    for gain in strike.gains {
+    for gain in strike.gains
+    where struck.shows(gain.layer) {
       lines.append(struck.says(
         gain.layer,
         gaining: gain.gained,
         now: gain.now
       ))
     }
-    if strike.knocksOut {
-      lines.append(
-        String(localized: "Knocked out")
-      )
-    } else if strike.exposes {
-      lines.append(String(localized: """
-        Exposed: the next hit knocks out
-        """))
+    if let end = Self.end(strike, struck) {
+      lines.append(end)
     }
     if winner == .party {
       lines.append(
@@ -56,6 +52,27 @@ extension Forecast {
       )
     }
     return lines
+  }
+
+  /// What `strike` leaves `struck`, if
+  /// more than worn: knocked out,
+  /// exposed, or, landing only on layers
+  /// not seen yet, that it lands.
+  private static func end(
+    _ strike: Strike,
+    _ struck: BattleUnit
+  ) -> String? {
+    if strike.knocksOut {
+      return String(localized: "Knocked out")
+    }
+    if strike.exposes {
+      return String(localized: """
+        Exposed: the next hit knocks out
+        """)
+    }
+    return struck.landsUnseen(strike)
+      ? String(localized: "Lands a hit")
+      : nil
   }
 
   /// What `strike` does to `wall`: points
@@ -146,8 +163,8 @@ extension BattleUnit {
   /// after: exact for the party, a
   /// percentage of the layer for foes
   /// ("Plate −15, 45 left", "Plate −25%,
-  /// 75% left"). A foe's layer not seen
-  /// yet stays hidden (0.0.53).
+  /// 75% left"). Only for a layer shown
+  /// (`shows`).
   func says(
     _ index: Int,
     losing lost: Int,
@@ -155,13 +172,6 @@ extension BattleUnit {
   ) -> String {
     let layer = unit.layers[index]
     let name = layer.name
-    guard side == .party
-      || seen.contains(index)
-    else {
-      return String(localized: """
-        A hidden layer is hit
-        """)
-    }
     guard side == .foes else {
       return String(localized: """
         \(name) −\(lost), \(left) left

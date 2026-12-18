@@ -15,6 +15,12 @@ final class PortraitBuffer {
   private var previous: Actor?
   private var foot = CGPoint.zero
   let sprite = SKSpriteNode()
+  /// The sprite's frame, square, in
+  /// points.
+  nonisolated static let side = 160.0
+  /// Where the foot is up the frame, 0
+  /// to 1.
+  nonisolated static let rise = 0.375
 
   init?(_ device: any MTLDevice) {
     let spec = MTLTextureDescriptor
@@ -50,10 +56,10 @@ final class PortraitBuffer {
       .dontCare
     pass.depthAttachment.clearDepth = 1
     sprite.size = CGSize(
-      width: 160, height: 160
+      width: Self.side, height: Self.side
     )
     sprite.anchorPoint = CGPoint(
-      x: 0.5, y: 0.375
+      x: 0.5, y: Self.rise
     )
   }
 

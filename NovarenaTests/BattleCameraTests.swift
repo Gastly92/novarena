@@ -139,6 +139,24 @@ final class BattleCameraTests: XCTestCase {
     )
   }
 
+  /// The commander's ally, picked, ends
+  /// centred, even one already in view
+  /// (0.0.54's notes).
+  func testGlideCentres() {
+    let near = Shot(
+      spot: Point(x: 50, y: 50),
+      began: 0,
+      glides: true,
+      centres: true
+    )
+    XCTAssertEqual(
+      near.aim(
+        from: .zero, in: window, at: 0.4
+      ),
+      Shot.project(50, 50)
+    )
+  }
+
   /// Picks in quick succession: each
   /// takes the last one's place, and the
   /// view goes on from where it got to.

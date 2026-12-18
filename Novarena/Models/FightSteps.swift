@@ -102,8 +102,9 @@ extension Fight {
   /// of an ally's layer, in percent, once
   /// it takes a hit ("Gerald's Plate -1004
   /// (1556), 60% left"; from 0.0.47). A
-  /// foe's layer not seen yet stays
-  /// hidden, hit or mended (0.0.53).
+  /// foe's layer not seen yet isn't
+  /// named, hit or mended: the line says
+  /// only that the foe is (0.0.54).
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
@@ -119,8 +120,7 @@ extension Fight {
       return line
     }
     let struck = battle.units[unit.id]
-    if struck.side == .foes,
-      !struck.seen.contains(index) {
+    if !struck.shows(index) {
       return Self.hidden(
         unit.name, event: event
       )
@@ -157,20 +157,21 @@ extension Fight {
     }
   }
 
-  /// What `event` on `name`'s layer still
-  /// hidden says: that one is hit or
-  /// mended, not which or by how much.
+  /// What `event` on `name`'s layer not
+  /// seen yet says: that `name` is hit
+  /// or mended, not where or by how much,
+  /// nor that there's a layer there.
   static func hidden(
     _ name: String,
     event: Event
   ) -> String {
     if case .layer = event {
       return String(localized: """
-        \(name)'s hidden layer is hit
+        \(name) is hit
         """)
     }
     return String(localized: """
-      \(name)'s hidden layer is mended
+      \(name) is mended
       """)
   }
 

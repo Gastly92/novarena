@@ -4,7 +4,8 @@ import XCTest
 
 /// A unit's layers as bars (D3): what the
 /// planned strike or heal would do to
-/// each, and a foe's layers not seen yet.
+/// each; a foe's layers not seen yet
+/// don't show at all.
 @MainActor
 final class LayerRowTests: XCTestCase {
   /// Gerald's Holy Blade then Hilt of
@@ -29,7 +30,7 @@ final class LayerRowTests: XCTestCase {
       left: left,
       after: 0
     )
-    XCTAssertEqual(rows, [.layer(bar)])
+    XCTAssertEqual(rows, [bar])
     XCTAssertTrue(bar.breaks)
     XCTAssertEqual(bar.kept, 0)
     XCTAssertFalse(bar.mends)
@@ -67,18 +68,18 @@ final class LayerRowTests: XCTestCase {
     let rows = fight.battle.units[0]
       .rows(with: strike)
     XCTAssertEqual(rows, [
-      .layer(LayerBar(
+      LayerBar(
         index: 0,
         whole: 2860,
         left: 841,
         after: 1141
-      )),
-      .layer(LayerBar(
+      ),
+      LayerBar(
         index: 1,
         whole: 2310,
         left: 2310,
         after: nil
-      )),
+      ),
     ])
     let plate = LayerBar(
       index: 0,
@@ -94,11 +95,11 @@ final class LayerRowTests: XCTestCase {
   }
 
   /// At the start, Kestrel-9 shows only
-  /// its outer layer, the other two a
-  /// count. Wren's Shadowstep Cut lands
-  /// on the one under it, which stays
-  /// hidden, the hit said in words
-  /// (0.0.49's feedback).
+  /// its outer layer, nothing for the
+  /// other two (0.0.54's feedback).
+  /// Wren's Shadowstep Cut lands on the
+  /// one under it, which stays out of
+  /// sight: the hit is said, not where.
   func testUnder() throws {
     let spot = Point(x: 600, y: 400)
     let battle = Battle(
@@ -109,15 +110,14 @@ final class LayerRowTests: XCTestCase {
     let kestrel = battle.units[1]
     let whole = kestrel.unit.layers
       .map(\.points)
-    let outer = LayerRow.layer(LayerBar(
+    let outer = LayerBar(
       index: 0,
       whole: whole[0],
       left: whole[0],
       after: nil
-    ))
-    XCTAssertEqual(
-      kestrel.rows(), [outer, .unseen(2)]
     )
+    XCTAssertEqual(kestrel.rows(), [outer])
+    XCTAssertFalse(kestrel.shows(1))
     let strike = try XCTUnwrap(
       battle.forecast(0, on: 1).strike
     )
@@ -126,26 +126,27 @@ final class LayerRowTests: XCTestCase {
     )
     XCTAssertEqual(loss.layer, 1)
     XCTAssertEqual(
-      kestrel.rows(with: strike),
-      [outer, .unseen(2)]
+      kestrel.rows(with: strike), [outer]
     )
     XCTAssertEqual(
       try battle.forecast(0, on: 1)
         .lines(for: 1, in: battle),
-      ["A hidden layer is hit"]
+      ["Lands a hit"]
     )
-    XCTAssertTrue(kestrel.hitsHidden(strike))
-    XCTAssertFalse(kestrel.hitsHidden(nil))
+    XCTAssertTrue(
+      kestrel.landsUnseen(strike)
+    )
+    XCTAssertFalse(kestrel.landsUnseen(nil))
     XCTAssertFalse(
-      battle.units[0].hitsHidden(strike)
+      battle.units[0].landsUnseen(strike)
     )
     let top = try XCTUnwrap(
       battle.forecast(1, on: 1).strike
     )
-    XCTAssertFalse(kestrel.hitsHidden(top))
+    XCTAssertFalse(kestrel.landsUnseen(top))
     XCTAssertEqual(
       kestrel.outcome(of: strike),
-      "Hits a hidden layer"
+      "Lands a hit"
     )
     XCTAssertNil(kestrel.outcome(of: top))
     XCTAssertNil(kestrel.outcome(of: nil))
@@ -181,9 +182,10 @@ final class LayerRowTests: XCTestCase {
     )
   }
 
-  /// The log keeps the layer hidden too:
-  /// once Wren's Shadowstep Cut lands,
-  /// it says a hidden layer was hit.
+  /// The log keeps the layer out of sight
+  /// too: once Wren's Shadowstep Cut
+  /// lands, it says only that Kestrel-9
+  /// is hit.
   func testHiddenInLog() {
     let spot = Point(x: 600, y: 400)
     let fight = Fight(
@@ -200,14 +202,14 @@ final class LayerRowTests: XCTestCase {
     fight.use()
     XCTAssertTrue(
       fight.latest.contains(
-        "Kestrel-9's hidden layer is hit"
+        "Kestrel-9 is hit"
       ),
       "\(fight.latest)"
     )
   }
 
-  /// A mend on a foe's layer still hidden
-  /// keeps it hidden in the log too:
+  /// A mend on a foe's layer not seen
+  /// yet isn't named in the log either:
   /// Maren's Grace on the body Wren cut
   /// under her gambeson (Dot's review).
   func testHiddenMendInLog() throws {
@@ -235,15 +237,15 @@ final class LayerRowTests: XCTestCase {
       },
       []
     )
-    XCTAssertEqual(
-      lines.filter {
-        $0.contains("hidden layer")
-      },
-      [
-        "Maren's hidden layer is hit",
-        "Maren's hidden layer is mended",
-      ]
+    XCTAssertTrue(
+      lines.contains("Maren is hit")
     )
+    XCTAssertTrue(
+      lines.contains("Maren is mended")
+    )
+    XCTAssertFalse(lines.contains {
+      $0.contains("hidden")
+    })
   }
 
   /// The party sees all its own layers.
@@ -252,30 +254,9 @@ final class LayerRowTests: XCTestCase {
       party: [.kestrel],
       foes: [.wren]
     )
-    let rows = battle.units[0].rows()
-    XCTAssertEqual(rows.count, 3)
-    XCTAssertFalse(rows.contains(
-      .unseen(1)
-    ))
-  }
-
-  /// Unseen layers in a row count as one
-  /// run; one after a layer starts
-  /// another.
-  func testCountsUnseen() {
-    let bar = LayerBar(
-      index: 0,
-      whole: 1,
-      left: 1,
-      after: nil
+    XCTAssertEqual(
+      battle.units[0].rows().map(\.index),
+      [0, 1, 2]
     )
-    var rows: [LayerRow] = [.unseen(1)]
-    rows.countUnseen()
-    XCTAssertEqual(rows, [.unseen(2)])
-    rows.append(.layer(bar))
-    rows.countUnseen()
-    XCTAssertEqual(rows, [
-      .unseen(2), .layer(bar), .unseen(1),
-    ])
   }
 }
