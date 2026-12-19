@@ -16,12 +16,12 @@ final class GlideTests: XCTestCase {
   func testAcrossJoin() throws {
     var song = try Glide(frame: 735_999)
     song.enter()
-    XCTAssertEqual(song.elapsed, -13_999)
+    XCTAssertEqual(song.elapsed, -14_001)
     _ = song.next()
     XCTAssertEqual(song.frame, 256_000)
     song.enter()
-    XCTAssertEqual(song.elapsed, -13_998)
-    for _ in 0..<13_998 {
+    XCTAssertEqual(song.elapsed, -14_000)
+    for _ in 0..<14_000 {
       _ = song.next()
     }
     XCTAssertEqual(song.elapsed, 0)
@@ -58,7 +58,9 @@ final class GlideTests: XCTestCase {
     var stamp = AudioTimeStamp()
     feed.requested.withLock { $0 = true }
     let result = feed.block(
-      &silent, &stamp, 1024,
+      &silent,
+      &stamp,
+      1024,
       audio.mutableAudioBufferList
     )
     XCTAssertEqual(result, noErr)

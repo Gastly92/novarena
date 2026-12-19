@@ -71,25 +71,12 @@ struct HomeView: View {
 
   private var crest: some View {
     VStack(spacing: 14) {
-      Image(systemName: "sparkle")
-        .font(.title)
-        .foregroundStyle(.white)
-        .shadow(color: Look.gold, radius: 6)
-        .scaleEffect(glow ? 1 : 0.65)
-        .rotationEffect(
-          .degrees(glow ? 0 : -45)
-        )
-        .overlay {
-          Circle().stroke(Look.gold)
-            .frame(width: 48, height: 48)
-            .opacity(glow ? 0.4 : 1)
-        }
-        .animation(pulse, value: glow)
-        .accessibilityHidden(true)
+      star
       Text("Novarena")
         .font(
           .system(
-            size: size, weight: .bold,
+            size: size,
+            weight: .bold,
             design: .serif
           )
         )
@@ -106,6 +93,24 @@ struct HomeView: View {
         .shadow(radius: 5)
     }
     .padding(.horizontal)
+  }
+
+  private var star: some View {
+    Image(systemName: "sparkle")
+      .font(.title)
+      .foregroundStyle(.white)
+      .shadow(color: Look.gold, radius: 6)
+      .scaleEffect(glow ? 1 : 0.65)
+      .rotationEffect(
+        .degrees(glow ? 0 : -45)
+      )
+      .overlay {
+        Circle().stroke(Look.gold)
+          .frame(width: 48, height: 48)
+          .opacity(glow ? 0.4 : 1)
+      }
+      .animation(pulse, value: glow)
+      .accessibilityHidden(true)
   }
 
   private var pulse: Animation? {
@@ -142,11 +147,11 @@ struct HomeView: View {
 
   private var menu: some View {
     choices
-    .frame(
-      maxHeight: .infinity,
-      alignment: .bottom
-    )
-    .padding(.bottom)
+      .frame(
+        maxHeight: .infinity,
+        alignment: .bottom
+      )
+      .padding(.bottom)
   }
 
   private var choices: some View {

@@ -16,7 +16,8 @@ struct NovarenaApp: App {
     )
     _enabled = AppStorage(
       wrappedValue: true,
-      "menuMusic", store: launch.defaults
+      "menuMusic",
+      store: launch.defaults
     )
     if launch.isUITesting {
       // No UIKit animations (screen pushes,

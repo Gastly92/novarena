@@ -21,7 +21,8 @@ struct SettingsView: View {
     let start = Settings()
     _music = AppStorage(
       wrappedValue: true,
-      "menuMusic", store: defaults
+      "menuMusic",
+      store: defaults
     )
     _endsTurns = AppStorage(
       wrappedValue: start.endsTurns,

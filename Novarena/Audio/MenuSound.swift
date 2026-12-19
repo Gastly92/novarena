@@ -74,14 +74,17 @@ final class MenuSound {
   func play(_ active: Bool) {
     if active {
       prepare()
-      guard feed != nil else { return }
-      let session =
-        AVAudioSession.sharedInstance()
-      try? session.setCategory(.ambient)
-      try? engine.start()
+      if feed != nil { start() }
     } else {
       engine.pause()
     }
+  }
+
+  private func start() {
+    let session =
+      AVAudioSession.sharedInstance()
+    try? session.setCategory(.ambient)
+    try? engine.start()
   }
 
   private func prepare() {
@@ -92,16 +95,14 @@ final class MenuSound {
         channels: 2
       ) else { return }
     let stream = MusicFeed(glide)
-    stream.requested.withLock {
-      $0 = entered
-    }
     let node = AVAudioSourceNode(
       format: format,
       renderBlock: stream.block
     )
     engine.attach(node)
     engine.connect(
-      node, to: engine.mainMixerNode,
+      node,
+      to: engine.mainMixerNode,
       format: format
     )
     feed = stream

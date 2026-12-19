@@ -7,6 +7,7 @@ import Foundation
 struct Glide: Sendable {
   typealias Pair = SIMD2<Float>
   typealias Sample = SIMD2<Int16>
+
   static let end = 736_000
   static let beat = 15_000
   private let layers: [[Sample]]
@@ -17,7 +18,8 @@ struct Glide: Sendable {
 
   init(
     bundle: Bundle = .main,
-    frame: Int = 0, menu: Bool = false
+    frame: Int = 0,
+    menu: Bool = false
   ) throws {
     self.frame = menu ? 256_000 : frame
     elapsed = menu ? 180_000 : nil
@@ -47,9 +49,9 @@ struct Glide: Sendable {
 
   /// A second tap cannot move the beat.
   mutating func enter() {
-    let beat = Self.beat
+    let step = Self.beat
     elapsed = elapsed
-      ?? -((beat - frame % beat) % beat)
+      ?? -((step - frame % step) % step)
   }
 
   mutating func next() -> Pair {

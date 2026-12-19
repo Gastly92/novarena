@@ -17,7 +17,8 @@ final class HomeTests: XCTestCase {
     let edge = CGVector(dx: 0.95, dy: 0.5)
     toggle.coordinate(
       withNormalizedOffset: edge
-    ).tap()
+    )
+    .tap()
     let off = toggle.value as? String
     XCTAssertEqual(off, "0")
     app.navigationBars.buttons.firstMatch
