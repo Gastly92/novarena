@@ -39,19 +39,13 @@ enum Rules {
     92 + tick / 100
   }
 
-  /// What `ability` used by `unit` does
-  /// before it meets a layer: its power,
-  /// scaled by the unit's expertise in its
-  /// discipline, then by intensity.
+  /// What `ability` does before it meets
+  /// a layer: its power, scaled by
+  /// intensity.
   static func damage(
     _ ability: Ability,
-    by unit: Unit,
     intensity: Int
   ) -> Int {
-    let skill = expertise(
-      unit.level(ability.discipline)
-    )
-    return ability.power * skill / 100
-      * intensity / 100
+    ability.power * intensity / 100
   }
 }

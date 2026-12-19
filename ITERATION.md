@@ -1280,6 +1280,18 @@ starts.
     the last stand (0.0.58's note 5).
     Passives move to 0.0.61.
 
+- **0.0.60, very fast** (#107).
+  - Felt like (owner): much better. The
+    turn order box could go once the
+    fight is over.
+  - Agreed: start on the way to 0.1.0
+    ([the way there][way]), a step a
+    build; passives and traits wait
+    behind it. First, 0.0.61: expertise
+    folds into power.
+
+[way]: #the-way-there-proposed
+
 ## Decisions
 
 - **Auto battle is the default**
@@ -2589,15 +2601,17 @@ read of the rules after 0.0.57.
     its weaknesses; the table, with a
     layer's own exceptions, gets there
     and grows more easily.
-- **Damage.** Power × expertise (60% to
-  140%) × intensity (92% in round 1, 1
-  more a round) × the facing extra (by
-  the skill) × steady aim (ranged,
-  unmoved); then, layer by layer, × the
-  matchup, up to what the layer has. No
-  Armor or Resistance: layers are the
-  defence. A plain 1000 by a trained
-  unit hits 920 in round 1. Units carry
+- **Damage.** Power × intensity (92% in
+  round 1, 1 more a round) × the facing
+  extra (by the skill) × steady aim
+  (ranged, unmoved); then, layer by
+  layer, × the matchup, up to what the
+  layer has. No Armor or Resistance:
+  layers are the defence. A plain 1000
+  hits 920 in round 1. (Until 0.0.61,
+  also × expertise, 60% to 140%; it's
+  in each skill's power now, which so
+  runs 360 to 1960.) Units carry
   2,300 to 7,100 points, most 3,500 to
   5,000: four to six plain neutral hits.
   Nothing ties layer points to 1000:
@@ -2623,8 +2637,10 @@ read of the rules after 0.0.57.
   comes back, as a percent per
   discipline (100 unless listed, no
   level names), once skills move
-  between units. Not done: units still
-  have levels 1 to 5.
+  between units. Done in 0.0.61: each
+  skill's power is what it was times
+  its unit's level, so every hit lands
+  as before; levels are gone.
 - **What a layer is.** Points were kept
   (0.0.32), with three ideas open:
   toughness (a hit scuffs, cracks or
@@ -2697,9 +2713,9 @@ What 0.1.0 can't do without is what
 the rest builds on. Each is a pull
 request or two, with a phone trial:
 
-1. **Fold expertise into power** and
-   **settle what a layer is**: the base
-   every number sits on.
+1. **Fold expertise into power** (done,
+   0.0.61) and **settle what a layer
+   is**: the base every number sits on.
 2. **A price list** for power against
    costs, weight and effects, with the
    units retuned to it.
@@ -4152,12 +4168,31 @@ version targets after each phone trial.
       stand, every layer gone) has a
       red ring round its circle in the
       arena.
-- **0.0.61, passives and traits.** Show
+- **0.0.61, expertise into power**
+  (the first step [toward 0.1.0][way]).
+  - As built (to review on the pull
+    request):
+    - A unit has no expertise levels:
+      each skill's power is what it
+      was times its unit's level (60%
+      to 140%), exactly, so every hit
+      lands as it did (the sample
+      battle's log is the same). A
+      skill keeps its discipline, for
+      when skills move between units.
+    - Powers no longer sit round 1000
+      (Gerald's Holy Blade is 1200,
+      Ashka's Brimstone Comet 1960): the
+      price list, next, retunes them.
+    - Once the fight is over, the turn
+      order's box is gone; the menu
+      button stays (0.0.60's notes).
+- **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.62 onward, more skills.** Add
+- **Later, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

@@ -20,7 +20,6 @@ final class PreviewTests: XCTestCase {
       kind: "test",
       stats: Stats(speed: speed),
       layers: layers,
-      expertise: [.unarmed: 3],
       abilities: abilities,
       passives: passives
     )

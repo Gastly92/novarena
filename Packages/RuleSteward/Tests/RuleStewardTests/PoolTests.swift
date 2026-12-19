@@ -17,7 +17,6 @@ final class PoolTests: XCTestCase {
       kind: "test",
       stats: Stats(speed: 100),
       layers: [],
-      expertise: [:],
       abilities: abilities,
       pools: pools
     )
@@ -46,7 +45,7 @@ final class PoolTests: XCTestCase {
   func testResetOrCarry() throws {
     let big = Ability(
       "Big",
-      power: 10,
+      power: 6,
       kind: .crush,
       discipline: .unarmed,
       costs: [.charge: 60],
@@ -76,7 +75,7 @@ final class PoolTests: XCTestCase {
   func testSeveralPools() throws {
     let rush = Ability(
       "Charge",
-      power: 10,
+      power: 6,
       kind: .crush,
       discipline: .unarmed,
       costs: [.movement: 200, .stamina: 30],
@@ -139,7 +138,7 @@ final class PoolTests: XCTestCase {
   ) -> Ability {
     Ability(
       name,
-      power: 1,
+      power: 0,
       kind: .crush,
       discipline: .unarmed,
       bonus: group,

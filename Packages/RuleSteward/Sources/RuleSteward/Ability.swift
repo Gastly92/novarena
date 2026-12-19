@@ -54,7 +54,7 @@ public enum Reach: Sendable {
 public struct Ability: Sendable {
   /// The name shown to players.
   public let name: String
-  /// Base damage, before expertise.
+  /// Base damage, before intensity.
   public let power: Int
   /// What kind of damage it does.
   public let kind: Kind

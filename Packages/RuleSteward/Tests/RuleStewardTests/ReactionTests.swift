@@ -24,7 +24,6 @@ final class ReactionTests: XCTestCase {
           points: 1000
         ),
       ],
-      expertise: [.unarmed: 3],
       abilities: [Fixtures.poke, Self.spell],
       pools: [
         Pool(.movement, maximum: 300),
@@ -108,7 +107,6 @@ final class ReactionTests: XCTestCase {
       kind: "test",
       stats: Stats(speed: 100),
       layers: [],
-      expertise: [:],
       abilities: [Fixtures.poke],
       pools: [Pool(.stamina, maximum: 10)],
       reactions: [.dodge]

@@ -26,11 +26,10 @@ final class FightSettingsTests: XCTestCase {
           points: 1000
         ),
       ],
-      expertise: [:],
       abilities: [
         Ability(
           "Poke",
-          power: 10,
+          power: 6,
           kind: .crush,
           discipline: .unarmed,
           reach: reach

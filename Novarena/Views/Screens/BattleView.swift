@@ -170,7 +170,7 @@ struct BattleView: View {
             horizontal: true, vertical: false
           )
         HStack(spacing: 8) {
-          TurnRow(fight: fight).panel()
+          order
           menuButton
         }
         .fixedSize(
@@ -192,6 +192,18 @@ struct BattleView: View {
         .panel()
       }
       lines
+    }
+  }
+
+  /// The turn order's box; none once the
+  /// fight is over, the menu's button
+  /// kept to the right (0.0.60's notes).
+  @ViewBuilder
+  private var order: some View {
+    if fight.outcome == nil {
+      TurnRow(fight: fight).panel()
+    } else {
+      Spacer()
     }
   }
 

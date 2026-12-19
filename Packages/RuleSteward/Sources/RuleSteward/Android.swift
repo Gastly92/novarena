@@ -22,7 +22,6 @@ public extension Unit {
         points: 1850
       ),
     ],
-    expertise: [.maces: 3, .guns: 4],
     abilities: [
       Ability(
         "Tectonic Hammer",
@@ -32,7 +31,7 @@ public extension Unit {
       ),
       Ability(
         "Photon Cannon",
-        power: 900,
+        power: 1080,
         kind: .burn,
         discipline: .guns,
         costs: [.charge: 40],

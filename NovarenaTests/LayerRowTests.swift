@@ -182,7 +182,6 @@ final class LayerRowTests: XCTestCase {
       kind: "test",
       stats: Stats(speed: 50),
       layers: [hide],
-      expertise: [:],
       abilities: [],
       passives: [.lastStand]
     )

@@ -243,18 +243,14 @@ public struct Battle: Sendable {
     }?.id
   }
 
-  /// Mends `target` with `ability` from
-  /// `actor`. Heals don't grow with
-  /// intensity.
+  /// Mends `target` with `ability`.
+  /// Heals don't grow with intensity.
   mutating func heal(
     _ target: Int,
-    with ability: Ability,
-    from actor: Int
+    with ability: Ability
   ) {
     let amount = Rules.damage(
-      ability,
-      by: units[actor].unit,
-      intensity: 100
+      ability, intensity: 100
     )
     let gains = units[target].mend(
       amount, from: ability

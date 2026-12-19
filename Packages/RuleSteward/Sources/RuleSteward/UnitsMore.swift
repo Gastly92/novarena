@@ -28,17 +28,16 @@ public extension Unit {
         points: 1290
       ),
     ],
-    expertise: [.maces: 4, .faith: 4],
     abilities: [
       Ability(
         "Sanctified Mace",
-        power: 1000,
+        power: 1200,
         kind: .crush,
         discipline: .maces
       ),
       Ability(
         "Pillar of Light",
-        power: 900,
+        power: 1080,
         kind: .radiant,
         discipline: .faith,
         costs: [.mana: 50],
@@ -47,7 +46,7 @@ public extension Unit {
       ),
       Ability(
         "Grace",
-        power: 500,
+        power: 600,
         kind: .mend,
         discipline: .faith,
         costs: [.mana: 30],
@@ -91,11 +90,10 @@ public extension Unit {
         points: 1750
       ),
     ],
-    expertise: [.bows: 5, .blades: 2],
     abilities: [
       Ability(
         "Skyfall Arrow",
-        power: 800,
+        power: 1120,
         kind: .pierce,
         discipline: .bows,
         reach: .ranged(700),
@@ -103,7 +101,7 @@ public extension Unit {
       ),
       Ability(
         "Quickblade",
-        power: 800,
+        power: 640,
         kind: .slash,
         discipline: .blades,
         angle: .sweep(30)
@@ -140,11 +138,10 @@ public extension Unit {
         points: 2000
       ),
     ],
-    expertise: [.unarmed: 4],
     abilities: [
       Ability(
         "Earthshaker",
-        power: 1300,
+        power: 1560,
         kind: .crush,
         discipline: .unarmed,
         costs: [.stamina: 25],
@@ -152,7 +149,7 @@ public extension Unit {
       ),
       Ability(
         "Boulder Toss",
-        power: 800,
+        power: 960,
         kind: .crush,
         discipline: .unarmed,
         costs: [.stamina: 50],
@@ -197,11 +194,10 @@ public extension Unit {
         points: 1790
       ),
     ],
-    expertise: [.frost: 5],
     abilities: [
       Ability(
         "Frost Bolt",
-        power: 700,
+        power: 980,
         kind: .freeze,
         discipline: .frost,
         reach: .ranged(450),
@@ -209,7 +205,7 @@ public extension Unit {
       ),
       Ability(
         "Glacier Spear",
-        power: 1300,
+        power: 1820,
         kind: .freeze,
         discipline: .frost,
         costs: [.mana: 50],
@@ -219,7 +215,7 @@ public extension Unit {
       ),
       Ability(
         "Ice Shard",
-        power: 300,
+        power: 420,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip"),
@@ -228,7 +224,7 @@ public extension Unit {
       ),
       Ability(
         "Chill Touch",
-        power: 400,
+        power: 560,
         kind: .freeze,
         discipline: .frost,
         bonus: Bonus("cantrip")

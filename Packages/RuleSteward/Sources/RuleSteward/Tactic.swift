@@ -114,7 +114,6 @@ public extension Battle {
         )
         let amount = Self.estimate(
           ability,
-          by: mover.unit,
           on: target,
           extra: extra(
             ability,
@@ -180,21 +179,20 @@ public extension Battle {
     }
   }
 
-  /// How much `ability` by `unit` would
-  /// wear off `target`'s layers, or for a
-  /// heal mend, as things stand, `extra`
+  /// How much `ability` would wear off
+  /// `target`'s layers, or for a heal
+  /// mend, as things stand, `extra`
   /// percent more for where on its circle
   /// a hit lands; a knockout beats any
   /// amount.
   private static func estimate(
     _ ability: Ability,
-    by unit: Unit,
     on target: BattleUnit,
     extra: Int
   ) -> Int {
     var struck = target
     let amount = Rules.damage(
-      ability, by: unit, intensity: 100
+      ability, intensity: 100
     ) * (100 + extra) / 100
     guard !ability.kind.heals else {
       let gains = struck.mend(
@@ -287,7 +285,6 @@ public extension Battle {
   ) -> Int {
     Self.estimate(
       ability,
-      by: mover.unit,
       on: target,
       extra: extra(
         ability,
