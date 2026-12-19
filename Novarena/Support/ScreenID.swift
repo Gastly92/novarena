@@ -13,7 +13,7 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case home
+  case home, title
   case battle, battleMoving, battleAiming
   case battleShort
   case battlePlanned, battleActed

@@ -42,6 +42,8 @@ struct BattleView: View {
   /// clear.
   @State private var top = 0.0
   @State private var bottom = 100_000.0
+  @Environment(\.soundtrack)
+  private var music
   @Environment(\.dismiss)
   private var dismiss
 
@@ -71,6 +73,8 @@ struct BattleView: View {
       }
     }
     .overlay { opened }
+    .onAppear { music?.battle = true }
+    .onDisappear { music?.battle = false }
     .toolbar(.hidden, for: .navigationBar)
     .task(id: fight.playback) {
       await fight.playOn(

@@ -73,6 +73,10 @@ struct ScreenHost: View {
   @ViewBuilder
   private var page: some View {
     switch screen {
+    case .title:
+      HomeView(
+        defaults: defaults, title: true
+      )
     case .home:
       HomeView(defaults: defaults)
     case .playground:

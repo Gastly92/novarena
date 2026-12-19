@@ -10,7 +10,7 @@ struct AppLaunch {
   static let testSuite = "uiTesting"
 
   let isUITesting: Bool
-  /// The screen to start on: home, or in UI
+  /// The screen to start on: title, or in UI
   /// tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
@@ -38,7 +38,8 @@ struct AppLaunch {
     let shown = testing
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
-    screen = shown ?? .home
+    screen = shown
+      ?? (testing ? .home : .title)
     jumpable = testing
       && args.contains("-screenJumps")
     overHome = testing

@@ -1,35 +1,156 @@
 import SwiftUI
 
-/// The first screen: the game's name, while
-/// the arena is being built; a fight (three
-/// a side at random), the picker and the
-/// settings.
+/// Title and menu share the same sky.
 struct HomeView: View {
-  /// Where settings are kept.
   let defaults: UserDefaults
-  /// The fight Fight opened, if any.
   @State private var fight: Fight?
+  @State private var title: Bool
+  @State private var glow = false
+  @Environment(\.soundtrack)
+  private var music
+  @Environment(\.stillBlink)
+  private var still
+  @Environment(\.accessibilityReduceMotion)
+  private var reduced
+  @ScaledMetric private var size = 54.0
 
-  init(defaults: UserDefaults) {
+  init(
+    defaults: UserDefaults,
+    title: Bool = false
+  ) {
     self.defaults = defaults
+    _title = State(initialValue: title)
+  }
+
+  private var motion: Bool {
+    !still && !reduced
   }
 
   var body: some View {
-    VStack(spacing: 16) {
-      Image(systemName: "bolt.fill")
-        .font(.largeTitle)
-        .foregroundStyle(.tint)
+    ZStack {
+      VStack {
+        crest
+          .scaleEffect(title ? 1 : 0.8)
+          .padding(.top, title ? 44 : 4)
+        Spacer()
+      }
+      if title {
+        entrance
+      } else {
+        menu
+          .transition(
+            .opacity.combined(
+              with: .move(edge: .bottom)
+            )
+          )
+      }
+    }
+    .background {
+      Image(decorative: "Spire.jpg")
+        .resizable()
+        .scaledToFill()
+        .scaleEffect(title ? 1 : 1.06)
+        .overlay {
+          LinearGradient(
+            colors: [
+              .clear,
+              .black.opacity(
+                title ? 0 : 0.9
+              ),
+            ],
+            startPoint: .center,
+            endPoint: .bottom
+          )
+        }
+        .ignoresSafeArea()
+    }
+    .onAppear { glow = true }
+    .opens($fight)
+    .testID("home")
+  }
+
+  private var crest: some View {
+    VStack(spacing: 14) {
+      Image(systemName: "sparkle")
+        .font(.title)
+        .foregroundStyle(.white)
+        .shadow(color: Look.gold, radius: 6)
+        .scaleEffect(glow ? 1 : 0.65)
+        .rotationEffect(
+          .degrees(glow ? 0 : -45)
+        )
+        .overlay {
+          Circle().stroke(Look.gold)
+            .frame(width: 48, height: 48)
+            .opacity(glow ? 0.4 : 1)
+        }
+        .animation(pulse, value: glow)
         .accessibilityHidden(true)
       Text("Novarena")
-        .font(.largeTitle.bold())
-      Text("""
-        Heroes from every era are on \
-        their way.
-        """)
-        .font(.title3)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
-        .wrapsText()
+        .font(
+          .system(
+            size: size, weight: .bold,
+            design: .serif
+          )
+        )
+        .tracking(3)
+        .foregroundStyle(
+          LinearGradient(
+            colors: [.white, Look.gold],
+            startPoint: .top,
+            endPoint: .bottom
+          )
+        )
+        .lineLimit(1)
+        .minimumScaleFactor(0.35)
+        .shadow(radius: 5)
+    }
+    .padding(.horizontal)
+  }
+
+  private var pulse: Animation? {
+    motion
+      ? .easeInOut(duration: 1.875)
+        .repeatForever()
+      : nil
+  }
+
+  private var entrance: some View {
+    Button {
+      music?.enter()
+      withAnimation(motion ? .smooth : nil) {
+        title = false
+      }
+    } label: {
+      Text("Tap to enter")
+        .font(.headline)
+        .tracking(2)
+        .foregroundStyle(.white)
+        .opacity(glow ? 1 : 0.65)
+        .animation(pulse, value: glow)
+        .padding(.bottom, 54)
+        .fullWidth()
+        .frame(
+          maxHeight: .infinity,
+          alignment: .bottom
+        )
+        .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .testID("enter")
+  }
+
+  private var menu: some View {
+    choices
+    .frame(
+      maxHeight: .infinity,
+      alignment: .bottom
+    )
+    .padding(.bottom)
+  }
+
+  private var choices: some View {
+    VStack(spacing: 12) {
       Button("Fight") {
         let made = Lineup.random().fight(
           Settings(defaults)
@@ -38,14 +159,10 @@ struct HomeView: View {
       }
       .buttonStyle(.gameMain)
       .padding(.top)
-      .opens($fight)
       more
     }
     .padding()
     .fullWidth()
-    .frame(maxHeight: .infinity)
-    .background(Look.ground)
-    .testID("home")
   }
 
   /// Choosing who fights, and the

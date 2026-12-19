@@ -11,7 +11,7 @@ options:
   usesTabs: false
 settings:
   base:
-    MARKETING_VERSION: "0.0.61"
+    MARKETING_VERSION: "0.0.62"
     CURRENT_PROJECT_VERSION: "1"
     # Swift 6: data races are compile errors
     # in every target, tests included.
@@ -43,6 +43,9 @@ targets:
     platform: iOS
     sources:
       - Novarena
+      - path: Audio/Glide/Layers
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: ArenaArt
       - package: RuleSteward
