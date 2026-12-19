@@ -61,7 +61,8 @@ final class FightStageTests: XCTestCase {
 
   /// Ten turns in, Ashka is knocked out
   /// and Oswin exposed, and it's his
-  /// turn.
+  /// turn. The arena rims him red, and
+  /// him alone.
   func testExposed() {
     let fight = Fight(stage: .exposed)
     let bare = fight.battle.units.filter {
@@ -70,6 +71,9 @@ final class FightStageTests: XCTestCase {
     let names = bare.map(\.unit.name)
     XCTAssertEqual(names, ["Oswin"])
     XCTAssertEqual(fight.actor?.id, 1)
+    let rimmed = fight.drawing.tokens
+      .filter(\.exposed).map(\.id)
+    XCTAssertEqual(rimmed, bare.map(\.id))
   }
 
   /// Ashka tapped on Gerald's commands:

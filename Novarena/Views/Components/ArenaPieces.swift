@@ -145,7 +145,7 @@ extension ArenaPaint {
   /// A unit's circle on the floor, its
   /// ring, and, up, the arrow of the way
   /// it faces (D4); faded once knocked
-  /// out.
+  /// out; rimmed red while exposed.
   static func base(
     _ token: ArenaDrawing.Token
   ) -> SKShapeNode {
@@ -162,6 +162,13 @@ extension ArenaPaint {
     if token.isUp {
       node.addChild(filled(
         arrow(token), color(token)
+      ))
+    }
+    if token.exposed {
+      node.addChild(stroked(
+        disc(token.place, token.radius + 12),
+        .systemRed,
+        4
       ))
     }
     return node

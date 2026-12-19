@@ -2,26 +2,29 @@
 import XCTest
 
 /// Auto battle's speed (from 0.0.57's
-/// notes): slow, medium, fast or
-/// instant, kept for later fights.
+/// notes): slow, medium, fast or very
+/// fast, kept for later fights.
 @MainActor
 final class FightSpeedTests: XCTestCase {
   /// Fast by default; the button goes
   /// round them all; each pauses less
-  /// than the one before, instant not at
-  /// all; each has its own name.
+  /// than the one before; very fast
+  /// plays the motion twice as fast too;
+  /// each has its own name.
   func testSpeeds() {
     let all = Settings.Speed.allCases
     XCTAssertEqual(Settings().speed, .fast)
     XCTAssertEqual(
       all.map(\.next),
-      [.medium, .fast, .instant, .slow]
+      [.medium, .fast, .veryFast, .slow]
     )
     let gaps = all.map(\.gap)
     XCTAssertEqual(
       gaps, gaps.sorted(by: >)
     )
-    XCTAssertEqual(gaps.last, 0)
+    XCTAssertEqual(
+      all.map(\.pace), [1, 1, 1, 2]
+    )
     XCTAssertEqual(
       Set(all.map(\.title)).count, 4
     )
@@ -42,17 +45,19 @@ final class FightSpeedTests: XCTestCase {
   }
 
   /// Each tap of the button moves on a
-  /// speed: from fast to instant, which
-  /// pauses not at all, then round to
+  /// speed: from fast to very fast,
+  /// which pauses less, then round to
   /// slow, which pauses longest.
   func testFaster() {
     let fight = Fight(stage: .watching)
     let fast = fight.pause(at: 0)
     fight.faster()
     XCTAssertEqual(
-      fight.settings.speed, .instant
+      fight.settings.speed, .veryFast
     )
-    XCTAssertEqual(fight.pause(at: 0), 0)
+    XCTAssertLessThan(
+      fight.pause(at: 0), fast
+    )
     fight.faster()
     XCTAssertEqual(
       fight.settings.speed, .slow
@@ -85,7 +90,9 @@ final class FightSpeedTests: XCTestCase {
     XCTAssertEqual(
       fight.battle.log.count, start
     )
-    XCTAssertEqual(fight.playback, .instant)
+    XCTAssertEqual(
+      fight.playback, .veryFast
+    )
     let steps = Steps()
     await fight.playOn(
       now: { 0 },
@@ -97,7 +104,7 @@ final class FightSpeedTests: XCTestCase {
         }
       }
     )
-    XCTAssertEqual(steps.pauses, [0, 0])
+    XCTAssertEqual(steps.pauses.count, 2)
     XCTAssertGreaterThan(
       fight.battle.log.count, start
     )
@@ -105,13 +112,13 @@ final class FightSpeedTests: XCTestCase {
     XCTAssertNil(fight.playback)
   }
 
-  /// At instant speed the turns play on
-  /// with nothing left for the arena to
-  /// show: the figures stand where the
-  /// rules put them.
-  func testInstant() async {
+  /// Very fast, the turns play on with
+  /// their motion queued at twice the
+  /// pace, which goes back to the usual
+  /// for steps taken by hand.
+  func testVeryFast() async {
     let fight = Fight(stage: .watching)
-    fight.settings.speed = .instant
+    fight.settings.speed = .veryFast
     let start = fight.battle.log.count
     let steps = Steps()
     await fight.playOn(
@@ -126,9 +133,7 @@ final class FightSpeedTests: XCTestCase {
     XCTAssertGreaterThan(
       fight.battle.log.count, start
     )
-    XCTAssertTrue(
-      fight.motion.feet(at: 0).isEmpty
-    )
+    XCTAssertEqual(fight.motion.pace, 1)
   }
 }
 

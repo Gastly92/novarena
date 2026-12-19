@@ -59,12 +59,10 @@ extension Fight {
   /// arena still has to show has played
   /// (`BattleMotion.settles`), then a
   /// moment to read what it did, as long
-  /// as the speed says; none at instant.
+  /// as the speed says.
   func pause(at now: Double) -> Double {
-    let gap = settings.speed.gap
-    return gap > 0
-      ? max(motion.settles - now, 0) + gap
-      : 0
+    max(motion.settles - now, 0)
+      + settings.speed.gap
   }
 
   /// Moves auto battle on to the next
@@ -80,8 +78,8 @@ extension Fight {
   /// screen has gone). A step taken
   /// during the wait (Next) starts the
   /// wait again, from that step, so it
-  /// gets its whole pause. At instant
-  /// speed nothing waits or moves.
+  /// gets its whole pause. Its motion
+  /// plays at the speed's pace.
   func playOn(
     now: @Sendable () -> Double,
     wait: @Sendable (Double) async -> Bool
@@ -91,22 +89,11 @@ extension Fight {
       guard await wait(pause(at: now()))
       else { return }
       if playsOn, battle.log.count == mark {
+        motion.pace = settings.speed.pace
         advance()
-        skipMotion()
+        motion.pace = 1
       }
     }
-  }
-
-  /// At instant speed, drops what the step
-  /// queued for the arena to show, so the
-  /// figures stand where the rules put
-  /// them, the camera on the unit on turn.
-  func skipMotion() {
-    guard settings.speed == .instant else {
-      return
-    }
-    motion = BattleMotion()
-    motion.focus(centre)
   }
 
   /// The party's unit who could counter

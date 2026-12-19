@@ -11,6 +11,9 @@ struct Beat: Equatable {
   var clip = Gerald.Clip.trot
   var radius = 0
   var departure = 0.0
+  /// How fast it plays: 2 is twice as
+  /// fast (auto battle's very fast).
+  var pace = 1.0
 
   var distance: Double {
     hypot(
@@ -30,7 +33,7 @@ struct Beat: Equatable {
     let duration = Double(Gerald.frames)
       / Double(Gerald.rate)
     return began + (clip == .trot
-      ? distance / 320 : duration)
+      ? distance / 320 : duration) / pace
   }
 
   func position(_ now: Double) -> CGPoint {
@@ -94,12 +97,12 @@ struct Pose {
     heading = next.heading
     if clip == .trot {
       frame = Int((now - next.departure)
-        * 60) % 120
+        * 60 * next.pace) % 120
     } else {
       frame = min(
         Gerald.frames - 1,
         Int((now - next.began)
-          * Double(Gerald.rate))
+          * Double(Gerald.rate) * next.pace)
       )
       if clip == .holyBlade {
         extensionLength = min(40, max(

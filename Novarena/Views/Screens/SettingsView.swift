@@ -73,8 +73,7 @@ struct SettingsView: View {
       Text("""
         Your commander still waits for \
         you. Off, you play every unit's \
-        turn by hand. Instant plays \
-        straight through to your turn.
+        turn by hand.
         """)
     }
   }
