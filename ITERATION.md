@@ -1224,6 +1224,41 @@ starts.
     the battle system as it stands
     ([Toward 0.1.0](#toward-010)).
 
+- **0.0.58, speed and fixes** (#105).
+  - Felt like (owner):
+    1. The commander's target picker
+       changed height between no
+       target and one; it should hold
+       steady however many layers.
+    2. Pools don't need their names
+       before the bars: a small icon
+       for each kind of pool, and each
+       layer, would keep the widths
+       even.
+    3. Restore on a commander with
+       every layer gone said nothing to
+       restore; it should mend the
+       deepest one.
+    4. On auto, the screen jumped down
+       a little after a unit used a
+       skill. (The turn panel grew with
+       the skill's log lines, and the
+       arena moved to keep clear.)
+    5. The commander had a turn after
+       every foe looked beaten, and the
+       fight was won only after Pass.
+       (The rules give no turn after a
+       win, so a foe was still up:
+       likely a last stand, Oswin or
+       Maren, left exposed; to check.)
+    6. Fight again went straight to the
+       commander's turn, the first unit
+       already moved: Instant was on,
+       and its button shows only on
+       the turn panel.
+  - Agreed: all of it in 0.0.59;
+    passives move to 0.0.60.
+
 ## Decisions
 
 - **Auto battle is the default**
@@ -4042,12 +4077,45 @@ version targets after each phone trial.
       ends facing the nearest foe, so
       no fight plays differently (the
       sample battle's log is the same).
-- **0.0.59, passives and traits.** Show
+- **0.0.59, steadier panels** (0.0.58's
+  phone notes): the picker and the turn
+  panel at a steady height; icons for
+  pools and layers; Restore with every
+  layer gone; speed in the menu.
+  - As built (to review on the pull
+    request):
+    - The target picker is as tall as
+      the tallest unit, with room for a
+      strike's outcome while a skill is
+      picked, whoever is picked ("No
+      target" too; foes count, as a tap
+      picks them on the commander's
+      turn: Dot's review).
+    - Each layer and pool bar starts
+      with a small symbol for what it
+      is (metal a shield, flesh a
+      heart, mana sparkles, stamina a
+      runner...), in place of the
+      pool's name.
+    - Restore mends the outermost worn
+      layer still standing; with none
+      standing, the body (every layer
+      gone, the deepest).
+    - The turn panel's log is a box
+      four lines tall that scrolls, so
+      the panel, and the arena above
+      it, stay still.
+    - The battle menu has the speed
+      too (it stays open, to tap round
+      to the one wanted), so Instant
+      can be turned off on the
+      commander's turn.
+- **0.0.60, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.60 onward, more skills.** Add
+- **0.0.61 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

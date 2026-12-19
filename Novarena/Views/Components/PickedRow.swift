@@ -12,10 +12,22 @@ struct PickedRow: View {
   let fight: Fight
   /// The unit picked.
   let unit: BattleUnit
+  /// Whether it only sizes the picker
+  /// (`TargetPicker`), unseen: no
+  /// forecast (Dot's review: one for
+  /// every unit), but room for the
+  /// strike's outcome while a skill is
+  /// picked.
+  let sizes: Bool
 
-  init(fight: Fight, unit: BattleUnit) {
+  init(
+    fight: Fight,
+    unit: BattleUnit,
+    sizes: Bool = false
+  ) {
     self.fight = fight
     self.unit = unit
+    self.sizes = sizes
   }
 
   var body: some View {
@@ -34,10 +46,14 @@ struct PickedRow: View {
             .testID("data-picked-name")
           UnitBars(
             unit: unit,
-            strike: fight.projection(
-              on: unit.id
-            )
+            strike: sizes
+              ? nil
+              : fight.projection(on: unit.id)
           )
+          if sizes, fight.chosen != nil {
+            Text("Knocked out")
+              .font(.caption2.bold())
+          }
         }
         .frame(width: 110)
       }

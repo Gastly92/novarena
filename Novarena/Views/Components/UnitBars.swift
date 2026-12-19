@@ -58,8 +58,9 @@ struct LayerBars: View {
   }
 }
 
-/// One layer's bar: what it keeps in the
-/// tint, then what the strike would take
+/// One layer's bar, after its material's
+/// symbol: what it keeps in the tint,
+/// then what the strike would take
 /// (red) or the heal mend (green),
 /// blinking; edged in red, blinking, if
 /// the strike breaks it.
@@ -73,6 +74,17 @@ struct LayerBarView: View {
   }
 
   var body: some View {
+    HStack(spacing: 4) {
+      BarIcon(
+        name: unit.unit.layers[bar.index]
+          .material.icon
+      )
+      track
+    }
+  }
+
+  /// The bar itself.
+  private var track: some View {
     GeometryReader { proxy in
       let width = proxy.size.width
       HStack(spacing: 0) {
@@ -120,11 +132,12 @@ struct LayerBarView: View {
 /// kind's color, saying what's in it
 /// (from 0.0.48); as thick as a layer's
 /// bar, so the last bar doesn't look
-/// thinner (0.0.49's feedback). Each is
-/// named, small, beside its bar, so it
-/// can't pass for a layer; a foe's don't
-/// show (`BattleUnit.shownPools`, from
-/// 0.0.55's notes).
+/// thinner (0.0.49's feedback). Each has
+/// its kind's symbol beside it, so it
+/// can't pass for a layer (from 0.0.59;
+/// its name made rows uneven); a foe's
+/// don't show (`BattleUnit.shownPools`,
+/// from 0.0.55's notes).
 struct PoolBars: View {
   let unit: BattleUnit
 
@@ -150,18 +163,14 @@ struct PoolBars: View {
     }
   }
 
-  /// `pool`'s name beside its bar, `left`
-  /// of it full. The name comes from the
-  /// rules, so a `data-` identifier.
+  /// `pool`'s symbol beside its bar,
+  /// `left` of it full.
   private func bar(
     _ pool: Pool,
     left: Int
   ) -> some View {
     HStack(spacing: 4) {
-      Text(verbatim: pool.kind.name)
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .testID("data-pool")
+      BarIcon(name: pool.kind.icon)
       GeometryReader { proxy in
         Rectangle()
           .fill(
@@ -183,5 +192,26 @@ struct PoolBars: View {
       \(pool.kind.name) \(left) of \
       \(pool.maximum)
       """))
+  }
+}
+
+/// A bar's symbol (`Material.icon`,
+/// `PoolKind.icon`), small and all the
+/// same width, so bars line up.
+struct BarIcon: View {
+  let name: String
+  @ScaledMetric private var width = 12.0
+
+  init(name: String) {
+    self.name = name
+  }
+
+  var body: some View {
+    Image(systemName: name)
+      .font(.caption2)
+      .imageScale(.small)
+      .foregroundStyle(.secondary)
+      .frame(width: width)
+      .accessibilityHidden(true)
   }
 }

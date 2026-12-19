@@ -12,11 +12,19 @@ import SwiftUI
 /// point while they did); or the
 /// counter question.
 /// The log lines and names come from the
-/// rules, so a `data-` identifier.
+/// rules, so a `data-` identifier. They
+/// sit in a box of four lines' height
+/// that scrolls if a step says more (from
+/// 0.0.59: the panel grew with a skill's
+/// lines, and the arena jumped to keep
+/// clear of it).
 struct FoePanel: View {
   let fight: Fight
   /// The foe on turn.
   let foe: BattleUnit
+  /// The log box's height.
+  @ScaledMetric(relativeTo: .caption)
+  private var logHeight = 72.0
 
   init(fight: Fight, foe: BattleUnit) {
     self.fight = fight
@@ -27,14 +35,7 @@ struct FoePanel: View {
     VStack(alignment: .leading, spacing: 8) {
       Text("\(foe.unit.name)'s turn")
         .font(.headline)
-      ForEach(
-        Array(fight.shown.enumerated()),
-        id: \.offset
-      ) {
-        Text(verbatim: $0.element)
-          .font(.caption.monospaced())
-          .testID("data-step")
-      }
+      steps
       if let ask = fight.question {
         counter(ask.reactor, ask.spell)
       } else {
@@ -53,6 +54,26 @@ struct FoePanel: View {
         }
       }
     }
+  }
+
+  /// What the last step did.
+  private var steps: some View {
+    ScrollView {
+      VStack(
+        alignment: .leading, spacing: 4
+      ) {
+        ForEach(
+          Array(fight.shown.enumerated()),
+          id: \.offset
+        ) {
+          Text(verbatim: $0.element)
+            .font(.caption.monospaced())
+            .testID("data-step")
+        }
+      }
+      .fullWidth(.leading)
+    }
+    .frame(height: logHeight)
   }
 
   /// With auto battle, Pause stops the

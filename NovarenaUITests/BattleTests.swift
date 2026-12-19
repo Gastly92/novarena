@@ -233,6 +233,20 @@ final class BattleTests: XCTestCase {
     zones.tap()
   }
 
+  /// The menu's speed moves on a speed,
+  /// Fast to Instant, and leaves the
+  /// menu open.
+  @MainActor
+  func testChangesTheSpeed() {
+    let app = App.show(.battleMiddle)
+    app.buttons["menu"].tap()
+    let speed = app.buttons["menu-speed"]
+    XCTAssertTrue(speed.appears())
+    XCTAssertEqual(speed.label, "Fast")
+    speed.tap()
+    XCTAssertEqual(speed.label, "Instant")
+  }
+
   /// The menu's Log opens the log.
   @MainActor
   func testOpensTheLog() {
