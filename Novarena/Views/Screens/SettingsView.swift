@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// How battles play: whether the party
-/// plays itself, turns end by themselves,
-/// foes' turns step, and counterspells
-/// are asked. Kept in
+/// plays itself and how fast, turns end
+/// by themselves, foes' turns step, and
+/// counterspells are asked. Kept in
 /// `UserDefaults` (`Settings`), for the
 /// next fight.
 struct SettingsView: View {
@@ -11,8 +11,10 @@ struct SettingsView: View {
   @AppStorage private var stepsFoes: Bool
   @AppStorage private var counters: Answer
   @AppStorage private var autoParty: Bool
+  @AppStorage private var speed: Speed
 
   private typealias Answer = Settings.Answer
+  private typealias Speed = Settings.Speed
 
   init(defaults: UserDefaults) {
     let start = Settings()
@@ -36,6 +38,11 @@ struct SettingsView: View {
       Settings.autoKey,
       store: defaults
     )
+    _speed = AppStorage(
+      wrappedValue: start.speed,
+      Settings.speedKey,
+      store: defaults
+    )
   }
 
   var body: some View {
@@ -57,11 +64,17 @@ struct SettingsView: View {
         "Units play themselves",
         isOn: $autoParty
       )
+      Picker("Speed", selection: $speed) {
+        ForEach(Speed.allCases, id: \.self) {
+          Text($0.title).tag($0)
+        }
+      }
     } footer: {
       Text("""
         Your commander still waits for \
         you. Off, you play every unit's \
-        turn by hand.
+        turn by hand. Instant plays \
+        straight through to your turn.
         """)
     }
   }

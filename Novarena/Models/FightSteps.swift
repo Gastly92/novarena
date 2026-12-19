@@ -1,3 +1,4 @@
+import ArenaArt
 import Foundation
 import RuleSteward
 
@@ -42,13 +43,34 @@ extension Fight {
       && question == nil && outcome == nil
   }
 
+  /// The speed the turns play on at, none
+  /// while they don't: the screen starts
+  /// playing afresh when it changes, so a
+  /// new speed cuts short a wait begun at
+  /// the old one (Dot's review). A wait
+  /// cut short takes no step, and the
+  /// fresh one waits from now.
+  var playback: Settings.Speed? {
+    playsOn ? settings.speed : nil
+  }
+
   /// How long to wait before the next
   /// step, in seconds: until what the
   /// arena still has to show has played
   /// (`BattleMotion.settles`), then a
-  /// moment to read what it did.
+  /// moment to read what it did, as long
+  /// as the speed says; none at instant.
   func pause(at now: Double) -> Double {
-    max(motion.settles - now, 0) + 0.7
+    let gap = settings.speed.gap
+    return gap > 0
+      ? max(motion.settles - now, 0) + gap
+      : 0
+  }
+
+  /// Moves auto battle on to the next
+  /// speed, kept for later fights.
+  func faster() {
+    settings.keep(settings.speed.next)
   }
 
   /// Plays the turns by themselves, a
@@ -58,7 +80,8 @@ extension Fight {
   /// screen has gone). A step taken
   /// during the wait (Next) starts the
   /// wait again, from that step, so it
-  /// gets its whole pause.
+  /// gets its whole pause. At instant
+  /// speed nothing waits or moves.
   func playOn(
     now: @Sendable () -> Double,
     wait: @Sendable (Double) async -> Bool
@@ -69,8 +92,21 @@ extension Fight {
       else { return }
       if playsOn, battle.log.count == mark {
         advance()
+        skipMotion()
       }
     }
+  }
+
+  /// At instant speed, drops what the step
+  /// queued for the arena to show, so the
+  /// figures stand where the rules put
+  /// them, the camera on the unit on turn.
+  func skipMotion() {
+    guard settings.speed == .instant else {
+      return
+    }
+    motion = BattleMotion()
+    motion.focus(centre)
   }
 
   /// The party's unit who could counter

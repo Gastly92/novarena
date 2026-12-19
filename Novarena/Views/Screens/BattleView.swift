@@ -67,7 +67,7 @@ struct BattleView: View {
     }
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
-    .task(id: fight.playsOn) {
+    .task(id: fight.playback) {
       await fight.playOn(
         now: CACurrentMediaTime
       ) {
@@ -157,14 +157,20 @@ struct BattleView: View {
       alignment: .trailing, spacing: 6
     ) {
       HStack(alignment: .top, spacing: 8) {
+        // As wide as it needs: squeezed,
+        // "Commander" wrapped a letter a
+        // line and ran the boxes tall.
         TurnHead(fight: fight)
-        // All the width the others leave:
-        // offered less first, it showed
-        // fewer seats than fit.
-        TurnRow(fight: fight)
-          .panel()
-          .layoutPriority(1)
-        menuButton
+          .fixedSize(
+            horizontal: true, vertical: false
+          )
+        HStack(spacing: 8) {
+          TurnRow(fight: fight).panel()
+          menuButton
+        }
+        .fixedSize(
+          horizontal: false, vertical: true
+        )
       }
       .fixedSize(
         horizontal: false, vertical: true
@@ -232,7 +238,9 @@ struct BattleView: View {
 
   /// The menu's button, a panel as tall
   /// as the turn order's (from 0.0.48: a
-  /// smaller circle beside it).
+  /// smaller circle beside it; from
+  /// 0.0.58, not the box of whose turn
+  /// it is).
   private var menuButton: some View {
     Button {
       shown = shown == .menu

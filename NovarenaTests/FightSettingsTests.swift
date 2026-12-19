@@ -68,8 +68,10 @@ final class FightSettingsTests: XCTestCase {
     let defaults = AppLaunch.clean(
       "settings.test"
     )
+    var start = Settings()
+    start.store = defaults
     XCTAssertEqual(
-      Settings(defaults), Settings()
+      Settings(defaults), start
     )
     defaults.set(
       false, forKey: Settings.endsKey

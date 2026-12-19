@@ -144,6 +144,36 @@ public extension Battle {
 }
 
 extension Battle {
+  /// Turns unit `id`, on turn, toward
+  /// `spot` as it walks or strikes there,
+  /// unless it chose a way to face this
+  /// turn, as its figure turns (0.0.57's
+  /// notes: the arrow kept the way it
+  /// faced till the turn ended). It ends
+  /// its turn facing the nearest foe all
+  /// the same, so nothing else changes.
+  mutating func look(
+    _ id: Int,
+    toward spot: Point
+  ) {
+    if progress?.faced != true {
+      turn(id, toward: spot)
+    }
+  }
+
+  /// The same, as it arrives walking from
+  /// `start`: on along that way.
+  mutating func look(
+    _ id: Int,
+    from start: Point
+  ) {
+    let place = units[id].place
+    look(id, toward: Point(
+      x: 2 * place.x - start.x,
+      y: 2 * place.y - start.y
+    ))
+  }
+
   /// Turns unit `id` to the nearest foe
   /// still up, if any: where everyone
   /// starts, and where a unit that didn't

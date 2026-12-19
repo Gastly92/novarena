@@ -42,10 +42,12 @@ TurnCard.swift
   leave()
 
 # Taps: the foes' next step; pause
-# or play; a counterspell, or not.
+# or play; the speed; a counterspell,
+# or not.
 FoePanel.swift
   fight.advance()
   fight.paused.toggle()
+  fight.faster()
   fight.answer(true)
   fight.answer(false)
 
