@@ -142,7 +142,9 @@ final class FightSpeedTests: XCTestCase {
   }
 
   /// How long the motion `fight` queues
-  /// playing on for one step runs.
+  /// playing on runs, stepping till a
+  /// step queues some (a turn's start
+  /// queues none).
   private func played(
     _ fight: Fight
   ) async -> Double {
@@ -153,7 +155,8 @@ final class FightSpeedTests: XCTestCase {
       wait: { _ in
         await MainActor.run {
           steps.count += 1
-          return steps.count == 1
+          return steps.count < 20
+            && fight.motion.shots.isEmpty
         }
       }
     )
@@ -172,13 +175,16 @@ final class FightSpeedTests: XCTestCase {
   }
 
   /// How much longer the motion `fight`
-  /// queues runs once a step is taken
-  /// by hand.
+  /// queues runs once steps are taken
+  /// by hand, till one queues some.
   private func byHand(
     _ fight: Fight
   ) -> Double {
     let before = queued(fight)
-    fight.advance()
+    for _ in 0..<20
+    where fight.motion.settles <= before {
+      fight.advance()
+    }
     return fight.motion.settles - before
   }
 }
