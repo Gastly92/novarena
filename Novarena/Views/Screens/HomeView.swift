@@ -46,7 +46,7 @@ struct HomeView: View {
       }
     }
     .background {
-      Image(decorative: "Spire.jpg")
+      Image(decorative: "Spire")
         .resizable()
         .scaledToFill()
         .scaleEffect(title ? 1 : 1.06)
