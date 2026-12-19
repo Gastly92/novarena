@@ -1,6 +1,5 @@
 @testable import ArenaArt
 @testable import Novarena
-import QuartzCore
 import XCTest
 
 /// Auto battle's speed (from 0.0.57's
@@ -115,11 +114,13 @@ final class FightSpeedTests: XCTestCase {
   }
 
   /// Very fast, a step's motion (its
-  /// walk or swing and the camera after)
+  /// walk or swing, or the camera after)
   /// is queued at twice the pace, so it
   /// plays in half Fast's time; a step
   /// taken by hand once paused plays at
-  /// the usual pace (Dot's review).
+  /// the usual pace (Dot's review). Each
+  /// is the last camera move queued, by
+  /// its own clock, not the runner's.
   func testVeryFast() async {
     let fast = Fight(stage: .watching)
     let quick = Fight(stage: .watching)
@@ -128,7 +129,7 @@ final class FightSpeedTests: XCTestCase {
     let half = await played(quick)
     XCTAssertGreaterThan(half, 0)
     XCTAssertEqual(
-      half, slow / 2, accuracy: 0.05
+      half, slow / 2, accuracy: 0.001
     )
     XCTAssertEqual(
       quick.motion.shots.last?.pace, 2
@@ -137,18 +138,20 @@ final class FightSpeedTests: XCTestCase {
     quick.paused = true
     let hand = byHand(quick)
     XCTAssertEqual(
-      hand, byHand(fast), accuracy: 0.05
+      hand, byHand(fast), accuracy: 0.001
+    )
+    XCTAssertEqual(
+      quick.motion.shots.last?.pace, 1
     )
   }
 
-  /// How long the motion `fight` queues
-  /// playing on runs, stepping till a
-  /// step queues some (a turn's start
-  /// queues none).
+  /// How long the camera move `fight`
+  /// queues playing on runs, stepping
+  /// till a step queues one (a turn's
+  /// start queues none).
   private func played(
     _ fight: Fight
   ) async -> Double {
-    let start = queued(fight)
     let steps = Steps()
     await fight.playOn(
       now: { 0 },
@@ -160,32 +163,30 @@ final class FightSpeedTests: XCTestCase {
         }
       }
     )
-    return fight.motion.settles - start
+    return last(fight)
   }
 
-  /// When what `fight` has queued ends,
-  /// or now if it has.
-  private func queued(
-    _ fight: Fight
-  ) -> Double {
-    max(
-      fight.motion.settles,
-      CACurrentMediaTime()
-    )
-  }
-
-  /// How much longer the motion `fight`
-  /// queues runs once steps are taken
-  /// by hand, till one queues some.
+  /// The same for steps taken by hand,
+  /// till one queues a camera move.
   private func byHand(
     _ fight: Fight
   ) -> Double {
-    let before = queued(fight)
+    let before = fight.motion.shots.last
     for _ in 0..<20
-    where fight.motion.settles <= before {
+    where fight.motion.shots.last == before {
       fight.advance()
     }
-    return fight.motion.settles - before
+    return last(fight)
+  }
+
+  /// How long the last camera move
+  /// `fight` queued runs.
+  private func last(
+    _ fight: Fight
+  ) -> Double {
+    fight.motion.shots.last.map {
+      $0.end - $0.began
+    } ?? 0
   }
 }
 
