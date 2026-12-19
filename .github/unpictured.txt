@@ -191,8 +191,6 @@ HomeView.swift
   fight = Lineup.random().fight(
   Settings(defaults)
 FightLink.swift
-  set: { _ in fight.wrappedValue = nil }
-  if let shown = fight.wrappedValue {
   BattleView(
   fight: shown, shown: .matchup
 
