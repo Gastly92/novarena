@@ -16,11 +16,66 @@ struct Settings: Equatable {
     case never
   }
 
+  /// How fast auto battle plays: the
+  /// pause after each step's motion
+  /// (from 0.0.57's notes: fast was the
+  /// only one), or, instant, none and no
+  /// motion either, straight through to
+  /// the player's turn.
+  enum Speed: String, CaseIterable {
+    case slow
+    case medium
+    case fast
+    case instant
+
+    /// The pause, in seconds, once the
+    /// arena has settled; none for
+    /// instant.
+    var gap: Double {
+      switch self {
+      case .slow:
+        2.2
+      case .medium:
+        1.3
+      case .fast:
+        0.7
+      case .instant:
+        0
+      }
+    }
+
+    /// The one after it, round to the
+    /// first: what the speed button
+    /// moves to.
+    var next: Self {
+      let all = Self.allCases
+      let after = all.drop { $0 != self }
+        .dropFirst()
+      return after.first ?? all[0]
+    }
+
+    /// Its name, for the speed button and
+    /// the settings.
+    var title: String {
+      switch self {
+      case .slow:
+        String(localized: "Slow")
+      case .medium:
+        String(localized: "Medium")
+      case .fast:
+        String(localized: "Fast")
+      case .instant:
+        String(localized: "Instant")
+      }
+    }
+  }
+
   /// Where each is kept.
   static let endsKey = "endsTurns"
   static let stepsKey = "stepsFoes"
   static let countersKey = "counters"
   static let autoKey = "autoParty"
+  static let speedKey = "speed"
 
   /// Whether a turn ends by itself once
   /// nothing's left to do.
@@ -38,10 +93,16 @@ struct Settings: Equatable {
   /// a step at a time, at the pace the
   /// arena shows them.
   var autoParty = true
+  /// How fast auto battle plays.
+  var speed = Speed.fast
+  /// Where these were read from, so a
+  /// speed picked in battle is kept for
+  /// the next (`keep`).
+  var store: UserDefaults?
 
   /// The defaults: turns end by themselves,
   /// foes step, counters are asked, the
-  /// party plays itself.
+  /// party plays itself, fast.
   init() {
     // Each as declared above.
   }
@@ -65,6 +126,22 @@ struct Settings: Equatable {
     autoParty = defaults.object(
       forKey: Self.autoKey
     ) as? Bool ?? start.autoParty
+    let pace = defaults.string(
+      forKey: Self.speedKey
+    )
+    speed = pace
+      .flatMap(Speed.init(rawValue:))
+      ?? start.speed
+    store = defaults
+  }
+
+  /// Plays at `speed` from now on, and
+  /// keeps it for later fights.
+  mutating func keep(_ speed: Speed) {
+    self.speed = speed
+    store?.set(
+      speed.rawValue, forKey: Self.speedKey
+    )
   }
 
   /// As the screens for tests play: the

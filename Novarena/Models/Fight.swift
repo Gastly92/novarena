@@ -22,7 +22,7 @@ final class Fight {
   /// again.
   private let start: Battle
   /// How the player likes it to play.
-  let settings: Settings
+  var settings: Settings
   /// How the foes choose their turns.
   let mind: Mind
   /// The skill picked for the unit on

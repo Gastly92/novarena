@@ -4005,6 +4005,38 @@ version targets after each phone trial.
   paused; a speed (slow, medium, fast,
   instant) on the turn panel, kept as a
   setting; the arrow mid-turn on auto.
+  - As built (to review on the pull
+    request):
+    - Whose turn it is keeps its own
+      width; the turn order and the
+      menu button share the rest, the
+      button as tall as the order.
+    - With auto battle the turn panel
+      has a speed button (Slow, Medium,
+      Fast, Instant; a tap moves on)
+      beside Pause; Next shows only
+      when the turns don't play on
+      (paused, or by hand). The speed is
+      kept for later fights and is in
+      Settings too. It sets the pause
+      after each step's motion (2.2,
+      1.3 or 0.7 s); Instant pauses not
+      at all and drops the motion, so
+      the figures jump to where the
+      rules put them, straight through
+      to the commander. The motion
+      itself plays at one pace for now.
+    - The arrow: a move never turned a
+      unit in the rules; only the
+      turn's end did, toward the
+      nearest foe. Now walking turns a
+      unit the way it walks, and a
+      skill turns it to the unit it's
+      used on, unless it chose a way to
+      face that turn. The turn still
+      ends facing the nearest foe, so
+      no fight plays differently (the
+      sample battle's log is the same).
 - **0.0.59, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

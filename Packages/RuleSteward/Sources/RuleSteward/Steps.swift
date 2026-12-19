@@ -68,7 +68,8 @@ public extension Battle {
   /// Walks the unit on turn to `spot`
   /// along its path (`path(to:)`), if it
   /// fits there, there's a way, and it has
-  /// the movement left.
+  /// the movement left, turning it the way
+  /// it walks (`look`).
   mutating func move(
     to spot: Point
   ) throws(Mistake) {
@@ -81,6 +82,7 @@ public extension Battle {
       throw .tooFar
     }
     begin(mover)
+    look(mover.id, toward: spot)
     units[mover.id].spend(
       cost, from: .movement
     )
@@ -99,7 +101,9 @@ public extension Battle {
   /// `target(wall:)`), from where it
   /// stands: its
   /// main action, or a bonus one if its
-  /// group has uses left this turn. A foe
+  /// group has uses left this turn,
+  /// turned to a unit it's used on
+  /// (`look`). A foe
   /// who can counter it does, unless
   /// `reacting` is off (its side said no).
   mutating func use(
@@ -119,6 +123,12 @@ public extension Battle {
     let counter = reacting
       ? counter(ability, on: target) : nil
     begin(mover)
+    if wall(of: target) == nil {
+      look(
+        mover.id,
+        toward: units[target].place
+      )
+    }
     count(chosen)
     units[mover.id].pay(for: chosen)
     units[mover.id].shown.insert(ability)

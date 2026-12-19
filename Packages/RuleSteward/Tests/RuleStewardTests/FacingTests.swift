@@ -235,6 +235,34 @@ final class FacingTests: XCTestCase {
     )
   }
 
+  /// Mid-turn, a unit turns the way it
+  /// walks, then to the unit it strikes
+  /// (0.0.57's notes); a way chosen
+  /// first holds.
+  func testLooksWhereItGoes() throws {
+    var fight = battle(with: swing)
+    try fight.move(to: Point(x: 300, y: 600))
+    XCTAssertEqual(
+      fight.units[0].facing,
+      Point(x: 0, y: 1)
+    )
+    try fight.use(0, on: 2)
+    XCTAssertEqual(
+      fight.units[0].facing,
+      Point(x: 3, y: -2)
+    )
+    var chosen = battle(with: swing)
+    try chosen.face(Point(x: 300, y: 200))
+    try chosen.move(
+      to: Point(x: 300, y: 600)
+    )
+    try chosen.use(0, on: 2)
+    XCTAssertEqual(
+      chosen.units[0].facing,
+      Point(x: 0, y: -1)
+    )
+  }
+
   /// Only a chosen new way is logged:
   /// not the turn to the nearest foe.
   func testLogsChosenTurns() throws {

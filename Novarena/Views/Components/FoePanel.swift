@@ -5,8 +5,11 @@ import SwiftUI
 /// with auto battle a party unit's), a
 /// step at a time: what the last step
 /// did, then, on the right under the
-/// thumb (from 0.0.42), Pause or Play
-/// (auto battle) and Next; or the
+/// thumb (from 0.0.42), with auto
+/// battle the speed and Pause or Play,
+/// and Next whenever the turns don't
+/// play on (0.0.57's notes: it had no
+/// point while they did); or the
 /// counter question.
 /// The log lines and names come from the
 /// rules, so a `data-` identifier.
@@ -38,12 +41,15 @@ struct FoePanel: View {
         HStack {
           Spacer()
           if fight.settings.autoParty {
+            speed
             pause
           }
-          Button("Next") {
-            fight.advance()
+          if !fight.playsOn {
+            Button("Next") {
+              fight.advance()
+            }
+            .buttonStyle(.gameMain)
           }
-          .buttonStyle(.gameMain)
         }
       }
     }
@@ -63,6 +69,21 @@ struct FoePanel: View {
     }
     .buttonStyle(.game)
     .testID("pause")
+  }
+
+  /// With auto battle, how fast it plays:
+  /// a tap moves on to the next speed.
+  private var speed: some View {
+    Button {
+      fight.faster()
+    } label: {
+      Label(
+        fight.settings.speed.title,
+        systemImage: "speedometer"
+      )
+    }
+    .buttonStyle(.game)
+    .testID("speed")
   }
 
   /// Asks whether `reactor` counters the
