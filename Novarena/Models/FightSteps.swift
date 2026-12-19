@@ -43,6 +43,17 @@ extension Fight {
       && question == nil && outcome == nil
   }
 
+  /// The speed the turns play on at, none
+  /// while they don't: the screen starts
+  /// playing afresh when it changes, so a
+  /// new speed cuts short a wait begun at
+  /// the old one (Dot's review). A wait
+  /// cut short takes no step, and the
+  /// fresh one waits from now.
+  var playback: Settings.Speed? {
+    playsOn ? settings.speed : nil
+  }
+
   /// How long to wait before the next
   /// step, in seconds: until what the
   /// arena still has to show has played

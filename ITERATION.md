@@ -4026,11 +4026,16 @@ version targets after each phone trial.
       rules put them, straight through
       to the commander. The motion
       itself plays at one pace for now.
+      A new speed cuts short a wait
+      begun at the old one (Dot's
+      review).
     - The arrow: a move never turned a
       unit in the rules; only the
       turn's end did, toward the
       nearest foe. Now walking turns a
-      unit the way it walks, and a
+      unit the way its last leg goes
+      (round a wall, not through it;
+      Dot's review), and a
       skill turns it to the unit it's
       used on, unless it chose a way to
       face that turn. The turn still

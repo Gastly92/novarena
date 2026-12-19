@@ -114,6 +114,17 @@ final class PathTests: XCTestCase {
     try battle.move(to: spot)
     let moved = battle.units[0].place
     XCTAssertEqual(moved, spot)
+    // Facing on along its last leg, round
+    // the wall, not straight through it
+    // (Dot's review).
+    let leg = legs[legs.count - 2]
+    XCTAssertEqual(
+      battle.units[0].facing,
+      Rules.ray(Point(
+        x: spot.x - leg.x,
+        y: spot.y - leg.y
+      ))
+    )
   }
 
   /// Walled in on every side, a spot has no

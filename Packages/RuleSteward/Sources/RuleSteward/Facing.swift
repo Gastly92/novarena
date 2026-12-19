@@ -161,6 +161,19 @@ extension Battle {
     }
   }
 
+  /// The same, as it arrives walking from
+  /// `start`: on along that way.
+  mutating func look(
+    _ id: Int,
+    from start: Point
+  ) {
+    let place = units[id].place
+    look(id, toward: Point(
+      x: 2 * place.x - start.x,
+      y: 2 * place.y - start.y
+    ))
+  }
+
   /// Turns unit `id` to the nearest foe
   /// still up, if any: where everyone
   /// starts, and where a unit that didn't

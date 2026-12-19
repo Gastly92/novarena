@@ -67,7 +67,7 @@ struct BattleView: View {
     }
     .overlay { opened }
     .toolbar(.hidden, for: .navigationBar)
-    .task(id: fight.playsOn) {
+    .task(id: fight.playback) {
       await fight.playOn(
         now: CACurrentMediaTime
       ) {

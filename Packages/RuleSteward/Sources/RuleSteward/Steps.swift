@@ -48,10 +48,19 @@ public extension Battle {
     guard let actor = next else {
       return 0
     }
-    let mover = units[actor]
     guard let legs = path(
-      for: mover, to: spot
+      for: units[actor], to: spot
     ) else { return .max }
+    return cost(of: legs, for: actor)
+  }
+
+  /// What walking `legs` costs unit
+  /// `actor` (`cost(to:)`).
+  private func cost(
+    of legs: [Point],
+    for actor: Int
+  ) -> Int {
+    let mover = units[actor]
     let distance = length(
       of: legs, for: mover
     )
@@ -69,7 +78,7 @@ public extension Battle {
   /// along its path (`path(to:)`), if it
   /// fits there, there's a way, and it has
   /// the movement left, turning it the way
-  /// it walks (`look`).
+  /// its last leg walks (`look`).
   mutating func move(
     to spot: Point
   ) throws(Mistake) {
@@ -77,16 +86,23 @@ public extension Battle {
     guard fits(mover, at: spot) else {
       throw .blocked
     }
-    let cost = cost(to: spot)
+    guard let legs = path(
+      for: mover, to: spot
+    ) else { throw .tooFar }
+    let cost = cost(of: legs, for: mover.id)
     guard cost <= moveLeft else {
       throw .tooFar
     }
     begin(mover)
-    look(mover.id, toward: spot)
     units[mover.id].spend(
       cost, from: .movement
     )
     units[mover.id].place = spot
+    look(
+      mover.id,
+      from: legs.dropLast().last
+        ?? mover.place
+    )
     units[mover.id].moving += cost
     units[mover.id].furthest = max(
       units[mover.id].furthest,

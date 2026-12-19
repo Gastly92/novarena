@@ -62,6 +62,49 @@ final class FightSpeedTests: XCTestCase {
     )
   }
 
+  /// A speed picked during a wait changes
+  /// what the screen plays at, which cuts
+  /// that wait short with no step taken
+  /// (the sleep cancelled says stop); the
+  /// fresh playing waits from then at the
+  /// new speed, then steps (Dot's
+  /// review). Paused, nothing plays.
+  func testChangesMidWait() async {
+    let fight = Fight(stage: .watching)
+    XCTAssertEqual(fight.playback, .fast)
+    let start = fight.battle.log.count
+    await fight.playOn(
+      now: { 0 },
+      wait: { _ in
+        await MainActor.run {
+          fight.faster()
+          return false
+        }
+      }
+    )
+    XCTAssertEqual(
+      fight.battle.log.count, start
+    )
+    XCTAssertEqual(fight.playback, .instant)
+    let steps = Steps()
+    await fight.playOn(
+      now: { 0 },
+      wait: { pause in
+        await MainActor.run {
+          steps.count += 1
+          steps.pauses.append(pause)
+          return steps.count == 1
+        }
+      }
+    )
+    XCTAssertEqual(steps.pauses, [0, 0])
+    XCTAssertGreaterThan(
+      fight.battle.log.count, start
+    )
+    fight.paused = true
+    XCTAssertNil(fight.playback)
+  }
+
   /// At instant speed the turns play on
   /// with nothing left for the arena to
   /// show: the figures stand where the
@@ -89,8 +132,10 @@ final class FightSpeedTests: XCTestCase {
   }
 }
 
-/// How often a test's wait ran.
+/// How often a test's wait ran, and
+/// for how long each time.
 @MainActor
 private final class Steps {
   var count = 0
+  var pauses: [Double] = []
 }
