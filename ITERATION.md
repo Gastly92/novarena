@@ -4085,8 +4085,12 @@ version targets after each phone trial.
   - As built (to review on the pull
     request):
     - The target picker is as tall as
-      its tallest target, picked or
-      not ("No target" too).
+      the tallest unit, with room for a
+      strike's outcome while a skill is
+      picked, whoever is picked ("No
+      target" too; foes count, as a tap
+      picks them on the commander's
+      turn: Dot's review).
     - Each layer and pool bar starts
       with a small symbol for what it
       is (metal a shield, flesh a
