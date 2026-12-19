@@ -48,9 +48,10 @@ struct PickerView: View {
   private var controls: some View {
     Section {
       Button("Fight") {
-        fight = lineup.fight(
+        let made = lineup.fight(
           Settings(defaults)
         )
+        fight = made.onMatchup()
       }
       .disabled(!lineup.isReady)
       .testID("start-fight")

@@ -93,8 +93,9 @@ SkillList.swift
 # unit to a side, or shuffle (new picks
 # at random).
 PickerView.swift
-  fight = lineup.fight(
+  let made = lineup.fight(
   Settings(defaults)
+  fight = made.onMatchup()
   lineup.remove(at: place, from: side)
   lineup.add(index, to: .party)
   lineup.add(index, to: .foes)
@@ -188,8 +189,9 @@ ScreenHost.swift
 # opens over the home screen or the
 # picker, and closes going back.
 HomeView.swift
-  fight = Lineup.random().fight(
+  let made = Lineup.random().fight(
   Settings(defaults)
+  fight = made.onMatchup()
 FightLink.swift
   BattleView(
   fight: shown, shown: .matchup

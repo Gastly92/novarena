@@ -96,7 +96,8 @@ struct ScreenHost: View {
       )
     case .battleMatchup:
       BattleView(
-        fight: Fight(stage: .start),
+        fight: Fight(stage: .start)
+          .onMatchup(),
         shown: .matchup
       )
     case .battleMenu:

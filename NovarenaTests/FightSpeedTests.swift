@@ -1,4 +1,6 @@
+@testable import ArenaArt
 @testable import Novarena
+import QuartzCore
 import XCTest
 
 /// Auto battle's speed (from 0.0.57's
@@ -112,28 +114,72 @@ final class FightSpeedTests: XCTestCase {
     XCTAssertNil(fight.playback)
   }
 
-  /// Very fast, the turns play on with
-  /// their motion queued at twice the
-  /// pace, which goes back to the usual
-  /// for steps taken by hand.
+  /// Very fast, a step's motion (its
+  /// walk or swing and the camera after)
+  /// is queued at twice the pace, so it
+  /// plays in half Fast's time; a step
+  /// taken by hand once paused plays at
+  /// the usual pace (Dot's review).
   func testVeryFast() async {
-    let fight = Fight(stage: .watching)
-    fight.settings.speed = .veryFast
-    let start = fight.battle.log.count
+    let fast = Fight(stage: .watching)
+    let quick = Fight(stage: .watching)
+    quick.settings.speed = .veryFast
+    let slow = await played(fast)
+    let half = await played(quick)
+    XCTAssertGreaterThan(half, 0)
+    XCTAssertEqual(
+      half, slow / 2, accuracy: 0.05
+    )
+    XCTAssertEqual(
+      quick.motion.shots.last?.pace, 2
+    )
+    XCTAssertEqual(quick.motion.pace, 1)
+    quick.paused = true
+    let hand = byHand(quick)
+    XCTAssertEqual(
+      hand, byHand(fast), accuracy: 0.05
+    )
+  }
+
+  /// How long the motion `fight` queues
+  /// playing on for one step runs.
+  private func played(
+    _ fight: Fight
+  ) async -> Double {
+    let start = queued(fight)
     let steps = Steps()
     await fight.playOn(
       now: { 0 },
       wait: { _ in
         await MainActor.run {
           steps.count += 1
-          return steps.count < 4
+          return steps.count == 1
         }
       }
     )
-    XCTAssertGreaterThan(
-      fight.battle.log.count, start
+    return fight.motion.settles - start
+  }
+
+  /// When what `fight` has queued ends,
+  /// or now if it has.
+  private func queued(
+    _ fight: Fight
+  ) -> Double {
+    max(
+      fight.motion.settles,
+      CACurrentMediaTime()
     )
-    XCTAssertEqual(fight.motion.pace, 1)
+  }
+
+  /// How much longer the motion `fight`
+  /// queues runs once a step is taken
+  /// by hand.
+  private func byHand(
+    _ fight: Fight
+  ) -> Double {
+    let before = queued(fight)
+    fight.advance()
+    return fight.motion.settles - before
   }
 }
 

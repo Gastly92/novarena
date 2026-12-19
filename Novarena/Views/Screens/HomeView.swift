@@ -31,9 +31,10 @@ struct HomeView: View {
         .multilineTextAlignment(.center)
         .wrapsText()
       Button("Fight") {
-        fight = Lineup.random().fight(
+        let made = Lineup.random().fight(
           Settings(defaults)
         )
+        fight = made.onMatchup()
       }
       .buttonStyle(.gameMain)
       .padding(.top)

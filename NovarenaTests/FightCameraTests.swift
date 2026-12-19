@@ -49,6 +49,22 @@ final class FightCameraTests: XCTestCase {
     )
   }
 
+  /// A fight opening on the matchup says
+  /// so itself; building its screen again
+  /// once it's closed (as a link's
+  /// destination is) doesn't open it
+  /// again (Dot's review).
+  func testOpensOnce() {
+    let fight = Fight(stage: .start)
+      .onMatchup()
+    XCTAssertTrue(fight.opening)
+    fight.open()
+    _ = BattleView(
+      fight: fight, shown: .matchup
+    )
+    XCTAssertFalse(fight.opening)
+  }
+
   /// A pan is forgotten once the camera
   /// follows the unit on turn again, and
   /// on a fresh start, so it can't come

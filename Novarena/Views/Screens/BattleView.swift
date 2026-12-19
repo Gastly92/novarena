@@ -45,8 +45,13 @@ struct BattleView: View {
   @Environment(\.dismiss)
   private var dismiss
 
+  /// Builds nothing into `fight`: a
+  /// screen built again (a link's
+  /// destination is) mustn't open the
+  /// matchup again (Dot's review). A
+  /// fight opening on it says so itself
+  /// (`Fight.onMatchup`).
   init(fight: Fight, shown: Shown? = nil) {
-    fight.opening = shown == .matchup
     _fight = State(initialValue: fight)
     _shown = State(initialValue: shown)
   }

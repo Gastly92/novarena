@@ -35,6 +35,13 @@ extension Fight {
     }
   }
 
+  /// This fight, opening on the matchup:
+  /// for a screen that shows it first.
+  func onMatchup() -> Fight {
+    opening = true
+    return self
+  }
+
   /// Closes the matchup that opens the
   /// battle: the camera goes from the
   /// arena's middle to the first unit.
