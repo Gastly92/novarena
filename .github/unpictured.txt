@@ -57,7 +57,8 @@ FoePanel.swift
 # pictured open: battleMenu, battleInfo,
 # battleLog, the battleCard ones and
 # battleLeaving), and turning the zones
-# on or off (battleZones).
+# on or off (battleZones) and the
+# speed (a UI test taps it).
 # Leaving the battle goes back to where
 # it was opened from (a screen of its
 # own). Closing the matchup moves the
@@ -66,6 +67,7 @@ BattleView.swift
   shown = shown == .menu
   ? nil : .menu
   fight.showsZones.toggle()
+  fight.faster()
   if fight.asksToLeave {
   shown = .leave
   } else {

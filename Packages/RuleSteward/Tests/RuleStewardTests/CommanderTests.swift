@@ -54,8 +54,9 @@ final class CommanderTests: XCTestCase {
   /// A restore gives back a quarter of
   /// the outermost worn layer, up to
   /// whole; not to a unit with nothing
-  /// worn, a foe, or a unit with nothing
-  /// standing.
+  /// worn or a foe. With nothing left
+  /// standing (a last stand), it goes to
+  /// the body (0.0.58's notes).
   func testRestores() throws {
     var fight = battle()
     XCTAssertFalse(
@@ -81,10 +82,10 @@ final class CommanderTests: XCTestCase {
     )
     var bare = battle()
     bare.units[0].layers = [0]
-    XCTAssertFalse(
-      bare.canCommand(.restore(0))
+    try bare.command(.restore(0))
+    XCTAssertEqual(
+      bare.units[0].layers, [250]
     )
-    XCTAssertEqual(bare.plainOrder, .pass)
   }
 
   /// With two layers worn, a restore goes
@@ -122,10 +123,16 @@ final class CommanderTests: XCTestCase {
     XCTAssertEqual(
       inner.units[0].layers, [85, 40]
     )
+    var gone = broken
     broken.units[0].layers = [0, 40]
     try broken.command(.restore(0))
     XCTAssertEqual(
       broken.units[0].layers, [0, 65]
+    )
+    gone.units[0].layers = [0, 0]
+    try gone.command(.restore(0))
+    XCTAssertEqual(
+      gone.units[0].layers, [0, 25]
     )
   }
 

@@ -123,8 +123,8 @@ public extension Battle {
 
 extension Battle {
   /// Whether `leader` may give `order`: a
-  /// restore to an ally with a standing
-  /// layer to restore, a ward to an ally
+  /// restore to an ally with a layer to
+  /// restore, a ward to an ally
   /// it hasn't warded yet.
   private func allows(
     _ order: Order,
@@ -155,7 +155,10 @@ extension Battle {
   /// Unit `id`'s outermost layer worn but
   /// not broken, the one taking the hits
   /// (from 0.0.46, owner's call: it was
-  /// the most worn by share); none if
+  /// the most worn by share); with every
+  /// layer broken (a last stand), the
+  /// deepest, its body (0.0.58's notes:
+  /// it had nothing to restore); none if
   /// every standing layer is whole.
   private func restorable(
     _ id: Int
@@ -163,9 +166,14 @@ extension Battle {
     let left = units[id].layers
     let full = units[id].unit.layers
       .map(\.points)
-    return left.indices.first {
+    let worn = left.indices.first {
       left[$0] > 0 && left[$0] < full[$0]
     }
+    let gone = left.allSatisfy { $0 == 0 }
+    guard worn == nil, gone else {
+      return worn
+    }
+    return left.indices.last
   }
 
   /// Gives back a quarter of unit `id`'s

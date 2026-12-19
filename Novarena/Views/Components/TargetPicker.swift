@@ -41,9 +41,28 @@ struct TargetPicker: View {
 
   /// The unit picked, a button opening
   /// its card (`PickedRow`); or "No
-  /// target".
-  @ViewBuilder
+  /// target". As tall as the tallest of
+  /// the targets, unseen behind it, so the
+  /// card keeps its height whichever is
+  /// picked, however many layers each has
+  /// (0.0.58's notes: it grew and shrank).
   private var picked: some View {
+    ZStack {
+      ForEach(fight.targets, id: \.self) {
+        PickedRow(
+          fight: fight,
+          unit: fight.battle.units[$0]
+        )
+        .hidden()
+        .accessibilityHidden(true)
+      }
+      shown
+    }
+  }
+
+  /// The unit picked, or "No target".
+  @ViewBuilder
+  private var shown: some View {
     if let unit = fight.picked {
       PickedRow(fight: fight, unit: unit)
     } else {

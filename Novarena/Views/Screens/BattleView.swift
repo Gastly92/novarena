@@ -193,7 +193,10 @@ struct BattleView: View {
   /// The menu, under its button: the log,
   /// the battle's info, the zones on or
   /// off (from 0.0.47: beside the turn
-  /// order), and Leave. Each closes it.
+  /// order), the speed (from 0.0.59, so
+  /// it can change on the commander's
+  /// turn too) and Leave. Each but the
+  /// speed closes it.
   private var menu: some View {
     let zones: LocalizedStringKey =
       fight.showsZones
@@ -218,6 +221,7 @@ struct BattleView: View {
         shown = nil
       }
       .testID("zones")
+      speed
       Button(
         "Leave",
         systemImage: "door.left.hand.open"
@@ -234,6 +238,20 @@ struct BattleView: View {
     .labelStyle(.column)
     .fixedSize()
     .panel()
+  }
+
+  /// The menu's speed: a tap moves on to
+  /// the next.
+  private var speed: some View {
+    Button {
+      fight.faster()
+    } label: {
+      Label(
+        fight.settings.speed.title,
+        systemImage: "speedometer"
+      )
+    }
+    .testID("menu-speed")
   }
 
   /// The menu's button, a panel as tall
