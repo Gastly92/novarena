@@ -60,6 +60,7 @@ final class HomeTests: XCTestCase {
 
   /// Begins the battle and opens the menu
   /// with `speed` in it.
+  @MainActor
   private func open(
     _ speed: XCUIElement,
     in app: XCUIApplication
@@ -71,6 +72,7 @@ final class HomeTests: XCTestCase {
 
   /// Leaves the battle from its open
   /// menu, back to where it opened from.
+  @MainActor
   private func leave(
     _ app: XCUIApplication
   ) {
