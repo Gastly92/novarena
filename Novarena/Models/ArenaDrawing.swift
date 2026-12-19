@@ -27,6 +27,12 @@ struct ArenaDrawing: Equatable {
     /// unit picked. A diamond floats over
     /// it (0.0.54's notes).
     var targeted = false
+    /// Whether it's exposed: up on its
+    /// last stand, every layer gone. A
+    /// red ring rims its circle (0.0.58's
+    /// notes: a foe looked beaten, but
+    /// fought on).
+    var exposed = false
   }
 
   /// The ring round a token.
@@ -204,7 +210,8 @@ extension Fight {
       isUp: unit.isUp,
       mark: mark(unit.id),
       facing: heading(of: unit),
-      targeted: unit.id == marked
+      targeted: unit.id == marked,
+      exposed: unit.isExposed
     )
   }
 

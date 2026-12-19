@@ -7,6 +7,10 @@ public struct BattleMotion: Equatable {
   var tracks: [Int: [Beat]]
 
   var shots: [Shot] = []
+  /// How fast what's queued from now on
+  /// plays: 2 is twice as fast (auto
+  /// battle's very fast).
+  public var pace = 1.0
 
   public init() {
     tracks = [:]
@@ -80,6 +84,7 @@ public struct BattleMotion: Equatable {
         began: time
       )
       step.departure = start
+      step.pace = pace
       append(step, for: id)
       frame(Shot(
         beat: step,
@@ -124,6 +129,7 @@ public struct BattleMotion: Equatable {
     )
     swing.clip = .holyBlade
     swing.radius = other.unit.size.radius
+    swing.pace = pace
     append(swing, for: id)
     frame(Shot(beat: swing, follows: false))
     if let hit {
@@ -133,6 +139,7 @@ public struct BattleMotion: Equatable {
         began: time
       )
       response.clip = .recoil
+      response.pace = pace
       append(response, for: hit)
     }
   }
@@ -178,10 +185,14 @@ public struct BattleMotion: Equatable {
   public mutating func focus(
     _ spot: Point
   ) {
-    let pause = (shots.last?.end ?? 0) + 0.2
+    let pause = (shots.last?.end ?? 0)
+      + 0.2 / pace
     frame(Shot(
       spot: spot,
-      began: max(CACurrentMediaTime(), pause)
+      began: max(
+        CACurrentMediaTime(), pause
+      ),
+      pace: pace
     ))
   }
 

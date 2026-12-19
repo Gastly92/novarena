@@ -89,9 +89,13 @@ SkillList.swift
   fight.backAway()
   fight.cancel()
 
-# Taps: take a pick off, add a unit to a
-# side, or shuffle (new picks at random).
+# Taps: fight, take a pick off, add a
+# unit to a side, or shuffle (new picks
+# at random).
 PickerView.swift
+  let made = lineup.fight(
+  Settings(defaults)
+  fight = made.onMatchup()
   lineup.remove(at: place, from: side)
   lineup.add(index, to: .party)
   lineup.add(index, to: .foes)
@@ -180,6 +184,17 @@ ScreenHost.swift
   get: { pushed },
   set: { pushed = $0 }
   ) { page }
+
+# Fight (HomeTests taps it): the battle
+# opens over the home screen or the
+# picker, and closes going back.
+HomeView.swift
+  let made = Lineup.random().fight(
+  Settings(defaults)
+  fight = made.onMatchup()
+FightLink.swift
+  BattleView(
+  fight: shown, shown: .matchup
 
 # Pause, reset and change motion.
 PlaygroundView.swift

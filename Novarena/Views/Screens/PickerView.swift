@@ -10,6 +10,8 @@ import SwiftUI
 /// carry a `data-` identifier.
 struct PickerView: View {
   @State private var lineup: Lineup
+  /// The fight Fight opened, if any.
+  @State private var fight: Fight?
   /// Where settings are kept.
   let defaults: UserDefaults
 
@@ -36,6 +38,7 @@ struct PickerView: View {
     }
     .scrollContentBackground(.hidden)
     .background(Look.ground)
+    .opens($fight)
     .navigationTitle("Who fights")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -44,13 +47,11 @@ struct PickerView: View {
   /// random, and how the foes choose.
   private var controls: some View {
     Section {
-      NavigationLink("Fight") {
-        BattleView(
-          fight: lineup.fight(
-            Settings(defaults)
-          ),
-          shown: .matchup
+      Button("Fight") {
+        let made = lineup.fight(
+          Settings(defaults)
         )
+        fight = made.onMatchup()
       }
       .disabled(!lineup.isReady)
       .testID("start-fight")

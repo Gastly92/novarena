@@ -14,6 +14,8 @@ struct Shot: Equatable {
   /// A pick's pan all the way to the
   /// target, which ends centred.
   let centres: Bool
+  /// How fast it plays (`Beat.pace`).
+  let pace: Double
 
   init(beat: Beat, follows: Bool) {
     self.beat = beat
@@ -23,21 +25,24 @@ struct Shot: Equatable {
     end = beat.end
     glides = false
     centres = false
+    pace = beat.pace
   }
 
   init(
     spot: Point,
     began: Double,
     glides: Bool = false,
-    centres: Bool = false
+    centres: Bool = false,
+    pace: Double = 1
   ) {
     beat = nil
     follows = true
     target = spot
     self.began = began
-    end = began + 0.4
+    end = began + 0.4 / pace
     self.glides = glides
     self.centres = centres
+    self.pace = pace
   }
 
   /// Project into SpriteKit's y-up plane.
@@ -75,7 +80,8 @@ struct Shot: Equatable {
         ? window.room(for: goal, from: start)
         : goal
       return start.toward(
-        rest, by: ease(now, over: 0.4)
+        rest,
+        by: ease(now, over: end - began)
       )
     }
     let step = beat.position(now)
@@ -88,7 +94,7 @@ struct Shot: Equatable {
         for: foot, from: pair
       )
       return start.toward(
-        fit, by: ease(now, over: 0.25)
+        fit, by: ease(now, over: 0.25 / pace)
       )
     }
     if follows {
@@ -96,7 +102,9 @@ struct Shot: Equatable {
         Double(beat.from.x),
         Double(beat.from.y)
       )
-      let duration = min(0.25, end - began)
+      let duration = min(
+        0.25 / pace, end - began
+      )
       let rest = 1 - ease(
         now, over: duration
       )

@@ -7,6 +7,8 @@ import SwiftUI
 struct HomeView: View {
   /// Where settings are kept.
   let defaults: UserDefaults
+  /// The fight Fight opened, if any.
+  @State private var fight: Fight?
 
   init(defaults: UserDefaults) {
     self.defaults = defaults
@@ -28,16 +30,15 @@ struct HomeView: View {
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .wrapsText()
-      NavigationLink("Fight") {
-        BattleView(
-          fight: Lineup.random().fight(
-            Settings(defaults)
-          ),
-          shown: .matchup
+      Button("Fight") {
+        let made = Lineup.random().fight(
+          Settings(defaults)
         )
+        fight = made.onMatchup()
       }
       .buttonStyle(.gameMain)
       .padding(.top)
+      .opens($fight)
       more
     }
     .padding()

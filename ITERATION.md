@@ -1259,6 +1259,27 @@ starts.
   - Agreed: all of it in 0.0.59;
     passives move to 0.0.60.
 
+- **0.0.59, steadier panels** (#106).
+  - Felt like (owner):
+    1. Instant was too abrupt and
+       shaky. (It dropped every step's
+       motion and snapped the camera to
+       each unit on turn, many times a
+       second.)
+    2. A speed changed to Slow didn't
+       reach the next fight: it stayed
+       on Instant. (Fight on the home
+       screen and the picker built its
+       battle as the screen first
+       showed, with the settings then.)
+  - Agreed: Instant becomes Very fast
+    (every walk and swing, at twice the
+    pace, no pause to speak of); a fight
+    is built as Fight is tapped. With
+    them, the exposed ring promised for
+    the last stand (0.0.58's note 5).
+    Passives move to 0.0.61.
+
 ## Decisions
 
 - **Auto battle is the default**
@@ -4110,12 +4131,33 @@ version targets after each phone trial.
       to the one wanted), so Instant
       can be turned off on the
       commander's turn.
-- **0.0.60, passives and traits.** Show
+- **0.0.60, very fast** (0.0.59's
+  phone notes): Very fast in place of
+  Instant; settings reach the next
+  fight; exposed units marked.
+  - As built (to review on the pull
+    request):
+    - Very fast plays every step's
+      walks, swings and camera moves at
+      twice the pace, then waits 0.3 s
+      (Fast 0.7, Medium 1.3, Slow 2.2).
+      Steps taken by hand play at the
+      usual pace. A saved Instant reads
+      as Fast.
+    - Fight (home and picker) builds the
+      battle as it's tapped, so it
+      starts with the settings as they
+      are then.
+    - An exposed unit (up on its last
+      stand, every layer gone) has a
+      red ring round its circle in the
+      arena.
+- **0.0.61, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
   modifiers from triggered responses.
-- **0.0.61 onward, more skills.** Add
+- **0.0.62 onward, more skills.** Add
   skills in small batches. For each one,
   record the intended animation, shared
   cue or fallback and the outcomes to

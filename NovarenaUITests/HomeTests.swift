@@ -26,6 +26,60 @@ final class HomeTests: XCTestCase {
     XCTAssertTrue(fight.appears())
   }
 
+  /// A speed picked in one fight reaches
+  /// the next, from the title and from
+  /// the picker: each builds its fight
+  /// as Fight is tapped (0.0.59's notes).
+  @MainActor
+  func testKeepsTheSpeed() {
+    let app = App.start(
+      arguments: ["-byHand"]
+    )
+    let speed = app.buttons["menu-speed"]
+    app.buttons["Fight"].tap()
+    open(speed, in: app)
+    XCTAssertEqual(speed.label, "Fast")
+    speed.tap()
+    XCTAssertEqual(
+      speed.label, "Very fast"
+    )
+    leave(app)
+    app.buttons["Fight"].tap()
+    open(speed, in: app)
+    XCTAssertEqual(
+      speed.label, "Very fast"
+    )
+    leave(app)
+    app.buttons["Choose who fights"].tap()
+    app.buttons["start-fight"].tap()
+    open(speed, in: app)
+    XCTAssertEqual(
+      speed.label, "Very fast"
+    )
+  }
+
+  /// Begins the battle and opens the menu
+  /// with `speed` in it.
+  @MainActor
+  private func open(
+    _ speed: XCUIElement,
+    in app: XCUIApplication
+  ) {
+    app.buttons["begin"].tap()
+    app.buttons["menu"].tap()
+    XCTAssertTrue(speed.appears())
+  }
+
+  /// Leaves the battle from its open
+  /// menu, back to where it opened from.
+  @MainActor
+  private func leave(
+    _ app: XCUIApplication
+  ) {
+    app.buttons["leave"].tap()
+    app.buttons["confirm-leave"].tap()
+  }
+
   /// Leave, mid fight, asks first: Stay
   /// goes back to the fight. Once it's
   /// over, Leave asks nothing.
