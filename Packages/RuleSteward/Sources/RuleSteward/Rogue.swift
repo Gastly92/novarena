@@ -25,7 +25,7 @@ public extension Unit {
     abilities: [
       Ability(
         "Shadowstep Cut",
-        power: 960,
+        power: 1000,
         kind: .slash,
         discipline: .blades,
         depth: 1,
@@ -33,7 +33,7 @@ public extension Unit {
       ),
       Ability(
         "Dagger Throw",
-        power: 360,
+        power: 450,
         kind: .pierce,
         discipline: .blades,
         bonus: Bonus("throw"),
