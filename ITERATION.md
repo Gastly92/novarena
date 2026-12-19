@@ -1195,6 +1195,35 @@ starts.
     In 0.0.57; long lists move to
     0.0.58.
 
+- **0.0.57, boxes and pause** (#104).
+  - Felt like (owner):
+    1. Auto battle feels great.
+    2. On the commander's turn the top
+       looked broken: the left box and
+       the menu button ran tall. The
+       menu button should match the
+       turn order's height. (The turn
+       order got first claim on the
+       width, so the commander's box
+       shrank until "Commander" wrapped
+       a letter a line; its snapshot
+       showed it, missed in review.)
+    3. Next has no point while the
+       battle plays on.
+    4. Speed: today's pace is fast;
+       slow, medium and instant would
+       be good too.
+    5. On auto, mid-turn, Gerald walked
+       up to a unit and faced it, but
+       his arrow pointed a little off;
+       it righted itself as the turn
+       ended.
+  - Agreed: all of it in 0.0.58; long
+    lists go back behind passives and
+    more skills. Before that, a look at
+    the battle system as it stands
+    ([Toward 0.1.0](#toward-010)).
+
 ## Decisions
 
 - **Auto battle is the default**
@@ -2456,6 +2485,184 @@ starts.
     ends (±10%) are a choice: the spread
     could widen, vary by unit, or start
     at 100% so resting gains nothing.
+
+## Toward 0.1.0
+
+0.1.0 is the battle system in place:
+ready to tweak and iterate on, without
+major overhauls (owner's call, from
+0.0.57). This is where it stands, from a
+read of the rules after 0.0.57.
+
+### What makes it stand out (owner)
+
+1. Layers instead of hit points, one or
+   more a unit.
+2. One or more pools a unit.
+3. Auto battle.
+4. Free movement, not squares or hexes.
+5. Skills' power round 1000 as the
+   neutral baseline (D2c).
+
+### How it works now
+
+- **Matchups.** A hit has a kind (slash,
+  pierce, crush, burn, freeze, shock,
+  radiant; mend heals) and a layer a
+  material (metal, wood, flesh, leather,
+  cloth, stone, energy, ember). A table
+  gives each pair a percent: 0 immune,
+  50-75 resists, 100 neutral (any pair
+  not listed), 125-200 weak. Some pairs
+  carry what's left of a breaking hit to
+  the next layer. A layer can override
+  the table (Ashka's hide and fire); an
+  ability can pierce, skip a material or
+  land under the outer layer.
+  - Open to new things: a material or
+    kind is one line, plus table entries
+    only where it's unusual; a layer is
+    data; walls share the table (blades
+    can't chip stone); burning ground
+    hits through it. Ground kinds
+    (rough, burning, raised, tower) are
+    a closed list: a new one touches the
+    movement code. No absorb (a hit that
+    heals).
+  - `brainstorm-2.md` had each unit list
+    its weaknesses; the table, with a
+    layer's own exceptions, gets there
+    and grows more easily.
+- **Damage.** Power × expertise (60% to
+  140%) × intensity (92% in round 1, 1
+  more a round) × the facing extra (by
+  the skill) × steady aim (ranged,
+  unmoved); then, layer by layer, × the
+  matchup, up to what the layer has. No
+  Armor or Resistance: layers are the
+  defence. A plain 1000 by a trained
+  unit hits 920 in round 1. Units carry
+  2,300 to 7,100 points, most 3,500 to
+  5,000: four to six plain neutral hits.
+  Nothing ties layer points to 1000:
+  they scaled with power in 0.0.44 and
+  0.0.45, then were set by hand against
+  the simulator (a one on one about
+  five rounds, each unit winning 33-66%).
+- **Pools.** Movement refills each turn
+  (200-400 cm). Stamina, mana and charge
+  start at 100 and gain 10-25 a turn;
+  costs run 25-50, so two strong skills
+  up front, then one every two to five
+  turns. Every unit has a free skill.
+  Set by hand, checked by win rates;
+  every kind refills the same way.
+
+### Questions still open
+
+- **Expertise.** Questioned in the talk
+  after 0.0.32: while each skill is
+  one unit's, expertise only scales its
+  power, so it can fold into power. It
+  comes back, as a percent per
+  discipline (100 unless listed, no
+  level names), once skills move
+  between units. Not done: units still
+  have levels 1 to 5.
+- **What a layer is.** Points were kept
+  (0.0.32), with three ideas open:
+  toughness (a hit scuffs, cracks or
+  breaks), pips (a few marks a layer)
+  and coverage (layers cover parts of
+  the circle; goes with either). None
+  chosen. It decides what power is
+  balanced against.
+- **A price list.** D2c set skills round
+  1000: above it a cost or a slower turn,
+  below it reach, a bonus action or a
+  quicker turn. There's no rate for what
+  a point of stamina or a heavy turn is
+  worth in power.
+
+### Not built yet
+
+Battle pieces from `brainstorm-2.md`
+and this doc, roughly by how much they
+shape the rest:
+
+1. **Statuses**: enchantments, hexes,
+   stances and conditions; fixed
+   durations; a stun that delays on the
+   timeline, a tax like Shocked that
+   makes actions heavier; layers that
+   stop a status (a ward stops a
+   freeze).
+2. **More than one target**: areas and
+   splash, so size and spacing matter.
+3. **Moving others**: shove, knockback,
+   knockdown, grapple, steal.
+4. **Support**: buffs, haste, slow,
+   delay, swap, teleport, walls or
+   ground made mid-fight. Now: one heal
+   (Grace) and the commander's Restore
+   and Ward.
+5. **Pools that differ**: stamina back
+   faster after a light turn, charge in
+   bursts, ammo with no refill; drains
+   and locks (EMP, silence).
+6. **The arena**: traits (a ley line),
+   weather, kinds meeting the ground
+   (fire burns grass, frost freezes
+   water), hazards on the clock.
+7. **Items**: gear, pickups, one-shot
+   charms.
+8. **The commander**: Titan, Finisher, a
+   change of form; actions chosen before
+   a run.
+9. **Rarer passives**: a damage-cap
+   aura, rebirth, absorb.
+10. **Stakes and other ways to win**:
+    subduing blows, bargains, charm.
+
+Built: the timeline (speed, weight,
+pace), intensity, layers that recharge
+or regrow, bodyguard, repair, steady
+aim, last stand, dodge, counterspell,
+free movement with height, rough,
+burning and raised ground, towers,
+walls that break and block sight,
+hidden foe pools and layers, exact
+previews, the commander's two actions,
+auto battle.
+
+### The way there (proposed)
+
+What 0.1.0 can't do without is what
+the rest builds on. Each is a pull
+request or two, with a phone trial:
+
+1. **Fold expertise into power** and
+   **settle what a layer is**: the base
+   every number sits on.
+2. **A price list** for power against
+   costs, weight and effects, with the
+   units retuned to it.
+3. **Statuses**: the kinds, durations,
+   one of each on the units, and layers
+   that stop them.
+4. **Areas**: one area skill or two.
+5. **Moving others**: shove and
+   knockback.
+6. **Pools that differ**, with one drain.
+7. **Ground that reacts**: an open list
+   of ground kinds, and one kind meeting
+   one (fire on grass).
+
+Items, the commander's bigger actions,
+rarer passives, stakes and the arena's
+traits and weather fit in without
+changing what's above, so they can
+follow 0.1.0.
 
 ## Next: the turn, from 0.0.32
 
@@ -3791,11 +3998,13 @@ version targets after each phone trial.
       step at a time; Play runs them on
       again. It holds for the rest of
       the battle.
-- **0.0.58, long lists.** Group skills by
-  kind and put affordable choices first
-  within each group. Keep unavailable
-  skills inspectable. Preserve selection
-  when affordability changes.
+- **0.0.58, speed and fixes** (0.0.57's
+  phone notes): the top boxes at their
+  own sizes, the menu button as tall as
+  the turn order; Next only while
+  paused; a speed (slow, medium, fast,
+  instant) on the turn panel, kept as a
+  setting; the arrow mid-turn on auto.
 - **0.0.59, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
@@ -3807,6 +4016,14 @@ version targets after each phone trial.
   cue or fallback and the outcomes to
   test in the [unit brief][brief].
   Keep rules and presentation separate.
+- **Later, long lists** (pushed back,
+  owner's call, from 0.0.57: with auto
+  battle the default, the list shows
+  less). Group skills by kind and put
+  affordable choices first within each
+  group. Keep unavailable skills
+  inspectable. Preserve selection when
+  affordability changes.
 
 [phone]: ARTWORK.md#phone-checks-for-0053
 [brief]: ARTWORK.md#copy-into-each-unit-brief
