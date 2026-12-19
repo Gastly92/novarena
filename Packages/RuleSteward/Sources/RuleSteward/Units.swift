@@ -23,18 +23,17 @@ public extension Unit {
         points: 2310
       ),
     ],
-    expertise: [.blades: 4],
     abilities: [
       Ability(
         "Holy Blade",
-        power: 1000,
+        power: 1200,
         kind: .slash,
         discipline: .blades,
         angle: .sweep(30)
       ),
       Ability(
         "Judgement Thrust",
-        power: 1300,
+        power: 1560,
         kind: .pierce,
         discipline: .blades,
         costs: [.stamina: 40],
@@ -42,7 +41,7 @@ public extension Unit {
       ),
       Ability(
         "Hilt of Dawn",
-        power: 400,
+        power: 480,
         kind: .crush,
         discipline: .blades,
         bonus: Bonus("pommel")
@@ -79,7 +78,6 @@ public extension Unit {
         matchups: [.burn: .immune]
       ),
     ],
-    expertise: [.unarmed: 3, .fire: 5],
     abilities: [
       Ability(
         "Hellclaw",
@@ -89,7 +87,7 @@ public extension Unit {
       ),
       Ability(
         "Brimstone Comet",
-        power: 1400,
+        power: 1960,
         kind: .burn,
         discipline: .fire,
         costs: [.mana: 40],
@@ -136,11 +134,10 @@ public extension Unit {
         points: 900
       ),
     ],
-    expertise: [.shields: 5, .blades: 2],
     abilities: [
       Ability(
         "Bulwark Rush",
-        power: 800,
+        power: 1120,
         kind: .crush,
         discipline: .shields,
         weight: .light
@@ -186,7 +183,6 @@ public extension Unit {
         points: 1400
       ),
     ],
-    expertise: [.unarmed: 3, .lightning: 4],
     abilities: [
       Ability(
         "Hydraulic Ram",
@@ -196,7 +192,7 @@ public extension Unit {
       ),
       Ability(
         "Arc Lance",
-        power: 900,
+        power: 1080,
         kind: .shock,
         discipline: .lightning,
         costs: [.charge: 50],

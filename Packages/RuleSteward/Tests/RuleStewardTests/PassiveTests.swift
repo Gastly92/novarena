@@ -65,7 +65,6 @@ final class PassiveTests: XCTestCase {
           points: 60
         ),
       ],
-      expertise: [:],
       abilities: [Fixtures.poke],
       passives: [.repairs(15), .bodyguard]
     )
@@ -128,7 +127,6 @@ final class PassiveTests: XCTestCase {
       melee,
       Rules.damage(
         jab,
-        by: archer,
         intensity: Rules.intensity(
           at: battle.tick
         )

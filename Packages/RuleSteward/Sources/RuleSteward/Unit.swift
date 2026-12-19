@@ -11,9 +11,6 @@ public struct Unit: Sendable {
   /// What it wears, outermost first, down
   /// to its body, the last.
   public let layers: [Layer]
-  /// Its level, 1 to 5, in each
-  /// discipline; 1 where missing.
-  public let expertise: [Discipline: Int]
   /// What it can do on its turn. The first
   /// should cost nothing, so a unit with
   /// empty pools still has a move.
@@ -35,7 +32,6 @@ public struct Unit: Sendable {
     kind: String,
     stats: Stats,
     layers: [Layer],
-    expertise: [Discipline: Int],
     abilities: [Ability],
     size: Size = .medium,
     pools: [Pool] = [],
@@ -46,18 +42,10 @@ public struct Unit: Sendable {
     self.kind = kind
     self.stats = stats
     self.layers = layers
-    self.expertise = expertise
     self.abilities = abilities
     self.size = size
     self.pools = pools
     self.passives = passives
     self.reactions = reactions
-  }
-
-  /// Its level in `discipline`.
-  func level(
-    _ discipline: Discipline
-  ) -> Int {
-    expertise[discipline] ?? 1
   }
 }

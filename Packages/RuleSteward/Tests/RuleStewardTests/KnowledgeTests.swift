@@ -114,7 +114,6 @@ final class KnowledgeTests: XCTestCase {
       kind: "test",
       stats: Stats(speed: 100),
       layers: [],
-      expertise: [:],
       abilities: [Fixtures.poke],
       pools: []
     )

@@ -1,6 +1,12 @@
 /// A field of skill an ability belongs to:
 /// blades, shields, fire magic… An open
-/// list, like `Kind`.
+/// list, like `Kind`. A unit's expertise
+/// in it is in each ability's power
+/// (from 0.0.61: levels 1 to 5 scaled it
+/// 60% to 140%, which only a skill's one
+/// unit ever used); it comes back, a
+/// percent a discipline, once skills
+/// move between units.
 public struct Discipline: Hashable,
   Sendable {
   /// Its name, for display.
@@ -33,17 +39,4 @@ public struct Discipline: Hashable,
   public static let lightning = Self(
     "lightning"
   )
-}
-
-extension Rules {
-  /// How much of an ability's power a unit
-  /// brings, in percent, at `level` in its
-  /// discipline: 1 untrained, 60; 2
-  /// novice, 80; 3 trained, 100; 4 expert,
-  /// 120; 5 master, 140.
-  static func expertise(
-    _ level: Int
-  ) -> Int {
-    40 + 20 * min(max(level, 1), 5)
-  }
 }

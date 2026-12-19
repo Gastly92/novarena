@@ -33,40 +33,21 @@ final class RulesTests: XCTestCase {
     XCTAssertEqual(level(1000), 102)
   }
 
-  /// Power, scaled by expertise, then by
-  /// intensity: Gerald (an expert, 120%)
-  /// cuts for 1000 × 120% = 1200, Ashka (a
-  /// master of fire, 140%) throws a
-  /// Brimstone Comet for 1400 × 140% =
-  /// 1960 (980 at half intensity).
+  /// Power, scaled by intensity: Gerald
+  /// cuts for 1200, Ashka throws a
+  /// Brimstone Comet for 1960 (980 at
+  /// half intensity). A unit's expertise
+  /// is in the power (from 0.0.61).
   func testDamageFormula() {
     let cut = Unit.gerald.abilities[0]
     XCTAssertEqual(
-      Rules.damage(
-        cut, by: .gerald, intensity: 100
-      ),
+      Rules.damage(cut, intensity: 100),
       1200
     )
     let fireball = Unit.ashka.abilities[1]
     XCTAssertEqual(
-      Rules.damage(
-        fireball, by: .ashka, intensity: 50
-      ),
+      Rules.damage(fireball, intensity: 50),
       980
-    )
-  }
-
-  /// Levels 1 to 5 bring 60% to 140%;
-  /// missing disciplines count as 1.
-  func testExpertise() {
-    let levels = [0, 1, 2, 3, 4, 5, 9]
-      .map(Rules.expertise)
-    XCTAssertEqual(
-      levels,
-      [60, 60, 80, 100, 120, 140, 140]
-    )
-    XCTAssertEqual(
-      Unit.gerald.level(.fire), 1
     )
   }
 

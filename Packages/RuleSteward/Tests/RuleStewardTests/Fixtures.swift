@@ -42,7 +42,6 @@ enum Fixtures {
       stats: Stats(speed: speed),
       layers: layers
         ?? (hide > 0 ? [skin] : []),
-      expertise: [.unarmed: 3],
       abilities: abilities,
       size: size,
       pools: [

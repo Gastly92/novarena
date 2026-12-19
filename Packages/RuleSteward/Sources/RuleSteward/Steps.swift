@@ -160,9 +160,7 @@ public extension Battle {
         wall, with: chosen, from: mover.id
       )
     } else if chosen.kind.heals {
-      heal(
-        target, with: chosen, from: mover.id
-      )
+      heal(target, with: chosen)
     } else {
       hit(
         units[target],
