@@ -41,25 +41,25 @@ final class FightSpeedTests: XCTestCase {
     )
   }
 
-  /// Each tap of the button pauses
-  /// longer after a step, round to
-  /// instant, which pauses not at all.
+  /// Each tap of the button moves on a
+  /// speed: from fast to instant, which
+  /// pauses not at all, then round to
+  /// slow, which pauses longest.
   func testFaster() {
     let fight = Fight(stage: .watching)
     let fast = fight.pause(at: 0)
     fight.faster()
     XCTAssertEqual(
-      fight.settings.speed, .medium
+      fight.settings.speed, .instant
+    )
+    XCTAssertEqual(fight.pause(at: 0), 0)
+    fight.faster()
+    XCTAssertEqual(
+      fight.settings.speed, .slow
     )
     XCTAssertGreaterThan(
       fight.pause(at: 0), fast
     )
-    fight.faster()
-    fight.faster()
-    XCTAssertEqual(
-      fight.settings.speed, .instant
-    )
-    XCTAssertEqual(fight.pause(at: 0), 0)
   }
 
   /// At instant speed the turns play on
