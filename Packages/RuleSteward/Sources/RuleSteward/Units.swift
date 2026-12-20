@@ -62,7 +62,8 @@ public extension Unit {
       Pool(
         .stamina,
         maximum: 100,
-        refill: 25
+        refill: 25,
+        rest: 25
       ),
     ],
   )
@@ -162,7 +163,8 @@ public extension Unit {
       Pool(
         .stamina,
         maximum: 100,
-        refill: 25
+        refill: 25,
+        rest: 25
       ),
     ],
     passives: [.bodyguard, .lastStand]

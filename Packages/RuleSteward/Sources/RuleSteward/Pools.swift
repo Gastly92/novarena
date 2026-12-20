@@ -80,7 +80,10 @@ public struct Measure: Sendable, Equatable {
 /// what isn't spent is lost (movement);
 /// one with a `refill` gains that much,
 /// keeping what wasn't spent, up to its
-/// maximum (saving up for a bigger turn).
+/// maximum (saving up for a bigger turn),
+/// and `rest` more after a turn that
+/// spent none of it (stamina comes back
+/// faster after a light turn).
 public struct Pool: Sendable {
   /// What it holds.
   public let kind: PoolKind
@@ -89,6 +92,9 @@ public struct Pool: Sendable {
   /// What it gains each turn, keeping the
   /// rest; none fills it each turn.
   public let refill: Int?
+  /// What more it gains after a turn that
+  /// spent none of it.
+  public let rest: Int
   /// How a screen says its amounts, if not
   /// as plain points (movement, in
   /// centimetres, as steps).
@@ -99,19 +105,26 @@ public struct Pool: Sendable {
     _ kind: PoolKind,
     maximum: Int,
     refill: Int? = nil,
+    rest: Int = 0,
     measure: Measure? = nil
   ) {
     self.kind = kind
     self.maximum = maximum
     self.refill = refill
+    self.rest = rest
     self.measure = measure
   }
 
   /// What it holds at the start of a turn,
-  /// holding `amount` before.
-  func refilled(_ amount: Int) -> Int {
-    refill.map {
-      min(maximum, amount + $0)
+  /// holding `amount` before, `rested` if
+  /// none of it was spent since the turn
+  /// before began.
+  func refilled(
+    _ amount: Int, rested: Bool = false
+  ) -> Int {
+    let more = rested ? rest : 0
+    return refill.map {
+      min(maximum, amount + $0 + more)
     } ?? maximum
   }
 }

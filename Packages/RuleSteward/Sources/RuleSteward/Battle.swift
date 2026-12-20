@@ -290,6 +290,9 @@ public struct Battle: Sendable {
       with: ability,
       worn: before
     )
+    drain(
+      target, with: ability, worn: before
+    )
   }
 
   /// Unit `target` takes `amount` of

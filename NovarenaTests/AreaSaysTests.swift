@@ -3,8 +3,9 @@
 import RuleSteward
 import XCTest
 
-/// What the screens say of areas (0.0.67)
-/// and knockbacks (0.0.68).
+/// What the screens say of areas (0.0.67),
+/// knockbacks (0.0.68) and drains
+/// (0.0.70).
 @MainActor
 final class AreaSaysTests: XCTestCase {
   private let skin = Layer(
@@ -44,6 +45,44 @@ final class AreaSaysTests: XCTestCase {
       if small, less if large
       """,
     ])
+  }
+
+  /// A skill that drains says what, at
+  /// most, in its Info and its preview.
+  func testDrain() throws {
+    let sap = Ability(
+      "Sap",
+      power: 100,
+      kind: .slash,
+      discipline: .unarmed,
+      drain: Drain(.stamina, 25)
+    )
+    XCTAssertEqual(sap.effectLines, [
+      """
+      Drains up to 25 stamina from its \
+      target
+      """,
+    ])
+    let battle = Battle(
+      party: [
+        unit(
+          "A",
+          layer: skin,
+          speed: 200,
+          abilities: [sap]
+        ),
+      ],
+      foes: [unit("B", layer: skin)],
+      places: [
+        Point(x: 600, y: 400),
+        Point(x: 700, y: 400),
+      ]
+    )
+    XCTAssertEqual(
+      try battle.forecast(0, on: 1)
+        .lines(for: 1, in: battle).last,
+      "Drains up to 25 stamina"
+    )
   }
 
   /// A preview of a skill with an area

@@ -171,7 +171,8 @@ public extension Unit {
       Pool(
         .stamina,
         maximum: 100,
-        refill: 25
+        refill: 25,
+        rest: 25
       ),
     ],
   )
@@ -216,7 +217,8 @@ public extension Unit {
         weight: .heavy,
         reach: .ranged(500),
         measure: .cast,
-        inflicts: .chilled
+        inflicts: .chilled,
+        drain: Drain(.stamina, 25)
       ),
       Ability(
         "Ice Shard",

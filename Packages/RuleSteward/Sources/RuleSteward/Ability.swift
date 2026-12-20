@@ -99,6 +99,9 @@ public struct Ability: Sendable {
   /// How far it knocks its target back,
   /// in centimetres, if it does.
   public let push: Int?
+  /// What it takes from its target's
+  /// pools, if anything.
+  public let drain: Drain?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -119,7 +122,8 @@ public struct Ability: Sendable {
     angle: Angle? = nil,
     inflicts: Status? = nil,
     splash: Splash? = nil,
-    push: Int? = nil
+    push: Int? = nil,
+    drain: Drain? = nil
   ) {
     self.name = name
     self.contentID = contentID
@@ -138,5 +142,6 @@ public struct Ability: Sendable {
     self.inflicts = inflicts
     self.splash = splash
     self.push = push
+    self.drain = drain
   }
 }

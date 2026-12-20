@@ -113,6 +113,28 @@ extension Ability {
   }
 }
 
+extension Drain {
+  /// What a skill with it says: what it
+  /// takes from its target, at most.
+  var line: String {
+    let pool = kind.name
+    return String(localized: """
+      Drains up to \(amount) \(pool) from \
+      its target
+      """)
+  }
+
+  /// What a preview says of it: the
+  /// most it takes (what a foe holds
+  /// isn't the party's to know).
+  var takes: String {
+    let pool = kind.name
+    return String(localized: """
+      Drains up to \(amount) \(pool)
+      """)
+  }
+}
+
 extension BattleUnit {
   /// What a preview says of a knockback
   /// that leaves it at `spot`: how far

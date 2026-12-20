@@ -1331,6 +1331,21 @@ starts.
   to TestFlight; the owner asked for
   the next step, moving others
   (0.0.68, D5).
+- **0.0.68, moving others** (#115).
+  - Felt like (owner): the menu, top
+    right, seems to move, and Leave
+    doesn't sit as it usually does
+    (seen after Fight again, and after
+    leaving and fighting again).
+  - Found: the menu itself is the same
+    size each time; it opened under the
+    whole top row, so it sat lower on a
+    unit's turn (a tall box) than on
+    the commander's (a short one).
+  - Agreed: hang it under its button,
+    bundled with the next step, pools
+    that differ (0.0.70, D5): not worth
+    a Mac runner by itself (owner).
 
 [way]: #the-way-there-proposed
 
@@ -2733,7 +2748,9 @@ shape the rest:
 5. **Pools that differ**: stamina back
    faster after a light turn, charge in
    bursts, ammo with no refill; drains
-   and locks (EMP, silence).
+   and locks (EMP, silence). Stamina
+   that rests and one drain came in
+   0.0.70 (D5).
 6. **The arena**: traits (a ley line),
    weather, kinds meeting the ground
    (fire burns grass, frost freezes
@@ -2785,7 +2802,9 @@ request or two, with a phone trial:
    knockback (a knockback on two
    skills, 0.0.68; pulls, swaps and
    knockdowns to come).
-6. **Pools that differ**, with one drain.
+6. **Pools that differ**, with one drain
+   (stamina rests and one drain,
+   0.0.70; ammo and locks to come).
 7. **Ground that reacts**: an open list
    of ground kinds, and one kind meeting
    one (fire on grass).
@@ -4581,6 +4600,55 @@ version targets after each phone trial.
     each time, so he and Gerald walk
     after them; the party still wins,
     at tick 685 (it was 646).
+- **0.0.70, pools that differ** (the
+  sixth step [toward 0.1.0][way]; one
+  pool that rests and one drain, on
+  the units).
+  - As built:
+    - A pool can rest: `rest` more at
+      the start of a turn if none of it
+      was paid since the turn before
+      began. Stamina does, 25 on top of
+      its 25 a turn (Gerald, Oswin,
+      Gorrum): a light turn brings 50.
+      Mana and charge gain as before.
+      Wren's stamina doesn't rest: 10
+      more took Wren to 77% one on one.
+    - A skill can drain: a hit that
+      wears a layer of a unit still up
+      takes up to so much from one of
+      its pools (not through a ward,
+      nor if immune). What a foe takes
+      isn't spent, so the pool still
+      rests. Isolde's Glacier Spear
+      drains up to 25 stamina. No price
+      on the list yet.
+    - On screen: the log says "Gerald
+      loses 25 stamina"; a skill's Info
+      and its preview say "Drains up to
+      25 stamina" (the most, not what a
+      foe holds). Not yet: a pool's
+      refill and rest said on a unit's
+      card; the minds resting or
+      draining on purpose; ammo (a pool
+      with no refill works in the
+      rules, on no unit); locks.
+  - Win rates, in percent
+    (`simulate.sh`, plain choices, no
+    commander, the open arena), one on
+    one / in pairs: the same as 0.0.68
+    for every unit but Isolde in pairs
+    (45, from 44). The plain mind
+    spends whenever it can, so stamina
+    rests only once it runs dry.
+  - The sample battle's log is
+    unchanged.
+  - The menu stays put (from 0.0.68's
+    notes): it opens just under its
+    button, over whatever is below,
+    and no longer under the whole top
+    row, where it moved as the box of
+    whose turn it is grew and shrank.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

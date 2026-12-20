@@ -80,6 +80,11 @@ public enum Event: Sendable, Equatable {
   )
   /// A hit knocks a unit back to a spot.
   case shoved(String, Point)
+  /// A hit drained a unit's pool: how
+  /// much it lost, and of what.
+  case drained(
+    String, lost: Int, pool: String
+  )
   /// A hit's area catches another unit.
   case splashes(Struck)
   /// A status hurts the unit as its turn
@@ -184,6 +189,8 @@ extension Event: CustomStringConvertible {
       """
     case let .shoved(name, spot):
       "  \(name) is pushed to \(spot)"
+    case let .drained(name, lost, pool):
+      "  \(name) loses \(lost) \(pool)"
     case let .splashes(unit):
       "  The blast catches \(unit.name)"
     case let .suffers(name, status):

@@ -160,8 +160,9 @@ struct BattleView: View {
 
   /// The panels over the top: the turn
   /// order and the menu's button, which
-  /// the arena keeps clear of; then, over
-  /// the arena, the menu when it's open,
+  /// the arena keeps clear of, the menu
+  /// hung under its button when it's
+  /// open; then, over the arena,
   /// the unit picked (on the right) when
   /// the turn card has no picker, and
   /// what the last tap showed. Those
@@ -171,29 +172,7 @@ struct BattleView: View {
     VStack(
       alignment: .trailing, spacing: 6
     ) {
-      HStack(alignment: .top, spacing: 8) {
-        // As wide as it needs: squeezed,
-        // "Commander" wrapped a letter a
-        // line and ran the boxes tall.
-        TurnHead(fight: fight)
-          .fixedSize(
-            horizontal: true, vertical: false
-          )
-        HStack(spacing: 8) {
-          order
-          menuButton
-        }
-        .fixedSize(
-          horizontal: false, vertical: true
-        )
-      }
-      .fixedSize(
-        horizontal: false, vertical: true
-      )
-      .bottomEdge { top = $0 }
-      if shown == .menu {
-        menu
-      }
+      row
       if !fight.picksInCard,
         let picked = fight.picked {
         PickedRow(
@@ -202,6 +181,59 @@ struct BattleView: View {
         .panel()
       }
       lines
+    }
+  }
+
+  /// The top row: whose turn it is, the
+  /// turn order and the menu's button,
+  /// with the menu hung under it when
+  /// it's open.
+  private var row: some View {
+    HStack(alignment: .top, spacing: 8) {
+      // As wide as it needs: squeezed,
+      // "Commander" wrapped a letter a
+      // line and ran the boxes tall.
+      TurnHead(fight: fight)
+        .fixedSize(
+          horizontal: true, vertical: false
+        )
+      HStack(spacing: 8) {
+        order
+        menuButton
+      }
+      .fixedSize(
+        horizontal: false, vertical: true
+      )
+      .overlay(
+        alignment: .bottomTrailing
+      ) {
+        opening
+      }
+    }
+    .fixedSize(
+      horizontal: false, vertical: true
+    )
+    .bottomEdge { top = $0 }
+    .zIndex(1)
+  }
+
+  /// The menu when it's open, hung just
+  /// under its button, over whatever is
+  /// below (0.0.68's notes: under the
+  /// whole top row, it moved as the box
+  /// of whose turn it is grew and
+  /// shrank). From a point at the
+  /// row's bottom corner, as a guide
+  /// moving its own bottom edge was
+  /// ignored.
+  @ViewBuilder
+  private var opening: some View {
+    if shown == .menu {
+      Color.clear
+        .frame(width: 0, height: 0)
+        .overlay(alignment: .topTrailing) {
+          menu.padding(.top, 6)
+        }
     }
   }
 

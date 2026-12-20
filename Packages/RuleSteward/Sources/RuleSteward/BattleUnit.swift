@@ -52,6 +52,10 @@ public struct BattleUnit: Sendable,
   /// Whether it took any damage since its
   /// last turn (a recharging layer waits).
   var wasHit = false
+  /// The pools it paid from since its
+  /// last turn began (one it didn't has
+  /// rested).
+  var spent: Set<PoolKind> = []
   /// The round it last stood in for an
   /// ally (`Passive.bodyguard`).
   public internal(set) var guarded: Int?
@@ -156,6 +160,9 @@ public struct BattleUnit: Sendable,
       .enumerated() {
       let cost = ability.costs[pool.kind]
       pools[index] -= cost ?? 0
+      if cost != nil {
+        spent.insert(pool.kind)
+      }
     }
   }
 
@@ -171,14 +178,32 @@ public struct BattleUnit: Sendable,
     }
   }
 
+  /// Takes up to `amount` from its pool
+  /// of `kind`, a foe's doing (it still
+  /// counts as rested), and how much it
+  /// lost: 0 with no such pool.
+  mutating func lose(
+    _ amount: Int,
+    from kind: PoolKind
+  ) -> Int {
+    let held = self.amount(in: kind)
+    spend(min(amount, held), from: kind)
+    return min(amount, held)
+  }
+
   /// The start of its turn: its pools
-  /// refill, recharging layers fill if it
+  /// refill (more for one it didn't
+  /// spend from since its last turn
+  /// began), recharging layers fill if it
   /// wasn't hit since its last turn, and
   /// layers that regrow do, unless broken.
   mutating func startTurn() {
     pools = zip(unit.pools, pools).map {
-      $0.refilled($1)
+      $0.refilled(
+        $1, rested: !spent.contains($0.kind)
+      )
     }
+    spent = []
     for (index, layer) in unit.layers
       .enumerated() {
       let grows = wasHit ? 0 : layer.recharge
