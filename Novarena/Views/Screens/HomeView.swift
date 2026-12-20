@@ -2,10 +2,11 @@ import SwiftUI
 
 /// Title and menu share the same sky.
 struct HomeView: View {
+  typealias Sky = AnimationTimelineSchedule
+
   let defaults: UserDefaults
   @State private var fight: Fight?
   @State private var title: Bool
-  @State private var glow = false
   @Environment(\.soundtrack)
   private var music
   @Environment(\.stillBlink)
@@ -35,7 +36,7 @@ struct HomeView: View {
         Spacer()
       }
       if title {
-        entrance
+        entrance.transition(.opacity)
       } else {
         menu
           .transition(
@@ -64,7 +65,6 @@ struct HomeView: View {
         }
         .ignoresSafeArea()
     }
-    .onAppear { glow = true }
     .opens($fight)
     .testID(title ? "enter" : "home")
   }
@@ -95,51 +95,79 @@ struct HomeView: View {
     .padding(.horizontal)
   }
 
-  private var star: some View {
-    Image(systemName: "sparkle")
-      .font(.title)
-      .foregroundStyle(.white)
-      .shadow(color: Look.gold, radius: 6)
-      .scaleEffect(glow ? 1 : 0.65)
-      .rotationEffect(
-        .degrees(glow ? 0 : -45)
-      )
-      .overlay {
-        Circle().stroke(Look.gold)
-          .frame(width: 48, height: 48)
-          .opacity(glow ? 0.4 : 1)
-      }
-      .animation(pulse, value: glow)
-      .accessibilityHidden(true)
+  private var sky: Sky {
+    .animation(
+      minimumInterval: 1.0 / 30,
+      paused: !motion
+    )
   }
 
-  private var pulse: Animation? {
-    let beat = Animation
-      .easeInOut(duration: 1.875)
-      .repeatForever()
-    return motion ? beat : nil
+  private func age(_ date: Date) -> Double {
+    motion ? date.timeIntervalSince1970 : 0
+  }
+
+  private var star: some View {
+    TimelineView(sky) { tick in
+      let time = age(tick.date)
+      let phase = time
+        .truncatingRemainder(dividingBy: 24)
+      Image(systemName: "sparkle")
+        .font(.title)
+        .foregroundStyle(.white)
+        .shadow(color: Look.gold, radius: 6)
+        .opacity(0.85 + 0.15 * cos(time * 2))
+        .overlay { orbit }
+        .rotationEffect(.degrees(phase * 15))
+    }
+    .accessibilityHidden(true)
+  }
+
+  private var orbit: some View {
+    Circle()
+      .stroke(Look.gold.opacity(0.65))
+      .frame(width: 48, height: 48)
+      .overlay {
+        ForEach(0..<5) { index in
+          Circle()
+            .fill(Look.gold)
+            .frame(width: 3, height: 3)
+            .opacity(1 - Double(index) / 5)
+            .offset(y: -24)
+            .rotationEffect(
+              .degrees(-Double(index) * 12)
+            )
+        }
+      }
+  }
+
+  private func showTitle(_ show: Bool) {
+    music?.setMenu(!show)
+    withAnimation(motion ? .smooth : nil) {
+      title = show
+    }
   }
 
   private var entrance: some View {
     Button {
-      music?.enter()
-      withAnimation(motion ? .smooth : nil) {
-        title = false
-      }
+      showTitle(false)
     } label: {
-      Text("Tap to enter")
-        .font(.headline)
-        .tracking(2)
-        .foregroundStyle(.white)
-        .opacity(glow ? 1 : 0.65)
-        .animation(pulse, value: glow)
-        .padding(.bottom, 54)
-        .fullWidth()
-        .frame(
-          maxHeight: .infinity,
-          alignment: .bottom
-        )
-        .contentShape(.rect)
+      TimelineView(sky) { tick in
+        let time = age(tick.date)
+        Text("Tap to enter")
+          .font(.headline)
+          .tracking(2)
+          .foregroundStyle(.white)
+          .opacity(
+            0.825 + 0.175 * cos(time * 1.68)
+          )
+      }
+      .padding(.bottom, 54)
+      .fullWidth()
+      .frame(
+        maxHeight: .infinity,
+        alignment: .bottom
+      )
+      .contentShape(.rect)
     }
     .buttonStyle(.plain)
   }
@@ -164,6 +192,12 @@ struct HomeView: View {
       .buttonStyle(.gameMain)
       .padding(.top)
       more
+      Button("Return to Title") {
+        showTitle(true)
+      }
+      .font(.headline)
+      .foregroundStyle(Look.gold)
+      .padding(.vertical, 10)
     }
     .padding()
     .fullWidth()

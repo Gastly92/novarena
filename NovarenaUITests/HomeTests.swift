@@ -2,7 +2,7 @@ import XCTest
 
 final class HomeTests: XCTestCase {
   @MainActor
-  func testEntersOnce() {
+  func testReturnsToTitle() {
     let app = App.start(screen: .title)
     let enter = app.buttons["Tap to enter"]
     enter.tap()
@@ -27,6 +27,12 @@ final class HomeTests: XCTestCase {
       app.buttons["Fight"].appears()
     )
     XCTAssertFalse(enter.exists)
+    app.buttons["Return to Title"].tap()
+    XCTAssertTrue(enter.appears())
+    enter.tap()
+    XCTAssertTrue(
+      app.buttons["Fight"].appears()
+    )
   }
 
   @MainActor

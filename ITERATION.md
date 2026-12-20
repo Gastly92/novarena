@@ -1320,7 +1320,7 @@ starts.
        on auto, it's the main thing the
        player touches.
   - Agreed: all three in one pull
-    request (0.0.65, D5).
+    request (0.0.66, D5).
 
 [way]: #the-way-there-proposed
 
@@ -4395,7 +4395,21 @@ version targets after each phone trial.
     his Plate at 2780 he won 77 in the
     open and 22 in the fen. Left for
     the next tuning.
-- **0.0.65, fixes from 0.0.64.**
+- **0.0.63, title and menu.** On the
+  phone the prompt flew to the corner
+  and back. The crest rocked, the sky
+  looked terrestrial and there was no
+  way back to the title.
+- **0.0.65, arena in space.** Keep the
+  prompt still as it pulses. Turn the
+  crest clockwise. Return to Title
+  reverses the mix on the same clock.
+  A floating platform replaces the
+  colosseum. Bring the opening impact
+  back on the title every 30 seconds.
+  Check the first frame and quick
+  returns on the phone.
+- **0.0.66, fixes from 0.0.64.**
   - Restore gives back a quarter of the
     outermost layer that isn't whole,
     a broken one too (it passed over

@@ -24,7 +24,9 @@ the melody. The first four bars happen
 once. Then repeat the eight-bar phrase.
 Keep the bass and room tails moving
 through the joins. No lead-in, synth
-buildup or repeated opening impact.
+buildup. On the title only, bring back
+the impact every 30 seconds. Let a hit
+already in progress ring out on entry.
 
 The owner preferred the original
 orchestral melody and a stronger first
@@ -53,7 +55,7 @@ Allow 12 beats for the handoff. The
 drums and opening hit stay on a single
 shared layer. The opening never loops.
 
-The eight stereo layers use only our
+The eight layers and extra hit use our
 synthesis code in Audio/Vanguard and
 Audio/Glide. No sampled recordings.
 Keep Vanguard's pinned dependencies.
@@ -71,8 +73,19 @@ orchestra, low orchestra for thinning,
 bass, bed with soft pulse, pulse detail,
 soft lead and lead detail. Stereo Int16
 at 32 kHz, 16384 units per amplitude.
+8.pcm holds the isolated 3.7 s impact.
+Trigger it at 15 s on alternate passes
+only if still on the title. The eight
+full layers remain unchanged.
 The join at 23 s returns to 8 s. Keep
 the quarter-second blend in the render.
+
+Return to Title winds the blend back
+from its current position. The layers
+keep playing forward, so the opening
+hit is never triggered by navigation.
+Enter again during the return to reverse
+it in place.
 
 Menu music stays on through submenus.
 Settings can mute it. Battle and going
