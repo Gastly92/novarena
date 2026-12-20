@@ -27,8 +27,10 @@ extension Fight {
     /// Hilt of Dawn on Ashka: the turn
     /// still to end.
     case acted
-    /// Ten turns in, Gerald's turn:
-    /// Judgement Thrust used on Ashka,
+    /// Ten turns in, Gerald's turn: a walk
+    /// up to Ashka (Oswin's rush pushed
+    /// her off), Judgement Thrust used on
+    /// her,
     /// then Hilt of Dawn aimed at her,
     /// which would knock her out (from
     /// 0.0.49: the strike blinks on her
@@ -93,7 +95,9 @@ extension Fight {
     /// mend, and the button to give it.
     case ordering
     /// Gerald and Maren against Ashka and
-    /// Oswin, six turns in: Maren's turn,
+    /// Gorrum (from 0.0.68: Oswin's rush
+    /// pushed them apart), six turns in:
+    /// Maren's turn,
     /// Grace picked, Gerald's plate
     /// worn and in her reach, every zone
     /// on.
@@ -265,7 +269,7 @@ extension Fight.Stage {
     case .dodging, .countering:
       [.ashka, .wren]
     case .healing:
-      [.ashka, .oswin]
+      [.ashka, .gorrum]
     case .crowded, .order:
       [
         .ashka, .kestrel, .wren, .gorrum,

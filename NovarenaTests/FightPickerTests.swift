@@ -119,13 +119,13 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.aimed?.target, 2)
   }
 
-  /// Maren hits Oswin with Sanctified
+  /// Maren hits Gorrum with Sanctified
   /// Mace, then looks at Grace: it can't go
   /// on the foe she hit, so it previews
   /// against the most worn ally, Maren
   /// herself, named, and aims there, while
   /// Pillar of Light still looks at
-  /// Oswin (from
+  /// Gorrum (from
   /// 0.0.44: it found no one).
   func testHealAfterAHit() {
     let fight = Fight(stage: .healing)
