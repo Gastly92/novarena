@@ -4,6 +4,8 @@
 public struct Unit: Sendable {
   /// Its name, e.g. "Gerald".
   public let name: String
+  /// Stable content ID across renames.
+  public let contentID: String?
   /// What it is, e.g. "mouse knight".
   public let kind: String
   /// Its numbers.
@@ -33,12 +35,14 @@ public struct Unit: Sendable {
     stats: Stats,
     layers: [Layer],
     abilities: [Ability],
+    contentID: String? = nil,
     size: Size = .medium,
     pools: [Pool] = [],
     passives: [Passive] = [],
     reactions: [Reaction] = []
   ) {
     self.name = name
+    self.contentID = contentID
     self.kind = kind
     self.stats = stats
     self.layers = layers

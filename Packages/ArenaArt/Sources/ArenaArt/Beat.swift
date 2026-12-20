@@ -9,6 +9,8 @@ struct Beat: Equatable {
   let goal: Point
   let began: Double
   var clip = Gerald.Clip.trot
+  var slideHeading: Double?
+  var firstFrame = 0
   var radius = 0
   var departure = 0.0
   /// How fast it plays: 2 is twice as
@@ -30,7 +32,8 @@ struct Beat: Equatable {
   }
 
   var end: Double {
-    let duration = Double(Gerald.frames)
+    let count = Gerald.frames - firstFrame
+    let duration = Double(count)
       / Double(Gerald.rate)
     return began + (clip == .trot
       ? distance / 320 : duration) / pace
@@ -70,7 +73,8 @@ struct Pose {
     foot: Point,
     enemy: Bool,
     now: Double,
-    facing: Point? = nil
+    facing: Point? = nil,
+    down: Bool = false
   ) {
     heading = enemy ? 5 * .pi / 4 : .pi / 4
     frame = (Int(now * 60) + unit * 23)
@@ -78,6 +82,15 @@ struct Pose {
     guard let next = beats.first(where: {
       $0.end > now
     }) else {
+      if down {
+        clip = .down
+        frame = Gerald.frames - 1
+        if let hit = beats.last,
+          hit.clip == .down {
+          heading = hit.heading
+          return
+        }
+      }
       heading = facing.map(Self.way)
         ?? beats.last?.heading ?? heading
       return
@@ -93,6 +106,19 @@ struct Pose {
       }?.heading ?? heading
       return
     }
+    play(next, at: now)
+  }
+
+  private mutating func play(
+    _ next: Beat, at now: Double
+  ) {
+    // Slide without turning to run away.
+    if let held = next.slideHeading {
+      heading = held
+      clip = .recoil
+      frame = Gerald.frames - 1
+      return
+    }
     clip = next.clip
     heading = next.heading
     if clip == .trot {
@@ -101,10 +127,13 @@ struct Pose {
     } else {
       frame = min(
         Gerald.frames - 1,
-        Int((now - next.began)
-          * Double(Gerald.rate) * next.pace)
+        next.firstFrame + Int(
+          (now - next.began)
+            * Double(Gerald.rate)
+            * next.pace
+        )
       )
-      if clip == .holyBlade {
+      if clip.strikes {
         extensionLength = min(40, max(
           0, next.distance
             - Double(next.radius) - 34
@@ -133,7 +162,7 @@ struct Pose {
       return CGPoint(
         x: 2 * step, y: 4 * abs(step)
       )
-    case .recoil:
+    case .recoil, .down:
       let time = Double(frame - 31) / 30
       let kick = 9 * sin(.pi * min(
         1, max(0, time)
@@ -142,7 +171,7 @@ struct Pose {
         x: -kick * sin(heading),
         y: kick * (1 - cos(heading) / 2)
       )
-    case .idle, .holyBlade:
+    case .idle, .holyBlade, .thrust, .hilt:
       return .zero
     }
   }

@@ -6,6 +6,7 @@ import simd
 struct Gerald {
   enum Clip: Int {
     case idle, trot, holyBlade, recoil
+    case thrust, hilt, down
   }
 
   enum Problem: Error {
@@ -19,6 +20,7 @@ struct Gerald {
   static let meshSize = 1_696_144
   static let vertices = 60_350
 
+  let extras: [Clip: ExtraMotion]
   let poses: [Float]
 
   static func read(
@@ -33,6 +35,11 @@ struct Gerald {
   }
 
   init() throws {
+    extras = try [
+      .thrust: ExtraMotion("thrust.bin"),
+      .hilt: ExtraMotion("hilt.bin"),
+      .down: ExtraMotion("down.bin"),
+    ]
     let data = try Self.read("motion.bin")
     let size = Self.frames * Self.stride
     guard data.count == 16 + 4 * size else {
@@ -64,6 +71,11 @@ struct Gerald {
     _ frame: Int,
     _ clip: Clip
   ) -> ArraySlice<Float> {
+    if let extra = extras[clip] {
+      let offset = frame * ExtraMotion.width
+      let end = offset + Self.joints
+      return extra.values[offset..<end]
+    }
     let base = frame * Self.stride
       + clip.rawValue * Self.joints
     return poses[base..<base + Self.joints]

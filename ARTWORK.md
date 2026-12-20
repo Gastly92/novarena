@@ -7,7 +7,7 @@ in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
-## Animation status in 0.0.53
+## Animation status in 0.0.69
 
 Gerald is the working example. His motion
 can be edited and exported today. The
@@ -18,13 +18,44 @@ format below is still a proposal.
 
 | Part | Shipped | Next check or change |
 |---|---|---|
-| Gerald | Idle, trot, Holy Blade and recoil on both teams | Verify the full sequence in a real battle on iPhone. |
-| Other units | Token movement and recoil on a landed Holy Blade | Prove the same workflow on a second unit. |
-| Facing | D4 adds the facing arrow. The model uses team defaults and action headings. | Feed the chosen resting direction into the model and check agreement with the arrow after Wait. |
-| Skills | BattleMotion matches Gerald and Holy Blade by name. Other skills use the outcome UI. | Introduce stable bindings before adding more unit-specific cases. |
+| Gerald | Idle, trot, three attacks, recoil and a held downed pose | Verify contact and recovery on both teams. |
+| Other units | Token movement and reactions to layer damage | Try splash, wards and interception. |
+| Facing | Resting facing follows the rules since 0.0.56 | Compare the model with its arrow after Wait. |
+| Skills | Optional unit and ability content IDs select motion. Unbound skills keep outcomes and hit reactions. | Check new skills at both ends of their reach. |
 | Source | Editable motion scripts and packed geometry and paint | Preserve editable model and texture sources and document their export. |
 
-### Phone checks for 0.0.53
+### Adding a skill
+
+Give each ability a unique, permanent
+`contentID` in RuleSteward. A missing or
+unknown ID is safe. The rules select the
+ability, then ArenaArt looks up its ID in
+`Gerald.Clip.bindings`. Reuse a clip there
+or add a pose in Tools/Source, export it
+and register its file in Gerald. Keep
+bindings independent of translated labels
+and skill order. Check the contact frame,
+recovery and a mirrored duel in tests.
+
+The three extra files each store 132 rows
+of 128 joint floats and a drive float in
+little-endian order. Contact is frame 31.
+Thrust plays at 1.25× and Hilt at 2.5×,
+with the same rate on the recipient.
+A knockout holds the final pose while
+the unit is out, including after redraw.
+
+### Phone checks for 0.0.69
+
+- [ ] In Animation playground, reverse
+  each attack and scrub around frame 31.
+  Try Holy Blade • KO and watch the fall.
+- [ ] In battle, chain Hilt and Thrust
+  in each legal order. Check the fast
+  pommel burst and narrow thrust flash.
+- [ ] Compare a ward with a two-layer hit.
+  Check one reaction per damaged unit and
+  a held pose after knockout.
 
 **Pending.** Playground results apply to
 the study. Record battle results separately
@@ -57,10 +88,9 @@ short capture or observation.
    Bodyguard and a second unit export.
    Check two instances on opposing teams
    and a clean rebuild before scaling up.
-4. Add Judgement Thrust and Hilt of Dawn
-   as separate clips. Cover downed state,
-   portraits and remaining abilities in
-   each unit's own brief.
+4. Review the new clips on device. Track
+   portraits and future abilities in each
+   unit's own brief.
 
 ## Try Gerald on iPhone
 
@@ -364,8 +394,8 @@ the rules.
 | Proposed key | Direction | Status |
 |---|---|---|
 | gerald.holy-blade | Broad golden arc, ear follow-through, readable impact | Existing swing is the reference. Check 45° contact at actual game spacing. |
-| gerald.judgement-thrust | Gather light, drive forward, narrow flash, deliberate recovery | Outcome UI only. Test heavy recovery once animated. |
-| gerald.hilt-of-dawn | Short pommel motion, small burst, quick return | Outcome UI only. Test before and after a main action where legal. |
+| gerald.judgement-thrust | Gather light, drive forward, narrow flash, deliberate recovery | Check the narrow flash and recovery. |
+| gerald.hilt-of-dawn | Short pommel motion, small burst, quick return | Test before and after a main action where legal. |
 | Gerald passives | Empty until defined in the rules | Exercise the passive path with Oswin’s existing Bodyguard. |
 
 ## Parallel production and review

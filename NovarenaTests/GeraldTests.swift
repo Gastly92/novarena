@@ -1,0 +1,227 @@
+@testable import ArenaArt
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+@MainActor
+final class GeraldTests: XCTestCase {
+  private func duel(
+    _ skills: [Ability]
+  ) -> Fight {
+    let base = RuleSteward.Unit.gerald
+    let knight = RuleSteward.Unit(
+      "Renamed",
+      kind: base.kind,
+      stats: base.stats,
+      layers: base.layers,
+      abilities: skills,
+      contentID: base.contentID,
+      size: base.size,
+      pools: base.pools
+    )
+    return Fight(
+      Battle(
+        party: [knight],
+        foes: [knight],
+        places: [
+          Point(x: 500, y: 400),
+          Point(x: 575, y: 400),
+        ]
+      ),
+      settings: .manual
+    )
+  }
+
+  func testReorderedSkills() throws {
+    let skills = RuleSteward.Unit.gerald
+      .abilities
+    let clips: [Gerald.Clip] = [
+      .hilt, .thrust, .holyBlade,
+    ]
+    for (slot, clip) in clips.enumerated() {
+      let fight = duel(
+        Array(skills.prefix(3).reversed())
+      )
+      let id = try XCTUnwrap(fight.actor?.id)
+      let foe = 1 - id
+      fight.take(.use(Action(slot, on: foe)))
+      let tracks = fight.motion.tracks
+      let beat = try XCTUnwrap(
+        tracks[id]?.first
+      )
+      XCTAssertEqual(beat.clip, clip)
+      XCTAssertEqual(
+        tracks[foe]?.first?.end, beat.end
+      )
+      XCTAssertEqual(
+        tracks[foe]?.first?.clip, .recoil
+      )
+    }
+  }
+
+  func testUnboundSkillAndFall() throws {
+    // Even the old display name must not
+    // select a swing without a binding.
+    let fight = duel([
+      Ability(
+        "Holy Blade",
+        power: 50_000,
+        kind: .slash,
+        discipline: .blades,
+        contentID: "gerald.future",
+        pierces: true
+      ),
+    ])
+    let id = try XCTUnwrap(fight.actor?.id)
+    let foe = 1 - id
+    fight.take(.use(Action(0, on: foe)))
+    let tracks = fight.motion.tracks
+    XCTAssertNil(tracks[id])
+    XCTAssertEqual(tracks[foe]?.count, 1)
+    let beat = try XCTUnwrap(
+      tracks[foe]?.last
+    )
+    XCTAssertEqual(beat.clip, .down)
+    XCTAssertEqual(beat.firstFrame, 31)
+    let held = Pose(
+      [],
+      unit: foe,
+      foot: beat.from,
+      enemy: true,
+      now: beat.end,
+      down: true
+    )
+    XCTAssertEqual(held.clip, .down)
+    XCTAssertEqual(
+      held.frame, Gerald.frames - 1
+    )
+  }
+
+  func testPlayground() throws {
+    let model = try Gerald()
+    var play = Playback()
+    play.mode = 4
+    XCTAssertEqual(play.clip(0), .thrust)
+    play.mode = 5
+    play.reversed = true
+    XCTAssertEqual(play.clip(1), .hilt)
+    play.mode = 6
+    XCTAssertEqual(play.clip(0), .down)
+    for clip in [Gerald.Clip.thrust, .hilt] {
+      XCTAssertEqual(
+        model.sample(31, clip).count, 128
+      )
+      XCTAssertFalse(
+        model.flash(31, clip).isEmpty
+      )
+      XCTAssertTrue(
+        model.flash(0, clip).isEmpty
+      )
+    }
+  }
+}
+
+extension GeraldTests {
+  func testHeldDirection() {
+    let foot = Point(x: 100, y: 200)
+    let facing = Point(x: 0, y: 1)
+    var fall = Beat(
+      from: foot,
+      goal: Point(x: 200, y: 200),
+      began: 1
+    )
+    fall.clip = .down
+    func pose(_ now: Double) -> Pose {
+      Pose(
+        [fall],
+        unit: 0,
+        foot: foot,
+        enemy: false,
+        now: now,
+        facing: facing,
+        down: true
+      )
+    }
+    let before = pose(fall.end - 0.001)
+    let after = pose(fall.end + 0.001)
+    XCTAssertNotEqual(
+      before.heading, Pose.way(facing)
+    )
+    XCTAssertEqual(after.clip, .down)
+    XCTAssertEqual(after.frame, before.frame)
+    XCTAssertEqual(
+      after.heading, before.heading
+    )
+  }
+
+  func testPushAfterRecoil() throws {
+    let fight = duel([
+      Ability(
+        "Ram",
+        power: 100,
+        kind: .crush,
+        discipline: .unarmed,
+        push: 100
+      ),
+    ])
+    let old = fight.battle
+    let id = try XCTUnwrap(old.next)
+    let foe = 1 - id
+    let action = Action(0, on: foe)
+    fight.take(.use(action))
+    var motion = fight.motion
+    let beats = try XCTUnwrap(
+      motion.tracks[foe]
+    )
+    XCTAssertEqual(beats.count, 2)
+    let hit = try XCTUnwrap(beats.first)
+    let slide = try XCTUnwrap(beats.last)
+    XCTAssertEqual(hit.clip, .recoil)
+    XCTAssertEqual(hit.end, slide.began)
+    XCTAssertEqual(slide.from, hit.from)
+    XCTAssertNotEqual(slide.from, slide.goal)
+    XCTAssertEqual(
+      slide.goal,
+      fight.battle.units[foe].place
+    )
+    checkTransition(beats, hit, slide)
+    XCTAssertEqual(motion.settles, slide.end)
+    motion.perform(
+      action, from: old, to: fight.battle
+    )
+    let next = try XCTUnwrap(
+      motion.shots.last
+    )
+    XCTAssertGreaterThanOrEqual(
+      next.began, slide.end
+    )
+  }
+
+  private func checkTransition(
+    _ beats: [Beat],
+    _ hit: Beat,
+    _ slide: Beat
+  ) {
+    func pose(_ time: Double) -> Pose {
+      Pose(
+        beats,
+        unit: 1,
+        foot: slide.goal,
+        enemy: true,
+        now: time
+      )
+    }
+    let before = pose(hit.end - 0.001)
+    let start = pose(slide.began)
+    XCTAssertEqual(
+      start.offset, before.offset
+    )
+    XCTAssertEqual(
+      start.heading, before.heading
+    )
+    XCTAssertEqual(start.frame, before.frame)
+    XCTAssertEqual(
+      pose(slide.end).offset, .zero
+    )
+  }
+}
