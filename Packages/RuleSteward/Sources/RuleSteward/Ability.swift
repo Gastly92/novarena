@@ -101,10 +101,10 @@ public struct Ability: Sendable {
   /// edge to edge, unless `reach` says.
   public init(
     _ name: String,
-    contentID: String? = nil,
     power: Int,
     kind: Kind,
     discipline: Discipline,
+    contentID: String? = nil,
     costs: [PoolKind: Int] = [:],
     bonus: Bonus? = nil,
     weight: Weight = .normal,

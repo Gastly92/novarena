@@ -81,8 +81,10 @@ extension Gerald {
       -> SIMD4<Float> {
       let index = hand + offset
       return SIMD4(
-        pose[index], pose[index + 1],
-        pose[index + 2], pose[index + 3]
+        pose[index],
+        pose[index + 1],
+        pose[index + 2],
+        pose[index + 3]
       )
     }
     let tip: SIMD3<Float> = jab

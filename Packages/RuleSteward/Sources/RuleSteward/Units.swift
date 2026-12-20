@@ -10,7 +10,6 @@ public extension Unit {
   /// add a pommel strike to any turn.
   static let gerald = Unit(
     "Gerald",
-    contentID: "gerald",
     kind: "mouse knight",
     stats: Stats(speed: 105),
     layers: [
@@ -28,30 +27,31 @@ public extension Unit {
     abilities: [
       Ability(
         "Holy Blade",
-        contentID: "gerald.holy-blade",
         power: 1000,
         kind: .slash,
         discipline: .blades,
+        contentID: "gerald.holy-blade",
         angle: .sweep(30)
       ),
       Ability(
         "Judgement Thrust",
-        contentID: "gerald.judgement-thrust",
         power: 1600,
         kind: .pierce,
         discipline: .blades,
+        contentID: "gerald.judgement-thrust",
         costs: [.stamina: 40],
         weight: .heavy
       ),
       Ability(
         "Hilt of Dawn",
-        contentID: "gerald.hilt-of-dawn",
         power: 500,
         kind: .crush,
         discipline: .blades,
+        contentID: "gerald.hilt-of-dawn",
         bonus: Bonus("pommel")
       ),
     ],
+    contentID: "gerald",
     size: .small,
     pools: [
       Pool(

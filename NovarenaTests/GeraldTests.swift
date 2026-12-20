@@ -11,11 +11,11 @@ final class GeraldTests: XCTestCase {
     let base = RuleSteward.Unit.gerald
     let knight = RuleSteward.Unit(
       "Renamed",
-      contentID: base.contentID,
       kind: base.kind,
       stats: base.stats,
       layers: base.layers,
       abilities: skills,
+      contentID: base.contentID,
       size: base.size,
       pools: base.pools
     )
@@ -65,10 +65,10 @@ final class GeraldTests: XCTestCase {
     let fight = duel([
       Ability(
         "Holy Blade",
-        contentID: "gerald.future",
         power: 50_000,
         kind: .slash,
         discipline: .blades,
+        contentID: "gerald.future",
         pierces: true
       ),
     ])

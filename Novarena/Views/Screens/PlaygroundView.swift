@@ -12,22 +12,7 @@ struct PlaygroundView: View {
       VStack(spacing: 16) {
         Text("Gerald")
           .font(.title.bold())
-        Picker(
-          "Motion", selection: $play.mode
-        ) {
-          Text("Holy Blade").tag(0)
-          Text("Idle").tag(1)
-          Text("Trot").tag(2)
-          Text("Crowd").tag(3)
-          Text(verbatim: "Judgement Thrust")
-            .tag(4)
-          Text(verbatim: "Hilt of Dawn")
-            .tag(5)
-          Text(verbatim: "Holy Blade • KO")
-            .tag(6)
-        }
-        .pickerStyle(.menu)
-        .testID("playground-motion")
+        motionPicker
         ArtStage(
           play,
           cursor: cursor,
@@ -46,6 +31,25 @@ struct PlaygroundView: View {
     .background(Look.ground)
     .navigationTitle("Animation playground")
     .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private var motionPicker: some View {
+    Picker(
+      "Motion", selection: $play.mode
+    ) {
+      Text("Holy Blade").tag(0)
+      Text("Idle").tag(1)
+      Text("Trot").tag(2)
+      Text("Crowd").tag(3)
+      Text(verbatim: "Judgement Thrust")
+        .tag(4)
+      Text(verbatim: "Hilt of Dawn")
+        .tag(5)
+      Text(verbatim: "Holy Blade • KO")
+        .tag(6)
+    }
+    .pickerStyle(.menu)
+    .testID("playground-motion")
   }
 
   private var controls: some View {

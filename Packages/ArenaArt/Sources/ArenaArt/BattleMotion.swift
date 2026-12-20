@@ -121,13 +121,18 @@ public struct BattleMotion: Equatable {
     }
     let time = ready
     let swing = strike(
-      clip, action, from: old, to: new,
+      clip,
+      action,
+      from: old,
+      to: new,
       at: time
     )
     respond(
-      to: events, from: actor,
-      before: old, after: new,
-      at: time, swing: swing
+      to: events,
+      before: old,
+      after: new,
+      at: time,
+      swing: swing
     )
   }
 
@@ -163,12 +168,14 @@ public struct BattleMotion: Equatable {
 
   private mutating func respond(
     to events: ArraySlice<Event>,
-    from actor: BattleUnit,
     before old: Battle,
     after battle: Battle,
     at time: Double,
     swing: Beat?
   ) {
+    guard let id = old.next else {
+      return
+    }
     // One response even if the hit
     // carried through several layers.
     var seen = Set<Int>()
@@ -181,7 +188,7 @@ public struct BattleMotion: Equatable {
       let hit = unit.id
       var response = Beat(
         from: old.units[hit].place,
-        goal: actor.place,
+        goal: old.units[id].place,
         began: time
       )
       response.clip = battle.units[hit].isUp
@@ -202,7 +209,9 @@ public struct BattleMotion: Equatable {
   private static func used(
     _ event: Event
   ) -> Bool {
-    if case .uses = event { return true }
+    if case .uses = event {
+      return true
+    }
     return false
   }
 

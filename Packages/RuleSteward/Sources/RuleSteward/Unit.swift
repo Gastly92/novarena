@@ -31,11 +31,11 @@ public struct Unit: Sendable {
   /// A unit.
   public init(
     _ name: String,
-    contentID: String? = nil,
     kind: String,
     stats: Stats,
     layers: [Layer],
     abilities: [Ability],
+    contentID: String? = nil,
     size: Size = .medium,
     pools: [Pool] = [],
     passives: [Passive] = [],
