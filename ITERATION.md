@@ -4304,10 +4304,10 @@ version targets after each phone trial.
       status lasts a count of the
       unit's own turns; landing again
       starts the count afresh, never
-      stacks. Kinds are named
-      (enchantment, hex, stance,
-      condition); only conditions exist
-      yet.
+      stacks. All four are conditions;
+      the kinds (enchantment, hex,
+      stance, condition) come with the
+      first status of another kind.
     - Shocked (Kestrel-9's Arc Lance):
       waits 25% longer, 2 turns; stopped
       by wood, stone and energy.

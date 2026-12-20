@@ -1,19 +1,3 @@
-/// The kinds of status (borrowed from
-/// Guild Wars 1): each has its own rules,
-/// and abilities can work on a kind as a
-/// whole. Only conditions exist so far
-/// (0.0.63).
-public enum StatusKind: Sendable {
-  /// A magic boon; can be dispelled.
-  case enchantment
-  /// A magic curse; can be cleansed.
-  case hex
-  /// A unit's own posture, one at a time.
-  case stance
-  /// A physical state.
-  case condition
-}
-
 /// What a status does to the unit that
 /// has it.
 public enum Effect: Sendable, Hashable {
@@ -40,12 +24,14 @@ public enum Effect: Sendable, Hashable {
 /// isn't of a material that stops it. It
 /// lasts a fixed count of the unit's own
 /// turns; landing again starts the count
-/// afresh, never stacks.
+/// afresh, never stacks. All four so far
+/// are conditions (physical states); the
+/// kinds (enchantment, hex, stance,
+/// condition) come with the first status
+/// of another kind.
 public struct Status: Sendable, Hashable {
   /// The name shown to players.
   public let name: String
-  /// Its kind.
-  public let kind: StatusKind
   /// What it does.
   public let effect: Effect
   /// How many of the unit's own turns it
@@ -60,11 +46,9 @@ public struct Status: Sendable, Hashable {
     _ name: String,
     effect: Effect,
     turns: Int,
-    kind: StatusKind = .condition,
     stoppedBy: Set<Material> = []
   ) {
     self.name = name
-    self.kind = kind
     self.effect = effect
     self.turns = turns
     self.stoppedBy = stoppedBy

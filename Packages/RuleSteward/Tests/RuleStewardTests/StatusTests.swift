@@ -70,9 +70,6 @@ final class StatusTests: XCTestCase {
       Fixtures.lines(battle).last,
       "  B is Shocked (2 turns)"
     )
-    XCTAssertEqual(
-      Status.shocked.kind, .condition
-    )
   }
 
   /// A hit landing on a layer of a
