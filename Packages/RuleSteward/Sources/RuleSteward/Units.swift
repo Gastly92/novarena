@@ -1,7 +1,8 @@
 /// The hand-made units so far, for trying
 /// the rules out. Their numbers are tuned
 /// so each fights each other about evenly
-/// (see `BalanceTests`).
+/// (see `BalanceTests`), and each skill's
+/// power is its list price (`Price.swift`).
 public extension Unit {
   /// A mouse knight: small and quick, in
   /// plate over a thin body; an expert

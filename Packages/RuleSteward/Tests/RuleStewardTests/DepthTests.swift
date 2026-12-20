@@ -124,6 +124,37 @@ final class DepthTests: XCTestCase {
     XCTAssertTrue(unit.isOut)
   }
 
+  /// A battle's log says when a hit leaves
+  /// a last-stand unit exposed.
+  func testLogsExposed() throws {
+    var battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A",
+          abilities: [
+            Fixtures.hit(
+              "Bash", power: 9000
+            ),
+          ]
+        ),
+      ],
+      foes: [
+        Fixtures.unit(
+          "B",
+          speed: 50,
+          passives: [.lastStand]
+        ),
+      ],
+      places: Fixtures.together(2)
+    )
+    try battle.act(0, on: 1)
+    XCTAssertTrue(battle.units[1].isExposed)
+    XCTAssertEqual(
+      Fixtures.lines(battle).last,
+      "  B is exposed"
+    )
+  }
+
   /// A hit whose every layer left is one
   /// it ignores does nothing.
   func testIgnoresAll() {

@@ -81,9 +81,9 @@ final class FightTests: XCTestCase {
   }
 
   /// From the planned spot, Holy Blade
-  /// reaches Ashka (1000 × 120% = 1200,
-  /// at 93% 1116, off her 4200-point hide
-  /// to 3084, shown in percent for a foe)
+  /// reaches Ashka (1000 at 93%, 930,
+  /// off her 4900-point hide to 3970,
+  /// shown in percent for a foe)
   /// but not
   /// Kestrel-9; an ally is no target.
   func testPlannedSpot() {
@@ -93,7 +93,7 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
       fight.preview(of: 2),
-      ["Ember Hide −27%, 73% left"]
+      ["Ember Hide −19%, 81% left"]
     )
     XCTAssertEqual(
       fight.preview(of: 3), ["Out of reach"]

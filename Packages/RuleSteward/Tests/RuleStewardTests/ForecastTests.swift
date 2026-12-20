@@ -15,8 +15,8 @@ final class ForecastTests: XCTestCase {
 
   /// It says exactly what acting does, and
   /// leaves the battle as it was: Holy
-  /// Blade, 1000 × 120% = 1200, at 92%
-  /// 1104, off Ashka's 4200-point hide.
+  /// Blade, 1000, at 92% 920, off Ashka's
+  /// 4900-point hide.
   func testMatchesTheAction() throws {
     let battle = sample()
     let forecast = try battle.forecast(
@@ -30,8 +30,8 @@ final class ForecastTests: XCTestCase {
           losses: [
             Loss(
               layer: 0,
-              lost: 1104,
-              left: 3096
+              lost: 920,
+              left: 3980
             ),
           ],
           gains: [],
@@ -50,7 +50,7 @@ final class ForecastTests: XCTestCase {
     var acted = battle
     try acted.act(0, on: 2)
     let hide = acted.units[2].layers
-    XCTAssertEqual(hide, [3096])
+    XCTAssertEqual(hide, [3980])
     XCTAssertEqual(
       acted.queue, forecast.queue
     )
@@ -63,7 +63,7 @@ final class ForecastTests: XCTestCase {
     XCTAssertEqual(strike?.hit, 3)
     XCTAssertEqual(
       strike?.losses,
-      [Loss(layer: 0, lost: 1104, left: 396)]
+      [Loss(layer: 0, lost: 920, left: 580)]
     )
   }
 

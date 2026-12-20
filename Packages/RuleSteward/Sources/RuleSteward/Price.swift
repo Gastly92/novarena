@@ -1,0 +1,43 @@
+/// The price list (from 0.0.62): what an
+/// ability's power is, by what it gives
+/// up or gets, so powers sit round 1000
+/// and a new skill has a number to start
+/// from. A plain skill (free, the usual
+/// wait, up close, the turn's main
+/// action) is 1000. A unit's own skill
+/// can sit off the list, on purpose (an
+/// archer's weak knife): `PriceTests`
+/// names each that does.
+public extension Ability {
+  /// What a plain skill's power is.
+  static let plain = 1000
+
+  /// Its power by the list: 1000, less
+  /// for a light wait (80%) and more for
+  /// a heavy one (140%), 90% from afar,
+  /// half as a bonus action; then 5 more
+  /// a point of stamina or charge it
+  /// costs, 10 a point of mana (which
+  /// comes back half as fast).
+  var listPower: Int {
+    var power = Self.plain
+    switch weight {
+    case .light:
+      power = power * 80 / 100
+    case .normal:
+      break
+    case .heavy:
+      power = power * 140 / 100
+    }
+    if case .ranged = reach {
+      power = power * 90 / 100
+    }
+    if bonus != nil {
+      power /= 2
+    }
+    let paid = costs.map { kind, cost in
+      cost * (kind == .mana ? 10 : 5)
+    }
+    return power + paid.reduce(0, +)
+  }
+}

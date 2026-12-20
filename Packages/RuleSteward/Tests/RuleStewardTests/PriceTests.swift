@@ -1,0 +1,42 @@
+@testable import RuleSteward
+import XCTest
+
+/// The price list: every unit's skills
+/// are at list power, but those named
+/// here, off it on purpose.
+final class PriceTests: XCTestCase {
+  /// Tamsin's knife: a weak fallback for
+  /// an archer caught up close.
+  private let offList = ["Quickblade": 650]
+
+  func testEverySkillIsAtListPower() {
+    for unit in Unit.all {
+      for ability in unit.abilities {
+        let name = ability.name
+        XCTAssertEqual(
+          ability.power,
+          offList[name] ?? ability.listPower,
+          "\(unit.name)'s \(name)"
+        )
+      }
+    }
+  }
+
+  /// A plain skill is 1000; a light one
+  /// 800; heavy and ranged for 40 mana,
+  /// 1660; a ranged bonus action for 30
+  /// mana, 750; ranged for 50 charge,
+  /// 1150.
+  func testListPower() {
+    let powers = [
+      Unit.ashka.abilities[0],
+      Unit.oswin.abilities[0],
+      Unit.ashka.abilities[1],
+      Unit.maren.abilities[2],
+      Unit.kestrel.abilities[1],
+    ].map(\.listPower)
+    XCTAssertEqual(
+      powers, [1000, 800, 1660, 750, 1150]
+    )
+  }
+}
