@@ -70,6 +70,18 @@ extension Fight {
     )
   }
 
+  /// Whether `kind` can go to the ally
+  /// picked, so its tile dims when it
+  /// can't; with no ally picked, it can.
+  func offers(_ kind: OrderKind) -> Bool {
+    guard let inspected,
+      isAllyUp(inspected)
+    else { return true }
+    return battle.canCommand(
+      kind.on(inspected)
+    )
+  }
+
   /// Whether unit `id` is an ally up.
   private func isAllyUp(_ id: Int) -> Bool {
     let unit = battle.units[id]
