@@ -4210,7 +4210,9 @@ version targets after each phone trial.
   - As built (to review on the pull
     request):
     - A price list (`Price.swift`,
-      `Ability.listPower`): a plain
+      `Ability.listPower`, with the
+      rules' tests until the app uses a
+      price): a plain
       free skill is 1000; a light turn
       × 0.8, a heavy one × 1.4; ranged
       × 0.9; a bonus action × 0.5; then
@@ -4218,9 +4220,9 @@ version targets after each phone trial.
       +10 a point of mana.
       `PriceTests` holds every skill
       of every unit to it. Off the
-      list, on purpose: Wren's
-      Quickblade (650, not 800; she
-      won too often at 800).
+      list, on purpose: Tamsin's
+      Quickblade (650, not 800; an
+      archer's weak knife).
     - Powers, by the list: Holy Blade
       1000, Judgement Thrust 1600, Hilt
       of Dawn 500, Hellclaw 1000,

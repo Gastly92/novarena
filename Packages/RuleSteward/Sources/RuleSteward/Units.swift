@@ -2,7 +2,7 @@
 /// the rules out. Their numbers are tuned
 /// so each fights each other about evenly
 /// (see `BalanceTests`), and each skill's
-/// power is its list price (`Price.swift`).
+/// power is its list price (`PriceTests`).
 public extension Unit {
   /// A mouse knight: small and quick, in
   /// plate over a thin body; an expert

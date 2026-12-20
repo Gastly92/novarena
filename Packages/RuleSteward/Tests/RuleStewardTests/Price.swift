@@ -1,3 +1,5 @@
+import RuleSteward
+
 /// The price list (from 0.0.62): what an
 /// ability's power is, by what it gives
 /// up or gets, so powers sit round 1000
@@ -7,8 +9,9 @@
 /// action) is 1000. A unit's own skill
 /// can sit off the list, on purpose (an
 /// archer's weak knife): `PriceTests`
-/// names each that does.
-public extension Ability {
+/// names each that does. With the tests
+/// until the app shows or uses a price.
+extension Ability {
   /// What a plain skill's power is.
   static let plain = 1000
 
