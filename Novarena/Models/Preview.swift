@@ -11,7 +11,7 @@ extension Forecast {
       return []
     }
     if let line = notice(strike, battle) {
-      return [line]
+      return [line] + caught(in: battle)
     }
     let hit = strike.hit
     if let wall = battle.wall(of: hit) {
@@ -28,13 +28,28 @@ extension Forecast {
       ))
     }
     lines += Self.worn(strike, struck)
+    return lines + caught(in: battle)
+  }
+
+  /// What its area does, a line each:
+  /// each unit caught and what it loses,
+  /// or that it's immune; then whether
+  /// that wins the battle. Said even
+  /// when the target itself is immune
+  /// (Dot's review).
+  private func caught(
+    in battle: Battle
+  ) -> [String] {
+    var lines: [String] = []
     for splash in splashes {
-      let caught = battle.units[splash.hit]
-      let name = caught.unit.name
+      let unit = battle.units[splash.hit]
+      let name = unit.unit.name
       lines.append(String(localized: """
         The blast catches \(name)
         """))
-      lines += Self.worn(splash, caught)
+      lines += splash.immune
+        ? [String(localized: "Immune")]
+        : Self.worn(splash, unit)
     }
     if winner == .party {
       lines.append(
