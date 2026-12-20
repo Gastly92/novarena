@@ -144,10 +144,11 @@ extension Ability {
 
   /// What it does besides, a line each:
   /// what it carries on through once
-  /// broken, where it lands, and what it
-  /// passes through; "None" if nothing.
+  /// broken, where it lands, what it
+  /// passes through and the status it
+  /// leaves; "None" if nothing.
   var effectLines: [String] {
-    let lines = [
+    let plain = [
       carryLine,
       depthLine,
       Self.list(ignores).map {
@@ -157,6 +158,8 @@ extension Ability {
       },
     ]
     .compactMap(\.self)
+    let lines = plain
+      + (inflicts?.lines ?? [])
     return lines.isEmpty
       ? [String(localized: "None")] : lines
   }

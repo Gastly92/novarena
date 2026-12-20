@@ -186,7 +186,8 @@ extension Fight {
   /// (1556), 60% left"; from 0.0.47). A
   /// foe's layer not seen yet isn't
   /// named, hit or mended: the line says
-  /// only that the foe is (0.0.54).
+  /// only that the foe is (0.0.54), or
+  /// that it shrugs a status off.
   func logged(_ event: Event) -> String {
     let line = event.description
       .trimmingCharacters(in: .whitespaces)
@@ -232,7 +233,8 @@ extension Fight {
       let .mends(unit, layer, _, _),
       let .regrows(unit, layer, _, _),
       let .recharges(unit, layer, _, _),
-      let .repairs(unit, layer, _, _):
+      let .repairs(unit, layer, _, _),
+      let .stops(unit, layer, _):
       (unit, layer)
     default:
       nil
@@ -250,6 +252,12 @@ extension Fight {
     if case .layer = event {
       return String(localized: """
         \(name) is hit
+        """)
+    }
+    if case let .stops(_, _, what) = event {
+      let status = what.name
+      return String(localized: """
+        \(name) shrugs off \(status)
         """)
     }
     return String(localized: """

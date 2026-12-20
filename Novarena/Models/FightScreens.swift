@@ -55,8 +55,8 @@ extension Fight.Stage {
   /// The stage and unit card screen
   /// `screen` shows: the strike planned
   /// on Ashka, Oswin exposed, Ashka
-  /// knocked out, Gerald warded, or
-  /// Kestrel-9 with
+  /// knocked out, Gerald warded, Gerald
+  /// shocked, or Kestrel-9 with
   /// only its outer layer shown (the
   /// others not seen yet); none for other
   /// screens.
@@ -74,6 +74,8 @@ extension Fight.Stage {
       (.warded, 0)
     case .battleCardHidden:
       (.short, 3)
+    case .battleCardStatus:
+      (.planned, 0)
     default:
       nil
     }
@@ -122,8 +124,9 @@ extension Fight.Stage {
 extension Fight.Stage {
   /// Holy Blade, then Hilt of Dawn, used
   /// on Ashka from the planned spot
-  /// (acted); or Oswin's Bulwark Rush
-  /// aimed at her, Ashka picked
+  /// (acted); or Judgement Thrust used on
+  /// her from where Gerald stands, then
+  /// Hilt of Dawn aimed, Ashka picked
   /// (finishing).
   @MainActor
   func blade(_ fight: Fight) {
@@ -131,15 +134,15 @@ extension Fight.Stage {
     if acted {
       fight.place(Point(x: 820, y: 250))
     }
-    fight.choose(0)
+    fight.choose(acted ? 0 : 1)
     fight.target(2)
-    guard acted else {
-      fight.select(2)
-      return
-    }
     fight.use()
     fight.choose(2)
     fight.target(2)
-    fight.use()
+    if acted {
+      fight.use()
+    } else {
+      fight.select(2)
+    }
   }
 }
