@@ -113,6 +113,42 @@ final class ShoveTests: XCTestCase {
     )
   }
 
+  /// Where Kestrel-9's Hydraulic Ram
+  /// (1.5 m) leaves a unit of `size`
+  /// that stood `spot` across, from 300.
+  private func rammed(
+    _ size: Size, at spot: Int
+  ) throws -> Int {
+    var battle = Battle(
+      party: [.kestrel],
+      foes: [
+        Fixtures.unit(
+          "B", speed: 50, size: size
+        ),
+      ],
+      places: [
+        Point(x: 300, y: 400),
+        Point(x: spot, y: 400),
+      ]
+    )
+    try battle.act(0, on: 1)
+    return battle.units[1].place.x
+  }
+
+  /// A push that isn't a whole number of
+  /// steps goes its last part step too:
+  /// Hydraulic Ram's 1.5 m moves a large
+  /// unit 75 cm and a small one 225, each
+  /// from within its reach.
+  func testPartSteps() throws {
+    XCTAssertEqual(
+      try rammed(.large, at: 450), 525
+    )
+    XCTAssertEqual(
+      try rammed(.small, at: 400), 625
+    )
+  }
+
   /// A hit that wears nothing moves no
   /// one: a warded unit stays.
   func testNeedsToLand() throws {
@@ -153,6 +189,27 @@ final class ShoveTests: XCTestCase {
     try above.act(0, on: 1)
     XCTAssertEqual(
       above.units[1].place.x, 600
+    )
+  }
+
+  /// Knocked down off one rise, it stops
+  /// before the next: no climbing back
+  /// up, even to the same height.
+  func testNoClimbingBack() throws {
+    let rises = [440, 560].map { x in
+      Ground(
+        x: x,
+        y: 300,
+        width: 100,
+        height: 200,
+        name: "Rise",
+        footing: .raised(100)
+      )
+    }
+    var battle = battle(grounds: rises)
+    try battle.act(0, on: 1)
+    XCTAssertEqual(
+      battle.units[1].place.x, 550
     )
   }
 }

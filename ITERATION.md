@@ -4531,8 +4531,11 @@ version targets after each phone trial.
       doesn't fit: the arena's edge, a
       wall, someone else, raised ground
       it can't climb, or any ground
-      higher than where it stands. It
-      can be knocked down off a ledge.
+      higher than the spot before. It
+      can be knocked down off a ledge,
+      and not back up the next one. It
+      goes 10 cm at a time, then what's
+      left: 75 cm is 75, not 70.
       No damage from hitting something,
       or from the fall, yet.
     - What it's for: out of an ally's

@@ -25,14 +25,15 @@ extension Battle {
   /// Where a knockback of `distance`
   /// centimetres from `origin` leaves
   /// `unit`: straight away from it, by
-  /// its size's share, a step at a time,
+  /// its size's share, a step at a time
+  /// (the last one whatever is left),
   /// stopping before the first spot it
   /// doesn't fit (the arena's edge, a
   /// wall, someone else, raised ground
   /// it can't climb) or that lies higher
-  /// than where it stands (a ledge stops
-  /// it; it can be knocked down off
-  /// one). Where it stands, if it can't
+  /// than the spot before it (a ledge
+  /// stops it; it can be knocked down
+  /// off one). Where it stands, if it can't
   /// move, or stands on `origin`.
   func shoved(
     _ unit: BattleUnit,
@@ -48,16 +49,17 @@ extension Battle {
     guard let goal = start.away(
       from: origin, by: gap + reach
     ) else { return start }
-    let height = arena.rise(at: start)
-    var spot = start
-    for step in stride(
+    let steps = stride(
       from: Self.shoveStep,
-      through: reach,
+      to: reach,
       by: Self.shoveStep
-    ) {
+    )
+    var spot = start
+    for step in Array(steps) + [reach] {
       let next = start.toward(goal, by: step)
       guard fits(unit, at: next),
-        arena.rise(at: next) <= height
+        arena.rise(at: next)
+          <= arena.rise(at: spot)
       else { break }
       spot = next
     }
