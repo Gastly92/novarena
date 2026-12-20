@@ -1,7 +1,7 @@
 @testable import RuleSteward
 import XCTest
 
-/// Pools that differ (0.0.69): one that
+/// Pools that differ (0.0.70): one that
 /// rests, and a hit that drains one.
 final class DrainTests: XCTestCase {
   /// A hit that drains up to 30 stamina.

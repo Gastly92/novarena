@@ -5,7 +5,7 @@ import XCTest
 
 /// What the screens say of areas (0.0.67),
 /// knockbacks (0.0.68) and drains
-/// (0.0.69).
+/// (0.0.70).
 @MainActor
 final class AreaSaysTests: XCTestCase {
   private let skin = Layer(

@@ -1,5 +1,5 @@
 /// What a hit takes from its target's
-/// pool of one kind (0.0.69: an EMP
+/// pool of one kind (0.0.70: an EMP
 /// drains charge, the cold saps
 /// stamina): up to `amount`, no more
 /// than it holds.

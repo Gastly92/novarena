@@ -1344,7 +1344,7 @@ starts.
     the commander's (a short one).
   - Agreed: hang it under its button,
     bundled with the next step, pools
-    that differ (0.0.69, D5): not worth
+    that differ (0.0.70, D5): not worth
     a Mac runner by itself (owner).
 
 [way]: #the-way-there-proposed
@@ -2750,7 +2750,7 @@ shape the rest:
    bursts, ammo with no refill; drains
    and locks (EMP, silence). Stamina
    that rests and one drain came in
-   0.0.69 (D5).
+   0.0.70 (D5).
 6. **The arena**: traits (a ley line),
    weather, kinds meeting the ground
    (fire burns grass, frost freezes
@@ -2804,7 +2804,7 @@ request or two, with a phone trial:
    knockdowns to come).
 6. **Pools that differ**, with one drain
    (stamina rests and one drain,
-   0.0.69; ammo and locks to come).
+   0.0.70; ammo and locks to come).
 7. **Ground that reacts**: an open list
    of ground kinds, and one kind meeting
    one (fire on grass).
@@ -4600,7 +4600,7 @@ version targets after each phone trial.
     each time, so he and Gerald walk
     after them; the party still wins,
     at tick 685 (it was 646).
-- **0.0.69, pools that differ** (the
+- **0.0.70, pools that differ** (the
   sixth step [toward 0.1.0][way]; one
   pool that rests and one drain, on
   the units).
