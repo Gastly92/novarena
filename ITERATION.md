@@ -1327,6 +1327,10 @@ starts.
     battle is won.
   - Agreed: fix it with the next step,
     areas (0.0.67, D5).
+- **0.0.67, areas** (#114). Shipped
+  to TestFlight; the owner asked for
+  the next step, moving others
+  (0.0.68, D5).
 
 [way]: #the-way-there-proposed
 
@@ -2719,7 +2723,8 @@ shape the rest:
    A splash round the target came in
    0.0.67 (D5).
 3. **Moving others**: shove, knockback,
-   knockdown, grapple, steal.
+   knockdown, grapple, steal. A
+   knockback came in 0.0.68 (D5).
 4. **Support**: buffs, haste, slow,
    delay, swap, teleport, walls or
    ground made mid-fight. Now: one heal
@@ -2777,7 +2782,9 @@ request or two, with a phone trial:
    splash on two, 0.0.67; cones, lines
    and aiming at the ground to come).
 5. **Moving others**: shove and
-   knockback.
+   knockback (a knockback on two
+   skills, 0.0.68; pulls, swaps and
+   knockdowns to come).
 6. **Pools that differ**, with one drain.
 7. **Ground that reacts**: an open list
    of ground kinds, and one kind meeting
@@ -4503,6 +4510,77 @@ version targets after each phone trial.
   - The menu's button keeps its height
     once the battle is over (0.0.66's
     notes).
+- **0.0.68, moving others** (the fifth
+  step [toward 0.1.0][way]; a knockback
+  first).
+  - As built (to review on the pull
+    request):
+    - A skill can have a push, in
+      centimetres: a hit that wears a
+      layer of a unit still up knocks
+      it straight back from the
+      attacker. Not through a ward,
+      nor if immune, dodged or
+      countered. Whoever takes the hit
+      is pushed (a bodyguard too); a
+      splash pushes no one.
+    - By size: the small go half as
+      far again, the large half as
+      far, the huge not at all.
+    - It stops before the first spot it
+      doesn't fit: the arena's edge, a
+      wall, someone else, raised ground
+      it can't climb, or any ground
+      higher than the spot before. It
+      can be knocked down off a ledge,
+      and not back up the next one. It
+      goes 10 cm at a time, then what's
+      left: 75 cm is 75, not 70.
+      No damage from hitting something,
+      or from the fall, yet.
+    - What it's for: out of an ally's
+      reach or a bodyguard's range, onto
+      burning or rough ground, and the
+      attacker must walk to follow.
+    - On the units: Oswin's Bulwark
+      Rush (1 m) and Kestrel-9's
+      Hydraulic Ram (1.5 m). Powers
+      unchanged; a push has no price on
+      the list yet.
+    - On screen: the log says "Ashka is
+      pushed to (953, 284)"; a preview
+      says "Pushed back 1 m"; a skill's
+      Info says how far; the unit
+      slides there in the arena. Not
+      yet: the minds pushing on
+      purpose.
+  - Win rates, in percent
+    (`simulate.sh`, plain choices, no
+    commander, the open arena), one on
+    one / in pairs:
+
+    | Unit | One on one | Pairs |
+    |---|---|---|
+    | Gerald | 66 | 43 |
+    | Ashka | 44 | 47 |
+    | Oswin | 33 | 43 |
+    | Kestrel-9 | 66 | 54 |
+    | Maren | 50 | 58 |
+    | Tamsin | 33 | 48 |
+    | Gorrum | 44 | 50 |
+    | Isolde | 50 | 44 |
+    | Wren | 55 | 52 |
+    | Axiom | 55 | 55 |
+
+    All within 33-66 one on one and
+    40-60 in pairs. Kestrel-9 went from
+    55 to 66 one on one, Wren from 66
+    to 55; four units sit on an edge.
+  - The sample battle: Oswin's rushes
+    push Ashka, then Kestrel-9, away
+    each time, so he and Gerald walk
+    after them; the party still wins,
+    at tick 685 (it was 646).
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

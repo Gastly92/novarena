@@ -95,11 +95,44 @@ public struct BattleMotion: Equatable {
     }
   }
 
+  /// Slide each unit an action knocked
+  /// back (0.0.68) from where it stood
+  /// in `old` to where it stands in
+  /// `new`, twice as fast as a walk,
+  /// once what's queued for it has
+  /// played. Each action ends with it
+  /// (`perform`).
+  mutating func shove(
+    from old: Battle,
+    to new: Battle
+  ) {
+    let time = ready
+    for unit in new.units {
+      let start = old.units[unit.id].place
+      guard unit.id != old.next,
+        unit.place != start
+      else { continue }
+      let last = tracks[unit.id]?.last?.end
+      var slide = Beat(
+        from: start,
+        goal: unit.place,
+        began: max(time, last ?? 0)
+      )
+      if let hit = tracks[unit.id]?.last,
+        hit.clip == .recoil {
+        slide.slideHeading = hit.heading
+      }
+      slide.pace = pace * 2
+      append(slide, for: unit.id)
+    }
+  }
+
   public mutating func perform(
     _ action: Action,
     from old: Battle,
     to new: Battle
   ) {
+    defer { shove(from: old, to: new) }
     let events = new.log.dropFirst(
       old.log.count
     )
@@ -219,10 +252,7 @@ public struct BattleMotion: Equatable {
   /// unit starts moving, even if the
   /// player steps through turns quickly.
   private var ready: Double {
-    max(
-      CACurrentMediaTime(),
-      shots.last?.end ?? 0
-    )
+    max(CACurrentMediaTime(), settles)
   }
 
   private mutating func frame(
@@ -237,7 +267,7 @@ public struct BattleMotion: Equatable {
   public mutating func focus(
     _ spot: Point
   ) {
-    let pause = (shots.last?.end ?? 0)
+    let pause = settles
       + 0.2 / pace
     frame(Shot(
       spot: spot,
@@ -265,7 +295,7 @@ public struct BattleMotion: Equatable {
     }
     frame(Shot(
       spot: spot,
-      began: max(now, shots.last?.end ?? 0),
+      began: max(now, settles),
       glides: true,
       centres: centring
     ))

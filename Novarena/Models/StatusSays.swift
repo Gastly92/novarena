@@ -96,3 +96,34 @@ extension Splash {
       """)
   }
 }
+
+extension Ability {
+  /// What a skill that knocks back says:
+  /// how far, for a unit of the usual
+  /// size.
+  var pushLine: String? {
+    push.map {
+      let metres = (Double($0) / 100)
+        .formatted()
+      return String(localized: """
+        Pushes its target back \(metres) m: \
+        further if small, less if large
+        """)
+    }
+  }
+}
+
+extension BattleUnit {
+  /// What a preview says of a knockback
+  /// that leaves it at `spot`: how far
+  /// it goes, to a tenth of a metre.
+  func pushLine(to spot: Point) -> String {
+    let far = Double(place.squared(to: spot))
+      .squareRoot()
+    let metres = ((far / 10).rounded() / 10)
+      .formatted()
+    return String(
+      localized: "Pushed back \(metres) m"
+    )
+  }
+}

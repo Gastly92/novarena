@@ -50,6 +50,9 @@ public struct Strike: Sendable, Equatable {
   public let stopped: Status?
   /// The layer that stops it, by name.
   public let stopper: String?
+  /// Where it knocks the unit back to,
+  /// if it moves it.
+  public let pushed: Point?
 }
 
 /// What a turn would do, worked out on a
@@ -142,7 +145,8 @@ public extension Battle {
       countered: false,
       inflicts: nil,
       stopped: nil,
-      stopper: nil
+      stopper: nil,
+      pushed: nil
     )
   }
 
@@ -198,7 +202,9 @@ public extension Battle {
         $0.afflicts(now.unit.name)
       }.first,
       stopped: stop?.status,
-      stopper: stop?.layer
+      stopper: stop?.layer,
+      pushed: now.place == before.place
+        ? nil : now.place
     )
   }
 

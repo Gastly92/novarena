@@ -149,7 +149,8 @@ public extension Unit {
         power: 800,
         kind: .crush,
         discipline: .shields,
-        weight: .light
+        weight: .light,
+        push: 100
       ),
     ],
     pools: [
@@ -197,7 +198,8 @@ public extension Unit {
         "Hydraulic Ram",
         power: 1000,
         kind: .crush,
-        discipline: .unarmed
+        discipline: .unarmed,
+        push: 150
       ),
       Ability(
         "Arc Lance",

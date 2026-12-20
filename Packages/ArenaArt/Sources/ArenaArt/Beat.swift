@@ -9,6 +9,7 @@ struct Beat: Equatable {
   let goal: Point
   let began: Double
   var clip = Gerald.Clip.trot
+  var slideHeading: Double?
   var firstFrame = 0
   var radius = 0
   var departure = 0.0
@@ -84,6 +85,11 @@ struct Pose {
       if down {
         clip = .down
         frame = Gerald.frames - 1
+        if let hit = beats.last,
+          hit.clip == .down {
+          heading = hit.heading
+          return
+        }
       }
       heading = facing.map(Self.way)
         ?? beats.last?.heading ?? heading
@@ -98,6 +104,13 @@ struct Pose {
       heading = beats.last {
         $0.end <= now
       }?.heading ?? heading
+      return
+    }
+    // Slide without turning to run away.
+    if let held = next.slideHeading {
+      heading = held
+      clip = .recoil
+      frame = Gerald.frames - 1
       return
     }
     clip = next.clip

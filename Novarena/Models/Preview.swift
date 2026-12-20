@@ -94,6 +94,9 @@ extension Forecast {
       lines += [strike.statusLine]
         .compactMap(\.self)
     }
+    if let spot = strike.pushed {
+      lines.append(struck.pushLine(to: spot))
+    }
     return lines
   }
 

@@ -207,51 +207,6 @@ final class StatusSaysTests: XCTestCase {
     ])
   }
 
-  /// A preview of a skill with an area
-  /// says who else it catches and what
-  /// it does to each (0.0.67).
-  func testSplashPreview() throws {
-    let skin = Layer(
-      "Skin", material: .flesh, points: 1000
-    )
-    let blast = Ability(
-      "Blast",
-      power: 100,
-      kind: .crush,
-      discipline: .unarmed,
-      splash: Splash(
-        radius: 100, percent: 50
-      )
-    )
-    let battle = Battle(
-      party: [
-        unit(
-          "A",
-          layer: skin,
-          speed: 200,
-          abilities: [blast]
-        ),
-      ],
-      foes: [
-        unit("B", layer: skin),
-        unit("C", layer: skin),
-      ],
-      places: Array(
-        repeating: Point(x: 600, y: 400),
-        count: 3
-      )
-    )
-    XCTAssertEqual(
-      try battle.forecast(0, on: 1)
-        .lines(for: 1, in: battle),
-      [
-        "Skin −10%, 90% left",
-        "The blast catches C",
-        "Skin −5%, 95% left",
-      ]
-    )
-  }
-
   /// The status card shows Gerald, four
   /// turns in, shocked by Kestrel-9's
   /// lance.

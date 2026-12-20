@@ -120,3 +120,108 @@ final class GeraldTests: XCTestCase {
     }
   }
 }
+
+extension GeraldTests {
+  func testHeldDirection() {
+    let foot = Point(x: 100, y: 200)
+    let facing = Point(x: 0, y: 1)
+    var fall = Beat(
+      from: foot,
+      goal: Point(x: 200, y: 200),
+      began: 1
+    )
+    fall.clip = .down
+    func pose(_ now: Double) -> Pose {
+      Pose(
+        [fall],
+        unit: 0,
+        foot: foot,
+        enemy: false,
+        now: now,
+        facing: facing,
+        down: true
+      )
+    }
+    let before = pose(fall.end - 0.001)
+    let after = pose(fall.end + 0.001)
+    XCTAssertNotEqual(
+      before.heading, Pose.way(facing)
+    )
+    XCTAssertEqual(after.clip, .down)
+    XCTAssertEqual(after.frame, before.frame)
+    XCTAssertEqual(
+      after.heading, before.heading
+    )
+  }
+
+  func testPushAfterRecoil() throws {
+    let fight = duel([
+      Ability(
+        "Ram",
+        power: 100,
+        kind: .crush,
+        discipline: .unarmed,
+        push: 100
+      ),
+    ])
+    let old = fight.battle
+    let id = try XCTUnwrap(old.next)
+    let foe = 1 - id
+    let action = Action(0, on: foe)
+    fight.take(.use(action))
+    var motion = fight.motion
+    let beats = try XCTUnwrap(
+      motion.tracks[foe]
+    )
+    XCTAssertEqual(beats.count, 2)
+    let hit = try XCTUnwrap(beats.first)
+    let slide = try XCTUnwrap(beats.last)
+    XCTAssertEqual(hit.clip, .recoil)
+    XCTAssertEqual(hit.end, slide.began)
+    XCTAssertEqual(slide.from, hit.from)
+    XCTAssertNotEqual(slide.from, slide.goal)
+    XCTAssertEqual(
+      slide.goal,
+      fight.battle.units[foe].place
+    )
+    checkTransition(beats, hit, slide)
+    XCTAssertEqual(motion.settles, slide.end)
+    motion.perform(
+      action, from: old, to: fight.battle
+    )
+    let next = try XCTUnwrap(
+      motion.shots.last
+    )
+    XCTAssertGreaterThanOrEqual(
+      next.began, slide.end
+    )
+  }
+
+  private func checkTransition(
+    _ beats: [Beat],
+    _ hit: Beat,
+    _ slide: Beat
+  ) {
+    func pose(_ time: Double) -> Pose {
+      Pose(
+        beats,
+        unit: 1,
+        foot: slide.goal,
+        enemy: true,
+        now: time
+      )
+    }
+    let before = pose(hit.end - 0.001)
+    let start = pose(slide.began)
+    XCTAssertEqual(
+      start.offset, before.offset
+    )
+    XCTAssertEqual(
+      start.heading, before.heading
+    )
+    XCTAssertEqual(start.frame, before.frame)
+    XCTAssertEqual(
+      pose(slide.end).offset, .zero
+    )
+  }
+}
