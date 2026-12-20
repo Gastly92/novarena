@@ -43,7 +43,8 @@ final class ForecastTests: XCTestCase {
           inflicts: nil,
           stopped: nil,
           stopper: nil,
-          pushed: nil
+          pushed: nil,
+          drains: nil
         ),
         splashes: [],
         queue: [2, 3, 1, 0],

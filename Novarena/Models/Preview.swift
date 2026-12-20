@@ -97,6 +97,8 @@ extension Forecast {
     if let spot = strike.pushed {
       lines.append(struck.pushLine(to: spot))
     }
+    lines += [strike.drains?.takes]
+      .compactMap(\.self)
     return lines
   }
 

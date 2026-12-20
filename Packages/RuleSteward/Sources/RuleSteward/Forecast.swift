@@ -53,6 +53,11 @@ public struct Strike: Sendable, Equatable {
   /// Where it knocks the unit back to,
   /// if it moves it.
   public let pushed: Point?
+  /// What it drains from the unit's
+  /// pools, at most, if it lands and
+  /// leaves it up; not how much the unit
+  /// has to lose.
+  public let drains: Drain?
 }
 
 /// What a turn would do, worked out on a
@@ -101,9 +106,7 @@ public extension Battle {
       strike: turn.action.map { action in
         wall(of: action.target).map {
           chip($0, after: after)
-        } ?? strike(
-          action.target, after: after
-        )
+        } ?? strike(action, after: after)
       },
       splashes: after.log
         .dropFirst(log.count)
@@ -146,22 +149,28 @@ public extension Battle {
       inflicts: nil,
       stopped: nil,
       stopper: nil,
-      pushed: nil
+      pushed: nil,
+      drains: nil
     )
   }
 
   /// What a hit aimed at `target` did, as
   /// `after` shows.
   private func strike(
-    _ target: Int,
+    _ action: Action,
     after: Self
   ) -> Strike {
     let stepped = after.units.first {
       $0.guarded != units[$0.id].guarded
     }
+    let drain = next.flatMap {
+      units[$0].unit
+        .abilities[action.ability].drain
+    }
     return outcome(
-      of: stepped?.id ?? target,
-      after: after
+      of: stepped?.id ?? action.target,
+      after: after,
+      drain: drain
     )
   }
 
@@ -169,7 +178,8 @@ public extension Battle {
   /// `after` shows.
   private func outcome(
     of hit: Int,
-    after: Self
+    after: Self,
+    drain: Drain? = nil
   ) -> Strike {
     let before = units[hit]
     let now = after.units[hit]
@@ -204,7 +214,9 @@ public extension Battle {
       stopped: stop?.status,
       stopper: stop?.layer,
       pushed: now.place == before.place
-        ? nil : now.place
+        ? nil : now.place,
+      drains: losses.isEmpty || !now.isUp
+        ? nil : drain
     )
   }
 
