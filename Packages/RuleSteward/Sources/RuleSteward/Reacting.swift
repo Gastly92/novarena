@@ -49,6 +49,22 @@ struct Changed: Sendable {
   let after: String
 }
 
+extension Footing {
+  /// Whether it's ground at ground
+  /// level, which may change: not a
+  /// platform or a tower, however low
+  /// (even one of no height has walls
+  /// and a base; Dot's review).
+  var isLevel: Bool {
+    switch self {
+    case .rough, .burning, .plain:
+      true
+    case .raised, .tower:
+      false
+    }
+  }
+}
+
 extension Ground {
   /// It, called `name` and doing
   /// `footing`, changing no more.
@@ -88,8 +104,8 @@ extension Battle {
     let turned = grounds[index].turned(
       to: change.name, change.footing
     )
-    guard grounds[index].rise == 0,
-      turned.rise == 0
+    guard grounds[index].footing.isLevel,
+      change.footing.isLevel
     else { return }
     arena.grounds[index] = turned
     changed.append(Changed(

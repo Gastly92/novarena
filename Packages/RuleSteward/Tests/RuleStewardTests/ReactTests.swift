@@ -103,48 +103,62 @@ final class ReactTests: XCTestCase {
     }
   }
 
-  /// Raised ground never changes, and
-  /// nothing turns into raised ground:
-  /// the arena works out what platforms
-  /// block once.
-  func testOnlyGroundLevel() throws {
-    let lifts = Change(
-      on: .burn,
-      to: "Mound",
-      footing: .raised(100),
-      lasts: 300,
-      after: "Ash"
+  /// A patch under the foe called `name`.
+  private func patch(
+    _ name: String,
+    _ footing: Footing,
+    turning into: Footing
+  ) -> Ground {
+    Ground(
+      x: 1250,
+      y: 350,
+      width: 100,
+      height: 100,
+      name: name,
+      footing: footing,
+      changes: [
+        Change(
+          on: .burn,
+          to: "Changed",
+          footing: into,
+          lasts: 300,
+          after: "Ash"
+        ),
+      ]
     )
+  }
+
+  /// A platform or a tower never changes,
+  /// and nothing turns into one, even
+  /// one of no height: the arena works
+  /// out what they block once.
+  func testOnlyGroundLevel() throws {
     let grounds = [
-      Ground(
-        x: 1250,
-        y: 350,
-        width: 100,
-        height: 100,
-        name: "Deck",
-        footing: .raised(100),
-        changes: [.alight]
+      patch(
+        "Deck",
+        .raised(100),
+        turning: .burning(300)
       ),
-      Ground(
-        x: 1250,
-        y: 350,
-        width: 100,
-        height: 100,
-        name: "Reeds",
-        footing: .plain,
-        changes: [lifts]
+      patch(
+        "Tower", .tower(0), turning: .plain
+      ),
+      patch(
+        "Reeds",
+        .plain,
+        turning: .raised(100)
+      ),
+      patch(
+        "Reeds", .plain, turning: .tower(0)
       ),
     ]
+    let flame = Fixtures.hit(
+      "Flame", power: 10, kind: .burn
+    )
     for ground in grounds {
       var fight = Fixtures.field(
         [ground],
         party: Fixtures.unit(
-          "A",
-          abilities: [
-            Fixtures.hit(
-              "Flame", power: 10, kind: .burn
-            ),
-          ]
+          "A", abilities: [flame]
         )
       )
       try fight.use(0, on: 1)
