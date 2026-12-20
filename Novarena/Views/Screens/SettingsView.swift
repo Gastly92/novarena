@@ -11,6 +11,7 @@ struct SettingsView: View {
   @AppStorage private var stepsFoes: Bool
   @AppStorage private var counters: Answer
   @AppStorage private var autoParty: Bool
+  @AppStorage private var music: Bool
   @AppStorage private var speed: Speed
 
   private typealias Answer = Settings.Answer
@@ -18,6 +19,11 @@ struct SettingsView: View {
 
   init(defaults: UserDefaults) {
     let start = Settings()
+    _music = AppStorage(
+      wrappedValue: true,
+      "menuMusic",
+      store: defaults
+    )
     _endsTurns = AppStorage(
       wrappedValue: start.endsTurns,
       Settings.endsKey,
@@ -51,6 +57,7 @@ struct SettingsView: View {
       turns
       foes
       counterspells
+      Toggle("Menu music", isOn: $music)
     }
     .scrollContentBackground(.hidden)
     .background(Look.ground)

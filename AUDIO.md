@@ -7,12 +7,11 @@ local while permission is unverified.
 
 ## Title and main menu
 
-**Listening approved.** Vanguard v17
-is the title cue. The main menu is the
-next study. Neither plays in the app.
-See the [editing guide][edit] to rebuild
-the reference, audition the menu voice
-or start a new sound.
+The iPhone preview of Glide v2 won the
+listening test. The app plays Vanguard
+v17 into that menu arrangement. See
+the [editing guide][edit] to rebuild
+the title reference or design a voice.
 
 [edit]: Audio/Vanguard/README.md
 
@@ -44,36 +43,48 @@ of sources, previews and exports.
 
 [ost]: https://music.apple.com/us/album/streets-of-rage-official-game-soundtrack/1513110952
 
-### Next study — tap into the menu
+### Glide v2 in the app
 
-Keep the pulse at 128 BPM. Bring back
-the earlier plucked synth and low keys.
-Try a quieter groove under roster and
-settings screens. Echo a short horn
-interval, leave space between answers
-and let the hook rest every few bars.
+Tap anywhere. The menu opens at once.
+The mix starts moving on the next beat
+at 128 BPM. Bass arrives first, then
+the plucked chords and the upper keys.
+Allow 12 beats for the handoff. The
+drums and opening hit stay on a single
+shared layer. The opening never loops.
 
-1. Make title and menu arrangements on
-   the same grid. Use compatible chords
-   at each handoff. Print one shared
-   drum bed, with the title impact on
-   its own one-shot track.
-2. On tap, respond visually at once.
-   Try fading between the two pitched
-   parts over a bar from the next beat.
-   Use the current musical position.
-   Keep the drums playing once, let
-   reverb decay and never restart the
-   title hit. Plan for a tap during
-   the entrance as well as in the loop.
-3. Compare with a shorter handoff.
-   Preview taps on the first beat, late
-   in a bar and just before a repeat.
-   Listen for doubled kicks, a late UI
-   response, a volume dip or two chords
-   fighting. Test repeated taps and
-   back navigation. Ask for listening
-   approval before building playback.
+The eight stereo layers use only our
+synthesis code in Audio/Vanguard and
+Audio/Glide. No sampled recordings.
+Keep Vanguard's pinned dependencies.
+From the repo root run
+
+```sh
+python Audio/Glide/build.py --check
+```
+
+Drop the flag to regenerate the layers.
+Edit menu notes in build.py, timing and
+gains in Novarena/Audio/Glide.swift.
+Layer order is drums with impact, full
+orchestra, low orchestra for thinning,
+bass, bed with soft pulse, pulse detail,
+soft lead and lead detail. Stereo Int16
+at 32 kHz, 16384 units per amplitude.
+The join at 23 s returns to 8 s. Keep
+the quarter-second blend in the render.
+
+Menu music stays on through submenus.
+Settings can mute it. Battle and going
+inactive pause the clock. Test a tap on
+launch, at 22.9 seconds and after two
+loops. Check mute, return from battle,
+headphones and calls on a real phone.
+
+The title uses an original generated
+illustration (Spire.jpg) with the text,
+star and motion rendered by SwiftUI.
+Reduce Motion keeps the scene still.
 
 ## Music after the menu
 
