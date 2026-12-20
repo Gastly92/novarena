@@ -247,7 +247,7 @@ private extension Event {
   ) -> (layer: String, status: Status)? {
     guard case let .stops(
       unit, layer, status
-    ) = self, unit == name
+    ) = self, unit.name == name
     else { return nil }
     return (layer, status)
   }

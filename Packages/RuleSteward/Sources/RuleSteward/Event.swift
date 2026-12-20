@@ -76,7 +76,7 @@ public enum Event: Sendable, Equatable {
   /// The layer a hit landed on stops its
   /// status.
   case stops(
-    String, layer: String, Status
+    Struck, layer: String, Status
   )
   /// A status hurts the unit as its turn
   /// ends.
@@ -173,9 +173,9 @@ extension Event: CustomStringConvertible {
         \(name) is \(status.name) \
       (\(status.lasts))
       """
-    case let .stops(name, layer, status):
+    case let .stops(unit, layer, status):
       """
-        \(name)'s \(layer) stops \
+        \(unit.name)'s \(layer) stops \
       \(status.name)
       """
     case let .suffers(name, status):

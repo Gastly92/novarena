@@ -1,7 +1,7 @@
 @testable import RuleSteward
 import XCTest
 
-/// Statuses (0.0.63): a hit that wears a
+/// Statuses (0.0.64): a hit that wears a
 /// layer leaves one, unless the layer's
 /// material stops it; each lasts a count
 /// of the unit's own turns.
@@ -218,6 +218,59 @@ final class StatusTests: XCTestCase {
     XCTAssertEqual(
       Fixtures.lines(longer).last,
       "  B is knocked out"
+    )
+  }
+
+  /// Burning ground that knocks a
+  /// Burning unit out is the end of it:
+  /// the status doesn't burn it again or
+  /// knock it out twice, even with an
+  /// ally still up (Dot's review).
+  func testGroundFirst() throws {
+    let pit = Ground(
+      x: 400,
+      y: 350,
+      width: 100,
+      height: 100,
+      name: "Pit",
+      footing: .burning(5000)
+    )
+    let far = Point(x: 1300, y: 400)
+    var battle = Battle(
+      party: [
+        Fixtures.unit("A", abilities: [
+          hit(.burning),
+        ]),
+      ],
+      foes: [
+        Fixtures.unit("B"),
+        Fixtures.unit("D", speed: 50),
+      ],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        grounds: [pit]
+      ),
+      places: [
+        Point(x: 300, y: 400),
+        Point(x: 450, y: 400),
+        far,
+      ]
+    )
+    try battle.act(0, on: 1)
+    XCTAssertTrue(
+      battle.units[1].has(.burning)
+    )
+    try battle.act(Turn())
+    XCTAssertNil(battle.winner)
+    let lines = Fixtures.lines(battle)
+    XCTAssertEqual(lines.suffix(3), [
+      "  B is burned by the Pit",
+      "  B's Hide -907 (0)",
+      "  B is knocked out",
+    ])
+    XCTAssertFalse(
+      lines.contains("  B suffers: Burning")
     )
   }
 }

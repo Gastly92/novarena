@@ -176,7 +176,9 @@ extension Battle {
       .contains(hit.material)
     else {
       log.append(.stops(
-        name, layer: hit.name, status
+        Struck(name: name, id: target),
+        layer: hit.name,
+        status
       ))
       return
     }

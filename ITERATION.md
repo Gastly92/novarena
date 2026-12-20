@@ -2689,7 +2689,7 @@ shape the rest:
    makes actions heavier; layers that
    stop a status (a ward stops a
    freeze). Four conditions came in
-   0.0.63 (D5).
+   0.0.64 (D5).
 2. **More than one target**: areas and
    splash, so size and spacing matter.
 3. **Moving others**: shove, knockback,
@@ -2744,7 +2744,7 @@ request or two, with a phone trial:
    0.0.62; effects still to price).
 3. **Statuses**: the kinds, durations,
    one of each on the units, and layers
-   that stop them (conditions, 0.0.63;
+   that stop them (conditions, 0.0.64;
    enchantments, hexes and stances to
    come).
 4. **Areas**: one area skill or two.
@@ -4292,7 +4292,7 @@ version targets after each phone trial.
 
     All within 33-66 one on one and
     40-60 in teams.
-- **0.0.63, statuses** (the third step
+- **0.0.64, statuses** (the third step
   [toward 0.1.0][way]; conditions
   first).
   - As built (to review on the pull
@@ -4341,9 +4341,16 @@ version targets after each phone trial.
       Info says what its status does
       and what stops it; a unit's card
       lists its statuses with the turns
-      left. Not yet: a mark on the unit
-      in the arena, and the tactical
-      mind weighing a status.
+      left. A foe's layer not seen yet
+      keeps it to itself: the preview
+      says only "Lands a hit", the log
+      "shrugs off Stunned". Not yet: a
+      mark on the unit in the arena,
+      and the tactical mind weighing a
+      status.
+    - A unit knocked out by burning
+      ground isn't burned again by its
+      Burning (Dot's review).
   - Win rates, in percent
     (`simulate.sh`, plain choices, no
     commander), one on one / in pairs,

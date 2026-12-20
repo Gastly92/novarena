@@ -227,7 +227,8 @@ public extension Battle {
     ) * units[mover.id].taxed / 100
     progress = nil
     scorch(mover.id)
-    if winner == nil {
+    if winner == nil,
+      units[mover.id].isUp {
       suffer(mover.id)
     }
   }

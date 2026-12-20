@@ -1,7 +1,7 @@
 import RuleSteward
 
 // What the screens say of a status
-// (0.0.63): in a skill's Info, on a
+// (0.0.64): in a skill's Info, on a
 // unit's row and in a strike's preview.
 
 extension Effect {

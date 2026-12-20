@@ -3,13 +3,14 @@ import RuleSteward
 import XCTest
 
 /// What the screens say of statuses
-/// (0.0.63).
+/// (0.0.64).
 @MainActor
 final class StatusSaysTests: XCTestCase {
-  /// A test unit in one layer.
+  /// A test unit in one layer, or two.
   private func unit(
     _ name: String,
     layer: Layer,
+    under: Layer? = nil,
     speed: Int = 100,
     abilities: [Ability] = []
   ) -> RuleSteward.Unit {
@@ -17,7 +18,8 @@ final class StatusSaysTests: XCTestCase {
       name,
       kind: "test",
       stats: Stats(speed: speed),
-      layers: [layer],
+      layers: [layer, under]
+        .compactMap(\.self),
       abilities: abilities
     )
   }
@@ -141,6 +143,63 @@ final class StatusSaysTests: XCTestCase {
         """,
       ]
     )
+  }
+
+  /// A foe's layer not seen yet keeps
+  /// what it does to a status out of
+  /// sight: the preview says only that
+  /// the hit lands, and the log that the
+  /// foe shrugs the status off, not the
+  /// plate that stopped it (Dot's
+  /// review).
+  func testHiddenLayer() throws {
+    let under = Ability(
+      "Jab",
+      power: 100,
+      kind: .crush,
+      discipline: .unarmed,
+      depth: 1,
+      inflicts: .stunned
+    )
+    let coat = Layer(
+      "Coat", material: .cloth, points: 500
+    )
+    let plate = Layer(
+      "Plate", material: .metal, points: 500
+    )
+    let spot = Point(x: 600, y: 400)
+    var battle = Battle(
+      party: [
+        unit(
+          "A",
+          layer: coat,
+          speed: 200,
+          abilities: [under]
+        ),
+      ],
+      foes: [
+        unit("B", layer: coat, under: plate),
+      ],
+      places: [spot, spot]
+    )
+    XCTAssertEqual(
+      try battle.forecast(0, on: 1)
+        .lines(for: 1, in: battle),
+      ["Lands a hit"]
+    )
+    try battle.act(Turn(
+      action: Action(0, on: 1)
+    ))
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    let lines = battle.log.map {
+      fight.logged($0)
+    }
+    XCTAssertEqual(lines.suffix(2), [
+      "B is hit",
+      "B shrugs off Stunned",
+    ])
   }
 
   /// The status card shows Gerald, four
