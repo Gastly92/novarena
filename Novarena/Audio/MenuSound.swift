@@ -62,13 +62,14 @@ extension EnvironmentValues {
 @Observable
 @MainActor
 final class MenuSound {
+  typealias Start = (AVAudioEngine) -> Void
+
   var battle = false
   private var entered = false
   private(set) var feed: MusicFeed?
   let engine = AVAudioEngine()
   private var wanted = false
   private var tokens = Set<AnyCancellable>()
-  typealias Start = (AVAudioEngine) -> Void
   private let start: Start
 
   init(
