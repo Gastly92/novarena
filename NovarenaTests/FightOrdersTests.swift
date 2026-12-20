@@ -142,6 +142,20 @@ final class FightOrdersTests: XCTestCase {
     )
   }
 
+  /// An order's tile dims when it can't
+  /// go to the ally picked: Restore on
+  /// whole Gerald, not on worn Oswin, nor
+  /// with no ally picked.
+  func testOffers() {
+    let fight = Fight(stage: .commanding)
+    XCTAssertTrue(fight.offers(.restore))
+    fight.pick(0)
+    XCTAssertFalse(fight.offers(.restore))
+    XCTAssertTrue(fight.offers(.ward))
+    fight.pick(1)
+    XCTAssertTrue(fight.offers(.restore))
+  }
+
   /// The ordering stage: Restore aimed at
   /// Oswin, the diamond over him alone.
   func testOrderingStage() {

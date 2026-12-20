@@ -330,6 +330,30 @@ layer cues.
 | Silent modifier | Show it in unit information if relevant. No forced animation. |
 | Competing cues | Preserve ordered outcomes. Let brief overlays coexist with locomotion. A downed pose supersedes ordinary recovery. Cancel stale cues on reset. Provide text or icons and a reduced-motion path. |
 
+### Statuses
+
+From 0.0.64 a hit can leave a status:
+Shocked, Burning, Stunned or Chilled.
+Without motion they are easy to miss
+on the phone (0.0.64's notes), so each
+needs three cues, all read from the
+rules' log and the unit's statuses:
+
+| Moment | Presentation |
+|---|---|
+| Lands | A short burst on the unit as the hit resolves, after the layer cue: sparks, a flare, stars, frost. Its name rises as a word. |
+| Stopped | The layer flashes and the burst glances off. No status word. For a foe's layer not seen yet, a plain glance with no layer shown. |
+| Lasts | A small looping overlay and a badge by the unit for as long as it has the status, rebuilt from state after a scene rebuild. Stack badges for more than one. |
+| Acts | Burning flares and the layer cue plays as the turn ends. Shocked and Stunned show on the timeline as the unit's turn slides later. Chilled shows a shorter move area. |
+| Ends | The overlay fades and the badge goes. Knockout clears both at once. |
+
+Overlays are shared across units, tinted
+by status, and sit apart from the base
+sprite (see Effects we can reuse). Each
+has a still form for reduced motion. A
+placeholder unit gets the badge alone
+until its sprite exists.
+
 ### Gerald reference record
 
 [Current unit

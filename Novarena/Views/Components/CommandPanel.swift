@@ -1,17 +1,20 @@
 import RuleSteward
 import SwiftUI
 
-/// The party's commander's turn, like a
-/// unit's skills, at one height (0.0.54's
-/// notes): pick an order (restore or
-/// ward), then an ally, by a tap in the
-/// arena or on its portrait or with the
-/// target picker; the orders scroll, and
-/// at the foot the button to give the
-/// order and what it would do, or what to
-/// pick. Or pass. Names come from the
-/// rules, so they carry a `data-`
-/// identifier.
+/// The party's commander's turn, the
+/// main thing the player does while
+/// units fight by themselves (0.0.64's
+/// notes: it should look the part). Under
+/// a crowned heading with Pass, the ally
+/// picked (a tap in the arena or on its
+/// portrait, or the arrows), then the
+/// orders as tiles side by side, the
+/// picked one lit, one that can't go to
+/// the ally picked dimmed; at the foot a
+/// wide button to give the order and
+/// what it would do, or what to pick.
+/// Names come from the rules, so they
+/// carry a `data-` identifier.
 struct CommandPanel: View {
   let fight: Fight
 
@@ -20,10 +23,14 @@ struct CommandPanel: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Text("Your commander's turn")
-          .font(.headline)
+        Label(
+          "Your commander's turn",
+          systemImage: "crown.fill"
+        )
+        .font(.headline)
+        .foregroundStyle(Look.gold)
         Spacer()
         Button("Pass") {
           fight.command(.pass)
@@ -31,18 +38,14 @@ struct CommandPanel: View {
         .buttonStyle(.game)
       }
       TargetPicker(fight: fight)
-      ScrollView {
-        VStack(
-          alignment: .leading, spacing: 8
+      HStack(spacing: 10) {
+        ForEach(
+          OrderKind.allCases, id: \.self
         ) {
-          ForEach(
-            OrderKind.allCases, id: \.self
-          ) {
-            order($0)
-          }
+          order($0)
         }
-        .fullWidth(.leading)
       }
+      .wrapsText()
       foot
     }
   }
@@ -60,6 +63,10 @@ struct CommandPanel: View {
         """)
         .font(.caption)
         .foregroundStyle(.secondary)
+    } else {
+      Text("Pick an order, then an ally")
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
   }
 
@@ -71,8 +78,12 @@ struct CommandPanel: View {
     _ title: String
   ) -> some View {
     VStack(alignment: .leading) {
-      Button(title) {
+      Button {
         fight.giveOrder()
+      } label: {
+        Text(title)
+          .font(.headline)
+          .fullWidth()
       }
       .buttonStyle(.gameMain)
       .disabled(fight.plannedOrder == nil)
@@ -86,28 +97,55 @@ struct CommandPanel: View {
     }
   }
 
-  /// An order to pick, with what it does;
-  /// the picked one is checked.
+  /// An order to pick, a tile: its icon
+  /// and name, and what it does. The
+  /// picked one is lit; one that can't go
+  /// to the ally picked is dimmed.
   private func order(
     _ kind: OrderKind
   ) -> some View {
-    Button {
+    let picked = fight.ordered == kind
+    let shape = RoundedRectangle(
+      cornerRadius: 10
+    )
+    return Button {
       fight.pick(kind)
     } label: {
-      HStack {
-        VStack(alignment: .leading) {
+      VStack(alignment: .leading, spacing: 4) {
+        Label {
           kind.title
-          kind.says
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        } icon: {
+          Image(systemName: kind.icon)
         }
-        Spacer()
-        if fight.ordered == kind {
-          Image(systemName: "checkmark")
-            .accessibilityHidden(true)
-        }
+        .font(.headline)
+        .foregroundStyle(Look.gold)
+        kind.says
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .multilineTextAlignment(.leading)
+      }
+      .padding(10)
+      .frame(
+        maxWidth: .infinity,
+        maxHeight: .infinity,
+        alignment: .topLeading
+      )
+      .background(
+        picked ? Look.slate : Look.ground,
+        in: shape
+      )
+      .overlay {
+        shape.strokeBorder(
+          Look.gold.opacity(picked ? 1 : 0.3),
+          lineWidth: picked ? 2 : 1
+        )
       }
     }
+    .buttonStyle(.plain)
+    .opacity(fight.offers(kind) ? 1 : 0.5)
+    .accessibilityAddTraits(
+      picked ? .isSelected : []
+    )
     .testID("order-\(kind)")
   }
 }
@@ -119,12 +157,18 @@ extension OrderKind {
       ? Text("Restore") : Text("Ward")
   }
 
+  /// Its icon, an SF Symbol.
+  var icon: String {
+    self == .restore
+      ? "cross.case.fill" : "shield.fill"
+  }
+
   /// What it does.
   var says: Text {
     self == .restore
       ? Text("""
         Gives back a quarter of an ally's \
-        outermost worn layer
+        outermost worn or broken layer
         """)
       : Text("""
         Soaks an ally's next 3 hits, once \

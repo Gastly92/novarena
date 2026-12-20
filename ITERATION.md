@@ -1303,6 +1303,24 @@ starts.
 - **0.0.62, round 1000 again** (#110).
   - Felt like (owner): feels good.
   - Agreed: statuses next.
+- **0.0.64, statuses** (#111).
+  - Felt like (owner):
+    1. Gerald, his Plate broken and his
+       body whole, had nothing to
+       restore; the outermost layer
+       could be.
+    2. Without animation a status is
+       hard to even notice: the
+       animation plan should say how
+       they're animated. Do they show
+       on the unit's card? (They do,
+       with the turns left.)
+    3. The commander's box should look
+       and feel much better: with units
+       on auto, it's the main thing the
+       player touches.
+  - Agreed: all three in one pull
+    request (0.0.65, D5).
 
 [way]: #the-way-there-proposed
 
@@ -4377,6 +4395,25 @@ version targets after each phone trial.
     his Plate at 2780 he won 77 in the
     open and 22 in the fen. Left for
     the next tuning.
+- **0.0.65, fixes from 0.0.64.**
+  - Restore gives back a quarter of the
+    outermost layer that isn't whole,
+    a broken one too (it passed over
+    broken layers, from 0.0.46; with
+    all broken it mended the body,
+    now the outermost).
+  - The commander's turn, restyled: a
+    crowned gold heading; the orders as
+    two tiles side by side, each with
+    an icon, the picked one lit, one
+    that can't go to the ally picked
+    dimmed; a wide button to give the
+    order; "Pick an order, then an
+    ally" until one is picked.
+  - [Statuses in the artwork
+    plan][cues]: what plays when one
+    lands, is stopped, lasts, acts and
+    ends.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
@@ -4398,6 +4435,7 @@ version targets after each phone trial.
   affordability changes.
 
 [phone]: ARTWORK.md#phone-checks-for-0053
+[cues]: ARTWORK.md#statuses
 [brief]: ARTWORK.md#copy-into-each-unit-brief
 
 ## Next: movement
