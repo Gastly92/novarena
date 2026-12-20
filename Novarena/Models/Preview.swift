@@ -11,7 +11,7 @@ extension Forecast {
       return []
     }
     if let line = notice(strike, battle) {
-      return [line]
+      return [line] + caught(in: battle)
     }
     let hit = strike.hit
     if let wall = battle.wall(of: hit) {
@@ -27,6 +27,49 @@ extension Forecast {
         localized: "\(name) takes it instead"
       ))
     }
+    lines += Self.worn(strike, struck)
+    return lines + caught(in: battle)
+  }
+
+  /// What its area does, a line each:
+  /// each unit caught and what it loses,
+  /// or that it's immune; then whether
+  /// that wins the battle. Said even
+  /// when the target itself is immune
+  /// (Dot's review).
+  private func caught(
+    in battle: Battle
+  ) -> [String] {
+    var lines: [String] = []
+    for splash in splashes {
+      let unit = battle.units[splash.hit]
+      let name = unit.unit.name
+      lines.append(String(localized: """
+        The blast catches \(name)
+        """))
+      lines += splash.immune
+        ? [String(localized: "Immune")]
+        : Self.worn(splash, unit)
+    }
+    if winner == .party {
+      lines.append(
+        String(localized: "Wins the battle")
+      )
+    }
+    return lines
+  }
+
+  /// What `strike` does to `struck`, a
+  /// line each: its layers worn or
+  /// mended (those the party sees), how
+  /// it's left, and the skill's status,
+  /// said only when the layer it lands
+  /// on is seen.
+  private static func worn(
+    _ strike: Strike,
+    _ struck: BattleUnit
+  ) -> [String] {
+    var lines: [String] = []
     for loss in strike.losses
     where struck.shows(loss.layer) {
       lines.append(struck.says(
@@ -50,11 +93,6 @@ extension Forecast {
       struck.shows(first.layer) {
       lines += [strike.statusLine]
         .compactMap(\.self)
-    }
-    if winner == .party {
-      lines.append(
-        String(localized: "Wins the battle")
-      )
     }
     return lines
   }

@@ -91,6 +91,9 @@ public struct Ability: Sendable {
   /// The status it leaves on a unit it
   /// wears a layer of, if any.
   public let inflicts: Status?
+  /// The area round its target it also
+  /// hits, if any.
+  public let splash: Splash?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -108,7 +111,8 @@ public struct Ability: Sendable {
     ignores: Set<Material> = [],
     depth: Int = 0,
     angle: Angle? = nil,
-    inflicts: Status? = nil
+    inflicts: Status? = nil,
+    splash: Splash? = nil
   ) {
     self.name = name
     self.power = power
@@ -124,5 +128,6 @@ public struct Ability: Sendable {
     self.depth = depth
     self.angle = angle
     self.inflicts = inflicts
+    self.splash = splash
   }
 }

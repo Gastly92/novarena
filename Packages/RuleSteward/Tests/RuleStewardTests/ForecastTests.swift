@@ -44,6 +44,7 @@ final class ForecastTests: XCTestCase {
           stopped: nil,
           stopper: nil
         ),
+        splashes: [],
         queue: [2, 3, 1, 0],
         winner: nil,
         commanderSlot: nil

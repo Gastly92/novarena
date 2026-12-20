@@ -60,6 +60,10 @@ public struct Forecast: Sendable, Equatable {
   /// What its action would do; none if it
   /// only moves or waits.
   public let strike: Strike?
+  /// What its area would do to each
+  /// other unit it catches, in the
+  /// battle's order.
+  public let splashes: [Strike]
   /// The turn order after: where the actor
   /// lands. Empty if the battle would end.
   public let queue: [Int]
@@ -98,6 +102,12 @@ public extension Battle {
           action.target, after: after
         )
       },
+      splashes: after.log
+        .dropFirst(log.count)
+        .compactMap(\.splashed)
+        .map {
+          outcome(of: $0, after: after)
+        },
       queue: after.queue,
       winner: after.winner,
       commanderSlot: after.commanderSlot(
@@ -145,7 +155,18 @@ public extension Battle {
     let stepped = after.units.first {
       $0.guarded != units[$0.id].guarded
     }
-    let hit = stepped?.id ?? target
+    return outcome(
+      of: stepped?.id ?? target,
+      after: after
+    )
+  }
+
+  /// What the turn did to unit `hit`, as
+  /// `after` shows.
+  private func outcome(
+    of hit: Int,
+    after: Self
+  ) -> Strike {
     let before = units[hit]
     let now = after.units[hit]
     let (losses, gains) = Self.changes(
@@ -221,6 +242,14 @@ public extension Battle {
 }
 
 private extension Event {
+  /// The unit a hit's area catches, if
+  /// it says so.
+  var splashed: Int? {
+    guard case let .splashes(unit) = self
+    else { return nil }
+    return unit.id
+  }
+
   /// Whether it's a counterspell.
   var counters: Bool {
     if case .counters = self {

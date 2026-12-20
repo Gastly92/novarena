@@ -142,6 +142,55 @@ final class PreviewTests: XCTestCase {
     )
   }
 
+  /// A skill with an area on an immune
+  /// target still catches those near:
+  /// the preview says both, and an
+  /// immune unit caught too (Dot's
+  /// review).
+  func testImmuneCentre() throws {
+    let flame = Ability(
+      "Flame",
+      power: 100,
+      kind: .burn,
+      discipline: .unarmed,
+      splash: Splash(
+        radius: 100, percent: 50
+      )
+    )
+    let skin = Layer(
+      "Skin", material: .metal, points: 1000
+    )
+    let battle = together(
+      party: [
+        Self.unit(
+          "Caster",
+          speed: 200,
+          abilities: [flame]
+        ),
+      ],
+      foes: [
+        .ashka,
+        Self.unit("Rat", layers: [skin]),
+      ]
+    )
+    XCTAssertEqual(
+      try lines(battle, on: 1),
+      [
+        "Immune",
+        "The blast catches Rat",
+        "Skin −5%, 95% left",
+      ]
+    )
+    XCTAssertEqual(
+      try lines(battle, on: 2),
+      [
+        "Skin −10%, 90% left",
+        "The blast catches Ashka",
+        "Immune",
+      ]
+    )
+  }
+
   /// Breaking the last layer, the body,
   /// knocks out (D3).
   func testBreaksTheBody() throws {

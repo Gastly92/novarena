@@ -274,11 +274,14 @@ public struct Battle: Sendable {
         extra: extra
       ))
     }
+    let amount = damage(ability, from: actor)
     strike(
       target,
-      by: damage(ability, from: actor)
-        * (100 + extra) / 100,
+      by: amount * (100 + extra) / 100,
       with: ability
+    )
+    splash(
+      ability, round: target, by: amount
     )
   }
 

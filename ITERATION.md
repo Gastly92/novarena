@@ -1321,6 +1321,12 @@ starts.
        player touches.
   - Agreed: all three in one pull
     request (0.0.66, D5).
+- **0.0.66, fixes from 0.0.64** (#113).
+  - Felt like (owner): the menu's
+    button, top right, shrinks once the
+    battle is won.
+  - Agreed: fix it with the next step,
+    areas (0.0.67, D5).
 
 [way]: #the-way-there-proposed
 
@@ -2710,6 +2716,8 @@ shape the rest:
    0.0.64 (D5).
 2. **More than one target**: areas and
    splash, so size and spacing matter.
+   A splash round the target came in
+   0.0.67 (D5).
 3. **Moving others**: shove, knockback,
    knockdown, grapple, steal.
 4. **Support**: buffs, haste, slow,
@@ -2765,7 +2773,9 @@ request or two, with a phone trial:
    that stop them (conditions, 0.0.64;
    enchantments, hexes and stances to
    come).
-4. **Areas**: one area skill or two.
+4. **Areas**: one area skill or two (a
+   splash on two, 0.0.67; cones, lines
+   and aiming at the ground to come).
 5. **Moving others**: shove and
    knockback.
 6. **Pools that differ**, with one drain.
@@ -4428,6 +4438,71 @@ version targets after each phone trial.
     plan][cues]: what plays when one
     lands, is stopped, lasts, acts and
     ends.
+- **0.0.67, areas** (the fourth step
+  [toward 0.1.0][way]; a splash first).
+  - As built (to review on the pull
+    request):
+    - A skill can have a splash: its
+      target takes the hit whole, and
+      each other unit of the target's
+      side within the radius (edge to
+      edge, so big units are caught
+      more) takes a share, as a hit of
+      its own: a ward soaks it, its
+      layer can stop the status.
+    - Never the actor's own side: units
+      fight by themselves and would
+      burn their friends. Friendly fire
+      can come with a mind that plans
+      round it.
+    - No splash from a hit dodged or
+      countered. No one steps in for a
+      splash, and it gets nothing from
+      facing.
+    - On the units: Ashka's Brimstone
+      Comet and Gorrum's Earthshaker,
+      half the damage within 1 m. Their
+      powers are unchanged; a splash
+      has no price on the list yet.
+    - On screen: the log says "The
+      blast catches Gerald"; a preview
+      lists each unit caught and what
+      it loses; a skill's Info says
+      "Also hits foes within 1 m of the
+      target for 50%". Not yet: the
+      area drawn in the arena, and the
+      minds aiming for the most caught.
+  - Win rates, in percent
+    (`simulate.sh`, plain choices, no
+    commander, the open arena), in
+    pairs / in threes; one on one a
+    splash changes nothing:
+
+    | Unit | Pairs | Threes |
+    |---|---|---|
+    | Gerald | 43 | 40 |
+    | Ashka | 47 | 50 |
+    | Oswin | 44 | 45 |
+    | Kestrel-9 | 54 | 48 |
+    | Maren | 58 | 55 |
+    | Tamsin | 47 | 49 |
+    | Gorrum | 51 | 51 |
+    | Isolde | 44 | 47 |
+    | Wren | 52 | 56 |
+    | Axiom | 54 | 54 |
+
+    All within 40-60. Ashka went from
+    45 / 45 to 47 / 50, Gorrum from
+    47 / 47 to 51 / 51; Gerald, at 40
+    in threes, is on the edge.
+  - The sample battle: the comet at
+    tick 289 on Oswin also catches
+    Gerald beside him, breaking his
+    Plate, which stops the Burning; the
+    rest plays as before.
+  - The menu's button keeps its height
+    once the battle is over (0.0.66's
+    notes).
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
