@@ -63,10 +63,12 @@ struct BattleInfoView: View {
     VStack(alignment: .leading) {
       Text(verbatim: ground.name)
         .testID("data-ground")
-      Text(ground.footing.says)
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .wrapsText()
+      ForEach(ground.says, id: \.self) {
+        Text($0)
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .wrapsText()
+      }
     }
   }
 }

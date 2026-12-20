@@ -8,12 +8,12 @@ import XCTest
 @MainActor
 final class GroundTests: XCTestCase {
   /// One of each kind, in order: the bog,
-  /// then the vents (two patches, one
-  /// name).
+  /// then the reeds and the vents (two
+  /// patches each, one name).
   func testKinds() {
     XCTAssertEqual(
       Ground.kinds(in: .fen).map(\.name),
-      ["Bog", "Vents"]
+      ["Bog", "Reeds", "Vents"]
     )
     XCTAssertTrue(
       Ground.kinds(in: .open).isEmpty
@@ -46,6 +46,30 @@ final class GroundTests: XCTestCase {
       melee reaches up or down only from \
       close by
       """
+    )
+  }
+
+  /// Reeds say they're plain and what a
+  /// burn does to them, on a tap too
+  /// (0.0.71).
+  func testReacts() {
+    let lines = [
+      "Plain ground",
+      """
+      A burn landing on a unit standing on \
+      it turns it to Burning reeds; rounds \
+      it lasts: 3
+      """,
+    ]
+    XCTAssertEqual(
+      Arena.fen.grounds[1].says, lines
+    )
+    let fen = Fight(stage: .fen)
+    fen.moving = false
+    fen.tap(Point(x: 550, y: 400))
+    let says = lines.joined(separator: ". ")
+    XCTAssertEqual(
+      fen.note, "Reeds: \(says)"
     )
   }
 

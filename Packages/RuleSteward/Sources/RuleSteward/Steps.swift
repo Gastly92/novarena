@@ -226,6 +226,7 @@ public extension Battle {
       pace: pace
     ) * units[mover.id].taxed / 100
     progress = nil
+    settle()
     scorch(mover.id)
     if winner == nil,
       units[mover.id].isUp {

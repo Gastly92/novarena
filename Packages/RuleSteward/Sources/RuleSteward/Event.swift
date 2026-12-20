@@ -85,6 +85,9 @@ public enum Event: Sendable, Equatable {
   case drained(
     String, lost: Int, pool: String
   )
+  /// A patch of ground turns into
+  /// another, by name.
+  case ground(String, becomes: String)
   /// A hit's area catches another unit.
   case splashes(Struck)
   /// A status hurts the unit as its turn
@@ -191,6 +194,8 @@ extension Event: CustomStringConvertible {
       "  \(name) is pushed to \(spot)"
     case let .drained(name, lost, pool):
       "  \(name) loses \(lost) \(pool)"
+    case let .ground(name, becomes):
+      "  Ground: \(name) → \(becomes)"
     case let .splashes(unit):
       "  The blast catches \(unit.name)"
     case let .suffers(name, status):

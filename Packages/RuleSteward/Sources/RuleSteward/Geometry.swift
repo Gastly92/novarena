@@ -132,7 +132,7 @@ public struct Arena: Sendable {
   /// fixed order.
   public internal(set) var walls: [Wall]
   /// Its patches of ground.
-  public let grounds: [Ground]
+  public internal(set) var grounds: [Ground]
 
   /// Solid tower faces for each size.
   private let ledges: [Wall]
