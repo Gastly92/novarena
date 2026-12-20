@@ -188,7 +188,10 @@ ScreenHost.swift
 # Fight (HomeTests taps it): the battle
 # opens over the home screen or the
 # picker, and closes going back.
+# HomeTests.testReturnsToTitle taps both
+# ways. Snapshots open each state directly.
 HomeView.swift
+  private func showTitle(_ show: Bool) {
   showTitle(false)
   showTitle(true)
   music?.setMenu(!show)
