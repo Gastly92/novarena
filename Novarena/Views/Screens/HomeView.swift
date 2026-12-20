@@ -66,7 +66,7 @@ struct HomeView: View {
     }
     .onAppear { glow = true }
     .opens($fight)
-    .testID("home")
+    .testID(title ? "enter" : "home")
   }
 
   private var crest: some View {
@@ -114,10 +114,10 @@ struct HomeView: View {
   }
 
   private var pulse: Animation? {
-    motion
-      ? .easeInOut(duration: 1.875)
-        .repeatForever()
-      : nil
+    let beat = Animation
+      .easeInOut(duration: 1.875)
+      .repeatForever()
+    return motion ? beat : nil
   }
 
   private var entrance: some View {
@@ -142,7 +142,6 @@ struct HomeView: View {
         .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .testID("enter")
   }
 
   private var menu: some View {

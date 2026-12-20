@@ -4,7 +4,7 @@ final class HomeTests: XCTestCase {
   @MainActor
   func testEntersOnce() {
     let app = App.start(screen: .title)
-    let enter = app.buttons["enter"]
+    let enter = app.buttons["Tap to enter"]
     enter.tap()
     XCTAssertTrue(
       app.buttons["Fight"].appears()
