@@ -27,9 +27,8 @@ extension Fight {
     /// Hilt of Dawn on Ashka: the turn
     /// still to end.
     case acted
-    /// Seven turns in, Gerald's turn:
-    /// Holy Blade used on Ashka, then
-    /// Hilt of Dawn aimed at her, which
+    /// Nine turns in, Oswin's turn:
+    /// Bulwark Rush aimed at Ashka, which
     /// would knock her out (from 0.0.49:
     /// the strike blinks on her bars).
     case finishing
@@ -38,10 +37,10 @@ extension Fight {
     /// The same, with the foes' zones on,
     /// and Gerald's.
     case zones
-    /// Ten turns in: Ashka knocked out,
-    /// Oswin exposed (his last stand,
-    /// guarding Gerald from Kestrel-9's
-    /// lance), his turn.
+    /// Against Ashka and Maren, fifteen
+    /// turns in: Ashka knocked out, Oswin
+    /// exposed (his last stand), his
+    /// turn.
     case exposed
     /// Played to the end.
     case end
@@ -91,8 +90,8 @@ extension Fight {
     /// aimed at worn Oswin: what it would
     /// mend, and the button to give it.
     case ordering
-    /// Gerald and Maren against the same
-    /// foes, six turns in: Maren's turn,
+    /// Gerald and Maren against Ashka and
+    /// Oswin, six turns in: Maren's turn,
     /// Grace picked, Gerald's plate
     /// worn and in her reach, every zone
     /// on.
@@ -263,6 +262,10 @@ extension Fight.Stage {
     switch self {
     case .dodging, .countering:
       [.ashka, .wren]
+    case .healing:
+      [.ashka, .oswin]
+    case .exposed:
+      [.ashka, .maren]
     case .crowded, .order:
       [
         .ashka, .kestrel, .wren, .gorrum,
@@ -309,9 +312,9 @@ extension Fight.Stage {
     case .middle, .zones, .healing:
       6
     case .finishing:
-      7
+      9
     case .exposed:
-      10
+      15
     case .end:
       200
     }

@@ -4253,7 +4253,14 @@ version targets after each phone trial.
       list, down from 1260.
     - The sample battle's log changed
       with the numbers; the party wins
-      it now.
+      it now. The app's sample stages
+      moved with it: the finishing blow
+      is Oswin's, nine turns in; Oswin
+      is exposed against Ashka and
+      Maren; Maren heals Gerald against
+      Ashka and Oswin; the commander's
+      second turn comes after Gerald
+      walks east.
   - Win rates, in percent
     (`simulate.sh`, plain choices, no
     commander), before in the open
