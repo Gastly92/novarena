@@ -94,6 +94,9 @@ public struct Ability: Sendable {
   /// The area round its target it also
   /// hits, if any.
   public let splash: Splash?
+  /// How far it knocks its target back,
+  /// in centimetres, if it does.
+  public let push: Int?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -112,7 +115,8 @@ public struct Ability: Sendable {
     depth: Int = 0,
     angle: Angle? = nil,
     inflicts: Status? = nil,
-    splash: Splash? = nil
+    splash: Splash? = nil,
+    push: Int? = nil
   ) {
     self.name = name
     self.power = power
@@ -129,5 +133,6 @@ public struct Ability: Sendable {
     self.angle = angle
     self.inflicts = inflicts
     self.splash = splash
+    self.push = push
   }
 }

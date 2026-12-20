@@ -275,6 +275,7 @@ public struct Battle: Sendable {
       ))
     }
     let amount = damage(ability, from: actor)
+    let before = units[target].layers
     strike(
       target,
       by: amount * (100 + extra) / 100,
@@ -282,6 +283,12 @@ public struct Battle: Sendable {
     )
     splash(
       ability, round: target, by: amount
+    )
+    shove(
+      target,
+      from: actor,
+      with: ability,
+      worn: before
     )
   }
 

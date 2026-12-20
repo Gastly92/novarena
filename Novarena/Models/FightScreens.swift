@@ -125,15 +125,17 @@ extension Fight.Stage {
   /// Holy Blade, then Hilt of Dawn, used
   /// on Ashka from the planned spot
   /// (acted); or Judgement Thrust used on
-  /// her from where Gerald stands, then
+  /// her from a spot beside her, then
   /// Hilt of Dawn aimed, Ashka picked
   /// (finishing).
   @MainActor
   func blade(_ fight: Fight) {
     let acted = self == .acted
-    if acted {
-      fight.place(Point(x: 820, y: 250))
-    }
+    fight.place(
+      acted
+        ? Point(x: 820, y: 250)
+        : Point(x: 949, y: 240)
+    )
     fight.choose(acted ? 0 : 1)
     fight.target(2)
     fight.use()
