@@ -66,7 +66,9 @@ final class TacticTests: XCTestCase {
 
   /// After its main action, a unit adds
   /// the bonus actions it can: Gerald's
-  /// Holy Blade, then his Hilt of Dawn.
+  /// Judgement Thrust (1600 beats Holy
+  /// Blade's 1000, even from the front),
+  /// then his Hilt of Dawn.
   func testUsesBonuses() {
     let battle = Battle(
       party: [.gerald],
@@ -79,7 +81,7 @@ final class TacticTests: XCTestCase {
     )
     let choice = battle.plainChoice
     XCTAssertEqual(
-      choice?.action, Action(0, on: 1)
+      choice?.action, Action(1, on: 1)
     )
     XCTAssertEqual(
       choice?.bonuses, [Action(2, on: 1)]

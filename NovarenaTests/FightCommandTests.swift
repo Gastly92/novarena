@@ -7,7 +7,7 @@ import XCTest
 /// turn order.
 @MainActor
 final class FightCommandTests: XCTestCase {
-  /// Two rounds on, the commander is up:
+  /// A round on, the commander is up:
   /// first in the turn order, nothing to
   /// plan or move, nobody ringed as on
   /// turn, Oswin worn enough to restore.

@@ -51,12 +51,11 @@ final class PreviewTests: XCTestCase {
       .lines(for: target, in: battle)
   }
 
-  /// Gerald's Holy Blade, 1000 × 120% =
-  /// 1200, at 92% 1104: off Ashka's hide
-  /// (4200 to 3096, 73%), or off
-  /// Kestrel-9's energy shield (1500 to
-  /// 396, 26%). Foes' layers show in
-  /// percent.
+  /// Gerald's Holy Blade, 1000 at 92%,
+  /// 920: off Ashka's hide (4900 to 3980,
+  /// 81%), or off Kestrel-9's energy
+  /// shield (1500 to 580, 38%). Foes'
+  /// layers show in percent.
   func testLayers() throws {
     let battle = together(
       party: [.gerald, .oswin],
@@ -64,15 +63,15 @@ final class PreviewTests: XCTestCase {
     )
     XCTAssertEqual(
       try lines(battle, on: 2),
-      ["Ember Hide −27%, 73% left"]
+      ["Ember Hide −19%, 81% left"]
     )
     XCTAssertEqual(
       try lines(battle, on: 3),
-      ["Energy Shield −74%, 26% left"]
+      ["Energy Shield −62%, 38% left"]
     )
   }
 
-  /// Oswin's Tower Shield, 2250 to 1146.
+  /// Oswin's Tower Shield, 2800 to 1880.
   func testBodyguardTakesIt() throws {
     let battle = together(
       party: [.gerald],
@@ -82,7 +81,7 @@ final class PreviewTests: XCTestCase {
       try lines(battle, on: 1),
       [
         "Oswin takes it instead",
-        "Tower Shield −50%, 50% left",
+        "Tower Shield −33%, 67% left",
       ]
     )
   }

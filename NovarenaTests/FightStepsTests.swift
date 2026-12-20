@@ -68,7 +68,7 @@ final class FightStepsTests: XCTestCase {
   /// The log gives what's left of an
   /// ally's layer in percent once it's
   /// hit (from 0.0.47): Oswin's Tower
-  /// Shield, broken by Ashka's comet, and
+  /// Shield, worn by Ashka's comet, and
   /// Gerald's Plate after Kestrel-9's
   /// lance; a foe's stays as logged.
   func testLogsWhatAlliesHaveLeft() {
@@ -76,8 +76,8 @@ final class FightStepsTests: XCTestCase {
     fight.play(1)
     let lines = fight.latest
     XCTAssertTrue(lines.contains("""
-      Oswin's Tower Shield -2250 (0), \
-      0% left
+      Oswin's Tower Shield -2314 (486), \
+      17% left
       """))
     XCTAssertTrue(lines.contains {
       $0.hasPrefix("Gerald's Plate -")

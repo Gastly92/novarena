@@ -4,23 +4,25 @@ import RuleSteward
 /// battle take for their screens
 /// (`setUp`).
 extension Fight.Stage {
-  /// The commander's stages: its second
-  /// turn, two rounds on (Oswin worn),
+  /// The commander's stages: Gerald
+  /// warded on its first turn; or its
+  /// second turn, after Gerald's walk
+  /// east, the foes' turns and Oswin's
+  /// (his shield worn by the comet),
   /// there Restore picked and aimed at
-  /// Oswin; or Gerald warded on its
-  /// first.
+  /// Oswin.
   @MainActor
   func commander(_ fight: Fight) {
-    fight.endTurn()
     guard self != .warded else {
+      fight.endTurn()
       fight.command(.ward(0))
       return
     }
+    fight.place(Point(x: 750, y: 200))
+    fight.endTurn()
     fight.command(.pass)
-    for _ in 0..<2 {
-      fight.skip()
-      fight.endTurn()
-    }
+    fight.skip()
+    fight.endTurn()
     if self == .ordering {
       fight.pick(.restore)
       fight.select(1)
