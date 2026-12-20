@@ -1290,6 +1290,16 @@ starts.
     behind it. First, 0.0.61: expertise
     folds into power.
 
+- **0.0.61, expertise into power**
+  (#108).
+  - Not tried on the phone (owner's
+    call): every hit lands as before.
+  - Agreed: skills stay centred on 1000
+    (owner: it was working well). A
+    layer stays points, set in terms of
+    1000. 0.0.62 recentres the powers,
+    with a first price list.
+
 [way]: #the-way-there-proposed
 
 ## Decisions
@@ -2609,16 +2619,16 @@ read of the rules after 0.0.57.
   layer has. No Armor or Resistance:
   layers are the defence. A plain 1000
   hits 920 in round 1. (Until 0.0.61,
-  also × expertise, 60% to 140%; it's
-  in each skill's power now, which so
-  runs 360 to 1960.) Units carry
-  2,300 to 7,100 points, most 3,500 to
-  5,000: four to six plain neutral hits.
-  Nothing ties layer points to 1000:
-  they scaled with power in 0.0.44 and
-  0.0.45, then were set by hand against
-  the simulator (a one on one about
-  five rounds, each unit winning 33-66%).
+  also × expertise, 60% to 140%; 0.0.61
+  put it in each skill's power, and
+  0.0.62 set the powers by a price
+  list, 450 to 1760.) Units carry
+  2,260 to 7,100 points, most 3,600 to
+  5,200: four or five plain neutral
+  hits. Layer points are in terms of
+  1000 (from 0.0.62), set by hand
+  against the simulator (each unit
+  winning 33-66% one on one).
 - **Pools.** Movement refills each turn
   (200-400 cm). Stamina, mana and charge
   start at 100 and gain 10-25 a turn;
@@ -2648,13 +2658,19 @@ read of the rules after 0.0.57.
   and coverage (layers cover parts of
   the circle; goes with either). None
   chosen. It decides what power is
-  balanced against.
+  balanced against. Decided for 0.1.0
+  (0.0.62): a layer is points, in
+  terms of a plain 1000 hit. The three
+  ideas stay open for later.
 - **A price list.** D2c set skills round
   1000: above it a cost or a slower turn,
   below it reach, a bonus action or a
   quicker turn. There's no rate for what
   a point of stamina or a heavy turn is
-  worth in power.
+  worth in power. A first one came in
+  0.0.62 (D5); effects (a pierce, a
+  facing extra, an angle) have no
+  price yet.
 
 ### Not built yet
 
@@ -2715,10 +2731,12 @@ request or two, with a phone trial:
 
 1. **Fold expertise into power** (done,
    0.0.61) and **settle what a layer
-   is**: the base every number sits on.
+   is** (points, 0.0.62): the base
+   every number sits on.
 2. **A price list** for power against
    costs, weight and effects, with the
-   units retuned to it.
+   units retuned to it (a first one,
+   0.0.62; effects still to price).
 3. **Statuses**: the kinds, durations,
    one of each on the units, and layers
    that stop them.
@@ -4187,6 +4205,86 @@ version targets after each phone trial.
     - Once the fight is over, the turn
       order's box is gone; the menu
       button stays (0.0.60's notes).
+- **0.0.62, round 1000 again** (the
+  second step [toward 0.1.0][way]).
+  - As built (to review on the pull
+    request):
+    - A price list (`Price.swift`,
+      `Ability.listPower`, with the
+      rules' tests until the app uses a
+      price): a plain
+      free skill is 1000; a light turn
+      × 0.8, a heavy one × 1.4; ranged
+      × 0.9; a bonus action × 0.5; then
+      +5 a point of stamina or charge,
+      +10 a point of mana.
+      `PriceTests` holds every skill
+      of every unit to it. Off the
+      list, on purpose: Tamsin's
+      Quickblade (650, not 1000; an
+      archer's weak knife).
+    - Powers, by the list: Holy Blade
+      1000, Judgement Thrust 1600, Hilt
+      of Dawn 500, Hellclaw 1000,
+      Brimstone Comet 1660, Bulwark
+      Rush 800, Hydraulic Ram 1000, Arc
+      Lance 1150, Sanctified Mace 1000,
+      Pillar of Light 1400, Grace 750,
+      Skyfall Arrow 900, Earthshaker
+      1525, Boulder Toss 1150, Frost
+      Bolt 900, Glacier Spear 1760, Ice
+      Shard 450, Chill Touch 500,
+      Shadowstep Cut 1000, Dagger Throw
+      450, Tectonic Hammer 1000, Photon
+      Cannon 1100.
+    - A layer stays points, in terms of
+      1000: units carry 2,260 to 7,100,
+      most 3,600 to 5,200 (four or five
+      plain hits). Changed against the
+      simulator: Oswin's Tower Shield
+      2800, Mail 2000, Body 1100 (from
+      2250, 1650, 900); Tamsin's
+      Leather and Body 2100 each (from
+      1730, 1750); Kestrel-9's Plating
+      1750 (from 1950); Ashka's Ember
+      Hide 4900 (from 4200).
+    - Tamsin's steady aim is 25% (from
+      10%): her arrows are 900 by the
+      list, down from 1120 (unmoved,
+      1125, down from 1232).
+    - The sample battle's log changed
+      with the numbers; the party wins
+      it now. The app's sample stages
+      moved with it: the finishing blow
+      is Oswin's, nine turns in; Oswin
+      is exposed against Ashka and
+      Maren; Maren heals Gerald against
+      Ashka and Oswin; the commander's
+      second turn comes after Gerald
+      walks east.
+  - Win rates, in percent
+    (`simulate.sh`, plain choices, no
+    commander), before in the open
+    arena, then after, one on one / in
+    pairs, and in threes in the open
+    arena (threes run too long
+    elsewhere):
+
+    | Unit | Before | Open | Threes | Pillars | Fen | Ramparts |
+    |---|---|---|---|---|---|---|
+    | Gerald | 44 / 49 | 66 / 49 | 43 | 66 / 50 | 33 / 48 | 66 / 46 |
+    | Ashka | 66 / 49 | 33 / 43 | 41 | 33 / 53 | 55 / 55 | 33 / 42 |
+    | Oswin | 55 / 52 | 33 / 49 | 49 | 33 / 50 | 33 / 46 | 33 / 50 |
+    | Kestrel-9 | 44 / 53 | 55 / 53 | 50 | 55 / 51 | 66 / 49 | 55 / 54 |
+    | Maren | 33 / 54 | 33 / 58 | 55 | 33 / 56 | 55 / 49 | 33 / 58 |
+    | Tamsin | 44 / 46 | 55 / 47 | 51 | 55 / 45 | 55 / 52 | 55 / 48 |
+    | Gorrum | 44 / 43 | 44 / 46 | 48 | 44 / 47 | 44 / 42 | 44 / 47 |
+    | Isolde | 55 / 46 | 55 / 45 | 45 | 55 / 43 | 44 / 48 | 55 / 44 |
+    | Wren | 66 / 54 | 55 / 53 | 57 | 55 / 44 | 44 / 49 | 55 / 52 |
+    | Axiom | 44 / 51 | 66 / 53 | 55 | 66 / 57 | 66 / 57 | 66 / 53 |
+
+    All within 33-66 one on one and
+    40-60 in teams.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

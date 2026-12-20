@@ -17,7 +17,7 @@ final class FightStageTests: XCTestCase {
 
   /// Each card screen shows its unit:
   /// Ashka with the strike planned on
-  /// her, Oswin exposed, Oswin knocked
+  /// her, Oswin exposed, Ashka knocked
   /// out, Gerald warded.
   func testCards() throws {
     let card = try XCTUnwrap(
@@ -59,8 +59,8 @@ final class FightStageTests: XCTestCase {
     return fight.battle.units[card.id]
   }
 
-  /// Ten turns in, Ashka is knocked out
-  /// and Oswin exposed, and it's his
+  /// Fifteen turns in, Ashka is knocked
+  /// out and Oswin exposed, and it's his
   /// turn. The arena rims him red, and
   /// him alone.
   func testExposed() {
@@ -86,21 +86,21 @@ final class FightStageTests: XCTestCase {
     XCTAssertFalse(fight.picksInCard)
   }
 
-  /// At the end, Gerald stands; Oswin
-  /// and both foes have fallen (from
-  /// 0.0.49: the foes won, before a
-  /// broken body knocked out).
+  /// At the end, Gerald and Oswin stand;
+  /// both foes have fallen (from 0.0.62;
+  /// Oswin fell too before it).
   func testFallen() {
     let end = Fight(stage: .end)
     XCTAssertEqual(
       end.fallen.map(\.unit.name),
-      ["Oswin", "Ashka", "Kestrel-9"]
+      ["Ashka", "Kestrel-9"]
     )
     let foes = end.standing(.foes)
     XCTAssertTrue(foes.isEmpty)
     let party = end.standing(.party)
     XCTAssertEqual(
-      party.map(\.unit.name), ["Gerald"]
+      party.map(\.unit.name),
+      ["Gerald", "Oswin"]
     )
   }
 

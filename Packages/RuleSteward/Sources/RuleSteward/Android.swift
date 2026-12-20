@@ -31,7 +31,7 @@ public extension Unit {
       ),
       Ability(
         "Photon Cannon",
-        power: 1080,
+        power: 1100,
         kind: .burn,
         discipline: .guns,
         costs: [.charge: 40],

@@ -1,7 +1,8 @@
 /// The hand-made units so far, for trying
 /// the rules out. Their numbers are tuned
 /// so each fights each other about evenly
-/// (see `BalanceTests`).
+/// (see `BalanceTests`), and each skill's
+/// power is its list price (`PriceTests`).
 public extension Unit {
   /// A mouse knight: small and quick, in
   /// plate over a thin body; an expert
@@ -26,14 +27,14 @@ public extension Unit {
     abilities: [
       Ability(
         "Holy Blade",
-        power: 1200,
+        power: 1000,
         kind: .slash,
         discipline: .blades,
         angle: .sweep(30)
       ),
       Ability(
         "Judgement Thrust",
-        power: 1560,
+        power: 1600,
         kind: .pierce,
         discipline: .blades,
         costs: [.stamina: 40],
@@ -41,7 +42,7 @@ public extension Unit {
       ),
       Ability(
         "Hilt of Dawn",
-        power: 480,
+        power: 500,
         kind: .crush,
         discipline: .blades,
         bonus: Bonus("pommel")
@@ -73,7 +74,7 @@ public extension Unit {
       Layer(
         "Ember Hide",
         material: .ember,
-        points: 4200,
+        points: 4900,
         regrows: 250,
         matchups: [.burn: .immune]
       ),
@@ -87,7 +88,7 @@ public extension Unit {
       ),
       Ability(
         "Brimstone Comet",
-        power: 1960,
+        power: 1660,
         kind: .burn,
         discipline: .fire,
         costs: [.mana: 40],
@@ -121,23 +122,23 @@ public extension Unit {
       Layer(
         "Tower Shield",
         material: .wood,
-        points: 2250
+        points: 2800
       ),
       Layer(
         "Mail",
         material: .metal,
-        points: 1650
+        points: 2000
       ),
       Layer(
         "Body",
         material: .flesh,
-        points: 900
+        points: 1100
       ),
     ],
     abilities: [
       Ability(
         "Bulwark Rush",
-        power: 1120,
+        power: 800,
         kind: .crush,
         discipline: .shields,
         weight: .light
@@ -175,7 +176,7 @@ public extension Unit {
       Layer(
         "Plating",
         material: .metal,
-        points: 1950
+        points: 1750
       ),
       Layer(
         "Frame",
@@ -192,7 +193,7 @@ public extension Unit {
       ),
       Ability(
         "Arc Lance",
-        power: 1080,
+        power: 1150,
         kind: .shock,
         discipline: .lightning,
         costs: [.charge: 50],

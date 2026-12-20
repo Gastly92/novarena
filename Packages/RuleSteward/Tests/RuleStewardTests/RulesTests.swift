@@ -34,20 +34,20 @@ final class RulesTests: XCTestCase {
   }
 
   /// Power, scaled by intensity: Gerald
-  /// cuts for 1200, Ashka throws a
-  /// Brimstone Comet for 1960 (980 at
+  /// cuts for 1000, Ashka throws a
+  /// Brimstone Comet for 1660 (830 at
   /// half intensity). A unit's expertise
   /// is in the power (from 0.0.61).
   func testDamageFormula() {
     let cut = Unit.gerald.abilities[0]
     XCTAssertEqual(
       Rules.damage(cut, intensity: 100),
-      1200
+      1000
     )
     let fireball = Unit.ashka.abilities[1]
     XCTAssertEqual(
       Rules.damage(fireball, intensity: 50),
-      980
+      830
     )
   }
 
