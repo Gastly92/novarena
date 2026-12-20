@@ -102,10 +102,25 @@ final class GlideTests: XCTestCase {
       _ = song.next()
     }
     XCTAssertFalse(song.striking)
+  }
+
+  func testReturnBeforeImpact() throws {
     var menu = try Glide(menu: true)
-    for _ in 0...704_000 {
+    for _ in 0..<703_999 {
       _ = menu.next()
     }
+    var title = menu
+    title.leave()
+    _ = title.next()
+    _ = title.next()
+    XCTAssertEqual(title.elapsed, 179_998)
+    XCTAssertTrue(title.striking)
+    title.enter()
+    _ = title.next()
+    XCTAssertTrue(title.striking)
+
+    _ = menu.next()
+    _ = menu.next()
     XCTAssertFalse(menu.striking)
   }
 

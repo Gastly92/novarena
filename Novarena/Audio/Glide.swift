@@ -15,7 +15,7 @@ struct Glide: Sendable {
   private(set) var elapsed: Int?
   private var alternate = false
   private(set) var striking = false
-  private var returning = false
+  private var onTitle: Bool
   private var first = Pair.zero
   private var second = Pair.zero
 
@@ -25,6 +25,7 @@ struct Glide: Sendable {
     menu: Bool = false
   ) throws {
     self.frame = menu ? 256_000 : frame
+    onTitle = !menu
     elapsed = menu ? 180_000 : nil
     layers = try (0...8).map { index in
       guard let url = bundle.url(
@@ -57,7 +58,7 @@ struct Glide: Sendable {
 
   /// A second tap cannot move the beat.
   mutating func enter() {
-    returning = false
+    onTitle = false
     let step = Self.beat
     elapsed = elapsed
       ?? -((step - frame % step) % step)
@@ -66,7 +67,7 @@ struct Glide: Sendable {
   /// Reverse only the blend. The clock
   /// and filter keep moving forward.
   mutating func leave() {
-    returning = true
+    onTitle = true
   }
 
   mutating func next() -> Pair {
@@ -75,7 +76,7 @@ struct Glide: Sendable {
     // pass lands at 30, 60, ... seconds.
     let offset = frame - 480_000
     if offset == 0 {
-      striking = alternate && elapsed == nil
+      striking = alternate && onTitle
     }
     if striking {
       sound += Pair(layers[8][offset])
@@ -86,7 +87,7 @@ struct Glide: Sendable {
       frame -= 480_000
       alternate.toggle()
     }
-    if returning, let elapsed {
+    if onTitle, let elapsed {
       self.elapsed = elapsed > 1
         ? elapsed - 1 : nil
     } else if let elapsed,
