@@ -23,7 +23,7 @@ struct CommandPanel: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading) {
       HStack {
         Label(
           "Your commander's turn",
@@ -111,7 +111,7 @@ struct CommandPanel: View {
     return Button {
       fight.pick(kind)
     } label: {
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading) {
         Label {
           kind.title
         } icon: {
@@ -136,7 +136,7 @@ struct CommandPanel: View {
       )
       .overlay {
         shape.strokeBorder(
-          Look.gold.opacity(picked ? 1 : 0.3),
+          picked ? Look.gold : Look.slate,
           lineWidth: picked ? 2 : 1
         )
       }

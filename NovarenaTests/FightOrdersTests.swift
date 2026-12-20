@@ -143,17 +143,25 @@ final class FightOrdersTests: XCTestCase {
   }
 
   /// An order's tile dims when it can't
-  /// go to the ally picked: Restore on
-  /// whole Gerald, not on worn Oswin, nor
-  /// with no ally picked.
+  /// go to the ally picked: not Restore
+  /// with worn Oswin picked, nor either
+  /// with a foe picked; both with Gerald,
+  /// warded already and unhurt.
   func testOffers() {
     let fight = Fight(stage: .commanding)
-    XCTAssertTrue(fight.offers(.restore))
-    fight.pick(0)
-    XCTAssertFalse(fight.offers(.restore))
-    XCTAssertTrue(fight.offers(.ward))
     fight.pick(1)
     XCTAssertTrue(fight.offers(.restore))
+    fight.select(2)
+    XCTAssertTrue(fight.offers(.restore))
+    XCTAssertTrue(fight.offers(.ward))
+    let later = Fight(stage: .warded)
+    for _ in 0..<2 {
+      later.skip()
+      later.endTurn()
+    }
+    later.pick(0)
+    XCTAssertFalse(later.offers(.restore))
+    XCTAssertFalse(later.offers(.ward))
   }
 
   /// The ordering stage: Restore aimed at
