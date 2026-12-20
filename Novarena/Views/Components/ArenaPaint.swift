@@ -83,7 +83,8 @@ enum ArenaPaint {
         enemy: token.side == .foes,
         knight: knight,
         foot: placed(token.place),
-        facing: token.facing
+        facing: token.facing,
+        down: !token.isUp
       )
       let body = figure(
         token, covers: drawing.covers(token)

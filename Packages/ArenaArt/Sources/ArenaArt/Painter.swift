@@ -101,7 +101,7 @@ struct Painter {
       paint(actor, encoder)
     }
     for actor in actors
-    where actor.clip == .holyBlade {
+    where actor.clip.strikes {
       trail(actor, encoder)
     }
     encoder.endEncoding()
@@ -146,7 +146,9 @@ struct Painter {
   func trail(
     _ actor: Actor, _ encoder: Encoder
   ) {
-    let strip = gerald.ribbon(actor.frame)
+    let strip = actor.clip == .holyBlade
+      ? gerald.ribbon(actor.frame)
+      : gerald.flash(actor.frame, actor.clip)
     guard strip.count >= 6 else {
       return
     }

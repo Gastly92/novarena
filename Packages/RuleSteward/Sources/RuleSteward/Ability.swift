@@ -54,6 +54,8 @@ public enum Reach: Sendable {
 public struct Ability: Sendable {
   /// The name shown to players.
   public let name: String
+  /// Stable content ID across renames.
+  public let contentID: String?
   /// Base damage, before intensity.
   public let power: Int
   /// What kind of damage it does.
@@ -99,6 +101,7 @@ public struct Ability: Sendable {
   /// edge to edge, unless `reach` says.
   public init(
     _ name: String,
+    contentID: String? = nil,
     power: Int,
     kind: Kind,
     discipline: Discipline,
@@ -115,6 +118,7 @@ public struct Ability: Sendable {
     splash: Splash? = nil
   ) {
     self.name = name
+    self.contentID = contentID
     self.power = power
     self.kind = kind
     self.discipline = discipline

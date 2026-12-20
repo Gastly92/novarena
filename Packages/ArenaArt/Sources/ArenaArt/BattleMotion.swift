@@ -38,8 +38,7 @@ public struct BattleMotion: Equatable {
     _ battle: Battle
   ) -> Set<Int> {
     let knights = battle.units.filter {
-      $0.unit.name == RuleSteward.Unit
-        .gerald.name
+      $0.unit.contentID == "gerald"
     }
     return Set(knights.map(\.id))
   }
@@ -105,62 +104,106 @@ public struct BattleMotion: Equatable {
       old.log.count
     )
     guard let id = old.next,
-      Self.knights(old).contains(id),
-      events.contains(where: Self.blade)
+      events.contains(where: Self.used),
+      old.units.indices.contains(
+        action.target
+      )
     else { return }
-    let hit = events.compactMap(Self.victim)
-      .first
-    // Interception precedes ward and dodge.
-    // Only the guard spends this reaction.
+    let actor = old.units[id]
+    let skills = actor.unit.abilities
+    guard skills.indices.contains(
+      action.ability
+    ) else { return }
+    let key = skills[action.ability]
+      .contentID
+    let clip = key.flatMap {
+      Gerald.Clip.bindings[$0]
+    }
+    let time = ready
+    let swing = strike(
+      clip, action, from: old, to: new,
+      at: time
+    )
+    respond(
+      to: events, from: actor,
+      before: old, after: new,
+      at: time, swing: swing
+    )
+  }
+
+  private mutating func strike(
+    _ clip: Gerald.Clip?,
+    _ action: Action,
+    from old: Battle,
+    to new: Battle,
+    at time: Double
+  ) -> Beat? {
+    guard let clip, let id = old.next,
+      old.units[id].unit.contentID
+        == "gerald"
+    else { return nil }
     let guardID = new.units.first {
       $0.guarded != old.units[$0.id].guarded
     }?.id
-    let target = guardID ?? hit
-      ?? action.target
-    guard old.units.indices.contains(target)
-    else { return }
-    let actor = old.units[id]
-    let other = old.units[target]
-    let time = ready
+    let other = old.units[
+      guardID ?? action.target
+    ]
     var swing = Beat(
-      from: actor.place,
+      from: old.units[id].place,
       goal: other.place,
       began: time
     )
-    swing.clip = .holyBlade
+    swing.clip = clip
     swing.radius = other.unit.size.radius
-    swing.pace = pace
+    swing.pace = pace * clip.speed
     append(swing, for: id)
     frame(Shot(beat: swing, follows: false))
-    if let hit {
+    return swing
+  }
+
+  private mutating func respond(
+    to events: ArraySlice<Event>,
+    from actor: BattleUnit,
+    before old: Battle,
+    after battle: Battle,
+    at time: Double,
+    swing: Beat?
+  ) {
+    // One response even if the hit
+    // carried through several layers.
+    var seen = Set<Int>()
+    for event in events {
+      guard case let .layer(
+        unit, _, took, _
+      ) = event, took > 0,
+        seen.insert(unit.id).inserted
+      else { continue }
+      let hit = unit.id
       var response = Beat(
-        from: other.place,
+        from: old.units[hit].place,
         goal: actor.place,
         began: time
       )
-      response.clip = .recoil
-      response.pace = pace
+      response.clip = battle.units[hit].isUp
+        ? .recoil : .down
+      response.pace = swing?.pace ?? pace * 2
+      if swing == nil {
+        response.firstFrame = 31
+        if seen.count == 1 {
+          frame(Shot(
+            beat: response, follows: false
+          ))
+        }
+      }
       append(response, for: hit)
     }
   }
 
-  private static func blade(
+  private static func used(
     _ event: Event
   ) -> Bool {
-    if case let .uses(_, skill, _) = event {
-      return skill == "Holy Blade"
-    }
+    if case .uses = event { return true }
     return false
-  }
-
-  private static func victim(
-    _ event: Event
-  ) -> Int? {
-    if case let .layer(unit, _, _, _) =
-      event {
-      return unit.id
-    }
-    return nil
   }
 
   /// The camera arrives before another

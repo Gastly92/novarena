@@ -19,6 +19,12 @@ struct PlaygroundView: View {
           Text("Idle").tag(1)
           Text("Trot").tag(2)
           Text("Crowd").tag(3)
+          Text(verbatim: "Judgement Thrust")
+            .tag(4)
+          Text(verbatim: "Hilt of Dawn")
+            .tag(5)
+          Text(verbatim: "Holy Blade • KO")
+            .tag(6)
         }
         .pickerStyle(.menu)
         .testID("playground-motion")
