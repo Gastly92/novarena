@@ -42,6 +42,14 @@ public struct Strike: Sendable, Equatable {
   public let dodged: Bool
   /// Whether a foe would counter it.
   public let countered: Bool
+  /// The status it leaves on the unit
+  /// hit, if it lands.
+  public let inflicts: Status?
+  /// The status a layer stops, if one
+  /// does.
+  public let stopped: Status?
+  /// The layer that stops it, by name.
+  public let stopper: String?
 }
 
 /// What a turn would do, worked out on a
@@ -121,7 +129,10 @@ public extension Battle {
       knocksOut: now == 0,
       immune: before == now,
       dodged: false,
-      countered: false
+      countered: false,
+      inflicts: nil,
+      stopped: nil,
+      stopper: nil
     )
   }
 
@@ -145,6 +156,9 @@ public extension Battle {
     let immune = added.contains(
       .immune(now.unit.name)
     )
+    let stop = added.lazy.compactMap {
+      $0.stopper(for: now.unit.name)
+    }.first
     return Strike(
       hit: hit,
       losses: losses,
@@ -158,7 +172,12 @@ public extension Battle {
       ),
       countered: added.contains(
         where: \.counters
-      )
+      ),
+      inflicts: added.lazy.compactMap {
+        $0.afflicts(now.unit.name)
+      }.first,
+      stopped: stop?.status,
+      stopper: stop?.layer
     )
   }
 
@@ -208,5 +227,28 @@ private extension Event {
       return true
     }
     return false
+  }
+
+  /// The status it leaves on the unit
+  /// named `name`, if it's one landing
+  /// there.
+  func afflicts(_ name: String) -> Status? {
+    guard case let .afflicted(unit, status)
+      = self, unit == name
+    else { return nil }
+    return status
+  }
+
+  /// The layer of the unit named `name`
+  /// that stops a status, and the status,
+  /// if it says so.
+  func stopper(
+    for name: String
+  ) -> (layer: String, status: Status)? {
+    guard case let .stops(
+      unit, layer, status
+    ) = self, unit == name
+    else { return nil }
+    return (layer, status)
   }
 }

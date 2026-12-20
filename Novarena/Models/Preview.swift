@@ -46,6 +46,8 @@ extension Forecast {
     if let end = Self.end(strike, struck) {
       lines.append(end)
     }
+    lines += [strike.statusLine]
+      .compactMap(\.self)
     if winner == .party {
       lines.append(
         String(localized: "Wins the battle")

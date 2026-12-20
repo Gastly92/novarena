@@ -39,7 +39,10 @@ final class ForecastTests: XCTestCase {
           knocksOut: false,
           immune: false,
           dodged: false,
-          countered: false
+          countered: false,
+          inflicts: nil,
+          stopped: nil,
+          stopper: nil
         ),
         queue: [2, 3, 1, 0],
         winner: nil,

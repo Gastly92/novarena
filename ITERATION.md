@@ -1300,6 +1300,10 @@ starts.
     1000. 0.0.62 recentres the powers,
     with a first price list.
 
+- **0.0.62, round 1000 again** (#110).
+  - Felt like (owner): feels good.
+  - Agreed: statuses next.
+
 [way]: #the-way-there-proposed
 
 ## Decisions
@@ -2684,7 +2688,8 @@ shape the rest:
    timeline, a tax like Shocked that
    makes actions heavier; layers that
    stop a status (a ward stops a
-   freeze).
+   freeze). Four conditions came in
+   0.0.63 (D5).
 2. **More than one target**: areas and
    splash, so size and spacing matter.
 3. **Moving others**: shove, knockback,
@@ -2739,7 +2744,9 @@ request or two, with a phone trial:
    0.0.62; effects still to price).
 3. **Statuses**: the kinds, durations,
    one of each on the units, and layers
-   that stop them.
+   that stop them (conditions, 0.0.63;
+   enchantments, hexes and stances to
+   come).
 4. **Areas**: one area skill or two.
 5. **Moving others**: shove and
    knockback.
@@ -4285,6 +4292,84 @@ version targets after each phone trial.
 
     All within 33-66 one on one and
     40-60 in teams.
+- **0.0.63, statuses** (the third step
+  [toward 0.1.0][way]; conditions
+  first).
+  - As built (to review on the pull
+    request):
+    - A hit that wears a layer of a unit
+      still up leaves its skill's
+      status, unless that layer's
+      material stops it (no dice). A
+      status lasts a count of the
+      unit's own turns; landing again
+      starts the count afresh, never
+      stacks. Kinds are named
+      (enchantment, hex, stance,
+      condition); only conditions exist
+      yet.
+    - Shocked (Kestrel-9's Arc Lance):
+      waits 25% longer, 2 turns; stopped
+      by wood, stone and energy.
+    - Burning (Ashka's Brimstone Comet):
+      150 burn as each turn ends, 2
+      turns; stopped by metal, stone,
+      ember and energy.
+    - Stunned (Gorrum's Earthshaker):
+      the next turn 30 ticks later,
+      once; it can't land again until
+      the unit has had its turn (no
+      locks); stopped by metal, wood,
+      stone and energy.
+    - Chilled (Isolde's Glacier Spear):
+      half the movement, 2 turns;
+      stopped by ember and energy.
+    - The price list: a skill that
+      leaves a status is 90% of its
+      power before costs. Arc Lance
+      1060, Brimstone Comet 1534,
+      Earthshaker 1385, Glacier Spear
+      1634.
+    - Retuned with them: Gerald's Plate
+      2700 (from 2860), Maren's Gambeson
+      2600 (from 2340).
+    - On screen: the log says when a
+      status lands, is stopped, hurts
+      and runs out; a strike's preview
+      says "Burning for 2 turns" or
+      "Plate stops Stunned"; a skill's
+      Info says what its status does
+      and what stops it; a unit's card
+      lists its statuses with the turns
+      left. Not yet: a mark on the unit
+      in the arena, and the tactical
+      mind weighing a status.
+  - Win rates, in percent
+    (`simulate.sh`, plain choices, no
+    commander), one on one / in pairs,
+    and in threes in the open arena:
+
+    | Unit | Open | Threes | Pillars | Fen | Ramparts |
+    |---|---|---|---|---|---|
+    | Gerald | 66 / 45 | 41 | 66 / 45 | 11 / 42 | 66 / 42 |
+    | Ashka | 44 / 45 | 45 | 44 / 56 | 66 / 60 | 44 / 45 |
+    | Oswin | 33 / 48 | 48 | 33 / 47 | 33 / 41 | 33 / 48 |
+    | Kestrel-9 | 55 / 54 | 50 | 55 / 54 | 77 / 52 | 55 / 55 |
+    | Maren | 50 / 59 | 56 | 50 / 55 | 66 / 52 | 50 / 61 |
+    | Tamsin | 33 / 46 | 49 | 33 / 44 | 44 / 46 | 33 / 48 |
+    | Gorrum | 44 / 47 | 47 | 44 / 48 | 44 / 44 | 44 / 47 |
+    | Isolde | 50 / 44 | 47 | 50 / 46 | 55 / 50 | 50 / 44 |
+    | Wren | 66 / 53 | 58 | 66 / 43 | 44 / 49 | 66 / 52 |
+    | Axiom | 55 / 54 | 55 | 55 / 57 | 55 / 59 | 55 / 54 |
+
+    Out of range: in the fen, one on
+    one, Gerald (11) and Kestrel-9
+    (77), and Maren in pairs on the
+    ramparts (61). Gerald's fights are
+    close to the edge either way: with
+    his Plate at 2780 he won 77 in the
+    open and 22 in the fen. Left for
+    the next tuning.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

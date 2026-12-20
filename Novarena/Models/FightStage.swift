@@ -27,20 +27,22 @@ extension Fight {
     /// Hilt of Dawn on Ashka: the turn
     /// still to end.
     case acted
-    /// Nine turns in, Oswin's turn:
-    /// Bulwark Rush aimed at Ashka, which
-    /// would knock her out (from 0.0.49:
-    /// the strike blinks on her bars).
+    /// Ten turns in, Gerald's turn:
+    /// Judgement Thrust used on Ashka,
+    /// then Hilt of Dawn aimed at her,
+    /// which would knock her out (from
+    /// 0.0.49: the strike blinks on her
+    /// bars).
     case finishing
     /// Six turns in.
     case middle
     /// The same, with the foes' zones on,
     /// and Gerald's.
     case zones
-    /// Against Ashka and Maren, fifteen
-    /// turns in: Ashka knocked out, Oswin
-    /// exposed (his last stand), his
-    /// turn.
+    /// Seventeen turns in: Ashka knocked
+    /// out, Oswin exposed (his last
+    /// stand, guarding Gerald from
+    /// Kestrel-9's lance), his turn.
     case exposed
     /// Played to the end.
     case end
@@ -264,8 +266,6 @@ extension Fight.Stage {
       [.ashka, .wren]
     case .healing:
       [.ashka, .oswin]
-    case .exposed:
-      [.ashka, .maren]
     case .crowded, .order:
       [
         .ashka, .kestrel, .wren, .gorrum,
@@ -312,9 +312,9 @@ extension Fight.Stage {
     case .middle, .zones, .healing:
       6
     case .finishing:
-      9
+      10
     case .exposed:
-      15
+      17
     case .end:
       200
     }

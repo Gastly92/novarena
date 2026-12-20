@@ -224,9 +224,12 @@ public extension Battle {
       speed: mover.unit.stats.speed,
       weight: progress?.weight ?? .normal,
       pace: pace
-    )
+    ) * units[mover.id].taxed / 100
     progress = nil
     scorch(mover.id)
+    if winner == nil {
+      suffer(mover.id)
+    }
   }
 
   /// Plays the rest of the unit on turn's

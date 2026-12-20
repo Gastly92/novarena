@@ -16,7 +16,7 @@ public extension Unit {
       Layer(
         "Plate",
         material: .metal,
-        points: 2860
+        points: 2700
       ),
       Layer(
         "Body",
@@ -88,13 +88,14 @@ public extension Unit {
       ),
       Ability(
         "Brimstone Comet",
-        power: 1660,
+        power: 1534,
         kind: .burn,
         discipline: .fire,
         costs: [.mana: 40],
         weight: .heavy,
         reach: .ranged(500),
-        measure: .cast
+        measure: .cast,
+        inflicts: .burning
       ),
     ],
     pools: [
@@ -193,12 +194,13 @@ public extension Unit {
       ),
       Ability(
         "Arc Lance",
-        power: 1150,
+        power: 1060,
         kind: .shock,
         discipline: .lightning,
         costs: [.charge: 50],
         reach: .ranged(450),
-        measure: .arc
+        measure: .arc,
+        inflicts: .shocked
       ),
     ],
     size: .large,

@@ -88,6 +88,9 @@ public struct Ability: Sendable {
   /// doesn't care which way the target
   /// faces.
   public let angle: Angle?
+  /// The status it leaves on a unit it
+  /// wears a layer of, if any.
+  public let inflicts: Status?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -104,7 +107,8 @@ public struct Ability: Sendable {
     pierces: Bool = false,
     ignores: Set<Material> = [],
     depth: Int = 0,
-    angle: Angle? = nil
+    angle: Angle? = nil,
+    inflicts: Status? = nil
   ) {
     self.name = name
     self.power = power
@@ -119,5 +123,6 @@ public struct Ability: Sendable {
     self.ignores = ignores
     self.depth = depth
     self.angle = angle
+    self.inflicts = inflicts
   }
 }

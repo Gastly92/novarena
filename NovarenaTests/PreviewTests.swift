@@ -97,7 +97,7 @@ final class PreviewTests: XCTestCase {
     let gerald = battle.units[0]
     XCTAssertEqual(
       gerald.says(0, left: 1500),
-      "Plate 1,500 of 2,860"
+      "Plate 1,500 of 2,700"
     )
     XCTAssertEqual(
       gerald.says(

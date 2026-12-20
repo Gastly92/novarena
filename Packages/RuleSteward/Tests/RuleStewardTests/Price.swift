@@ -18,7 +18,8 @@ extension Ability {
   /// Its power by the list: 1000, less
   /// for a light wait (80%) and more for
   /// a heavy one (140%), 90% from afar,
-  /// half as a bonus action; then 5 more
+  /// half as a bonus action, 90% if it
+  /// leaves a status; then 5 more
   /// a point of stamina or charge it
   /// costs, 10 a point of mana (which
   /// comes back half as fast).
@@ -37,6 +38,9 @@ extension Ability {
     }
     if bonus != nil {
       power /= 2
+    }
+    if inflicts != nil {
+      power = power * 90 / 100
     }
     let paid = costs.map { kind, cost in
       cost * (kind == .mana ? 10 : 5)

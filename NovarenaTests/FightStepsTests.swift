@@ -76,8 +76,8 @@ final class FightStepsTests: XCTestCase {
     fight.play(1)
     let lines = fight.latest
     XCTAssertTrue(lines.contains("""
-      Oswin's Tower Shield -2314 (486), \
-      17% left
+      Oswin's Tower Shield -2139 (661), \
+      23% left
       """))
     XCTAssertTrue(lines.contains {
       $0.hasPrefix("Gerald's Plate -")

@@ -70,6 +70,19 @@ public enum Event: Sendable, Equatable {
   /// ground.
   case burns(String, ground: String)
   /// The battle is over.
+  /// A hit leaves a status on a unit, for
+  /// its count of the unit's own turns.
+  case afflicted(String, Status)
+  /// The layer a hit landed on stops its
+  /// status.
+  case stops(
+    String, layer: String, Status
+  )
+  /// A status hurts the unit as its turn
+  /// ends.
+  case suffers(String, status: String)
+  /// A status runs out.
+  case wearsOff(String, status: String)
   case wins(Side)
 }
 
@@ -155,6 +168,20 @@ extension Event: CustomStringConvertible {
       "  \(name) breaks"
     case let .burns(name, ground):
       "  \(name) is burned by the \(ground)"
+    case let .afflicted(name, status):
+      """
+        \(name) is \(status.name) \
+      (\(status.lasts))
+      """
+    case let .stops(name, layer, status):
+      """
+        \(name)'s \(layer) stops \
+      \(status.name)
+      """
+    case let .suffers(name, status):
+      "  \(name) suffers: \(status)"
+    case let .wearsOff(name, status):
+      "  \(name) is no longer \(status)"
     case .wins(.party):
       "The party wins"
     case .wins(.foes):
