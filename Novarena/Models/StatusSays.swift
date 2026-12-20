@@ -1,0 +1,85 @@
+import RuleSteward
+
+// What the screens say of a status
+// (0.0.64): in a skill's Info, on a
+// unit's row and in a strike's preview.
+
+extension Effect {
+  /// What it does, in a few words.
+  var says: String {
+    switch self {
+    case let .tax(percent):
+      String(localized: """
+        waits \(percent - 100)% longer
+        """)
+    case let .hobble(percent):
+      String(localized: """
+        moves \(100 - percent)% less
+        """)
+    case let .burn(power):
+      String(localized: """
+        takes \(power) burn as each turn ends
+        """)
+    case let .stun(ticks):
+      String(localized: """
+        the next turn comes \(ticks) ticks \
+        later
+        """)
+    }
+  }
+}
+
+extension Status {
+  /// What a skill that leaves it says, a
+  /// line each: what it is and does, for
+  /// how long, and the materials a hit
+  /// must not land on.
+  var lines: [String] {
+    let what = effect.says
+    let leaves = String(localized: """
+      Leaves \(name) for \(lasts): \(what)
+      """)
+    let stopped = Ability.list(stoppedBy)
+      .map {
+        String(localized: "Stopped by \($0)")
+      }
+    return [leaves] + [stopped]
+      .compactMap(\.self)
+  }
+}
+
+extension Afflicted {
+  /// What a unit's row says of it: its
+  /// name, what it does and the unit's
+  /// own turns left.
+  var says: String {
+    let name = status.name
+    let what = status.effect.says
+    return String(localized: """
+      \(name): \(what) (\(turns) left)
+      """)
+  }
+}
+
+extension Strike {
+  /// What it says of the skill's status:
+  /// that it lands and for how long, or
+  /// the layer that stops it; none
+  /// without one.
+  var statusLine: String? {
+    if let inflicts {
+      let name = inflicts.name
+      let lasts = inflicts.lasts
+      return String(
+        localized: "\(name) for \(lasts)"
+      )
+    }
+    guard let stopped, let stopper else {
+      return nil
+    }
+    let name = stopped.name
+    return String(
+      localized: "\(stopper) stops \(name)"
+    )
+  }
+}

@@ -243,32 +243,6 @@ public struct Battle: Sendable {
     }?.id
   }
 
-  /// Mends `target` with `ability`.
-  /// Heals don't grow with intensity.
-  mutating func heal(
-    _ target: Int,
-    with ability: Ability
-  ) {
-    let amount = Rules.damage(
-      ability, intensity: 100
-    )
-    let gains = units[target].mend(
-      amount, from: ability
-    )
-    let healed = units[target]
-    for (layer, gained) in gains {
-      log.append(.mends(
-        Struck(
-          name: healed.unit.name,
-          id: target
-        ),
-        healed.unit.layers[layer].name,
-        gained: gained,
-        now: healed.layers[layer]
-      ))
-    }
-  }
-
   /// Resolves `ability` from `actor` on
   /// `aimed`, or on its bodyguard.
   mutating func hit(
@@ -311,7 +285,10 @@ public struct Battle: Sendable {
   /// Unit `target` takes `amount` of
   /// `ability`'s kind through its ward or
   /// layers, each loss logged, and whether
-  /// it's knocked out, immune or exposed.
+  /// it's knocked out, immune or exposed;
+  /// a hit that wears a layer of a unit
+  /// still up leaves the ability's status,
+  /// if it has one (`afflict`).
   mutating func strike(
     _ target: Int,
     by amount: Int,
@@ -337,12 +314,51 @@ public struct Battle: Sendable {
         left: struck.layers[layer]
       ))
     }
-    if struck.isOut {
+    guard struck.isUp else {
       log.append(.out(name))
-    } else if losses.isEmpty {
+      return
+    }
+    guard let first = losses.first else {
       log.append(.immune(name))
-    } else if struck.isExposed {
+      return
+    }
+    if struck.isExposed {
       log.append(.exposed(name))
+    }
+    if let status = ability.inflicts {
+      afflict(
+        target,
+        with: status,
+        through: first.layer
+      )
+    }
+  }
+}
+
+extension Battle {
+  /// Mends `target` with `ability`.
+  /// Heals don't grow with intensity.
+  mutating func heal(
+    _ target: Int,
+    with ability: Ability
+  ) {
+    let amount = Rules.damage(
+      ability, intensity: 100
+    )
+    let gains = units[target].mend(
+      amount, from: ability
+    )
+    let healed = units[target]
+    for (layer, gained) in gains {
+      log.append(.mends(
+        Struck(
+          name: healed.unit.name,
+          id: target
+        ),
+        healed.unit.layers[layer].name,
+        gained: gained,
+        now: healed.layers[layer]
+      ))
     }
   }
 }

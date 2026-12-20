@@ -59,6 +59,11 @@ public struct BattleUnit: Sendable,
   /// bodyguard's step in included).
   var reacted: Int?
 
+  /// The statuses on it, in the order
+  /// they landed.
+  public internal(set) var statuses:
+    [Afflicted] = []
+
   /// Still in the fight.
   public var isUp: Bool { !isOut }
 
@@ -185,6 +190,12 @@ public struct BattleUnit: Sendable,
       )
     }
     repair(unit.repairs)
+    for (index, pool) in unit.pools
+      .enumerated()
+    where pool.kind == .movement {
+      pools[index] = pools[index] * hobbled
+        / 100
+    }
     wasHit = false
     moving = 0
   }

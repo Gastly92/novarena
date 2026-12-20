@@ -59,7 +59,7 @@ final class FightStageTests: XCTestCase {
     return fight.battle.units[card.id]
   }
 
-  /// Fifteen turns in, Ashka is knocked
+  /// Seventeen turns in, Ashka is knocked
   /// out and Oswin exposed, and it's his
   /// turn. The arena rims him red, and
   /// him alone.

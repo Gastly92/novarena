@@ -27,9 +27,10 @@ final class LayerRowTests: XCTestCase {
     )
   }
 
-  /// Oswin's Bulwark Rush would knock
-  /// Ashka out: her hide goes, all of
-  /// what's left blinking.
+  /// After Gerald's Judgement Thrust,
+  /// Hilt of Dawn would knock Ashka out:
+  /// her hide goes, all of what's left
+  /// blinking.
   func testFinishing() throws {
     let fight = Fight(stage: .finishing)
     let strike = try XCTUnwrap(
@@ -77,7 +78,7 @@ final class LayerRowTests: XCTestCase {
   }
 
   /// Maren's Grace on Gerald's plate:
-  /// 548 to 923, the mended part
+  /// 507 to 882, the mended part
   /// blinking green; his body untouched.
   func testHeal() throws {
     let fight = Fight(stage: .healing)
@@ -89,9 +90,9 @@ final class LayerRowTests: XCTestCase {
     XCTAssertEqual(rows, [
       LayerBar(
         index: 0,
-        whole: 2860,
-        left: 548,
-        after: 923
+        whole: 2700,
+        left: 507,
+        after: 882
       ),
       LayerBar(
         index: 1,
@@ -102,14 +103,14 @@ final class LayerRowTests: XCTestCase {
     ])
     let plate = LayerBar(
       index: 0,
-      whole: 2860,
-      left: 548,
-      after: 923
+      whole: 2700,
+      left: 507,
+      after: 882
     )
     XCTAssertTrue(plate.mends)
     XCTAssertFalse(plate.breaks)
     XCTAssertEqual(
-      plate.change, 375.0 / 2860
+      plate.change, 375.0 / 2700
     )
   }
 

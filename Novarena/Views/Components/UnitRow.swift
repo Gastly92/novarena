@@ -75,7 +75,20 @@ struct UnitRow: View {
           """)
           .font(.caption.bold())
       }
+      statuses
       pools
+    }
+  }
+
+  /// Each status on it, with what it
+  /// does and the turns left.
+  private var statuses: some View {
+    ForEach(
+      Array(unit.statuses.enumerated()),
+      id: \.offset
+    ) {
+      Text($0.element.says)
+        .font(.caption.bold())
     }
   }
 

@@ -20,7 +20,7 @@ public extension Unit {
       Layer(
         "Gambeson",
         material: .cloth,
-        points: 2340
+        points: 2600
       ),
       Layer(
         "Body",
@@ -141,11 +141,12 @@ public extension Unit {
     abilities: [
       Ability(
         "Earthshaker",
-        power: 1525,
+        power: 1385,
         kind: .crush,
         discipline: .unarmed,
         costs: [.stamina: 25],
-        weight: .heavy
+        weight: .heavy,
+        inflicts: .stunned
       ),
       Ability(
         "Boulder Toss",
@@ -205,13 +206,14 @@ public extension Unit {
       ),
       Ability(
         "Glacier Spear",
-        power: 1760,
+        power: 1634,
         kind: .freeze,
         discipline: .frost,
         costs: [.mana: 50],
         weight: .heavy,
         reach: .ranged(500),
-        measure: .cast
+        measure: .cast,
+        inflicts: .chilled
       ),
       Ability(
         "Ice Shard",
