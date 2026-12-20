@@ -123,9 +123,6 @@ final class MenuSound {
         channels: 2
       ) else { return }
     let stream = MusicFeed(glide)
-    stream.requested.withLock {
-      $0 = entered
-    }
     let node = AVAudioSourceNode(
       format: format,
       renderBlock: stream.block
@@ -137,5 +134,6 @@ final class MenuSound {
       format: format
     )
     feed = stream
+    setMenu(entered)
   }
 }
