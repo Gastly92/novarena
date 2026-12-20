@@ -2,6 +2,34 @@ import XCTest
 
 final class HomeTests: XCTestCase {
   @MainActor
+  func testEntersOnce() {
+    let app = App.start(screen: .title)
+    let enter = app.buttons["Tap to enter"]
+    enter.tap()
+    XCTAssertTrue(
+      app.buttons["Fight"].appears()
+    )
+    XCTAssertFalse(enter.exists)
+    app.buttons["Settings"].tap()
+    let toggle = app.switches["Menu music"]
+    app.swipeUp()
+    XCTAssertTrue(toggle.appears())
+    let edge = CGVector(dx: 0.95, dy: 0.5)
+    toggle.coordinate(
+      withNormalizedOffset: edge
+    )
+    .tap()
+    let off = toggle.value as? String
+    XCTAssertEqual(off, "0")
+    app.navigationBars.buttons.firstMatch
+      .tap()
+    XCTAssertTrue(
+      app.buttons["Fight"].appears()
+    )
+    XCTAssertFalse(enter.exists)
+  }
+
+  @MainActor
   func testShowsTheName() {
     let app = App.start()
     let name = app.text("Novarena")

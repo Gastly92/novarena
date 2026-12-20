@@ -43,6 +43,9 @@ targets:
     platform: iOS
     sources:
       - Novarena
+      - path: Audio/Glide/Layers
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: ArenaArt
       - package: RuleSteward

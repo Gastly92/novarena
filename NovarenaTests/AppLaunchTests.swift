@@ -5,7 +5,7 @@ final class AppLaunchTests: XCTestCase {
   func testNormalLaunch() {
     let normal = AppLaunch(arguments: [])
     XCTAssertFalse(normal.isUITesting)
-    XCTAssertEqual(normal.screen, .home)
+    XCTAssertEqual(normal.screen, .title)
   }
 
   func testUITestsPickAScreen() {
