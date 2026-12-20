@@ -48,6 +48,10 @@ public struct Battle: Sendable {
   public internal(set) var log: [Event] = []
   /// The time, in ticks (100 a round).
   public internal(set) var tick = 0
+  /// The patches of ground that have
+  /// changed for a while, and when each
+  /// is over.
+  var changed: [Changed] = []
   /// How far the unit on turn is through
   /// it, once it has begun.
   var progress: Progress?
@@ -307,6 +311,10 @@ public struct Battle: Sendable {
     by amount: Int,
     with ability: Ability
   ) {
+    react(
+      at: units[target].place,
+      to: ability.kind
+    )
     let name = units[target].unit.name
     let warded = units[target].wards > 0
     let losses = units[target].take(

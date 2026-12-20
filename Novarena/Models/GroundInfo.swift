@@ -38,6 +38,8 @@ extension Footing {
         reaches up or down only from close \
         by
         """)
+    case .plain:
+      String(localized: "Plain ground")
     case let .raised(height):
       String(localized: """
         Raised \(height) cm: climbing on \
@@ -48,6 +50,29 @@ extension Footing {
         only from close by
         """)
     }
+  }
+}
+
+extension Change {
+  /// What a patch that reacts so says:
+  /// what starts it, what it turns into
+  /// and for how many rounds.
+  var says: String {
+    let hit = kind.name
+    let rounds = lasts / 100
+    return String(localized: """
+      A \(hit) landing on a unit standing \
+      on it turns it to \(name); rounds it \
+      lasts: \(rounds)
+      """)
+  }
+}
+
+extension Ground {
+  /// What it does, then how it reacts,
+  /// a line each.
+  var says: [String] {
+    [footing.says] + changes.map(\.says)
   }
 }
 
@@ -74,9 +99,11 @@ extension Fight {
       $0.contains(point)
     }
     .map {
-      String(localized: """
-        \($0.name): \($0.footing.says)
-        """)
+      let says = $0.says
+        .joined(separator: ". ")
+      return String(
+        localized: "\($0.name): \(says)"
+      )
     }
   }
 }

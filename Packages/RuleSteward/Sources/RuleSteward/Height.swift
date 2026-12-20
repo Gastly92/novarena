@@ -10,7 +10,7 @@ extension Ground {
     case let .raised(height),
       let .tower(height):
       height
-    case .rough, .burning:
+    case .rough, .burning, .plain:
       0
     }
   }

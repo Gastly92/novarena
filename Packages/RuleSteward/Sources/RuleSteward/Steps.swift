@@ -231,6 +231,7 @@ public extension Battle {
       units[mover.id].isUp {
       suffer(mover.id)
     }
+    settle()
   }
 
   /// Plays the rest of the unit on turn's

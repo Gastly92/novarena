@@ -1346,6 +1346,11 @@ starts.
     bundled with the next step, pools
     that differ (0.0.70, D5): not worth
     a Mac runner by itself (owner).
+- **0.0.70, pools that differ** (#117).
+  Shipped to TestFlight with Gerald's
+  animations (0.0.69, #116); the owner
+  asked for the next step meanwhile,
+  ground that reacts (0.0.71, D5).
 
 [way]: #the-way-there-proposed
 
@@ -2754,7 +2759,8 @@ shape the rest:
 6. **The arena**: traits (a ley line),
    weather, kinds meeting the ground
    (fire burns grass, frost freezes
-   water), hazards on the clock.
+   water), hazards on the clock. Fire
+   on reeds came in 0.0.71 (D5).
 7. **Items**: gear, pickups, one-shot
    charms.
 8. **The commander**: Titan, Finisher, a
@@ -2807,7 +2813,9 @@ request or two, with a phone trial:
    0.0.70; ammo and locks to come).
 7. **Ground that reacts**: an open list
    of ground kinds, and one kind meeting
-   one (fire on grass).
+   one (fire on grass). A burn on reeds
+   came in 0.0.71; frost on water and
+   the rest to come.
 
 Items, the commander's bigger actions,
 rarer passives, stakes and the arena's
@@ -4649,7 +4657,77 @@ version targets after each phone trial.
     and no longer under the whole top
     row, where it moved as the box of
     whose turn it is grew and shrank.
-- **Later, passives and traits.** Show
+- **0.0.71, ground that reacts** (the
+  seventh step [toward 0.1.0][way]; one
+  kind meeting one ground, in the fen).
+  - As built:
+    - A patch of ground can list what
+      it turns into (`Ground.changes`):
+      the kind of hit that starts it,
+      its name and footing meanwhile,
+      how long, and its name after. Any
+      patch can react to any kind: an
+      open list.
+    - A hit of that kind landing on a
+      unit standing on the patch
+      changes it, the splash and a
+      burning status's tick too, even
+      through a ward. When its time is
+      up by the next turn (checked as
+      each turn ends, so whoever is up
+      sees the ground as it is on their
+      turn) it turns to plain ground
+      that changes no more.
+    - Only ground at ground level
+      changes, and only into ground at
+      ground level: never a platform or
+      a tower (Dot's review: the arena
+      works out what they block once).
+    - A new footing, plain: ground that
+      does nothing until it changes.
+    - In the fen: Reeds either side of
+      the bog (1.5 by 3 m each). A burn
+      sets a patch alight: Burning
+      reeds, 300 to whoever ends a turn
+      there (the vents are 600), for
+      three rounds, then Ash.
+    - On screen: the log says "Ground:
+      Reeds → Burning reeds"; the
+      battle's info and a tap say what
+      a burn does to them; reeds and
+      ash draw green, burning reeds
+      orange as the vents do. Not yet:
+      a preview saying a hit would
+      light them; the minds lighting
+      them on purpose (they do keep off
+      burning ground); ash drawn apart
+      from reeds.
+  - Win rates in the fen, in percent
+    (`simulate.sh`, plain choices, no
+    commander), one on one / in pairs,
+    before → after where it moved:
+
+    | Unit | One on one | Pairs |
+    |---|---|---|
+    | Gerald | 11 | 42 |
+    | Ashka | 66 | 61 → 63 |
+    | Oswin | 33 | 40 |
+    | Kestrel-9 | 77 | 51 → 50 |
+    | Maren | 66 | 51 → 50 |
+    | Tamsin | 44 | 48 |
+    | Gorrum | 44 | 45 |
+    | Isolde | 55 | 50 → 51 |
+    | Wren | 44 | 48 |
+    | Axiom | 55 | 59 → 60 |
+
+    The fen was out of range before
+    (Gerald, Kestrel-9, Ashka in
+    pairs) and still is: the reeds
+    barely move it. The other arenas
+    have no reacting ground, so their
+    rates are unchanged.
+  - The sample battle's log is
+    unchanged (the open arena).
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on

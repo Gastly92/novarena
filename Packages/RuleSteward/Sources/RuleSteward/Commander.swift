@@ -118,6 +118,7 @@ public extension Battle {
       pace: order == .pass ? 90 : 100
     )
     commander = leader
+    settle()
   }
 }
 

@@ -17,6 +17,10 @@ public enum Footing: Sendable, Equatable {
   /// A roof at this height. Walkers use
   /// ladders on its west and east sides.
   case tower(Int)
+  /// Nothing, as plain ground: a patch
+  /// that only does something once it
+  /// changes (reeds that can burn).
+  case plain
 }
 
 /// A patch of ground: a rectangle in whole
@@ -37,6 +41,10 @@ public struct Ground: Sendable, Equatable {
   public let name: String
   /// What it does.
   public let footing: Footing
+  /// What it turns into when a hit of
+  /// some kind lands on a unit standing
+  /// on it (`Reacting.swift`).
+  public let changes: [Change]
 
   /// A patch.
   public init(
@@ -45,7 +53,8 @@ public struct Ground: Sendable, Equatable {
     width: Int,
     height: Int,
     name: String,
-    footing: Footing
+    footing: Footing,
+    changes: [Change] = []
   ) {
     self.x = x
     self.y = y
@@ -53,6 +62,7 @@ public struct Ground: Sendable, Equatable {
     self.height = height
     self.name = name
     self.footing = footing
+    self.changes = changes
   }
 
   /// Whether `point` is on it.
@@ -123,13 +133,30 @@ public struct Ground: Sendable, Equatable {
   }
 }
 
+public extension Change {
+  /// Reeds catching fire from a burn:
+  /// they burn for three rounds (300 to
+  /// whoever ends a turn in them), then
+  /// they're ash.
+  static let alight = Self(
+    on: .burn,
+    to: "Burning reeds",
+    footing: .burning(300),
+    lasts: 300,
+    after: "Ash"
+  )
+}
+
 public extension Arena {
   /// The 15 by 8 m arena with the
   /// pillars, a bog of mud between them
-  /// (double the movement to cross) and
-  /// fire vents above and below it (a
-  /// burn of 600 to whoever ends a turn on
-  /// them), mirrored both ways.
+  /// (double the movement to cross),
+  /// reeds either side of it (a burn
+  /// landing on someone in them sets
+  /// them alight) and fire vents above
+  /// and below it (a burn of 600 to
+  /// whoever ends a turn on them),
+  /// mirrored both ways.
   static let fen = Self(
     width: 1500,
     height: 800,
@@ -143,7 +170,17 @@ public extension Arena {
         name: "Bog",
         footing: .rough(200)
       ),
-    ] + [40, 660].map {
+    ] + [490, 860].map {
+      Ground(
+        x: $0,
+        y: 250,
+        width: 150,
+        height: 300,
+        name: "Reeds",
+        footing: .plain,
+        changes: [.alight]
+      )
+    } + [40, 660].map {
       Ground(
         x: 675,
         y: $0,

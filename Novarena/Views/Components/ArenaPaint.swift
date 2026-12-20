@@ -250,7 +250,8 @@ enum ArenaPaint {
 
 extension Footing {
   /// The color it's drawn in: mud brown,
-  /// fire orange, raised ground indigo.
+  /// fire orange, raised ground indigo,
+  /// plain ground (reeds, ash) green.
   var color: UIColor {
     switch self {
     case .rough:
@@ -259,6 +260,8 @@ extension Footing {
       .orange
     case .raised, .tower:
       .systemIndigo
+    case .plain:
+      .systemGreen
     }
   }
 }
