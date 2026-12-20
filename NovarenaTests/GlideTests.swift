@@ -39,6 +39,54 @@ final class GlideTests: XCTestCase {
     XCTAssertEqual(song.elapsed, 180_000)
   }
 
+  @MainActor
+  func testRouteChange() async throws {
+    var starts = 0
+    let music = MenuSound { _ in
+      starts += 1
+    }
+    music.play(true)
+    music.enter()
+    let feed = try XCTUnwrap(music.feed)
+    feed.cursor.withLock { song in
+      song.enter()
+      _ = song.next()
+    }
+    XCTAssertEqual(starts, 1)
+    await changeRoute(music)
+    XCTAssertEqual(starts, 2)
+    let score = music.feed?.cursor.withLock {
+      $0
+    }
+    XCTAssertEqual(score?.frame, 1)
+    XCTAssertEqual(score?.elapsed, 1)
+
+    music.battle = true
+    await changeRoute(music)
+    XCTAssertEqual(starts, 2)
+    music.battle = false
+    music.play(false)
+    await changeRoute(music)
+    XCTAssertEqual(starts, 2)
+  }
+
+  @MainActor
+  private func changeRoute(
+    _ music: MenuSound
+  ) async {
+    NotificationCenter.default.post(
+      name: Notification.Name
+        .AVAudioEngineConfigurationChange,
+      object: music.engine
+    )
+    // Drain the queued recovery first.
+    await withCheckedContinuation { done in
+      DispatchQueue.main.async {
+        done.resume()
+      }
+    }
+  }
+
   func testStereo() throws {
     let feed = try MusicFeed(Glide())
     let format = try XCTUnwrap(

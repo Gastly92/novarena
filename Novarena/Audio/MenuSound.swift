@@ -1,4 +1,5 @@
 import AVFAudio
+import Combine
 import os
 import SwiftUI
 
@@ -63,8 +64,30 @@ extension EnvironmentValues {
 final class MenuSound {
   var battle = false
   private var entered = false
-  private var feed: MusicFeed?
-  private let engine = AVAudioEngine()
+  private(set) var feed: MusicFeed?
+  let engine = AVAudioEngine()
+  private var wanted = false
+  private var tokens = Set<AnyCancellable>()
+  typealias Start = (AVAudioEngine) -> Void
+  private let start: Start
+
+  init(
+    start: @escaping Start = { engine in
+      try? engine.start()
+    }
+  ) {
+    self.start = start
+    NotificationCenter.default.publisher(
+      for: .AVAudioEngineConfigurationChange,
+      object: engine
+    )
+    .sink { @Sendable [weak self] _ in
+      DispatchQueue.main.async { [self] in
+        self?.resume()
+      }
+    }
+    .store(in: &tokens)
+  }
 
   func enter() {
     entered = true
@@ -72,19 +95,22 @@ final class MenuSound {
   }
 
   func play(_ active: Bool) {
+    wanted = active
     if active {
       prepare()
-      if feed != nil { start() }
+      resume()
     } else {
       engine.pause()
     }
   }
 
-  private func start() {
+  private func resume() {
+    guard wanted, !battle, feed != nil,
+      !engine.isRunning else { return }
     let session =
       AVAudioSession.sharedInstance()
     try? session.setCategory(.ambient)
-    try? engine.start()
+    start(engine)
   }
 
   private func prepare() {
