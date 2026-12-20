@@ -4,7 +4,12 @@
 /// (fire on reeds), for how long, and
 /// what's left once that's over. An open
 /// list: any patch can react to any
-/// kind.
+/// kind. Only ground at ground level
+/// changes, and only into ground at
+/// ground level: a platform or a tower
+/// never does, nor does anything turn
+/// into one (the arena works out what
+/// they block once, as it's made).
 public struct Change: Sendable, Equatable {
   /// The kind of hit that starts it.
   public let kind: Kind
@@ -67,7 +72,9 @@ extension Battle {
   /// standing at `point`: the patch
   /// under it changes, if it reacts to
   /// that kind, logged; whether or not
-  /// the hit wears anything.
+  /// the hit wears anything. Raised
+  /// ground doesn't change, and nothing
+  /// becomes raised.
   mutating func react(
     at point: Point,
     to kind: Kind
@@ -78,10 +85,13 @@ extension Battle {
     ), let change = grounds[index].changes
       .first(where: { $0.kind == kind })
     else { return }
-    arena.grounds[index] = grounds[index]
-      .turned(
-        to: change.name, change.footing
-      )
+    let turned = grounds[index].turned(
+      to: change.name, change.footing
+    )
+    guard grounds[index].rise == 0,
+      turned.rise == 0
+    else { return }
+    arena.grounds[index] = turned
     changed.append(Changed(
       index: index,
       ends: tick + change.lasts,
@@ -93,10 +103,29 @@ extension Battle {
     ))
   }
 
+  /// When the next turn comes: the next
+  /// unit's, or the commander's if
+  /// that's sooner; never, once the
+  /// battle is over (nothing settles
+  /// after the win).
+  var upcoming: Int {
+    let unit = next.map {
+      units[$0].nextTurn
+    } ?? Int.min
+    return min(
+      unit, commander?.nextTurn ?? unit
+    )
+  }
+
   /// The patches whose change is over by
-  /// now turn into what's left, plain
-  /// ground, logged.
+  /// the next turn turn into what's
+  /// left, plain ground, logged. As a
+  /// turn ends, so whoever is up next
+  /// sees the ground as it is on their
+  /// turn (Dot's review: fire that was
+  /// out still showed for the turn).
   mutating func settle() {
+    let tick = upcoming
     for done in changed
     where done.ends <= tick {
       let was = arena.grounds[done.index]

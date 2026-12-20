@@ -4673,9 +4673,16 @@ version targets after each phone trial.
       changes it, the splash and a
       burning status's tick too, even
       through a ward. When its time is
-      up (checked as a turn ends) it
-      turns to plain ground that
-      changes no more.
+      up by the next turn (checked as
+      each turn ends, so whoever is up
+      sees the ground as it is on their
+      turn) it turns to plain ground
+      that changes no more.
+    - Only ground at ground level
+      changes, and only into ground at
+      ground level: never a platform or
+      a tower (Dot's review: the arena
+      works out what they block once).
     - A new footing, plain: ground that
       does nothing until it changes.
     - In the fen: Reeds either side of
