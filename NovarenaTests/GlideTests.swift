@@ -46,7 +46,7 @@ final class GlideTests: XCTestCase {
       starts += 1
     }
     music.play(true)
-    music.enter()
+    music.setMenu(true)
     let feed = try XCTUnwrap(music.feed)
     feed.cursor.withLock { song in
       song.enter()
@@ -87,6 +87,63 @@ final class GlideTests: XCTestCase {
     }
   }
 
+  func testTitleImpact() throws {
+    var song = try Glide(frame: 480_000)
+    _ = song.next()
+    XCTAssertFalse(song.striking)
+    for _ in 0..<480_000 {
+      _ = song.next()
+    }
+    XCTAssertTrue(song.striking)
+    song.enter()
+    _ = song.next()
+    XCTAssertTrue(song.striking)
+    for _ in 0..<118_398 {
+      _ = song.next()
+    }
+    XCTAssertFalse(song.striking)
+  }
+
+  func testReturnBeforeImpact() throws {
+    var menu = try Glide(menu: true)
+    for _ in 0..<703_999 {
+      _ = menu.next()
+    }
+    var title = menu
+    title.leave()
+    _ = title.next()
+    _ = title.next()
+    XCTAssertEqual(title.elapsed, 179_998)
+    XCTAssertTrue(title.striking)
+    title.enter()
+    _ = title.next()
+    XCTAssertTrue(title.striking)
+
+    _ = menu.next()
+    _ = menu.next()
+    XCTAssertFalse(menu.striking)
+  }
+
+  func testReturnToTitle() throws {
+    var song = try Glide(menu: true)
+    song.leave()
+    _ = song.next()
+    XCTAssertEqual(song.elapsed, 179_999)
+    song.enter()
+    _ = song.next()
+    XCTAssertEqual(song.elapsed, 180_000)
+    song.leave()
+    for _ in 0..<180_000 {
+      _ = song.next()
+    }
+    XCTAssertNil(song.elapsed)
+    XCTAssertEqual(song.frame, 436_002)
+    song.enter()
+    song.leave()
+    _ = song.next()
+    XCTAssertNil(song.elapsed)
+  }
+
   func testStereo() throws {
     let feed = try MusicFeed(Glide())
     let format = try XCTUnwrap(
@@ -120,6 +177,14 @@ final class GlideTests: XCTestCase {
     XCTAssertEqual(
       feed.cursor.withLock { $0.elapsed },
       1024
+    )
+    feed.requested.withLock { $0 = false }
+    feed.render(
+      1024,
+      into: audio.mutableAudioBufferList
+    )
+    XCTAssertNil(
+      feed.cursor.withLock { $0.elapsed }
     )
   }
 }

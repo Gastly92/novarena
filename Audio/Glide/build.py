@@ -1,4 +1,4 @@
-"""Render the eight synchronized layers."""
+"""Render Glide layers and title hit."""
 
 import sys
 from pathlib import Path
@@ -273,9 +273,8 @@ hit *= (1 - 0.35 * np.exp(-beat / 0.056))[
     : len(hit), None
 ] * (1 - ramp(3.15, 3.7))[: len(hit), None]
 low, bed, pulse, top, reverb = menu()
-shared[: len(hit)] += (
-    hit * 1.32 * 10 ** (3 / 20) / 1.58
-)
+strike = hit * 1.32 * 10 ** (3 / 20) / 1.58
+shared[: len(hit)] += strike
 ps = filt(pulse.T, 530).T
 ks = filt(top.T, 800).T
 duck = (1 - 0.31 * np.exp(-beat / 0.071))[
@@ -291,6 +290,28 @@ parts = [
     ks * duck,
     (top - ks) * duck,
 ]
+
+
+def save(i, samples):
+    assert abs(samples).max() < 2
+    pcm = np.rint(samples * 16384).astype(
+        "<i2"
+    )
+    path = here / "Layers" / f"{i}.pcm"
+    if "--check" in sys.argv:
+        if (
+            pcm.tobytes()
+            != path.read_bytes()
+        ):
+            raise ValueError(path)
+    else:
+        pcm.tofile(path)
+
+
+save(
+    8,
+    resample_poly(strike, 320, 441, axis=0)
+)
 for i, y in enumerate(parts):
     # Join after the downbeat.
     z = resample_poly(
@@ -303,16 +324,4 @@ for i, y in enumerate(parts):
         z[k - 488000 : k - 480000]
         - z[k - 8000 : k]
     )
-    assert abs(z[:k]).max() < 2
-    pcm = np.rint(z[:k] * 16384).astype(
-        "<i2"
-    )
-    path = here / "Layers" / f"{i}.pcm"
-    if "--check" in sys.argv:
-        if (
-            pcm.tobytes()
-            != path.read_bytes()
-        ):
-            raise ValueError(path)
-    else:
-        pcm.tofile(path)
+    save(i, z[:k])
