@@ -83,3 +83,16 @@ extension Strike {
     )
   }
 }
+
+extension Splash {
+  /// What a skill with it says: who else
+  /// it hits, how near, and for how much.
+  var line: String {
+    let metres = (Double(radius) / 100)
+      .formatted()
+    return String(localized: """
+      Also hits foes within \(metres) m of \
+      the target for \(percent)%
+      """)
+  }
+}

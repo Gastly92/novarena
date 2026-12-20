@@ -146,7 +146,10 @@ public extension Unit {
         discipline: .unarmed,
         costs: [.stamina: 25],
         weight: .heavy,
-        inflicts: .stunned
+        inflicts: .stunned,
+        splash: Splash(
+          radius: 100, percent: 50
+        )
       ),
       Ability(
         "Boulder Toss",

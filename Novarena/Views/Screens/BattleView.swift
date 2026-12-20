@@ -42,6 +42,12 @@ struct BattleView: View {
   /// clear.
   @State private var top = 0.0
   @State private var bottom = 100_000.0
+  /// The menu button's least height: a
+  /// seat of the turn order's, so it
+  /// keeps its height once the order
+  /// goes (0.0.66's notes: it shrank when
+  /// the battle was won).
+  @ScaledMetric private var seat = 30.0
   @Environment(\.soundtrack)
   private var music
   @Environment(\.dismiss)
@@ -292,6 +298,7 @@ struct BattleView: View {
       .labelStyle(.iconOnly)
       .font(.title3)
       .foregroundStyle(Look.gold)
+      .frame(minHeight: seat)
       .frame(maxHeight: .infinity)
       .panel()
     }

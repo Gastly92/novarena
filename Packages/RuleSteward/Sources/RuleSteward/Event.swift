@@ -78,6 +78,8 @@ public enum Event: Sendable, Equatable {
   case stops(
     Struck, layer: String, Status
   )
+  /// A hit's area catches another unit.
+  case splashes(Struck)
   /// A status hurts the unit as its turn
   /// ends.
   case suffers(String, status: String)
@@ -178,6 +180,8 @@ extension Event: CustomStringConvertible {
         \(unit.name)'s \(layer) stops \
       \(status.name)
       """
+    case let .splashes(unit):
+      "  The blast catches \(unit.name)"
     case let .suffers(name, status):
       "  \(name) suffers: \(status)"
     case let .wearsOff(name, status):

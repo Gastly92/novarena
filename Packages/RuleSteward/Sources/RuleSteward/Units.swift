@@ -95,7 +95,10 @@ public extension Unit {
         weight: .heavy,
         reach: .ranged(500),
         measure: .cast,
-        inflicts: .burning
+        inflicts: .burning,
+        splash: Splash(
+          radius: 100, percent: 50
+        )
       ),
     ],
     pools: [
