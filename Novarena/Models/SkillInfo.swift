@@ -161,7 +161,8 @@ extension Ability {
     .compactMap(\.self)
     let lines = plain
       + (inflicts?.lines ?? [])
-      + [splash?.line].compactMap(\.self)
+      + [splash?.line, pushLine]
+      .compactMap(\.self)
     return lines.isEmpty
       ? [String(localized: "None")] : lines
   }
