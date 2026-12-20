@@ -1331,6 +1331,19 @@ starts.
   to TestFlight; the owner asked for
   the next step, moving others
   (0.0.68, D5).
+- **0.0.68, moving others** (#115).
+  - Felt like (owner): the menu, top
+    right, seems to move, and Leave
+    doesn't sit as it usually does
+    (seen after Fight again, and after
+    leaving and fighting again).
+  - Found: the menu itself is the same
+    size each time; it opened under the
+    whole top row, so it sat lower on a
+    unit's turn (a tall box) than on
+    the commander's (a short one).
+  - Agreed: hang it under its button
+    (0.0.69).
 
 [way]: #the-way-there-proposed
 
@@ -4581,6 +4594,12 @@ version targets after each phone trial.
     each time, so he and Gerald walk
     after them; the party still wins,
     at tick 685 (it was 646).
+- **0.0.69, the menu stays put** (from
+  0.0.68's notes): the menu opens just
+  under its button, over whatever is
+  below, and no longer under the whole
+  top row, where it moved as the box of
+  whose turn it is grew and shrank.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
