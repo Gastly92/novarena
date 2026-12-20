@@ -4221,7 +4221,7 @@ version targets after each phone trial.
       `PriceTests` holds every skill
       of every unit to it. Off the
       list, on purpose: Tamsin's
-      Quickblade (650, not 800; an
+      Quickblade (650, not 1000; an
       archer's weak knife).
     - Powers, by the list: Holy Blade
       1000, Judgement Thrust 1600, Hilt
@@ -4250,7 +4250,8 @@ version targets after each phone trial.
       Hide 4900 (from 4200).
     - Tamsin's steady aim is 25% (from
       10%): her arrows are 900 by the
-      list, down from 1260.
+      list, down from 1120 (unmoved,
+      1125, down from 1232).
     - The sample battle's log changed
       with the numbers; the party wins
       it now. The app's sample stages
