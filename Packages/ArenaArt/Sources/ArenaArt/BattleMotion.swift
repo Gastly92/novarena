@@ -95,38 +95,6 @@ public struct BattleMotion: Equatable {
     }
   }
 
-  /// Slide each unit an action knocked
-  /// back (0.0.68) from where it stood
-  /// in `old` to where it stands in
-  /// `new`, twice as fast as a walk,
-  /// once what's queued for it has
-  /// played. Each action ends with it
-  /// (`perform`).
-  mutating func shove(
-    from old: Battle,
-    to new: Battle
-  ) {
-    let time = ready
-    for unit in new.units {
-      let start = old.units[unit.id].place
-      guard unit.id != old.next,
-        unit.place != start
-      else { continue }
-      let last = tracks[unit.id]?.last?.end
-      var slide = Beat(
-        from: start,
-        goal: unit.place,
-        began: max(time, last ?? 0)
-      )
-      if let hit = tracks[unit.id]?.last,
-        hit.clip == .recoil {
-        slide.slideHeading = hit.heading
-      }
-      slide.pace = pace * 2
-      append(slide, for: unit.id)
-    }
-  }
-
   public mutating func perform(
     _ action: Action,
     from old: Battle,
@@ -316,5 +284,39 @@ public struct BattleMotion: Equatable {
     let now = CACurrentMediaTime()
     tracks[id]?.removeAll { $0.end <= now }
     tracks[id, default: []].append(beat)
+  }
+}
+
+extension BattleMotion {
+  /// Slide each unit an action knocked
+  /// back (0.0.68) from where it stood
+  /// in `old` to where it stands in
+  /// `new`, twice as fast as a walk,
+  /// once what's queued for it has
+  /// played. Each action ends with it
+  /// (`perform`).
+  mutating func shove(
+    from old: Battle,
+    to new: Battle
+  ) {
+    let time = ready
+    for unit in new.units {
+      let start = old.units[unit.id].place
+      guard unit.id != old.next,
+        unit.place != start
+      else { continue }
+      let last = tracks[unit.id]?.last?.end
+      var slide = Beat(
+        from: start,
+        goal: unit.place,
+        began: max(time, last ?? 0)
+      )
+      if let hit = tracks[unit.id]?.last,
+        hit.clip == .recoil {
+        slide.slideHeading = hit.heading
+      }
+      slide.pace = pace * 2
+      append(slide, for: unit.id)
+    }
   }
 }

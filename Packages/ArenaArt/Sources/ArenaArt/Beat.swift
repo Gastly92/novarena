@@ -106,6 +106,12 @@ struct Pose {
       }?.heading ?? heading
       return
     }
+    play(next, at: now)
+  }
+
+  private mutating func play(
+    _ next: Beat, at now: Double
+  ) {
     // Slide without turning to run away.
     if let held = next.slideHeading {
       heading = held
