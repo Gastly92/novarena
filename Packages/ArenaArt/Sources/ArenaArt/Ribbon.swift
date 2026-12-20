@@ -75,24 +75,7 @@ extension Gerald {
     guard frame > start, frame < 49 else {
       return []
     }
-    let pose = sample(frame, clip)
-    let hand = pose.startIndex + 96
-    func column(_ offset: Int)
-      -> SIMD4<Float> {
-      let index = hand + offset
-      return SIMD4(
-        pose[index],
-        pose[index + 1],
-        pose[index + 2],
-        pose[index + 3]
-      )
-    }
-    let tip: SIMD3<Float> = jab
-      ? SIMD3(-1.16, -0.69, 1.15)
-      : SIMD3(-1.976, -0.822, 3.096)
-    let base = column(12) + column(0) * tip.x
-    let point = base + column(4) * tip.y
-      + column(8) * tip.z
+    let point = contact(frame, clip)
     let fade = min(1, Float(49 - frame) / 13)
     let rise = min(1, Float(frame - start)
       / Float(31 - start))
@@ -122,5 +105,28 @@ extension Gerald {
       ]
     }
     return result
+  }
+
+  private func contact(
+    _ frame: Int, _ clip: Clip
+  ) -> SIMD4<Float> {
+    let pose = sample(frame, clip)
+    let hand = pose.startIndex + 96
+    func column(_ offset: Int)
+      -> SIMD4<Float> {
+      let index = hand + offset
+      return SIMD4(
+        pose[index],
+        pose[index + 1],
+        pose[index + 2],
+        pose[index + 3]
+      )
+    }
+    let tip: SIMD3<Float> = clip == .hilt
+      ? SIMD3(-1.16, -0.69, 1.15)
+      : SIMD3(-1.976, -0.822, 3.096)
+    let base = column(12) + column(0) * tip.x
+    return base + column(4) * tip.y
+      + column(8) * tip.z
   }
 }
