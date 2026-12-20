@@ -222,13 +222,18 @@ struct BattleView: View {
   /// below (0.0.68's notes: under the
   /// whole top row, it moved as the box
   /// of whose turn it is grew and
-  /// shrank).
+  /// shrank). From a point at the
+  /// row's bottom corner, as a guide
+  /// moving its own bottom edge was
+  /// ignored.
   @ViewBuilder
   private var opening: some View {
     if shown == .menu {
-      menu.alignmentGuide(.bottom) {
-        $0[.top] - 6
-      }
+      Color.clear
+        .frame(width: 0, height: 0)
+        .overlay(alignment: .topTrailing) {
+          menu.padding(.top, 6)
+        }
     }
   }
 
