@@ -13,6 +13,8 @@ struct Glide: Sendable {
   private let layers: [[Sample]]
   private(set) var frame: Int
   private(set) var elapsed: Int?
+  private var alternate = false
+  private(set) var striking = false
   private var returning = false
   private var first = Pair.zero
   private var second = Pair.zero
@@ -24,7 +26,7 @@ struct Glide: Sendable {
   ) throws {
     self.frame = menu ? 256_000 : frame
     elapsed = menu ? 180_000 : nil
-    layers = try (0..<8).map { index in
+    layers = try (0...8).map { index in
       guard let url = bundle.url(
         forResource: String(index),
         withExtension: "pcm",
@@ -33,14 +35,19 @@ struct Glide: Sendable {
         throw CocoaError(.fileNoSuchFile)
       }
       let data = try Data(contentsOf: url)
-      return try Self.decode(data)
+      let count = index == 8
+        ? 118_400 : Self.end
+      return try Self.decode(
+        data, frames: count
+      )
     }
   }
 
   static func decode(
-    _ data: Data
+    _ data: Data,
+    frames: Int = end
   ) throws -> [Sample] {
-    guard data.count == end * 4 else {
+    guard data.count == frames * 4 else {
       throw CocoaError(.fileReadCorruptFile)
     }
     return data.withUnsafeBytes {
@@ -63,10 +70,21 @@ struct Glide: Sendable {
   }
 
   mutating func next() -> Pair {
-    let sound = mix()
+    var sound = mix()
+    // The 15 s downbeat on every other
+    // pass lands at 30, 60, ... seconds.
+    let offset = frame - 480_000
+    if offset == 0 {
+      striking = alternate && elapsed == nil
+    }
+    if striking {
+      sound += Pair(layers[8][offset])
+      striking = offset + 1 < layers[8].count
+    }
     frame += 1
     if frame == Self.end {
       frame -= 480_000
+      alternate.toggle()
     }
     if returning, let elapsed {
       self.elapsed = elapsed > 1

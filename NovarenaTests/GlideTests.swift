@@ -87,6 +87,28 @@ final class GlideTests: XCTestCase {
     }
   }
 
+  func testTitleImpact() throws {
+    var song = try Glide(frame: 480_000)
+    _ = song.next()
+    XCTAssertFalse(song.striking)
+    for _ in 0..<480_000 {
+      _ = song.next()
+    }
+    XCTAssertTrue(song.striking)
+    song.enter()
+    _ = song.next()
+    XCTAssertTrue(song.striking)
+    for _ in 0..<118_398 {
+      _ = song.next()
+    }
+    XCTAssertFalse(song.striking)
+    var menu = try Glide(menu: true)
+    for _ in 0...704_000 {
+      _ = menu.next()
+    }
+    XCTAssertFalse(menu.striking)
+  }
+
   func testReturnToTitle() throws {
     var song = try Glide(menu: true)
     song.leave()

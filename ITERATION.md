@@ -4294,6 +4294,9 @@ version targets after each phone trial.
   prompt still as it pulses. Turn the
   crest clockwise. Return to Title
   reverses the mix on the same clock.
+  A floating platform replaces the
+  colosseum. Bring the opening impact
+  back on the title every 30 seconds.
   Check the first frame and quick
   returns on the phone.
 - **Later, passives and traits.** Show
