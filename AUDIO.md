@@ -74,6 +74,12 @@ at 32 kHz, 16384 units per amplitude.
 The join at 23 s returns to 8 s. Keep
 the quarter-second blend in the render.
 
+Return to Title winds the blend back
+from its current position. The layers
+keep playing forward, so the opening
+hit never repeats. Enter again during
+the return to reverse it in place.
+
 Menu music stays on through submenus.
 Settings can mute it. Battle and going
 inactive pause the clock. Test a tap on

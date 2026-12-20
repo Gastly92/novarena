@@ -13,6 +13,7 @@ struct Glide: Sendable {
   private let layers: [[Sample]]
   private(set) var frame: Int
   private(set) var elapsed: Int?
+  private var returning = false
   private var first = Pair.zero
   private var second = Pair.zero
 
@@ -49,9 +50,16 @@ struct Glide: Sendable {
 
   /// A second tap cannot move the beat.
   mutating func enter() {
+    returning = false
     let step = Self.beat
     elapsed = elapsed
       ?? -((step - frame % step) % step)
+  }
+
+  /// Reverse only the blend. The clock
+  /// and filter keep moving forward.
+  mutating func leave() {
+    returning = true
   }
 
   mutating func next() -> Pair {
@@ -60,7 +68,11 @@ struct Glide: Sendable {
     if frame == Self.end {
       frame -= 480_000
     }
-    if let elapsed, elapsed < 180_000 {
+    if returning, let elapsed {
+      self.elapsed = elapsed > 1
+        ? elapsed - 1 : nil
+    } else if let elapsed,
+      elapsed < 180_000 {
       self.elapsed = elapsed + 1
     }
     let input = sound * (1.58 / 16_384)

@@ -189,9 +189,11 @@ ScreenHost.swift
 # opens over the home screen or the
 # picker, and closes going back.
 HomeView.swift
-  music?.enter()
+  showTitle(false)
+  showTitle(true)
+  music?.setMenu(!show)
   withAnimation(motion ? .smooth : nil) {
-  title = false
+  title = show
   let made = Lineup.random().fight(
   Settings(defaults)
   fight = made.onMatchup()

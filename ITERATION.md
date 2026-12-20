@@ -4285,6 +4285,17 @@ version targets after each phone trial.
 
     All within 33-66 one on one and
     40-60 in teams.
+- **0.0.63, title and menu.** On the
+  phone the prompt flew to the corner
+  and back. The crest rocked, the sky
+  looked terrestrial and there was no
+  way back to the title.
+- **0.0.64, arena in space.** Keep the
+  prompt still as it pulses. Turn the
+  crest clockwise. Return to Title
+  reverses the mix on the same clock.
+  Check the first frame and quick
+  returns on the phone.
 - **Later, passives and traits.** Show
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration

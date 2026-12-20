@@ -37,6 +37,7 @@ struct MusicFeed: Sendable {
     }
     cursor.withLockUnchecked { score in
       if tap == true { score.enter() }
+      if tap == false { score.leave() }
       for index in 0..<Int(count) {
         let pair = score.next()
         left?[index] = pair.x
@@ -90,9 +91,9 @@ final class MenuSound {
     .store(in: &tokens)
   }
 
-  func enter() {
-    entered = true
-    feed?.requested.withLock { $0 = true }
+  func setMenu(_ menu: Bool) {
+    entered = menu
+    feed?.requested.withLock { $0 = menu }
   }
 
   func play(_ active: Bool) {
@@ -122,6 +123,9 @@ final class MenuSound {
         channels: 2
       ) else { return }
     let stream = MusicFeed(glide)
+    stream.requested.withLock {
+      $0 = entered
+    }
     let node = AVAudioSourceNode(
       format: format,
       renderBlock: stream.block
