@@ -35,3 +35,44 @@ for (let field=0; field<128; field++) {
 assert.equal(value(31,514), value(33,514))
 assert(value(44,513) > 0 && value(110,513) === 0)
 console.log('Gerald mesh, atlas, motion, contact hold and recovery passed')
+
+// Validate each optional attack and fall.
+for(const name of ['thrust','hilt','down']){
+ const pack=read(name+'.bin')
+ assert.equal(pack.length,132*129*4)
+ const at=(i,k)=>pack.readFloatLE(
+  (i*129+k)*4)
+ for(let i=0;i<132;i++){
+  for(let k=0;k<129;k++){
+   assert(Number.isFinite(at(i,k)))
+   if(k<128 && k%4===3){
+    assert.equal(at(i,k),k%16===15?1:0)
+   }
+  }
+ }
+ if(name==='down'){
+  for(let k=0;k<129;k++){
+   assert.equal(at(90,k),at(131,k))
+  }
+  assert(at(90,14)<at(0,14)+.1)
+  assert(at(90,5)<.85)
+  continue
+ }
+ for(let k=0;k<128;k++){
+  assert(at(131,k)===value(131,k))
+ }
+ // Contact in model space, including
+ // the translation of the whole figure.
+ const tip=name==='thrust'
+  ?[-1.976,-.822,3.096]
+  :[-1.16,-.69,1.15]
+ const hand=k=>at(31,96+k)
+ const point=[0,1,2].map(k=>
+  hand(k)*tip[0]+hand(k+4)*tip[1]
+  +hand(k+8)*tip[2]+hand(k+12))
+ assert(Math.abs(point[0])<.5)
+ assert(point[1]-at(31,128)<-4)
+ assert(point[2]>1 && point[2]<1.7)
+ assert.equal(at(131,128),0)
+}
+console.log('Thrust, hilt and fall passed')

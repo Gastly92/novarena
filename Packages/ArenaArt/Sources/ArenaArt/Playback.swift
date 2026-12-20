@@ -35,8 +35,16 @@ public struct Playback: Equatable {
       return .trot
     default:
       let blue = index.isMultiple(of: 2)
-      return blue != reversed
-        ? .holyBlade : .recoil
+      if blue == reversed {
+        return mode == 6 ? .down : .recoil
+      }
+      if mode == 4 {
+        return .thrust
+      }
+      if mode == 5 {
+        return .hilt
+      }
+      return .holyBlade
     }
   }
 }
@@ -148,6 +156,10 @@ public final class FrameCursor {
         let elapsed = min(0.1, now - last)
         clock += elapsed
           * Double(Gerald.rate)
+          * max(
+            play.clip(0).speed,
+            play.clip(1).speed
+          )
       }
       last = now
     }
@@ -163,11 +175,11 @@ private extension Gerald {
     _ action: Clip, _ step: Int
   ) -> Float {
     switch action {
-    case .holyBlade:
-      -value(step, 0)
+    case .holyBlade, .thrust, .hilt:
+      -drive(step, action)
     case .recoil:
       value(step, 1)
-    case .idle, .trot:
+    case .idle, .trot, .down:
       0
     }
   }

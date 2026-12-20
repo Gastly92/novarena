@@ -102,6 +102,7 @@ public extension BattlePlayer {
     let knight: Bool
     let foot: CGPoint
     let facing: Point?
+    let down: Bool
 
     /// Pair an instance with its foot in
     /// both rule and scene coordinates,
@@ -113,7 +114,8 @@ public extension BattlePlayer {
       enemy: Bool,
       knight: Bool,
       foot: CGPoint,
-      facing: Point? = nil
+      facing: Point? = nil,
+      down: Bool = false
     ) {
       self.id = id
       self.place = place
@@ -121,6 +123,7 @@ public extension BattlePlayer {
       self.knight = knight
       self.foot = foot
       self.facing = facing
+      self.down = down
     }
   }
 }
@@ -143,7 +146,8 @@ private struct Tick {
       foot: piece.place,
       enemy: piece.enemy,
       now: now,
-      facing: piece.facing
+      facing: piece.facing,
+      down: piece.down
     )
     base.position = CGPoint(
       x: pose.offset.x, y: -pose.offset.y

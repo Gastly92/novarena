@@ -30,6 +30,7 @@ public extension Unit {
         power: 1000,
         kind: .slash,
         discipline: .blades,
+        contentID: "gerald.holy-blade",
         angle: .sweep(30)
       ),
       Ability(
@@ -37,6 +38,7 @@ public extension Unit {
         power: 1600,
         kind: .pierce,
         discipline: .blades,
+        contentID: "gerald.judgement-thrust",
         costs: [.stamina: 40],
         weight: .heavy
       ),
@@ -45,9 +47,11 @@ public extension Unit {
         power: 500,
         kind: .crush,
         discipline: .blades,
+        contentID: "gerald.hilt-of-dawn",
         bonus: Bonus("pommel")
       ),
     ],
+    contentID: "gerald",
     size: .small,
     pools: [
       Pool(

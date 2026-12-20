@@ -91,7 +91,7 @@ final class PortraitBuffer {
         )
     else { return }
     painter.paint(actor, encoder)
-    if pose.clip == .holyBlade {
+    if pose.clip.strikes {
       painter.trail(actor, encoder)
     }
     encoder.endEncoding()
@@ -147,15 +147,16 @@ private extension Pose {
   func drive(_ gerald: Gerald) -> CGPoint {
     let step: Double
     switch clip {
-    case .holyBlade:
+    case .holyBlade, .thrust, .hilt:
       let reach = 50 / 3.3
         + extensionLength / 0.47
-      step = Double(gerald.value(frame, 0))
+      let drive = gerald.drive(frame, clip)
+      step = Double(drive)
         * reach
     case .recoil:
       step = -Double(gerald.value(frame, 1))
         * 50 / 3.3
-    case .idle, .trot:
+    case .idle, .trot, .down:
       return .zero
     }
     return CGPoint(

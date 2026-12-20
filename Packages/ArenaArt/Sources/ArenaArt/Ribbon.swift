@@ -63,3 +63,70 @@ extension Gerald {
     return strip
   }
 }
+
+extension Gerald {
+  /// Follow the striking end of the weapon
+  /// through windup, contact and release.
+  func flash(
+    _ frame: Int, _ clip: Clip
+  ) -> [SIMD4<Float>] {
+    let jab = clip == .hilt
+    let start = jab ? 28 : 14
+    guard frame > start, frame < 49 else {
+      return []
+    }
+    let point = contact(frame, clip)
+    let fade = min(1, Float(49 - frame) / 13)
+    let rise = min(1, Float(frame - start)
+      / Float(31 - start))
+    let size = rise * fade
+    let gold = SIMD4<Float>(
+      1, 0.68, 0.16, 0.85 * size
+    )
+    let white = SIMD4<Float>(
+      1, 1, 0.85, size
+    )
+    let ray = SIMD4<Float>(
+      0, (jab ? 0.42 : 1.25) * size, 0, 0
+    )
+    var result = [SIMD4<Float>]()
+    for axis in [
+      SIMD4<Float>(1, 0, 0, 0),
+      SIMD4<Float>(0, 0, 1, 0),
+    ] {
+      let width = axis * size
+        * (jab ? 0.38 : 0.12)
+      // Degenerate joins between planes.
+      result += [
+        point + ray, gold, point + ray, gold,
+        point - width, white,
+        point + width, white,
+        point - ray, gold, point - ray, gold,
+      ]
+    }
+    return result
+  }
+
+  private func contact(
+    _ frame: Int, _ clip: Clip
+  ) -> SIMD4<Float> {
+    let pose = sample(frame, clip)
+    let hand = pose.startIndex + 96
+    func column(_ offset: Int)
+      -> SIMD4<Float> {
+      let index = hand + offset
+      return SIMD4(
+        pose[index],
+        pose[index + 1],
+        pose[index + 2],
+        pose[index + 3]
+      )
+    }
+    let tip: SIMD3<Float> = clip == .hilt
+      ? SIMD3(-1.16, -0.69, 1.15)
+      : SIMD3(-1.976, -0.822, 3.096)
+    let base = column(12) + column(0) * tip.x
+    return base + column(4) * tip.y
+      + column(8) * tip.z
+  }
+}

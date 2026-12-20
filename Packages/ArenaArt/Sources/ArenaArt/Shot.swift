@@ -86,7 +86,7 @@ struct Shot: Equatable {
     }
     let step = beat.position(now)
     let foot = Self.project(step.x, step.y)
-    if beat.clip == .holyBlade {
+    if beat.clip.strikes {
       let pair = window.room(
         for: goal, from: start
       )

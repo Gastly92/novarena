@@ -18,3 +18,23 @@ const data=Buffer.alloc(16+values.length*4)
 values.forEach((n,i)=>data.writeFloatLE(n,16+i*4))
 fs.writeFileSync('Sources/ArenaArt/Assets/motion.bin',data)
 console.log(count,'samples per clip')
+
+// Each extra pose carries its own drive.
+const finish=new Function(source+
+ '\n'+fs.readFileSync(
+ 'Tools/Source/finish.js','utf8')+
+ ';return finish')()
+for(const name of ['thrust','hilt','down']){
+ const bytes=Buffer.alloc(count*129*4)
+ for(let i=0;i<count;i++){
+  const row=finish(i,name)
+  assert.equal(row.length,129)
+  row.forEach((n,j)=>{
+   assert(Number.isFinite(n))
+   bytes.writeFloatLE(n,(i*129+j)*4)
+  })
+ }
+ fs.writeFileSync(
+  'Sources/ArenaArt/Assets/'+name+'.bin',
+  bytes)
+}

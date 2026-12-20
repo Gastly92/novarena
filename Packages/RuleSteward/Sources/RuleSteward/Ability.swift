@@ -54,6 +54,8 @@ public enum Reach: Sendable {
 public struct Ability: Sendable {
   /// The name shown to players.
   public let name: String
+  /// Stable content ID across renames.
+  public let contentID: String?
   /// Base damage, before intensity.
   public let power: Int
   /// What kind of damage it does.
@@ -108,6 +110,7 @@ public struct Ability: Sendable {
     power: Int,
     kind: Kind,
     discipline: Discipline,
+    contentID: String? = nil,
     costs: [PoolKind: Int] = [:],
     bonus: Bonus? = nil,
     weight: Weight = .normal,
@@ -123,6 +126,7 @@ public struct Ability: Sendable {
     drain: Drain? = nil
   ) {
     self.name = name
+    self.contentID = contentID
     self.power = power
     self.kind = kind
     self.discipline = discipline
