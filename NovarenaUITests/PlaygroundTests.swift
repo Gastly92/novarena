@@ -7,9 +7,10 @@ final class PlaygroundTests: XCTestCase {
     app.buttons["Animation playground"].tap()
     let pause = app.switches["Pause"]
     XCTAssertTrue(pause.appears())
-    pause.tap()
     let frame = app.sliders["Frame"]
-    XCTAssertTrue(frame.isEnabled)
+    XCTAssertFalse(frame.isEnabled)
+    pause.tap()
+    check(frame, enabled: true)
     frame.adjust(
       toNormalizedSliderPosition: 0.25
     )
@@ -19,10 +20,24 @@ final class PlaygroundTests: XCTestCase {
     let trot = app.buttons["Trot"]
     XCTAssertTrue(trot.appears())
     trot.tap()
-    XCTAssertFalse(side.isEnabled)
+    check(side, enabled: false)
     app.swipeUp()
     app.buttons["Reset"].tap()
-    XCTAssertFalse(frame.isEnabled)
-    XCTAssertTrue(side.isEnabled)
+    check(frame, enabled: false)
+    check(side, enabled: true)
+  }
+
+  // A tap can finish before SwiftUI has
+  // updated the accessibility tree.
+  @MainActor
+  private func check(
+    _ control: XCUIElement,
+    enabled: Bool
+  ) {
+    XCTAssertTrue(control.wait(
+      for: \.isEnabled,
+      toEqual: enabled,
+      timeout: 5
+    ))
   }
 }
