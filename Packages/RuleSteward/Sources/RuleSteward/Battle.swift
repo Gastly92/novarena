@@ -200,6 +200,11 @@ public struct Battle: Sendable {
     guard mover.affords(chosen) else {
       throw .cantAfford
     }
+    if chosen.aim == .around {
+      return try check(
+        around: chosen, by: mover, at: spot
+      )
+    }
     guard inRange(
       chosen,
       from: spot,
@@ -221,82 +226,14 @@ public struct Battle: Sendable {
     of chosen: Ability,
     by mover: BattleUnit
   ) -> Bool {
+    guard chosen.aim == .unit else {
+      return target.id == mover.id
+    }
     guard chosen.kind.heals else {
       return target.side != mover.side
     }
     return target.side == mover.side
       && target.mendable(chosen.kind) != nil
-  }
-
-  /// The ally who takes this hit for
-  /// `target`, if one can this round and
-  /// stands within `guardRange` of it.
-  private func guardian(
-    for target: BattleUnit
-  ) -> Int? {
-    let round = tick / 100
-    return units.first {
-      $0.isUp && $0.side == target.side
-        && $0.id != target.id
-        && $0.unit.passives
-          .contains(.bodyguard)
-        && $0.reacted != round
-        && near(
-          $0, target, within: Self.guardRange
-        )
-    }?.id
-  }
-
-  /// Resolves `ability` from `actor` on
-  /// `aimed`, or on its bodyguard.
-  mutating func hit(
-    _ aimed: BattleUnit,
-    with ability: Ability,
-    from actor: Int
-  ) {
-    var target = aimed.id
-    if let guardian = guardian(for: aimed) {
-      units[guardian].guarded = tick / 100
-      units[guardian].reacted = tick / 100
-      log.append(.guards(
-        units[guardian].unit.name,
-        ally: aimed.unit.name
-      ))
-      target = guardian
-    }
-    guard !dodge(target, ability) else {
-      return
-    }
-    let extra = extra(
-      ability,
-      on: target,
-      from: units[actor].place
-    )
-    if extra > 0 {
-      log.append(.angled(
-        units[target].unit.name,
-        extra: extra
-      ))
-    }
-    let amount = damage(ability, from: actor)
-    let before = units[target].layers
-    strike(
-      target,
-      by: amount * (100 + extra) / 100,
-      with: ability
-    )
-    splash(
-      ability, round: target, by: amount
-    )
-    shove(
-      target,
-      from: actor,
-      with: ability,
-      worn: before
-    )
-    drain(
-      target, with: ability, worn: before
-    )
   }
 
   /// Unit `target` takes `amount` of

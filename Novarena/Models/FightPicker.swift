@@ -98,7 +98,7 @@ extension Fight {
     } else if canAim(at: id) {
       aim(at: id)
     } else {
-      cancel()
+      unplan()
     }
   }
 }

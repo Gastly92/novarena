@@ -102,6 +102,7 @@ public struct Ability: Sendable {
   /// What it takes from its target's
   /// pools, if anything.
   public let drain: Drain?
+  public let aim: Aim
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -123,7 +124,8 @@ public struct Ability: Sendable {
     inflicts: Status? = nil,
     splash: Splash? = nil,
     push: Int? = nil,
-    drain: Drain? = nil
+    drain: Drain? = nil,
+    aim: Aim = .unit
   ) {
     self.name = name
     self.contentID = contentID
@@ -143,5 +145,6 @@ public struct Ability: Sendable {
     self.splash = splash
     self.push = push
     self.drain = drain
+    self.aim = aim
   }
 }

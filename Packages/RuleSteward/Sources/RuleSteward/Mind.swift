@@ -74,18 +74,16 @@ extension Battle {
         && abilities[$0].bonus == nil
     }
     .flatMap { index in
-      units.filter {
-        $0.isUp && isTarget(
-          $0, of: abilities[index], by: mover
-        )
-      }
+      marks(
+        of: abilities[index], by: mover
+      )
       .flatMap { target in
-        let near = approach(
+        let near = option(
           index,
-          on: target.id,
+          toward: target,
           by: mover,
           ways: ways
-        )
+        ).turn
         let action = Action(
           index, on: target.id
         )
@@ -118,14 +116,14 @@ extension Battle {
       let forecast = try? forecast(turn),
       let strike = forecast.strike
     else { return nil }
-    let done = strike.losses.reduce(0) {
-      $0 + $1.lost
-    } + strike.gains.reduce(0) {
-      $0 + $1.gained
-    }
+    let hits = [strike] + forecast.splashes
+    let lost = hits.flatMap(\.losses)
+      .map(\.lost)
+    let gained = strike.gains.map(\.gained)
+    let done = (lost + gained).reduce(0, +)
     let end = turn.before ?? mover.place
     return [
-      strike.knocksOut ? 1 : 0,
+      hits.count { $0.knocksOut },
       done,
       -threats(at: end, to: mover),
       -units[action.target].percent,
