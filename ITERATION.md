@@ -1367,6 +1367,17 @@ starts.
     skills that pick no target (0.0.72,
     D5). Animation stays with Codex.
 
+- **0.0.73, Gerald's attacks**.
+  - Feedback on 0.0.69: one attack read
+    as a body swing. The holy effects
+    were hard to see. Both short attacks
+    shared the same torso movement.
+  - Thrust levels the sword before a
+    lunge. Dawn lifts the pommel before
+    striking down. Check all three seals
+    at battle size on both teams.
+  - Turn portraits are still initials.
+
 [way]: #the-way-there-proposed
 
 ## Decisions

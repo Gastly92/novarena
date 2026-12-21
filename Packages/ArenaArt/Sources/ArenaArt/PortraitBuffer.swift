@@ -75,11 +75,13 @@ final class PortraitBuffer {
       }
       self.pending = nil
     }
-    let actor = Actor(pose)
+    let actor = Actor(pose, painter.gerald)
     if let previous,
       previous.clip == actor.clip,
       previous.frame == actor.frame,
+      previous.base == actor.base,
       previous.camera == actor.camera,
+      previous.seal == actor.seal,
       sprite.texture != nil {
       return
     }
@@ -95,7 +97,7 @@ final class PortraitBuffer {
       painter.trail(actor, encoder)
     }
     encoder.endEncoding()
-    foot = pose.drive(painter.gerald)
+    foot = actor.base
     previous = actor
     pending = batch
     batch.commit()
@@ -143,7 +145,7 @@ final class PortraitBuffer {
   }
 }
 
-private extension Pose {
+extension Pose {
   func drive(_ gerald: Gerald) -> CGPoint {
     let step: Double
     switch clip {

@@ -55,18 +55,43 @@ struct Actor {
   let base: CGPoint
   let camera: [SIMD4<Float>]
 
-  /// Centred in a transparent square, with
-  /// room above the foot for the ears.
-  init(_ pose: Pose) {
+  let seal: [SIMD4<Float>]
+
+  /// Keep the burst at impact while the
+  /// body retreats. Shift the texture
+  /// toward the burst so both fit even
+  /// at maximum reach.
+  init(_ pose: Pose, _ gerald: Gerald) {
     frame = pose.frame
     clip = pose.clip
-    base = .zero
+    let foot = pose.drive(gerald)
+    var held = pose
+    if clip.strikes,
+      Gerald.sealFrames.contains(frame) {
+      held.frame = min(frame, Gerald.impact)
+    }
+    let hit = held.drive(gerald)
+    let origin = foot.toward(hit, by: 0.8)
+    base = origin
     let yaw = Float.pi - Float(pose.heading)
-    let scale = Float(50.0 / 3.3 / 80)
-    camera = [
-      SIMD4(0, -0.25, scale, scale),
-      SIMD4(cos(yaw), sin(yaw), 0, 0),
-    ]
+    let half = PortraitBuffer.side / 2
+    let scale = Float(50 / 3.3 / half)
+    func view(_ point: CGPoint)
+      -> [SIMD4<Float>] {
+      let x = (point.x - origin.x) / half
+      let y = (point.y - origin.y) / half
+      return [
+        SIMD4(
+          Float(x),
+          Float(y) - 0.25,
+          scale,
+          scale
+        ),
+        SIMD4(cos(yaw), sin(yaw), 0, 0),
+      ]
+    }
+    camera = view(foot)
+    seal = view(hit)
   }
 
   init(
@@ -87,8 +112,8 @@ struct Actor {
     clip = action
     let side: Float =
       index.isMultiple(of: 2) ? -1 : 1
-    let scale = Float(settings.zoom) * 50
-      / 3.3
+    let zoom = Float(settings.zoom)
+    let scale = zoom * 50 / 3.3
     let angle = Float(settings.angle)
       * .pi / 180
     let horizontal = scale * sin(angle)
@@ -104,24 +129,28 @@ struct Actor {
     base = CGPoint(
       x: CGFloat(x), y: CGFloat(height - y)
     )
-    let delta = side * gerald.shift(
-      action, step
-    )
-    let yaw = (side > 0 ? Float.zero : .pi)
-      - angle
-    let depth = (side * 2.04 + delta)
-      * cos(angle) * 0.8660254
-    camera = [
-      SIMD4(
-        2 * (x + delta * horizontal)
-          / width - 1,
-        1 - 2 * (y - delta * vertical)
-          / height,
-        2 * scale / width,
-        2 * scale / height
-      ),
-      SIMD4(cos(yaw), sin(yaw), depth, 0),
-    ]
+    func view(_ time: Int)
+      -> [SIMD4<Float>] {
+      let move = gerald.shift(action, time)
+      let delta = side * move
+      let yaw = (side > 0 ? Float.zero : .pi)
+        - angle
+      let depth = (side * 2.04 + delta)
+        * cos(angle) * 0.8660254
+      return [
+        SIMD4(
+          2 * (x + delta * horizontal)
+            / width - 1,
+          1 - 2 * (y - delta * vertical)
+            / height,
+          2 * scale / width,
+          2 * scale / height
+        ),
+        SIMD4(cos(yaw), sin(yaw), depth, 0),
+      ]
+    }
+    camera = view(step)
+    seal = view(min(step, Gerald.impact))
   }
 }
 
