@@ -66,5 +66,6 @@ struct OakArt: View {
           ? .trailing : .leading
       )
       .clipped()
+      .accessibilityHidden(true)
   }
 }
