@@ -256,3 +256,80 @@ extension GeraldTests {
     )
   }
 }
+
+extension GeraldTests {
+  /// Match Metal before SpriteKit adds
+  /// the battle sprite translation.
+  private func centre(
+    _ actor: Actor, _ model: Gerald
+  ) throws -> SIMD2<Float> {
+    let mark = try XCTUnwrap(
+      model.sigil(actor.frame, actor.clip)
+        .first
+    )
+    let view = actor.seal[0]
+    let yaw = actor.seal[1]
+    let x = mark.x * yaw.x - mark.y * yaw.y
+    let y = mark.x * yaw.y + mark.y * yaw.x
+    let up = y / 2 + 0.8660254 * mark.z
+    return SIMD2(
+      view.x + x * view.z,
+      view.y + up * view.w
+    )
+  }
+
+  func testBattleSeal() throws {
+    let model = try Gerald()
+    var pose = Pose(
+      [],
+      unit: 0,
+      foot: Point(x: 0, y: 0),
+      enemy: false,
+      now: 0
+    )
+    pose.clip = .hilt
+    pose.extensionLength = 40
+    func point(_ frame: Int) throws
+      -> SIMD2<Float> {
+      pose.frame = frame
+      let actor = Actor(pose, model)
+      let base = SIMD2<Float>(
+        Float(actor.base.x),
+        Float(actor.base.y)
+      )
+      let mark = try centre(actor, model)
+      return base + mark * 80
+    }
+    let hit = try point(31)
+    for frame in [46, 50, 54] {
+      let held = try point(frame)
+      XCTAssertEqual(
+        hit.x, held.x, accuracy: 0.001
+      )
+      XCTAssertEqual(
+        hit.y, held.y, accuracy: 0.001
+      )
+    }
+  }
+
+  func testPlaygroundSeal() throws {
+    let model = try Gerald()
+    var play = Playback()
+    play.mode = 5
+    play.reversed = true
+    func point(_ frame: Int) throws
+      -> SIMD2<Float> {
+      let actor = Actor(
+        1,
+        play,
+        model,
+        tick: frame,
+        size: CGSize(width: 390, height: 844)
+      )
+      return try centre(actor, model)
+    }
+    XCTAssertEqual(
+      try point(31), try point(50)
+    )
+  }
+}

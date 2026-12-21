@@ -172,7 +172,7 @@ struct Painter {
       encoder.setDepthStencilState(
         light.depth
       )
-      send(actor.camera, encoder, index: 2)
+      send(actor.seal, encoder, index: 2)
       send(rays, encoder, index: 0)
       encoder.drawPrimitives(
         type: .triangleStrip,
