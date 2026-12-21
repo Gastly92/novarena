@@ -1,6 +1,7 @@
 @testable import ArenaArt
 @testable import Novarena
 import RuleSteward
+import UIKit
 import XCTest
 
 @MainActor
@@ -29,6 +30,23 @@ final class GeraldTests: XCTestCase {
         ]
       ),
       settings: .manual
+    )
+  }
+
+  func testOakPortrait() throws {
+    let sheet = try XCTUnwrap(
+      UIImage(named: "GeraldOak")?.cgImage
+    )
+    XCTAssertEqual(sheet.width, 576)
+    XCTAssertEqual(sheet.height, 288)
+    let skills = RuleSteward.Unit.gerald
+      .abilities
+    let pair = duel(skills).battle.units
+    XCTAssertTrue(pair[0].hasOakArt)
+    XCTAssertTrue(pair[1].hasOakArt)
+    let fight = Fight(stage: .planned)
+    XCTAssertFalse(
+      fight.battle.units[1].hasOakArt
     )
   }
 

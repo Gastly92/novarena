@@ -54,6 +54,11 @@ struct TurnHead: View {
         Text(verbatim: unit.initial)
           .testID("data-head-initial")
       }
+      .overlay {
+        unit.portrait(
+          size: size, tight: false
+        )
+      }
       VStack(
         alignment: .leading, spacing: 4
       ) {

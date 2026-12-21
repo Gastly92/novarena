@@ -160,7 +160,7 @@ struct TurnRow: View {
     }
   }
 
-  /// A unit's initial in its side's
+  /// A unit's portrait in its side's
   /// color, named for VoiceOver (and the
   /// tests). A tap picks the unit, as a
   /// tap on it in the arena does
@@ -178,6 +178,9 @@ struct TurnRow: View {
           Text(verbatim: unit.unit.name)
         )
         .testID("data-order-\(place)")
+    }
+    .overlay {
+      unit.portrait(size: size, tight: true)
     }
     .overlay {
       if lands {

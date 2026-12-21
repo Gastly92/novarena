@@ -25,8 +25,14 @@ struct UnitCardView: View {
 
   var body: some View {
     GameSheet("Unit", close: close) {
+      let unit = fight.battle.units[id]
+      if unit.hasOakArt {
+        OakArt(size: 96, shield: true)
+          .frame(maxWidth: .infinity)
+          .accessibilityHidden(true)
+      }
       UnitRow(
-        unit: fight.battle.units[id],
+        unit: unit,
         preview: fight.preview(of: id)
       )
     }
