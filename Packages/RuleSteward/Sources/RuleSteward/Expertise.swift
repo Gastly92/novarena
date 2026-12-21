@@ -35,6 +35,10 @@ public struct Discipline: Hashable,
   public static let faith = Self("faith")
   /// Guns, blasters and lasers.
   public static let guns = Self("guns")
+  /// Swarms, fields and repairs.
+  public static let machines = Self(
+    "machines"
+  )
   /// Lightning, magic or machine.
   public static let lightning = Self(
     "lightning"

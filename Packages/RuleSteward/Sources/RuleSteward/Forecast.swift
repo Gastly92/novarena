@@ -106,7 +106,9 @@ public extension Battle {
       strike: turn.action.map { action in
         wall(of: action.target).map {
           chip($0, after: after)
-        } ?? strike(action, after: after)
+        } ?? strike(
+          action, after: after, in: turn
+        )
       },
       splashes: after.log
         .dropFirst(log.count)
@@ -155,26 +157,27 @@ public extension Battle {
   }
 
   /// What a hit aimed at `target` did, as
-  /// `after` shows. Aimed around, the
-  /// target is only the unit using it:
-  /// a strike that does nothing to it,
-  /// whatever the rest of its turn does
+  /// `after` shows. On the unit itself
+  /// (a heal, a status it gives itself,
+  /// or one aimed around, where it's
+  /// only a placeholder), what the skill
+  /// did as it was used, not what the
+  /// rest of `turn` does to the unit
   /// (ending on burning ground, say;
-  /// Dot's review), countered or not.
+  /// Dot's reviews of 0.0.72 and 0.0.74).
   private func strike(
     _ action: Action,
-    after: Self
+    after: Self,
+    in turn: Turn
   ) -> Strike {
     let chosen = next.map {
       units[$0].unit
         .abilities[action.ability]
     }
-    if chosen?.aim == .around {
-      var same = after
-      same.units[action.target]
-        = units[action.target]
+    if action.target == next {
       return outcome(
-        of: action.target, after: same
+        of: action.target,
+        after: partway(turn)
       )
     }
     let stepped = after.units.first {

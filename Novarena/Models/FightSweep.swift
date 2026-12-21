@@ -47,3 +47,31 @@ extension Forecast {
     [strike].compactMap(\.self) + splashes
   }
 }
+
+/// Skills that give a status (0.0.74).
+extension Fight {
+  /// Why `skill`, a heal or one that
+  /// gives a status, can't be used on
+  /// ally `id`: nothing to mend, it has
+  /// the status already, or it's a
+  /// stance, for the unit itself.
+  func whyNot(
+    _ id: Int,
+    by skill: Int?
+  ) -> String {
+    let status = skill.flatMap {
+      actor?.unit.abilities[$0].grants
+    }
+    guard let status else {
+      return String(
+        localized: "Nothing to mend"
+      )
+    }
+    let name = status.name
+    let has = battle.units[id].statuses
+      .contains { $0.status == status }
+    return has
+      ? String(localized: "Already \(name)")
+      : String(localized: "Only for itself")
+  }
+}

@@ -161,6 +161,8 @@ public extension Battle {
       )
     } else if chosen.aim == .around {
       sweep(chosen, from: mover.id)
+    } else if let status = chosen.grants {
+      grant(status, to: target)
     } else if chosen.kind.heals {
       heal(target, with: chosen)
     } else {

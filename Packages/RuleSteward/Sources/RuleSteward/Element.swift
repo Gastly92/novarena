@@ -42,6 +42,12 @@ public struct Kind: Hashable, Sendable {
   public static let mend = Self(
     "mend", heals: true
   )
+  /// Help that mends nothing: a skill
+  /// that only gives a status
+  /// (`Ability.grants`).
+  public static let boon = Self(
+    "boon", heals: true
+  )
 }
 
 /// What a layer is made of: metal,

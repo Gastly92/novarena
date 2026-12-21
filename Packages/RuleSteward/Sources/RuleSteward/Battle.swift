@@ -229,6 +229,11 @@ public struct Battle: Sendable {
     guard chosen.aim == .unit else {
       return target.id == mover.id
     }
+    if let status = chosen.grants {
+      return canGrant(
+        status, to: target, by: mover
+      )
+    }
     guard chosen.kind.heals else {
       return target.side != mover.side
     }
@@ -255,7 +260,8 @@ public struct Battle: Sendable {
     let name = units[target].unit.name
     let warded = units[target].wards > 0
     let losses = units[target].take(
-      amount, from: ability
+      amount * units[target].sheltered / 100,
+      from: ability
     )
     let struck = units[target]
     guard !warded else {

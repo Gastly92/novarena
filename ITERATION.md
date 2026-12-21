@@ -1366,6 +1366,10 @@ starts.
     and keep iterating, starting with
     skills that pick no target (0.0.72,
     D5). Animation stays with Codex.
+- **0.0.72, skills with no target**
+  (#120). Sent to TestFlight; the next
+  gap, statuses that help (0.0.74, D5),
+  was started meanwhile.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
@@ -2763,7 +2767,8 @@ shape the rest:
    makes actions heavier; layers that
    stop a status (a ward stops a
    freeze). Four conditions came in
-   0.0.64 (D5).
+   0.0.64 (D5); kinds, a stance and an
+   enchantment in 0.0.74 (D5).
 2. **More than one target**: areas and
    splash, so size and spacing matter.
    A splash round the target came in
@@ -2852,7 +2857,9 @@ Agreed after 0.0.71 (owner), before
    at the ground to come.
 9. **Statuses that help**: buffs,
    haste and stances, on the unit or
-   an ally.
+   an ally (a stance and an
+   enchantment, 0.0.74; haste, hexes
+   and dispels to come).
 10. **Minds that plan** with splash,
     pushes, drains, statuses and
     burning ground (0.0.72: they count
@@ -4838,6 +4845,105 @@ version targets after each phone trial.
     other arenas not run.
   - The sample battle's log is
     unchanged (no Axiom in it).
+- **0.0.74, statuses that help** (the
+  second of the three gaps; see [the
+  way there][way]).
+  - As built:
+    - A status has a kind. A condition
+      is left by a hit, as all four
+      were. An enchantment is given to
+      an ally or oneself; different
+      ones stack. A stance is only for
+      the unit itself, one at a time: a
+      new one ends the last.
+    - An ability can give a status
+      (`grants`) in place of a hit: it
+      picks one of its side, in reach
+      and in sight, who hasn't it
+      already (no topping up while it
+      lasts). Nothing stops it; a cast
+      one can be countered.
+    - It lasts the unit's own turns, as
+      conditions do, so one taken on
+      the unit's own turn counts that
+      turn: Focused covers the rest of
+      this turn and the next.
+    - A forecast's strike on the unit
+      itself (a status or heal it gives
+      itself, or the placeholder of a
+      skill aimed around) is what the
+      skill did as it was used, not
+      what the rest of the turn does
+      to the unit, so a preview on
+      burning ground says the skill
+      alone (Dot's review). Nothing
+      yet says what ending the turn
+      there would do.
+    - Two new effects: might (its hits
+      do more) and shelter (it takes
+      less of every hit, burn and
+      scorch).
+    - Tamsin's Hunter's Focus: a
+      stance, Focused, hits a quarter
+      harder for 2 turns; a bonus
+      action for 40 stamina, of a new
+      pool of 80 that gains 10 a turn.
+    - Axiom's Nano Shroud: an
+      enchantment, Shrouded, takes a
+      quarter less for 2 turns, on an
+      ally within 3 m or itself; a
+      bonus action for 40 charge.
+    - A new kind, boon, for skills that
+      only give a status (it's for
+      allies, as mend is), and a new
+      discipline, machines.
+    - The plain mind gives a status, as
+      a bonus action after its main
+      one, to the most worn of its
+      side it can. The tactical mind
+      does the same.
+    - On screen: a skill's Info says
+      "Gives Focused for 2 turns: hits
+      25% harder" and who it's for; the
+      preview says "Focused for 2
+      turns", or why not ("Already
+      Focused", "Only for itself"); a
+      unit's row lists it with the
+      turns left, as it does
+      conditions. Not yet: a mark on
+      the unit in the arena (Codex's
+      cues, `ARTWORK.md`).
+  - Win rates in the open arena, in
+    percent (`simulate.sh`, plain
+    choices, no commander), before →
+    after where it moved:
+
+    | Unit | One on one | Pairs |
+    |---|---|---|
+    | Gerald | 66 → 55 | 43 → 42 |
+    | Ashka | 44 | 47 |
+    | Oswin | 33 | 43 → 40 |
+    | Kestrel-9 | 66 | 54 |
+    | Maren | 50 | 58 → 56 |
+    | Tamsin | 33 → 55 | 49 → 57 |
+    | Gorrum | 44 → 33 | 50 → 48 |
+    | Isolde | 50 | 45 → 47 |
+    | Wren | 55 | 52 → 51 |
+    | Axiom | 55 | 55 → 52 |
+
+    All in range (33-66 and 40-60).
+    Tamsin, the weakest one on one, now
+    beats Gerald and Gorrum. Axiom's
+    shroud costs it cannon shots, so
+    it's no stronger; at 25 charge it
+    kept the shroud up always and won
+    88% one on one, so it stays at 40.
+    Threes and the other arenas not
+    run. With Gerald's three attacks
+    (0.0.73) merged in, the after
+    numbers are the same.
+  - The sample battle's log is
+    unchanged (neither unit is in it).
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on

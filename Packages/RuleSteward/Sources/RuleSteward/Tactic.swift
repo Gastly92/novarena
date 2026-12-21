@@ -206,15 +206,7 @@ public extension Battle {
   func plainBonuses(
     after turn: Turn
   ) -> [Action] {
-    var after = self
-    if let spot = turn.before {
-      try? after.move(to: spot)
-    }
-    if let action = turn.action {
-      try? after.use(
-        action.ability, on: action.target
-      )
-    }
+    var after = partway(turn)
     var picks: [Action] = []
     guard let actor = after.next else {
       return picks
@@ -274,7 +266,10 @@ public extension Battle {
     by mover: BattleUnit,
     on target: BattleUnit
   ) -> Int {
-    Self.estimate(
+    guard ability.grants == nil else {
+      return 101 - target.percent
+    }
+    return Self.estimate(
       ability,
       on: target,
       extra: extra(
