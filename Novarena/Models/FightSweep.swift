@@ -40,14 +40,6 @@ extension Fight {
   }
 }
 
-extension Forecast {
-  /// Everyone it lands on: the strike's
-  /// unit, then each its area catches.
-  var hits: [Strike] {
-    [strike].compactMap(\.self) + splashes
-  }
-}
-
 /// Skills that give a status (0.0.74).
 extension Fight {
   /// Why `skill`, a heal or one that

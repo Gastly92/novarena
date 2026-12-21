@@ -1,0 +1,131 @@
+/// What a turn does beyond wearing
+/// layers away, weighed in points of
+/// damage, so the tactical mind can
+/// choose by it (0.0.76).
+extension Effect {
+  /// What leaving it on a foe for
+  /// `turns` is worth: a burn its power
+  /// a turn (Burning, 300); a tax 4 a
+  /// percent a turn (Shocked, 200); a
+  /// hobble 1 a percent a turn (Chilled,
+  /// 100); a stun 5 a tick (Stunned,
+  /// 150).
+  /// Nothing for one that helps.
+  func worth(for turns: Int) -> Int {
+    switch self {
+    case let .burn(power):
+      power * turns
+
+    case let .tax(percent):
+      (percent - 100) * 4 * turns
+
+    case let .hobble(percent):
+      (100 - percent) * turns
+
+    case let .stun(ticks):
+      ticks * 5
+
+    case .might, .shelter:
+      0
+    }
+  }
+}
+
+extension Arena {
+  /// The power of the burning ground at
+  /// `point`; 0 on any other.
+  func heat(at point: Point) -> Int {
+    guard case let .burning(power) =
+      ground(at: point)?.footing
+    else { return 0 }
+    return power
+  }
+}
+
+public extension Forecast {
+  /// Everyone it lands on: the strike's
+  /// unit or wall, then each its area
+  /// catches.
+  var hits: [Strike] {
+    [strike].compactMap(\.self) + splashes
+  }
+}
+
+extension Battle {
+  /// What `forecast`, of a turn by
+  /// `mover` that left the battle as
+  /// `after`, is worth besides damage:
+  /// each status it leaves on a foe, 5 a
+  /// point it drains from a pool the foe
+  /// has, and the heat of the ground
+  /// each unit up now stands on: a
+  /// foe's more than before counts for
+  /// (pushed onto the vents, the reeds
+  /// lit under it), an ally's against,
+  /// and all of `mover`'s own against.
+  func worth(
+    of forecast: Forecast,
+    after: Self,
+    by mover: BattleUnit
+  ) -> Int {
+    var worth = 0
+    for hit in forecast.hits
+    where units.indices.contains(hit.hit) {
+      let foe = units[hit.hit]
+      guard foe.side != mover.side else {
+        continue
+      }
+      worth += hit.inflicts.map {
+        $0.effect.worth(for: $0.turns)
+      } ?? 0
+      worth += hit.drains.map { drain in
+        foe.unit.pools.contains {
+          $0.kind == drain.kind
+        } ? drain.amount * 5 : 0
+      } ?? 0
+    }
+    for unit in after.units where unit.isUp {
+      let now = after.arena.heat(
+        at: unit.place
+      )
+      let more = now - arena.heat(
+        at: units[unit.id].place
+      )
+      if unit.id == mover.id {
+        worth -= now
+      } else if unit.side == mover.side {
+        worth -= more
+      } else {
+        worth += more
+      }
+    }
+    return worth
+  }
+
+  /// `turns`, each also with the stances
+  /// `mover` can take first that make
+  /// its hits harder (one that can't be
+  /// played scores nothing, so the turn
+  /// without them stands).
+  func primed(
+    _ turns: [Turn],
+    by mover: BattleUnit
+  ) -> [Turn] {
+    let all = mover.unit.abilities
+    let opens = all.indices.filter {
+      guard all[$0].bonus != nil,
+        case .might = all[$0].grants?.effect
+      else { return false }
+      return true
+    }
+    .map { Action($0, on: mover.id) }
+    guard !opens.isEmpty else {
+      return turns
+    }
+    return turns.flatMap { turn in
+      var first = turn
+      first.opens = opens
+      return [first, turn]
+    }
+  }
+}

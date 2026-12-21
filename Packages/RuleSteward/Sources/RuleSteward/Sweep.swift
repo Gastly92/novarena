@@ -151,14 +151,20 @@ extension Battle {
 
 extension Battle {
   /// The battle partway through `turn`:
-  /// after its first move and its main
-  /// action, each if it can be done,
+  /// after its first move, its opening
+  /// bonus actions and its main action,
+  /// each if it can be done,
   /// before its bonus actions and its
   /// end.
   func partway(_ turn: Turn) -> Self {
     var mid = self
     if let spot = turn.before {
       try? mid.move(to: spot)
+    }
+    for open in turn.opens {
+      try? mid.use(
+        open.ability, on: open.target
+      )
     }
     if let action = turn.action {
       try? mid.use(

@@ -27,9 +27,13 @@ public extension Battle {
   /// every main ability it can use on every
   /// target, from where it stands, just in
   /// reach (`approach`) or at the edge of
-  /// reach (`standoff`), the one that knocks
-  /// out; else that does the most (wears
-  /// off, or mends); then that ends in the
+  /// reach (`standoff`), each with and
+  /// without a stance first that makes
+  /// it hit harder (`primed`), the one
+  /// that knocks out; else that does the
+  /// most (wears off, or mends, and what
+  /// else it's worth: `worth`); then
+  /// that ends in the
   /// fewest foes' known danger zones; then
   /// on the most worn target (focusing
   /// fire). With nothing in reach, the
@@ -40,7 +44,9 @@ public extension Battle {
       return nil
     }
     var best: (turn: Turn, score: [Int])?
-    for turn in options(for: mover) {
+    for turn in primed(
+      options(for: mover), by: mover
+    ) {
       guard let score = score(
         turn, by: mover
       ) else { continue }
@@ -112,15 +118,23 @@ extension Battle {
     _ turn: Turn,
     by mover: BattleUnit
   ) -> [Int]? {
+    var after = self
     guard let action = turn.action,
-      let forecast = try? forecast(turn),
-      let strike = forecast.strike
+      (try? after.act(turn)) != nil
     else { return nil }
-    let hits = [strike] + forecast.splashes
+    let forecast = forecast(
+      turn, after: after
+    )
+    let hits = forecast.hits
     let lost = hits.flatMap(\.losses)
       .map(\.lost)
-    let gained = strike.gains.map(\.gained)
+    let gained = hits.prefix(1)
+      .flatMap(\.gains)
+      .map(\.gained)
     let done = (lost + gained).reduce(0, +)
+      + worth(
+        of: forecast, after: after, by: mover
+      )
     let end = turn.before ?? mover.place
     return [
       hits.count { $0.knocksOut },
