@@ -25,6 +25,14 @@ extension Effect {
         the next turn comes \(ticks) ticks \
         later
         """)
+    case let .might(percent):
+      String(localized: """
+        hits \(percent - 100)% harder
+        """)
+    case let .shelter(percent):
+      String(localized: """
+        takes \(100 - percent)% less
+        """)
     }
   }
 }
@@ -45,6 +53,43 @@ extension Status {
       }
     return [leaves] + [stopped]
       .compactMap(\.self)
+  }
+}
+
+extension Status {
+  /// What a skill that gives it says
+  /// (0.0.73), a line each: what it is
+  /// and does, for how long, and who can
+  /// have it.
+  var gives: [String] {
+    let what = effect.says
+    let first = String(localized: """
+      Gives \(name) for \(lasts): \(what)
+      """)
+    return [first, kind.says]
+      .compactMap(\.self)
+  }
+}
+
+extension Status.Kind {
+  /// Who a status of this kind is for;
+  /// none for a condition, which a hit
+  /// leaves.
+  var says: String? {
+    switch self {
+    case .condition:
+      nil
+    case .enchantment:
+      String(localized: """
+        An enchantment: for an ally or \
+        itself
+        """)
+    case .stance:
+      String(localized: """
+        A stance: only for itself, one at \
+        a time
+        """)
+    }
   }
 }
 

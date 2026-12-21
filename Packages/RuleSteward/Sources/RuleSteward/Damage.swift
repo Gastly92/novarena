@@ -13,7 +13,7 @@ extension Battle {
     let base = Rules.damage(
       ability,
       intensity: Rules.intensity(at: tick)
-    )
+    ) * unit.might / 100
     guard case .ranged = ability.reach,
       unit.moving == 0
     else { return base }

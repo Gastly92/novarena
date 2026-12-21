@@ -16,6 +16,12 @@ public enum Effect: Sendable, Hashable {
   /// can't land again while it lasts, so
   /// a unit is never locked out.
   case stun(Int)
+  /// Its hits do this many percent of
+  /// the usual (0.0.73).
+  case might(Int)
+  /// It takes this many percent of every
+  /// hit, burn and scorch (0.0.73).
+  case shelter(Int)
 }
 
 /// Something a hit leaves on its target
@@ -24,12 +30,27 @@ public enum Effect: Sendable, Hashable {
 /// isn't of a material that stops it. It
 /// lasts a fixed count of the unit's own
 /// turns; landing again starts the count
-/// afresh, never stacks. All four so far
-/// are conditions (physical states); the
-/// kinds (enchantment, hex, stance,
-/// condition) come with the first status
-/// of another kind.
+/// afresh, never stacks. Those four are
+/// conditions (physical states). From
+/// 0.0.73 a status has a kind, and an
+/// ability can give one that helps to
+/// an ally or its own unit (`grants`).
 public struct Status: Sendable, Hashable {
+  /// What sort of status it is, which
+  /// decides how it's given and stacks.
+  public enum Kind: Sendable {
+    /// A physical state a hit leaves.
+    case condition
+    /// Magic (or a machine's field) laid
+    /// on an ally or oneself. Different
+    /// ones stack.
+    case enchantment
+    /// A way of fighting a unit takes
+    /// up itself: one at a time, a new
+    /// one ending the last.
+    case stance
+  }
+
   /// The name shown to players.
   public let name: String
   /// What it does.
@@ -40,18 +61,22 @@ public struct Status: Sendable, Hashable {
   /// A hit landing on a layer of one of
   /// these doesn't leave it.
   public let stoppedBy: Set<Material>
+  /// Its kind.
+  public let kind: Kind
 
   /// A status.
   public init(
     _ name: String,
     effect: Effect,
     turns: Int,
-    stoppedBy: Set<Material> = []
+    stoppedBy: Set<Material> = [],
+    kind: Kind = .condition
   ) {
     self.name = name
     self.effect = effect
     self.turns = turns
     self.stoppedBy = stoppedBy
+    self.kind = kind
   }
 
   /// How long it lasts, in words.

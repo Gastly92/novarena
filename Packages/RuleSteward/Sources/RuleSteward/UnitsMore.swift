@@ -73,7 +73,8 @@ public extension Unit {
   /// A longbow archer: leather over a
   /// plain body, quick on her feet, a
   /// master of the bow who shoots from far
-  /// off, with a knife up close.
+  /// off, with a knife up close, and a
+  /// stance that sharpens both (0.0.73).
   static let tamsin = Unit(
     "Tamsin",
     kind: "longbow archer",
@@ -106,12 +107,26 @@ public extension Unit {
         discipline: .blades,
         angle: .sweep(30)
       ),
+      Ability(
+        "Hunter's Focus",
+        power: 0,
+        kind: .boon,
+        discipline: .bows,
+        costs: [.stamina: 40],
+        bonus: Bonus("focus"),
+        grants: .focused
+      ),
     ],
     pools: [
       Pool(
         .movement,
         maximum: 350,
         measure: .step
+      ),
+      Pool(
+        .stamina,
+        maximum: 80,
+        refill: 10
       ),
     ],
     passives: [.steadyAim(25)]

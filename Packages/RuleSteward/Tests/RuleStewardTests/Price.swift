@@ -24,8 +24,12 @@ extension Ability {
   /// 5 more
   /// a point of stamina or charge it
   /// costs, 10 a point of mana (which
-  /// comes back half as fast).
+  /// comes back half as fast). A skill
+  /// that only gives a status has none.
   var listPower: Int {
+    guard grants == nil else {
+      return 0
+    }
     var power = Self.plain
     switch weight {
     case .light:

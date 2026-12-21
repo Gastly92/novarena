@@ -162,6 +162,7 @@ extension Ability {
     .compactMap(\.self)
     let lines = plain
       + (inflicts?.lines ?? [])
+      + (grants?.gives ?? [])
       + [
         splash?.line, pushLine, drain?.line,
       ]

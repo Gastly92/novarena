@@ -274,7 +274,10 @@ public extension Battle {
     by mover: BattleUnit,
     on target: BattleUnit
   ) -> Int {
-    Self.estimate(
+    guard ability.grants == nil else {
+      return 101 - target.percent
+    }
+    return Self.estimate(
       ability,
       on: target,
       extra: extra(

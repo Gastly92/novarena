@@ -5,8 +5,11 @@ public extension Unit {
   /// repairs its most worn layer every
   /// turn; a laser gun that needs a clear
   /// line to its target, a robo hammer up
-  /// close, and a slam that lands on
-  /// every foe round it (0.0.72).
+  /// close, a slam that lands on every
+  /// foe round it (0.0.72), and a shroud
+  /// of its swarm for an ally or itself
+  /// (0.0.73; at 25 charge it kept it up
+  /// always and won 88% one on one).
   static let axiom = Unit(
     "Axiom",
     kind: "android",
@@ -48,6 +51,17 @@ public extension Unit {
         reach: .melee(150),
         push: 100,
         aim: .around
+      ),
+      Ability(
+        "Nano Shroud",
+        power: 0,
+        kind: .boon,
+        discipline: .machines,
+        costs: [.charge: 40],
+        bonus: Bonus("swarm"),
+        reach: .ranged(300),
+        measure: .step,
+        grants: .shrouded
       ),
     ],
     pools: [

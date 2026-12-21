@@ -40,9 +40,7 @@ extension Fight {
       ]
     } catch .badTarget
       where unhurt(id, by: skill) {
-      return [
-        String(localized: "Nothing to mend"),
-      ]
+      return [whyNot(id, by: skill)]
     } catch {
       return []
     }
