@@ -4782,6 +4782,13 @@ version targets after each phone trial.
       can be countered, once. No
       bodyguard steps in front of it,
       and it has no splash.
+    - Its forecast's strike, on the
+      unit itself, shows nothing: what
+      the rest of the turn does to the
+      unit (ending on burning ground)
+      isn't the skill's doing, so no
+      mind or preview counts it (Dot's
+      review).
     - Axiom gets one: Seismic Slam, a
       crush on every foe within 1.5 m
       for 50 charge, pushing each back

@@ -232,4 +232,64 @@ final class SweepTests: XCTestCase {
       Turn()
     )
   }
+
+  /// What the rest of the turn does to
+  /// the unit itself isn't the skill's
+  /// doing (Dot's review): slamming B
+  /// from deadly vents, the strike on A
+  /// shows nothing, though A burns out;
+  /// and the tactical mind, not counting
+  /// that as a knockout, walks off them
+  /// to catch C too.
+  func testNotItsOwnTurnsEnd() throws {
+    let vents = Ground(
+      x: 400,
+      y: 350,
+      width: 100,
+      height: 100,
+      name: "Vents",
+      footing: .burning(5000)
+    )
+    let fight = Battle(
+      party: [
+        Fixtures.unit(
+          "A", speed: 200, abilities: [slam]
+        ),
+      ],
+      foes: [
+        Fixtures.unit("B"),
+        Fixtures.unit("C"),
+      ],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        grounds: [vents]
+      ),
+      places: [
+        Point(x: 450, y: 400),
+        Point(x: 550, y: 400),
+        Point(x: 450, y: 700),
+      ]
+    )
+    let seen = try fight.forecast(0, on: 0)
+    XCTAssertEqual(seen.winner, .foes)
+    XCTAssertEqual(
+      seen.strike?.losses, []
+    )
+    XCTAssertEqual(
+      seen.strike?.knocksOut, false
+    )
+    XCTAssertEqual(
+      seen.splashes.map(\.hit), [1]
+    )
+    let turn = try XCTUnwrap(
+      fight.choice(by: .tactical)
+    )
+    var after = fight
+    try after.act(turn)
+    XCTAssertTrue(after.units[0].isUp)
+    XCTAssertLessThan(
+      after.units[2].layers[0], 1000
+    )
+  }
 }
