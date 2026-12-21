@@ -12,7 +12,7 @@ feel on the phone.
 Check frames 19, 31 and 38 on both sides
 in the playground, then at battle scale.
 A halo gathers at the striking end. On
-frame 31 it opens into a winged cross
+frame 31 it opens into a winged arc
 for Holy Blade, a lance through two rings
 for Judgement Thrust or a twelve-ray sun
 for Hilt of Dawn. The seals face the

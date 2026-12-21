@@ -103,8 +103,11 @@ float shaft(float2 p, float reach,
 
 float wings(float2 uv) {
   float2 p = float2(abs(uv.x),uv.y);
-  float light = shaft(uv.yx,2.1f,.23f)
-    + shaft(uv,1.2f,.15f);
+  // A crescent cupping the blade.
+  float outer = length(p-float2(0.f,.45f));
+  float inner = length(p-float2(0.f,.9f));
+  float light = smoothstep(1.6f,1.74f,inner)
+    * (1.f-smoothstep(1.45f,1.58f,outer));
   for (int i=0; i<3; ++i) {
     float x = p.x-.92f+.11f*i;
     float y = p.y-.52f+.33f*i-x*.67f;
@@ -130,7 +133,8 @@ float lance(float2 uv, float2 axis) {
 float dawn(float2 p, float t) {
   float r = length(p);
   float a = atan2(p.y,p.x+.00001f);
-  float rays = pow(abs(cos(a*6.f)),12.f);
+  float spoke = cos(a*6.f+.78f);
+  float rays = pow(abs(spoke),12.f);
   float edge = 1.f-smoothstep(.5f,1.9f,r);
   return rays*edge+halo(r,.55f+t*.93f);
 }
@@ -147,8 +151,7 @@ fragment float4 radiance(
   if (f<0.f) {
     // Contract onto the blade or pommel.
     shine = halo(r,1.25f-charge)*.8f
-      + shaft(s.uv,.85f,.1f)
-      + shaft(s.uv.yx,.85f,.1f);
+      + .6f*halo(r,.15f+.45f*charge);
   } else {
     float2 p = s.uv/(.68f+.32f*
       smoothstep(0.f,.26f,t));
