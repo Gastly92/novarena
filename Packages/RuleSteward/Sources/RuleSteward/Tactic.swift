@@ -11,7 +11,7 @@ public extension Battle {
     guard units.indices.contains(target)
     else { return nil }
     return (try? ready()).map {
-      approach(ability, on: target, by: $0)
+      advance(ability, on: target, by: $0)
     }
   }
 
@@ -56,6 +56,7 @@ public extension Battle {
       .filter(canUse)
       .filter {
         isTarget(foe, of: all[$0], by: mover)
+          && all[$0].aim == .unit
       }
       .max { reach($0) < reach($1) }
     guard let best,
@@ -101,25 +102,15 @@ public extension Battle {
     for index in abilities.indices
     where canUse(index)
       && abilities[index].bonus == nil {
-      let ability = abilities[index]
-      for target in units where target.isUp
-        && isTarget(
-          target, of: ability, by: mover
-        ) {
-        let turn = approach(
+      let marks = marks(
+        of: abilities[index], by: mover
+      )
+      for target in marks {
+        let (turn, amount) = option(
           index,
-          on: target.id,
+          toward: target,
           by: mover,
           ways: ways
-        )
-        let amount = Self.estimate(
-          ability,
-          on: target,
-          extra: extra(
-            ability,
-            on: target.id,
-            from: turn.before ?? mover.place
-          )
         )
         let score = (
           turn.action == nil ? 0 : 1, amount
@@ -292,5 +283,49 @@ public extension Battle {
         from: mover.place
       )
     )
+  }
+}
+
+extension Battle {
+  /// The turn that walks `mover` into
+  /// reach of `target` and uses ability
+  /// `index` (aimed around, on itself,
+  /// catching `target`), or walks toward
+  /// it; and how much that would wear
+  /// away (`estimate`), on everyone
+  /// caught.
+  func option(
+    _ index: Int,
+    toward target: BattleUnit,
+    by mover: BattleUnit,
+    ways: Ways
+  ) -> (turn: Turn, amount: Int) {
+    let ability = mover.unit.abilities[index]
+    var turn = approach(
+      index,
+      on: target.id,
+      by: mover,
+      ways: ways
+    )
+    let spot = turn.before ?? mover.place
+    var hit = [target]
+    if ability.aim == .around {
+      turn.action = turn.action.map { _ in
+        Action(index, on: mover.id)
+      }
+      hit = swept(
+        ability, from: spot, by: mover
+      )
+    }
+    let amounts = hit.map {
+      Self.estimate(
+        ability,
+        on: $0,
+        extra: extra(
+          ability, on: $0.id, from: spot
+        )
+      )
+    }
+    return (turn, amounts.reduce(0, +))
   }
 }

@@ -19,7 +19,9 @@ extension Ability {
   /// for a light wait (80%) and more for
   /// a heavy one (140%), 90% from afar,
   /// half as a bonus action, 90% if it
-  /// leaves a status; then 5 more
+  /// leaves a status, 60% aimed around
+  /// (it lands on everyone caught); then
+  /// 5 more
   /// a point of stamina or charge it
   /// costs, 10 a point of mana (which
   /// comes back half as fast).
@@ -41,6 +43,9 @@ extension Ability {
     }
     if inflicts != nil {
       power = power * 90 / 100
+    }
+    if aim == .around {
+      power = power * 60 / 100
     }
     let paid = costs.map { kind, cost in
       cost * (kind == .mana ? 10 : 5)

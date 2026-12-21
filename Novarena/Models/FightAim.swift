@@ -74,17 +74,21 @@ extension Fight {
     inReach(id, with: chosen)
   }
 
-  /// The same for `skill`.
+  /// The same for `skill`; with no
+  /// target (`sweeps`), whether it
+  /// catches `id`, or it's the unit on
+  /// turn and it catches anyone.
   private func inReach(
     _ id: Int,
     with skill: Int?
   ) -> Bool {
-    let forecast = plan(
+    guard let forecast = outlook(
       on: id, with: skill
-    ).flatMap {
-      try? battle.forecast($0)
-    }
-    return forecast?.strike != nil
+    ) else { return false }
+    return !sweeps(skill)
+      || forecast.hits.contains {
+        $0.hit == id
+      }
   }
 
   /// Whether `skill` can reach unit `id`
@@ -199,14 +203,12 @@ extension Fight {
   /// its bars (D3): none until one is
   /// picked, if it can't be used, or if
   /// it would land on someone else (a
-  /// bodyguard stepping in).
+  /// bodyguard stepping in); what its
+  /// area does, for a unit it catches
+  /// (0.0.72).
   func projection(on id: Int) -> Strike? {
-    guard let turn = plan(on: id),
-      let strike = try? battle
-        .forecast(turn).strike,
-      strike.hit == id
-    else { return nil }
-    return strike
+    outlook(on: id, with: chosen)?
+      .hits.first { $0.hit == id }
   }
 
   /// The rest of the turn using the picked
@@ -218,7 +220,7 @@ extension Fight {
 
   /// The rest of the turn using `skill`
   /// on `id` from the planned spot.
-  private func plan(
+  func plan(
     on id: Int,
     with skill: Int?
   ) -> Turn? {
@@ -249,8 +251,13 @@ extension Fight {
   /// the most worn ally it can mend (from
   /// 0.0.44: a heal looked past the ally
   /// picked to the foe last hit, and
-  /// found no one).
+  /// found no one). A skill with no
+  /// target is planned on the unit on
+  /// turn.
   func target(for skill: Int) -> Int? {
+    if sweeps(skill) {
+      return actor?.id
+    }
     if let picked, picked.isUp,
       isFor(skill, picked) {
       return picked.id
@@ -349,9 +356,8 @@ extension Fight {
     let lines = preview(
       of: unit, with: index
     )
-    guard unit != focus else {
-      return lines
-    }
+    guard unit != focus, !sweeps(index)
+    else { return lines }
     let name = battle.name(of: unit)
     return [
       String(localized: "Against \(name)"),
@@ -377,14 +383,6 @@ extension Fight {
       last target
       """)
   }
-}
-
-/// A seat in the turn order: a unit (its
-/// place among the units), or the
-/// commander.
-enum Seat {
-  case unit(BattleUnit, place: Int)
-  case commander
 }
 
 private extension BattleUnit {

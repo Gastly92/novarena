@@ -4,8 +4,9 @@ public extension Unit {
   /// core, kept whole by a nano swarm that
   /// repairs its most worn layer every
   /// turn; a laser gun that needs a clear
-  /// line to its target, and a robo hammer
-  /// up close.
+  /// line to its target, a robo hammer up
+  /// close, and a slam that lands on
+  /// every foe round it (0.0.72).
   static let axiom = Unit(
     "Axiom",
     kind: "android",
@@ -37,6 +38,16 @@ public extension Unit {
         costs: [.charge: 40],
         reach: .ranged(450),
         measure: .step
+      ),
+      Ability(
+        "Seismic Slam",
+        power: 850,
+        kind: .crush,
+        discipline: .maces,
+        costs: [.charge: 50],
+        reach: .melee(150),
+        push: 100,
+        aim: .around
       ),
     ],
     pools: [

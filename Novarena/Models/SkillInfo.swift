@@ -150,6 +150,7 @@ extension Ability {
   /// nothing.
   var effectLines: [String] {
     let plain = [
+      aimLine,
       carryLine,
       depthLine,
       Self.list(ignores).map {

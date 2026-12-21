@@ -39,6 +39,7 @@ extension Battle {
   ) throws(Mistake) -> Ability {
     let wall = arena.walls[index]
     guard wall.isStanding,
+      chosen.aim == .unit,
       !chosen.kind.heals,
       Rules.matchup(
         wall: chosen.kind, wall.material

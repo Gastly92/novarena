@@ -1351,6 +1351,21 @@ starts.
   animations (0.0.69, #116); the owner
   asked for the next step meanwhile,
   ground that reacts (0.0.71, D5).
+- **0.0.71, ground that reacts** (#118).
+  Shipped to TestFlight. Each of the
+  seven steps [toward 0.1.0][way] now
+  has a first version.
+  - Asked (owner): is the battle good
+    enough to call 0.1.0?
+  - Claude: not yet. Three gaps: every
+    action picks one unit; statuses
+    only harm; the minds don't plan
+    with what's new (splash, pushes,
+    drains, statuses, burning ground).
+  - Agreed (owner): address all three
+    and keep iterating, starting with
+    skills that pick no target (0.0.72,
+    D5). Animation stays with Codex.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
@@ -2827,6 +2842,23 @@ request or two, with a phone trial:
    one (fire on grass). A burn on reeds
    came in 0.0.71; frost on water and
    the rest to come.
+
+Agreed after 0.0.71 (owner), before
+0.1.0:
+
+8. **Skills with no target**: one
+   that lands all round its user came
+   in 0.0.72; cones, lines and aiming
+   at the ground to come.
+9. **Statuses that help**: buffs,
+   haste and stances, on the unit or
+   an ally.
+10. **Minds that plan** with splash,
+    pushes, drains, statuses and
+    burning ground (0.0.72: they count
+    everyone a hit catches). Then a
+    balance pass, with the check back
+    on.
 
 Items, the commander's bigger actions,
 rarer passives, stakes and the arena's
@@ -4739,6 +4771,73 @@ version targets after each phone trial.
     rates are unchanged.
   - The sample battle's log is
     unchanged (the open arena).
+- **0.0.72, skills with no target**
+  (the first of three gaps named after
+  0.0.71; see [the way there][way]).
+  - As built:
+    - An ability says how it's aimed
+      (`Aim`): at a unit or wall, as
+      all were, or around: it lands on
+      every foe up within its reach of
+      the unit using it, in sight.
+    - Its action names the unit
+      itself, so a turn, a forecast and
+      the Use button work as they did.
+      It can't be used on a foe or a
+      wall, and with no foe in reach
+      it's out of reach.
+    - Each foe caught takes it whole,
+      as a hit of its own: a dodge, the
+      angle off its front, the push and
+      the drain all apply. A cast one
+      can be countered, once. No
+      bodyguard steps in front of it,
+      and it has no splash.
+    - Its forecast's strike, on the
+      unit itself, shows nothing: what
+      the rest of the turn does to the
+      unit (ending on burning ground)
+      isn't the skill's doing, so no
+      mind or preview counts it (Dot's
+      review).
+    - Axiom gets one: Seismic Slam, a
+      crush on every foe within 1.5 m
+      for 50 charge, pushing each back
+      1 m. On the price list a skill
+      aimed around is 60% of the
+      power, so it's 850.
+    - The minds: both walk in to catch
+      the nearest foe and use it when
+      it wears away more in all than
+      their other skills. The tactical
+      mind now counts what a hit's area
+      does too (a splash's as well),
+      and every knockout.
+    - On screen: picking it plans it at
+      once (walking into reach of the
+      nearest foe, as aiming does); the
+      Use button says "Use Seismic
+      Slam"; the preview lists each foe
+      caught and what it loses; those
+      foes get the in-reach ring and
+      their bars show the loss; picking
+      another unit keeps the plan; its
+      Info says "No target: hits every
+      foe in its reach". The reach
+      circle already drawn round the
+      planned spot is its area. Not
+      yet: an animation (Codex), and
+      Back away does nothing for it.
+  - Win rates in the open arena, one
+    on one and in pairs (`simulate.sh`,
+    plain choices, no commander): the
+    same as before but Tamsin in pairs,
+    48 → 49. Axiom stays 55 and 55: two
+    foes are seldom within 1.5 m of it
+    in a fight of two. Threes and the
+    other arenas not run.
+  - The sample battle's log is
+    unchanged (no Axiom in it).
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
