@@ -155,4 +155,49 @@ final class GrantTests: XCTestCase {
       turn.bonuses, [Action(1, on: 1)]
     )
   }
+
+  /// The forecast of a status a unit
+  /// gives itself is the status, not
+  /// what the rest of the turn does to
+  /// it (Dot's review): on deadly vents
+  /// A would burn out as the turn ends,
+  /// but the strike says only Focused.
+  func testNotItsOwnTurnsEnd() throws {
+    let vents = Ground(
+      x: 400,
+      y: 350,
+      width: 100,
+      height: 100,
+      name: "Vents",
+      footing: .burning(5000)
+    )
+    let fight = Battle(
+      party: [
+        Fixtures.unit(
+          "A",
+          speed: 200,
+          abilities: [shot, gift(.focused)]
+        ),
+      ],
+      foes: [Fixtures.unit("B")],
+      arena: Arena(
+        width: 1500,
+        height: 800,
+        grounds: [vents]
+      ),
+      places: [
+        Point(x: 450, y: 400),
+        Point(x: 900, y: 400),
+      ]
+    )
+    let seen = try fight.forecast(1, on: 0)
+    XCTAssertEqual(seen.winner, .foes)
+    XCTAssertEqual(
+      seen.strike?.inflicts, .focused
+    )
+    XCTAssertEqual(seen.strike?.losses, [])
+    XCTAssertEqual(
+      seen.strike?.knocksOut, false
+    )
+  }
 }

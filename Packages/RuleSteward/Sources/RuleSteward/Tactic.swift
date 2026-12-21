@@ -206,15 +206,7 @@ public extension Battle {
   func plainBonuses(
     after turn: Turn
   ) -> [Action] {
-    var after = self
-    if let spot = turn.before {
-      try? after.move(to: spot)
-    }
-    if let action = turn.action {
-      try? after.use(
-        action.ability, on: action.target
-      )
-    }
+    var after = partway(turn)
     var picks: [Action] = []
     guard let actor = after.next else {
       return picks

@@ -84,4 +84,43 @@ final class GrantSaysTests: XCTestCase {
       ["Already Focused"]
     )
   }
+
+  /// The preview of a status a unit
+  /// gives itself says the status, not
+  /// what ending the turn where it
+  /// stands would do (Dot's review):
+  /// Tamsin on deadly vents, her shot
+  /// still to take, previews Focused,
+  /// not a knockout.
+  func testPreviewIsTheSkillAlone() {
+    let vents = Ground(
+      x: 400,
+      y: 350,
+      width: 100,
+      height: 100,
+      name: "Vents",
+      footing: .burning(50_000)
+    )
+    let fight = Fight(
+      Battle(
+        party: [.tamsin],
+        foes: [.gorrum],
+        arena: Arena(
+          width: 1500,
+          height: 800,
+          grounds: [vents]
+        ),
+        places: [
+          Point(x: 450, y: 400),
+          Point(x: 1000, y: 400),
+        ]
+      ),
+      settings: .manual
+    )
+    XCTAssertFalse(fight.battle.hasActed)
+    XCTAssertEqual(
+      fight.preview(of: 0, with: 2),
+      ["Focused for 2 turns"]
+    )
+  }
 }

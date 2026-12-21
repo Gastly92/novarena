@@ -148,3 +148,23 @@ extension Battle {
     return first ?? turns.first ?? Turn()
   }
 }
+
+extension Battle {
+  /// The battle partway through `turn`:
+  /// after its first move and its main
+  /// action, each if it can be done,
+  /// before its bonus actions and its
+  /// end.
+  func partway(_ turn: Turn) -> Self {
+    var mid = self
+    if let spot = turn.before {
+      try? mid.move(to: spot)
+    }
+    if let action = turn.action {
+      try? mid.use(
+        action.ability, on: action.target
+      )
+    }
+    return mid
+  }
+}

@@ -4857,6 +4857,17 @@ version targets after each phone trial.
       the unit's own turn counts that
       turn: Focused covers the rest of
       this turn and the next.
+    - A forecast's strike on the unit
+      itself (a status or heal it gives
+      itself, or the placeholder of a
+      skill aimed around) is what the
+      skill did as it was used, not
+      what the rest of the turn does
+      to the unit, so a preview on
+      burning ground says the skill
+      alone (Dot's review). Nothing
+      yet says what ending the turn
+      there would do.
     - Two new effects: might (its hits
       do more) and shelter (it takes
       less of every hit, burn and
