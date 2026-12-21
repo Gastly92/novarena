@@ -32,6 +32,23 @@ final class GeraldTests: XCTestCase {
     )
   }
 
+  func testOakPortrait() throws {
+    let sheet = try XCTUnwrap(
+      OakArt.sheet.cgImage
+    )
+    XCTAssertEqual(sheet.width, 576)
+    XCTAssertEqual(sheet.height, 288)
+    let skills = RuleSteward.Unit.gerald
+      .abilities
+    let pair = duel(skills).battle.units
+    XCTAssertTrue(pair[0].hasOakArt)
+    XCTAssertTrue(pair[1].hasOakArt)
+    let fight = Fight(stage: .planned)
+    XCTAssertFalse(
+      fight.battle.units[1].hasOakArt
+    )
+  }
+
   func testReorderedSkills() throws {
     let skills = RuleSteward.Unit.gerald
       .abilities

@@ -7,6 +7,19 @@ in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
+## Gerald's portraits in 0.0.75
+
+GeraldOak.png is a 576 × 288 export of
+the approved Oak character sheet. Keep
+both square cells together. The left
+bust fills the turn header and zooms
+closer for the order. The right pose
+shows sword and shield on his unit card.
+The party has a solid white rim and foes
+a dashed one. The initial underneath
+keeps its VoiceOver label and gestures.
+Other units still show initials.
+
 ## Gerald in 0.0.73
 
 Check frames 19, 31 and 38 on both sides
@@ -18,7 +31,6 @@ for Judgement Thrust or a twelve-ray sun
 for Hilt of Dawn. The seals face the
 camera and fade by frame 55.
 
-TurnHead and TurnRow still use initials.
 PortraitBuffer renders the arena sprite.
 
 ## Animation status in 0.0.69

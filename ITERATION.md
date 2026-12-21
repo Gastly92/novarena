@@ -1382,6 +1382,12 @@ starts.
     at battle size on both teams.
   - Turn portraits are still initials.
 
+- **0.0.75, Gerald's portraits**.
+  The turn header, order and unit card
+  use the Oak study. Check the order at
+  phone size and long press Gerald to
+  see the shield on his card.
+
 [way]: #the-way-there-proposed
 
 ## Decisions
