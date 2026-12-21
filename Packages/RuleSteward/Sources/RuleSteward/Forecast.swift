@@ -155,18 +155,32 @@ public extension Battle {
   }
 
   /// What a hit aimed at `target` did, as
-  /// `after` shows.
+  /// `after` shows. Aimed around, the
+  /// target is only the unit using it:
+  /// a strike that does nothing to it,
+  /// whatever the rest of its turn does
+  /// (ending on burning ground, say;
+  /// Dot's review), countered or not.
   private func strike(
     _ action: Action,
     after: Self
   ) -> Strike {
+    let chosen = next.map {
+      units[$0].unit
+        .abilities[action.ability]
+    }
+    if chosen?.aim == .around {
+      var same = after
+      same.units[action.target]
+        = units[action.target]
+      return outcome(
+        of: action.target, after: same
+      )
+    }
     let stepped = after.units.first {
       $0.guarded != units[$0.id].guarded
     }
-    let drain = next.flatMap {
-      units[$0].unit
-        .abilities[action.ability].drain
-    }
+    let drain = chosen?.drain
     return outcome(
       of: stepped?.id ?? action.target,
       after: after,

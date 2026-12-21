@@ -56,13 +56,19 @@ extension Fight {
   /// The Use button's words for the planned
   /// skill: "Use Pillar of Light on Ashka",
   /// or on the unit itself, "Use Mend Wounds
-  /// on self"; none without a plan.
+  /// on self", or with no target, "Use
+  /// Seismic Slam"; none without a plan.
   var useTitle: String? {
     guard let aimed, let actor else {
       return nil
     }
     let skill = actor.unit
       .abilities[aimed.ability].name
+    guard !sweeps(aimed.ability) else {
+      return String(
+        localized: "Use \(skill)"
+      )
+    }
     guard aimed.target != actor.id else {
       return String(
         localized: "Use \(skill) on self"
@@ -219,4 +225,12 @@ extension Fight {
       skip()
     }
   }
+}
+
+/// A seat in the turn order: a unit (its
+/// place among the units), or the
+/// commander.
+enum Seat {
+  case unit(BattleUnit, place: Int)
+  case commander
 }

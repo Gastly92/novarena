@@ -151,7 +151,7 @@ public extension Battle {
     log.append(.uses(
       mover.unit.name,
       chosen.name,
-      target: name(of: target)
+      target: aimName(chosen, on: target)
     ))
     if let counter {
       countered(by: counter)
@@ -159,6 +159,8 @@ public extension Battle {
       chip(
         wall, with: chosen, from: mover.id
       )
+    } else if chosen.aim == .around {
+      sweep(chosen, from: mover.id)
     } else if chosen.kind.heals {
       heal(target, with: chosen)
     } else {

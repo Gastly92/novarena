@@ -154,7 +154,7 @@ extension Fight {
     // the picker's arrows drop it
     // (`pick`): the unit picked and the
     // plan agree.
-    cancel()
+    unplan()
     if id == actor.id, moving {
       undo()
     } else if zoning {

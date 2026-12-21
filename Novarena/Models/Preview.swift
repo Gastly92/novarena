@@ -47,9 +47,9 @@ extension Forecast {
       lines.append(String(localized: """
         The blast catches \(name)
         """))
-      lines += splash.immune
-        ? [String(localized: "Immune")]
-        : Self.worn(splash, unit)
+      lines += notice(splash, battle)
+        .map { [$0] }
+        ?? Self.worn(splash, unit)
     }
     if winner == .party {
       lines.append(
