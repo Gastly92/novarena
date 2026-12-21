@@ -59,3 +59,114 @@ vertex Glow trail(uint i [[vertex_id]],device const float4 *points [[buffer(0)]]
   return o;
 }
 fragment float4 shine(Glow in [[stage_in]]) { return in.color; }
+
+// Camera-facing seal, in model units.
+// Keep its silhouette at every heading.
+struct Seal {
+  float4 position [[position]];
+  float2 uv;
+  float2 axis;
+  float3 phase;
+};
+
+vertex Seal sigil(
+  uint i [[vertex_id]],
+  device const float4 *data [[buffer(0)]],
+  constant Camera &cam [[buffer(2)]]
+) {
+  Seal s;
+  float4 dir = cam.direction;
+  float3 p = yawPoint(data[0].xyz,dir);
+  s.position = projectPoint(p,cam);
+  s.uv = float2(i & 1, i >> 1)*4.6f-2.3f;
+  s.position.xy += s.uv*cam.placement.zw;
+  // Clear the shield even from behind.
+  s.position.z = 0.01f;
+  s.axis = normalize(float2(dir.y,
+    -0.5f*dir.x));
+  s.phase = data[1].xyz;
+  return s;
+}
+
+float halo(float r, float radius) {
+  return 1.f-smoothstep(.02f,.1f,
+    abs(r-radius));
+}
+
+// Tapered shafts with a hot core.
+float shaft(float2 p, float reach,
+            float width) {
+  float d = dot(abs(p),1.f/float2(
+    reach,width));
+  return 1.f-smoothstep(.3f,1.f,d);
+}
+
+float wings(float2 uv) {
+  float2 p = float2(abs(uv.x),uv.y);
+  float light = shaft(uv.yx,2.1f,.23f)
+    + shaft(uv,1.2f,.15f);
+  for (int i=0; i<3; ++i) {
+    float x = p.x-.92f+.11f*i;
+    float y = p.y-.52f+.33f*i-x*.67f;
+    light += shaft(float2(x,y),
+      1.17f-.14f*i,.17f);
+  }
+  return light;
+}
+
+float lance(float2 uv, float2 axis) {
+  float2 across = float2(-axis.y,axis.x);
+  float2 p = float2(dot(uv,axis),
+    dot(uv,across));
+  float beam = shaft(p,2.18f,.26f);
+  for (int i=0; i<2; ++i) {
+    float2 ring = p;
+    ring.x = (ring.x+.85f-.68f*i)*2.7f;
+    beam += halo(length(ring),.93f-.23f*i);
+  }
+  return beam;
+}
+
+float dawn(float2 p, float t) {
+  float r = length(p);
+  float a = atan2(p.y,p.x+.00001f);
+  float rays = pow(abs(cos(a*6.f)),12.f);
+  float edge = 1.f-smoothstep(.5f,1.9f,r);
+  return rays*edge+halo(r,.55f+t*.93f);
+}
+
+fragment float4 radiance(
+  Seal s [[stage_in]]
+) {
+  float f = s.phase.x;
+  float charge = smoothstep(-23.f,0.f,f);
+  float t = saturate(f/24.f);
+  float fade = 1.f-smoothstep(.28f,1.f,t);
+  float r = length(s.uv);
+  float shine = .0f;
+  if (f<0.f) {
+    // Contract onto the blade or pommel.
+    shine = halo(r,1.25f-charge)*.8f
+      + shaft(s.uv,.85f,.1f)
+      + shaft(s.uv.yx,.85f,.1f);
+  } else {
+    float2 p = s.uv/(.68f+.32f*
+      smoothstep(0.f,.26f,t));
+    if (s.phase.y>.5f) {
+      shine = wings(p);
+    } else if (s.phase.z>.5f) {
+      shine = lance(p,s.axis);
+    } else {
+      shine = dawn(p,t);
+    }
+    shine += .7f*halo(r,.25f+1.72f*t);
+  }
+  float core = exp(-r*r*3.f);
+  float glow = exp(-r*r*1.4f);
+  float3 gold = float3(1.f,.49f,.055f);
+  float3 ivory = float3(1.f,1.f,.82f);
+  float3 rgb = mix(gold,ivory,
+    saturate(shine*shine+core));
+  float alpha = saturate(shine+glow*.65f);
+  return float4(rgb,alpha*fade*charge);
+}

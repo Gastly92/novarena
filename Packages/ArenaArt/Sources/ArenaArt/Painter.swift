@@ -10,6 +10,7 @@ struct Painter {
   let atlas: any MTLTexture
   let solid: Pipeline
   let glow: Pipeline
+  let light: Pipeline
   let gerald: Gerald
 
   init(_ device: any MTLDevice) throws {
@@ -21,10 +22,19 @@ struct Painter {
     let library = try device
       .makeDefaultLibrary(bundle: .module)
     solid = try Pipeline(
-      device, library, glow: false
+      device, library,
+      vertex: "knight", fragment: "ink",
+      glow: false
     )
     glow = try Pipeline(
-      device, library, glow: true
+      device, library,
+      vertex: "trail", fragment: "shine",
+      glow: true
+    )
+    light = try Pipeline(
+      device, library,
+      vertex: "sigil", fragment: "radiance",
+      glow: true
     )
     mesh = try Self.buffer(device)
     atlas = try Self.texture(device)
@@ -146,6 +156,23 @@ struct Painter {
   func trail(
     _ actor: Actor, _ encoder: Encoder
   ) {
+    let rays = gerald.sigil(
+      actor.frame, actor.clip
+    )
+    if !rays.isEmpty {
+      encoder.setRenderPipelineState(
+        light.state
+      )
+      encoder.setDepthStencilState(
+        light.depth
+      )
+      send(actor.camera, encoder, index: 2)
+      send(rays, encoder, index: 0)
+      encoder.drawPrimitives(
+        type: .triangleStrip,
+        vertexStart: 0, vertexCount: 4
+      )
+    }
     let strip = actor.clip == .holyBlade
       ? gerald.ribbon(actor.frame)
       : gerald.flash(actor.frame, actor.clip)

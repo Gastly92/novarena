@@ -7,6 +7,20 @@ in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
+## Gerald in 0.0.73
+
+Check frames 19, 31 and 38 on both sides
+in the playground, then at battle scale.
+A halo gathers at the striking end. On
+frame 31 it opens into a winged cross
+for Holy Blade, a lance through two rings
+for Judgement Thrust or a twelve-ray sun
+for Hilt of Dawn. The seals face the
+camera and fade by frame 55.
+
+TurnHead and TurnRow still use initials.
+PortraitBuffer renders the arena sprite.
+
 ## Animation status in 0.0.69
 
 Gerald is the working example. His motion

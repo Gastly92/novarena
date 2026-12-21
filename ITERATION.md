@@ -1352,6 +1352,17 @@ starts.
   asked for the next step meanwhile,
   ground that reacts (0.0.71, D5).
 
+- **0.0.73, Gerald's attacks**.
+  - Feedback on 0.0.69: one attack read
+    as a body swing. The holy effects
+    were hard to see. Both short attacks
+    shared the same torso movement.
+  - Thrust levels the sword before a
+    lunge. Dawn lifts the pommel before
+    striking down. Check all three seals
+    at battle size on both teams.
+  - Turn portraits are still initials.
+
 [way]: #the-way-there-proposed
 
 ## Decisions

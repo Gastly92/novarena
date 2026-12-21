@@ -122,6 +122,37 @@ final class GeraldTests: XCTestCase {
 }
 
 extension GeraldTests {
+  func testWeaponSeals() throws {
+    let model = try Gerald()
+    let attacks: [Gerald.Clip] = [
+      .holyBlade, .thrust, .hilt,
+    ]
+    var styles = Set<SIMD4<Float>>()
+    for clip in attacks {
+      let hit = model.sigil(31, clip)
+      XCTAssertEqual(hit.count, 2)
+      styles.insert(try XCTUnwrap(hit.last))
+      XCTAssertEqual(
+        hit.first,
+        model.sigil(38, clip).first
+      )
+      XCTAssertNotEqual(
+        hit.first,
+        model.sigil(18, clip).first
+      )
+      XCTAssertTrue(
+        model.sigil(7, clip).isEmpty
+      )
+      XCTAssertTrue(
+        model.sigil(55, clip).isEmpty
+      )
+    }
+    XCTAssertEqual(styles.count, 3)
+    XCTAssertTrue(
+      model.sigil(31, .idle).isEmpty
+    )
+  }
+
   func testHeldDirection() {
     let foot = Point(x: 100, y: 200)
     let facing = Point(x: 0, y: 1)
