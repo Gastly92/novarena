@@ -22,18 +22,24 @@ struct Painter {
     let library = try device
       .makeDefaultLibrary(bundle: .module)
     solid = try Pipeline(
-      device, library,
-      vertex: "knight", fragment: "ink",
+      device,
+      library,
+      vertex: "knight",
+      fragment: "ink",
       glow: false
     )
     glow = try Pipeline(
-      device, library,
-      vertex: "trail", fragment: "shine",
+      device,
+      library,
+      vertex: "trail",
+      fragment: "shine",
       glow: true
     )
     light = try Pipeline(
-      device, library,
-      vertex: "sigil", fragment: "radiance",
+      device,
+      library,
+      vertex: "sigil",
+      fragment: "radiance",
       glow: true
     )
     mesh = try Self.buffer(device)
@@ -170,7 +176,8 @@ struct Painter {
       send(rays, encoder, index: 0)
       encoder.drawPrimitives(
         type: .triangleStrip,
-        vertexStart: 0, vertexCount: 4
+        vertexStart: 0,
+        vertexCount: 4
       )
     }
     let strip = actor.clip == .holyBlade
