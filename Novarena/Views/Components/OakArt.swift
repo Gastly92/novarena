@@ -48,11 +48,15 @@ extension BattleUnit {
 /// sheet. Clip before zooming so the
 /// adjacent pose never enters the frame.
 struct OakArt: View {
+  static let sheet = UIImage(
+    resource: .geraldOak
+  )
+
   let size: CGFloat
   let shield: Bool
 
   var body: some View {
-    Image(decorative: "GeraldOak")
+    Image(uiImage: Self.sheet)
       .resizable()
       .frame(width: 2 * size, height: size)
       .frame(

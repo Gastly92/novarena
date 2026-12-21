@@ -1,7 +1,6 @@
 @testable import ArenaArt
 @testable import Novarena
 import RuleSteward
-import UIKit
 import XCTest
 
 @MainActor
@@ -34,15 +33,8 @@ final class GeraldTests: XCTestCase {
   }
 
   func testOakPortrait() throws {
-    let url = try XCTUnwrap(
-      Bundle.main.url(
-        forResource: "GeraldOak",
-        withExtension: "png"
-      )
-    )
-    let data = try Data(contentsOf: url)
     let sheet = try XCTUnwrap(
-      UIImage(data: data)?.cgImage
+      OakArt.sheet.cgImage
     )
     XCTAssertEqual(sheet.width, 576)
     XCTAssertEqual(sheet.height, 288)
