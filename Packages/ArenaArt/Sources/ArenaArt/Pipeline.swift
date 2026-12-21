@@ -7,18 +7,16 @@ struct Pipeline {
   init(
     _ device: any MTLDevice,
     _ library: any MTLLibrary,
+    vertex: String,
+    fragment: String,
     glow: Bool
   ) throws {
     let pipeline =
       MTLRenderPipelineDescriptor()
     pipeline.vertexFunction =
-      library.makeFunction(
-        name: glow ? "trail" : "knight"
-      )
+      library.makeFunction(name: vertex)
     pipeline.fragmentFunction =
-      library.makeFunction(
-        name: glow ? "shine" : "ink"
-      )
+      library.makeFunction(name: fragment)
     pipeline.depthAttachmentPixelFormat =
       .depth32Float
     guard let color =

@@ -1371,6 +1371,17 @@ starts.
   gap, statuses that help (0.0.74, D5),
   was started meanwhile.
 
+- **0.0.73, Gerald's attacks**.
+  - Feedback on 0.0.69: one attack read
+    as a body swing. The holy effects
+    were hard to see. Both short attacks
+    shared the same torso movement.
+  - Thrust levels the sword before a
+    lunge. Dawn lifts the pommel before
+    striking down. Check all three seals
+    at battle size on both teams.
+  - Turn portraits are still initials.
+
 [way]: #the-way-there-proposed
 
 ## Decisions
@@ -4928,7 +4939,9 @@ version targets after each phone trial.
     kept the shroud up always and won
     88% one on one, so it stays at 40.
     Threes and the other arenas not
-    run.
+    run. With Gerald's three attacks
+    (0.0.73) merged in, the after
+    numbers are the same.
   - The sample battle's log is
     unchanged (neither unit is in it).
   them on the unit's own screen. Explain

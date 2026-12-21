@@ -107,6 +107,29 @@ extension Gerald {
     return result
   }
 
+  static let impact = 31
+  static let sealFrames = 8..<55
+
+  /// Follow the weapon as it charges,
+  /// then leave the seal at impact while
+  /// the weapon follows through.
+  func sigil(
+    _ frame: Int, _ clip: Clip
+  ) -> [SIMD4<Float>] {
+    guard clip.strikes,
+      Self.sealFrames.contains(frame)
+    else { return [] }
+    let hit = min(frame, Self.impact)
+    let mark = contact(hit, clip)
+    let phase = SIMD4<Float>(
+      Float(frame - Self.impact),
+      clip == .holyBlade ? 1 : 0,
+      clip == .thrust ? 1 : 0,
+      0
+    )
+    return [mark, phase]
+  }
+
   private func contact(
     _ frame: Int, _ clip: Clip
   ) -> SIMD4<Float> {
