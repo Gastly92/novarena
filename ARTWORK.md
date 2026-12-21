@@ -403,6 +403,19 @@ rules' log and the unit's statuses:
 | Acts | Burning flares and the layer cue plays as the turn ends. Shocked and Stunned show on the timeline as the unit's turn slides later. Chilled shows a shorter move area. |
 | Ends | The overlay fades and the badge goes. Knockout clears both at once. |
 
+From 0.0.74 a skill can give a status
+that helps: Focused (a stance, on the
+unit itself) or Shrouded (an
+enchantment, on an ally or itself).
+They use the same cues, with these
+differences:
+
+| Moment | Presentation |
+|---|---|
+| Lands | No hit comes first: the giver plays a short cast or brace, then the burst rises on the receiver. A helpful tint, apart from the harmful four. |
+| Lasts | The same overlay and badge. Shrouded reads as a thin shell round the unit; Focused as a glint by its weapon. |
+| Acts | Shrouded shimmers as a hit lands on it for less. Focused flares on the unit's own hits. |
+
 Overlays are shared across units, tinted
 by status, and sit apart from the base
 sprite (see Effects we can reuse). Each

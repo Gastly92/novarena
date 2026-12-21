@@ -64,7 +64,8 @@ extension Forecast {
   /// mended (those the party sees), how
   /// it's left, and the skill's status,
   /// said only when the layer it lands
-  /// on is seen.
+  /// on is seen (a status a skill gives
+  /// lands on none: always said).
   private static func worn(
     _ strike: Strike,
     _ struck: BattleUnit
@@ -89,8 +90,10 @@ extension Forecast {
     if let end = Self.end(strike, struck) {
       lines.append(end)
     }
-    if let first = strike.losses.first,
-      struck.shows(first.layer) {
+    let seen = strike.losses.first.map {
+      struck.shows($0.layer)
+    } ?? true
+    if seen {
       lines += [strike.statusLine]
         .compactMap(\.self)
     }
