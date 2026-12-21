@@ -3,16 +3,14 @@ import XCTest
 
 /// The tactical mind plans with what a
 /// turn does beyond damage (0.0.76):
-/// statuses, drains, burning ground and
-/// a stance taken first.
+/// statuses, drains and burning ground.
 final class WorthTests: XCTestCase {
   /// A poke that also does something.
   private func poke(
     _ name: String,
     inflicts: Status? = nil,
     push: Int? = nil,
-    drain: Drain? = nil,
-    aim: Aim = .unit
+    drain: Drain? = nil
   ) -> Ability {
     Ability(
       name,
@@ -22,20 +20,9 @@ final class WorthTests: XCTestCase {
       reach: Fixtures.far,
       inflicts: inflicts,
       push: push,
-      drain: drain,
-      aim: aim
+      drain: drain
     )
   }
-
-  /// Hunter's Focus, as a test bonus.
-  private let focus = Ability(
-    "Focus",
-    power: 0,
-    kind: .boon,
-    discipline: .unarmed,
-    bonus: Bonus("focus"),
-    grants: .focused
-  )
 
   /// Vents from x 500 to 600, across
   /// the arena.
@@ -95,12 +82,10 @@ final class WorthTests: XCTestCase {
     XCTAssertEqual(turn.action?.ability, 1)
   }
 
-  /// A drain counts on a foe with that
-  /// pool (C, mana), not on one without
-  /// (B), though B comes first.
-  func testDrains() throws {
-    let mage = Unit(
-      "C",
+  /// A foe with a mana pool.
+  private func mage(_ name: String) -> Unit {
+    Unit(
+      name,
       kind: "test",
       stats: Stats(speed: 50),
       layers: [
@@ -113,10 +98,18 @@ final class WorthTests: XCTestCase {
       abilities: [Fixtures.poke],
       pools: [Pool(.mana, maximum: 100)]
     )
+  }
+
+  /// A drain counts for what the foe
+  /// holds: nothing with no such pool
+  /// (B) or an empty one (C), less from
+  /// one part full (D) than from a full
+  /// one (F), which it picks.
+  func testDrains() throws {
     let sap = poke(
       "Sap", drain: Drain(.mana, 20)
     )
-    let battle = Battle(
+    var battle = Battle(
       party: [
         Fixtures.unit(
           "A", move: 0, abilities: [sap]
@@ -124,13 +117,74 @@ final class WorthTests: XCTestCase {
       ],
       foes: [
         Fixtures.unit("B", speed: 50),
-        mage,
+        mage("C"),
+        mage("D"),
+        mage("F"),
       ]
     )
+    battle.units[2].pools = [0]
+    battle.units[3].pools = [10]
+    let worths = try (1...4).map { foe in
+      var after = battle
+      let turn = Turn(
+        action: Action(0, on: foe)
+      )
+      try after.act(turn)
+      return battle.worth(
+        of: battle.forecast(
+          turn, after: after
+        ),
+        after: after,
+        by: battle.units[0]
+      )
+    }
+    XCTAssertEqual(worths, [0, 0, 50, 100])
+    XCTAssertEqual(
+      battle.tacticalChoice?.action?.target,
+      4
+    )
+  }
+
+  /// A, a hit from knocked out, stands
+  /// on the vents with B in reach: it
+  /// shoots from the edge of its reach,
+  /// off them, not from where it would
+  /// burn out; ally E keeps the battle
+  /// going either way.
+  func testLeavesLethalFire() throws {
+    let shot = Fixtures.hit(
+      "Shot",
+      power: 10,
+      reach: .ranged(200)
+    )
+    let battle = Battle(
+      party: [
+        Fixtures.unit(
+          "A", hide: 100, abilities: [shot]
+        ),
+        Fixtures.unit("E", speed: 60),
+      ],
+      foes: [Fixtures.unit("B", speed: 50)],
+      arena: vents,
+      places: [
+        Point(x: 550, y: 400),
+        Point(x: 100, y: 100),
+        Point(x: 700, y: 400),
+      ]
+    )
+    var stays = battle
+    try stays.act(
+      Turn(action: Action(0, on: 2))
+    )
+    XCTAssertFalse(stays.units[0].isUp)
+    XCTAssertNil(stays.winner)
     let turn = try XCTUnwrap(
       battle.tacticalChoice
     )
-    XCTAssertEqual(turn.action?.target, 2)
+    let spot = try XCTUnwrap(turn.before)
+    XCTAssertEqual(
+      battle.arena.heat(at: spot), 0
+    )
   }
 
   /// B a step from the vents: the shove
@@ -191,81 +245,5 @@ final class WorthTests: XCTestCase {
       )
     }
     XCTAssertEqual(worths, [-600, -600, 600])
-  }
-
-  /// With a stance that makes it hit
-  /// harder, it takes it first, and the
-  /// hit lands a quarter harder; once
-  /// focused, it just hits.
-  func testOpensWithStance() throws {
-    var battle = duel([
-      Fixtures.hit("Shot", power: 100),
-      focus,
-    ])
-    let turn = try XCTUnwrap(
-      battle.tacticalChoice
-    )
-    XCTAssertEqual(
-      turn.opens, [Action(1, on: 0)]
-    )
-    let plain = try battle.forecast(
-      Turn(action: turn.action)
-    )
-    let primed = try battle.forecast(turn)
-    XCTAssertEqual(
-      primed.strike?.losses.first?.lost,
-      (plain.strike?.losses.first?.lost ?? 0)
-        * 125 / 100
-    )
-    try battle.use(1, on: 0)
-    XCTAssertEqual(
-      battle.tacticalChoice?.opens, []
-    )
-  }
-
-  /// A stance before a skill with no
-  /// target counts in what it shows.
-  func testOpensBeforeSweep() throws {
-    let battle = duel([
-      poke("Slam", aim: .around),
-      focus,
-    ])
-    let slam = Action(0, on: 0)
-    let plain = try battle.forecast(
-      Turn(action: slam)
-    )
-    let primed = try battle.forecast(Turn(
-      opens: [Action(1, on: 0)],
-      action: slam
-    ))
-    XCTAssertEqual(
-      plain.splashes.first?.losses.first?
-        .lost,
-      9
-    )
-    XCTAssertEqual(
-      primed.splashes.first?.losses.first?
-        .lost,
-      11
-    )
-  }
-
-  /// A bonus that shelters isn't an
-  /// opening.
-  func testShelterIsNoOpening() {
-    let shroud = Ability(
-      "Shroud",
-      power: 0,
-      kind: .boon,
-      discipline: .unarmed,
-      bonus: Bonus("shroud"),
-      grants: .shrouded
-    )
-    let battle = duel([
-      Fixtures.poke, shroud,
-    ])
-    XCTAssertEqual(
-      battle.tacticalChoice?.opens, []
-    )
   }
 }

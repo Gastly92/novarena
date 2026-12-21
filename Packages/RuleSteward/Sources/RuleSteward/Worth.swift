@@ -56,13 +56,15 @@ extension Battle {
   /// `mover` that left the battle as
   /// `after`, is worth besides damage:
   /// each status it leaves on a foe, 5 a
-  /// point it drains from a pool the foe
-  /// has, and the heat of the ground
-  /// each unit up now stands on: a
-  /// foe's more than before counts for
-  /// (pushed onto the vents, the reeds
-  /// lit under it), an ally's against,
-  /// and all of `mover`'s own against.
+  /// point it drains of what the foe
+  /// holds in that pool, and the heat of
+  /// the ground each unit up now stands
+  /// on: a foe's more than before counts
+  /// for (pushed onto the vents, the
+  /// reeds lit under it), an ally's
+  /// against, and all of `mover`'s own
+  /// against, even if it knocked it out
+  /// (`score` counts that too).
   func worth(
     of forecast: Forecast,
     after: Self,
@@ -78,13 +80,14 @@ extension Battle {
       worth += hit.inflicts.map {
         $0.effect.worth(for: $0.turns)
       } ?? 0
-      worth += hit.drains.map { drain in
-        foe.unit.pools.contains {
-          $0.kind == drain.kind
-        } ? drain.amount * 5 : 0
+      worth += hit.drains.map {
+        5 * min(
+          $0.amount, foe.amount(in: $0.kind)
+        )
       } ?? 0
     }
-    for unit in after.units where unit.isUp {
+    for unit in after.units
+    where unit.isUp || unit.id == mover.id {
       let now = after.arena.heat(
         at: unit.place
       )

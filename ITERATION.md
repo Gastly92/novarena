@@ -4971,15 +4971,20 @@ version targets after each phone trial.
         turn (Chilled, 100); a stun 5
         a tick (Stunned, 150). One a
         layer stops counts nothing;
-      - a drain: 5 a point, if the foe
-        has that pool;
+      - a drain: 5 a point of what the
+        foe holds in that pool, so
+        nothing from an empty one
+        (Dot's review);
       - burning ground: its power, for
         a foe the turn puts on it (a
         push onto the vents, reeds
         lit under it), against for an
         ally, and against for the
         mover wherever it ends its
-        turn.
+        turn. A turn that knocks the
+        mover out (fire, or a counter)
+        counts as a knockout less
+        (Dot's review).
     - A turn can open with bonus
       actions before its main one
       (`Turn.opens`). The tactical
