@@ -7,6 +7,17 @@ in 0.0.51.
 [Iteration](ITERATION.md) tracks how battles
 feel on the phone.
 
+## Start a unit or take over a clip
+
+Read the [production guide][guide] and
+copy the [unit brief][brief-unit].
+The guide covers the Blender bridge,
+texture and motion export, a second
+test model, and native integration.
+
+[guide]: Packages/ArenaArt/README.md
+[brief-unit]: Packages/ArenaArt/BRIEF.md
+
 ## Gerald's portraits in 0.0.75
 
 GeraldOak.png is a 576 × 288 export of
@@ -39,8 +50,10 @@ Gerald is the working example. His motion
 can be edited and exported today. The
 [unit brief](#copy-into-each-unit-brief)
 and [checklist](#acceptance-checklist)
-are ready to copy. The shared package
-format below is still a proposal.
+are ready to copy.
+The rig 1 tools support offline packs.
+The shared native catalog below remains
+a proposal.
 
 | Part | Shipped | Next check or change |
 |---|---|---|
@@ -48,7 +61,7 @@ format below is still a proposal.
 | Other units | Token movement and reactions to layer damage | Try splash, wards and interception. |
 | Facing | Resting facing follows the rules since 0.0.56 | Compare the model with its arrow after Wait. |
 | Skills | Optional unit and ability content IDs select motion. Unbound skills keep outcomes and hit reactions. | Check new skills at both ends of their reach. |
-| Source | Editable motion scripts and packed geometry and paint | Preserve editable model and texture sources and document their export. |
+| Source | Editable motion scripts and packed geometry and paint | Recover the final mesh and atlas with the production guide. Preserve new editable sources. |
 
 ### Adding a skill
 
@@ -124,7 +137,7 @@ Start with Holy Blade. Blue faces up and
 right at 45°. Turn on Red attacks for the
 enemy facing down and left at 225°. Facing
 rotates the pair. Pause, scrub around frame
-32 and check the tip through recovery at both
+31 and check the tip through recovery at both
 starts. Zoom out to judge readability, then
 zoom in to check the trail against the
 target. Repeat at side and rear angles.
@@ -152,7 +165,8 @@ From `Packages/ArenaArt`, change only the
 relevant source under `Tools/Source`.
 Start with `rig.js` for the base pose,
 `swing.js` for the attack or `reaction.js`
-for the response. Run:
+for the response. Edit `finish.js` for
+Thrust, Hilt or the downed pose. Run:
 
 ```sh
 node Tools/export.cjs
@@ -164,8 +178,8 @@ updated motion together. Xcode bundles the
 files under `Sources/ArenaArt/Assets`. No
 JavaScript runs on the phone. Keep the
 imported oak.bin mesh and paint.rgba atlas as
-masters until the editable model and painting
-pipeline are in the repo.
+masters for Gerald. The production guide
+rebuilds editable copies of both.
 
 Motion v1 starts with four little-endian
 UInt32 values (version, Hz, frames, floats
@@ -317,6 +331,10 @@ face, ears, shield and smooth rotation.
 Browser approval alone is visual approval.
 
 ## Proposed unit packages
+
+The offline tools implement a smaller
+rig 1 record. They do not load a shared
+catalog on iPhone.
 
 Use a stable unit key as the folder boundary.
 Suggested layout under `Units/<key>/` is
