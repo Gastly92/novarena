@@ -1,4 +1,4 @@
-/// Statuses that help (0.0.73): given by
+/// Statuses that help (0.0.74): given by
 /// an ability to an ally or its own
 /// unit, not left by a hit.
 public extension Status {

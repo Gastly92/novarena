@@ -2,7 +2,7 @@
 import RuleSteward
 import XCTest
 
-/// Statuses that help (0.0.73): what the
+/// Statuses that help (0.0.74): what the
 /// screens say of a skill that gives
 /// one.
 @MainActor

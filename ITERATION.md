@@ -1368,7 +1368,7 @@ starts.
     D5). Animation stays with Codex.
 - **0.0.72, skills with no target**
   (#120). Sent to TestFlight; the next
-  gap, statuses that help (0.0.73, D5),
+  gap, statuses that help (0.0.74, D5),
   was started meanwhile.
 
 [way]: #the-way-there-proposed
@@ -2757,7 +2757,7 @@ shape the rest:
    stop a status (a ward stops a
    freeze). Four conditions came in
    0.0.64 (D5); kinds, a stance and an
-   enchantment in 0.0.73 (D5).
+   enchantment in 0.0.74 (D5).
 2. **More than one target**: areas and
    splash, so size and spacing matter.
    A splash round the target came in
@@ -2847,7 +2847,7 @@ Agreed after 0.0.71 (owner), before
 9. **Statuses that help**: buffs,
    haste and stances, on the unit or
    an ally (a stance and an
-   enchantment, 0.0.73; haste, hexes
+   enchantment, 0.0.74; haste, hexes
    and dispels to come).
 10. **Minds that plan** with splash,
     pushes, drains, statuses and
@@ -4834,7 +4834,7 @@ version targets after each phone trial.
     other arenas not run.
   - The sample battle's log is
     unchanged (no Axiom in it).
-- **0.0.73, statuses that help** (the
+- **0.0.74, statuses that help** (the
   second of the three gaps; see [the
   way there][way]).
   - As built:

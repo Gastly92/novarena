@@ -58,7 +58,7 @@ extension Status {
 
 extension Status {
   /// What a skill that gives it says
-  /// (0.0.73), a line each: what it is
+  /// (0.0.74), a line each: what it is
   /// and does, for how long, and who can
   /// have it.
   var gives: [String] {

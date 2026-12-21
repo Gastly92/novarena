@@ -48,7 +48,7 @@ extension Forecast {
   }
 }
 
-/// Skills that give a status (0.0.73).
+/// Skills that give a status (0.0.74).
 extension Fight {
   /// Why `skill`, a heal or one that
   /// gives a status, can't be used on

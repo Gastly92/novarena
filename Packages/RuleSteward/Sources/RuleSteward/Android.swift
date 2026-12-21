@@ -8,7 +8,7 @@ public extension Unit {
   /// close, a slam that lands on every
   /// foe round it (0.0.72), and a shroud
   /// of its swarm for an ally or itself
-  /// (0.0.73; at 25 charge it kept it up
+  /// (0.0.74; at 25 charge it kept it up
   /// always and won 88% one on one).
   static let axiom = Unit(
     "Axiom",

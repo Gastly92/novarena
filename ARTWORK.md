@@ -377,7 +377,7 @@ rules' log and the unit's statuses:
 | Acts | Burning flares and the layer cue plays as the turn ends. Shocked and Stunned show on the timeline as the unit's turn slides later. Chilled shows a shorter move area. |
 | Ends | The overlay fades and the badge goes. Knockout clears both at once. |
 
-From 0.0.73 a skill can give a status
+From 0.0.74 a skill can give a status
 that helps: Focused (a stance, on the
 unit itself) or Shrouded (an
 enchantment, on an ally or itself).

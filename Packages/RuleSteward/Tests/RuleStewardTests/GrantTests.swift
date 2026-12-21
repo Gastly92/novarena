@@ -1,7 +1,7 @@
 @testable import RuleSteward
 import XCTest
 
-/// Statuses that help (0.0.73): an
+/// Statuses that help (0.0.74): an
 /// ability gives one to an ally or its
 /// own unit.
 final class GrantTests: XCTestCase {

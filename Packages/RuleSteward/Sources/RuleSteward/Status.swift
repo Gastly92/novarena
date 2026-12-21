@@ -17,10 +17,10 @@ public enum Effect: Sendable, Hashable {
   /// a unit is never locked out.
   case stun(Int)
   /// Its hits do this many percent of
-  /// the usual (0.0.73).
+  /// the usual (0.0.74).
   case might(Int)
   /// It takes this many percent of every
-  /// hit, burn and scorch (0.0.73).
+  /// hit, burn and scorch (0.0.74).
   case shelter(Int)
 }
 
@@ -32,7 +32,7 @@ public enum Effect: Sendable, Hashable {
 /// turns; landing again starts the count
 /// afresh, never stacks. Those four are
 /// conditions (physical states). From
-/// 0.0.73 a status has a kind, and an
+/// 0.0.74 a status has a kind, and an
 /// ability can give one that helps to
 /// an ally or its own unit (`grants`).
 public struct Status: Sendable, Hashable {
