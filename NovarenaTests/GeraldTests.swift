@@ -271,10 +271,10 @@ extension GeraldTests {
     let yaw = actor.seal[1]
     let x = mark.x * yaw.x - mark.y * yaw.y
     let y = mark.x * yaw.y + mark.y * yaw.x
-    let up = y / 2 + 0.8660254 * mark.z
+    let height = y / 2 + 0.8660254 * mark.z
     return SIMD2(
       view.x + x * view.z,
-      view.y + up * view.w
+      view.y + height * view.w
     )
   }
 

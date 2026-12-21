@@ -112,8 +112,8 @@ struct Actor {
     clip = action
     let side: Float =
       index.isMultiple(of: 2) ? -1 : 1
-    let scale = Float(settings.zoom) * 50
-      / 3.3
+    let zoom = Float(settings.zoom)
+    let scale = zoom * 50 / 3.3
     let angle = Float(settings.angle)
       * .pi / 180
     let horizontal = scale * sin(angle)
@@ -131,9 +131,8 @@ struct Actor {
     )
     func view(_ time: Int)
       -> [SIMD4<Float>] {
-      let delta = side * gerald.shift(
-        action, time
-      )
+      let move = gerald.shift(action, time)
+      let delta = side * move
       let yaw = (side > 0 ? Float.zero : .pi)
         - angle
       let depth = (side * 2.04 + delta)
