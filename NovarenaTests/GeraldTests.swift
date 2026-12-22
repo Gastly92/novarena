@@ -149,8 +149,12 @@ extension GeraldTests {
     var styles = Set<SIMD4<Float>>()
     for clip in attacks {
       let hit = model.sigil(31, clip)
-      XCTAssertEqual(hit.count, 2)
-      styles.insert(try XCTUnwrap(hit.last))
+      XCTAssertEqual(hit.count, 3)
+      styles.insert(hit[1])
+      XCTAssertEqual(
+        hit.last,
+        model.sigil(38, clip).last
+      )
       XCTAssertEqual(
         hit.first,
         model.sigil(38, clip).first
@@ -170,6 +174,28 @@ extension GeraldTests {
     XCTAssertTrue(
       model.sigil(31, .idle).isEmpty
     )
+  }
+
+  func testThrustFollowsSword() throws {
+    let model = try knight()
+    for frame in [19, 26, 31] {
+      let seal = model.sigil(frame, .thrust)
+      let flash = model.flash(frame, .thrust)
+      let axis = try XCTUnwrap(seal.last)
+      let ray = seal[0] - flash[0]
+      XCTAssertEqual(axis.w, 0)
+      XCTAssertGreaterThan(abs(axis.x), 0.01)
+      let scale = ray.y / axis.y
+      XCTAssertGreaterThan(scale, 0)
+      XCTAssertEqual(
+        ray.x, axis.x * scale,
+        accuracy: 0.001
+      )
+      XCTAssertEqual(
+        ray.z, axis.z * scale,
+        accuracy: 0.001
+      )
+    }
   }
 
   func testHeldDirection() {

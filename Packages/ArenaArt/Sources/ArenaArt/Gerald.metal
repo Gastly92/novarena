@@ -82,8 +82,11 @@ vertex Seal sigil(
   s.position.xy += s.uv*cam.placement.zw;
   // Clear the shield even from behind.
   s.position.z = 0.01f;
-  s.axis = normalize(float2(dir.y,
-    -0.5f*dir.x));
+  float3 blade = yawPoint(data[2].xyz,dir);
+  float2 delta = float2(blade.x,
+    .5f*blade.y+.8660254f*blade.z);
+  s.axis = length(delta) > .0001f
+    ? normalize(delta) : float2(1.f,0.f);
   s.phase = data[1].xyz;
   return s;
 }
@@ -101,18 +104,15 @@ float shaft(float2 p, float reach,
   return 1.f-smoothstep(.3f,1.f,d);
 }
 
-float wings(float2 uv) {
-  float2 p = float2(abs(uv.x),uv.y);
-  // A crescent cupping the blade.
-  float outer = length(p-float2(0.f,.45f));
-  float inner = length(p-float2(0.f,.9f));
-  float light = smoothstep(1.6f,1.74f,inner)
-    * (1.f-smoothstep(1.45f,1.58f,outer));
-  for (int i=0; i<3; ++i) {
-    float x = p.x-.92f+.11f*i;
-    float y = p.y-.52f+.33f*i-x*.67f;
-    light += shaft(float2(x,y),
-      1.17f-.14f*i,.17f);
+float sparks(float2 p, float t) {
+  float light = shaft(p,.43f,1.48f)
+    + shaft(p.yx,.30f,1.07f);
+  for (int i=0; i<7; ++i) {
+    float a = 2.4f*float(i);
+    float d = .5f+t*1.8f+.16f*float(i%3);
+    float2 q = p-d*float2(cos(a),sin(a));
+    light += shaft(q,.09f,.26f)
+      + shaft(q.yx,.07f,.17f);
   }
   return light;
 }
@@ -156,13 +156,14 @@ fragment float4 radiance(
     float2 p = s.uv/(.68f+.32f*
       smoothstep(0.f,.26f,t));
     if (s.phase.y>.5f) {
-      shine = wings(p);
+      shine = sparks(p,t);
     } else if (s.phase.z>.5f) {
       shine = lance(p,s.axis);
+      fade = 1.f-smoothstep(4.f,12.f,f);
     } else {
       shine = dawn(p,t);
+      shine += .7f*halo(r,.25f+1.72f*t);
     }
-    shine += .7f*halo(r,.25f+1.72f*t);
   }
   float core = exp(-r*r*3.f);
   float glow = exp(-r*r*1.4f);
