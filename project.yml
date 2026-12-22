@@ -37,6 +37,13 @@ packages:
   # AGENTS.md.
   RuleSteward:
     path: Packages/RuleSteward
+  # Shared with every app, from the
+  # template's .github at the release CI
+  # is pinned to (.ci), so a release bump
+  # brings its fixes. Screen jumps for UI
+  # tests and the localization check.
+  Screens:
+    path: .ci/.github/packages/Screens
 targets:
   Novarena:
     type: application
@@ -49,6 +56,8 @@ targets:
     dependencies:
       - package: ArenaArt
       - package: RuleSteward
+      - package: Screens
+        product: ScreenJumps
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
@@ -99,6 +108,8 @@ targets:
           Novarena/Support/ArenaScale.swift
     dependencies:
       - target: Novarena
+      - package: Screens
+        product: ScreenTests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:

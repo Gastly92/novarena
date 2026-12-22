@@ -83,6 +83,27 @@ final class AppLaunchTests: XCTestCase {
     )
   }
 
+  /// A jump empties UI tests' settings,
+  /// as a launch does.
+  func testReset() {
+    let launch = AppLaunch(arguments: [
+      "-uiTesting",
+    ])
+    let defaults = launch.defaults
+    defaults.set(
+      false, forKey: Settings.endsKey
+    )
+    AppLaunch.reset(defaults)
+    XCTAssertNil(
+      defaults.object(
+        forKey: Settings.endsKey
+      )
+    )
+    XCTAssertTrue(
+      Settings(defaults).endsTurns
+    )
+  }
+
   /// With `-byHand`, a UI test's battles
   /// are played by hand (auto battle
   /// off); without, auto, the default.
