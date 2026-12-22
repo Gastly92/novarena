@@ -1,46 +1,43 @@
 import Foundation
 import simd
 
-/// The checked-in Gerald pack. All
-/// instances share the same immutable data.
-struct Gerald {
+struct Rig {
   enum Clip: Int {
-    case idle, trot, holyBlade, recoil
+    case idle, trot, swing, recoil
     case thrust, hilt, down
   }
 
   enum Problem: Error {
-    case missing, invalid, graphics
+    case invalid, graphics
   }
 
   static let frames = 132
   static let rate = 60
   static let stride = 516
   static let joints = 128
-  static let meshSize = 1_696_144
-  static let vertices = 60_350
-
+  let weapon: UnitPack.Weapon?
   let extras: [Clip: ExtraMotion]
   let poses: [Float]
 
-  static func read(
-    _ name: String
-  ) throws -> Data {
-    guard let url = Bundle.module.url(
-      forResource: name,
-      withExtension: nil,
-      subdirectory: "Assets"
-    ) else { throw Problem.missing }
-    return try Data(contentsOf: url)
-  }
-
-  init() throws {
+  init(
+    _ folder: URL, _ blade: UnitPack.Weapon?
+  ) throws {
+    weapon = blade
+    func read(
+      _ name: String
+    ) throws -> Data {
+      try Data(
+        contentsOf: folder.appending(
+          path: name + ".bin"
+        )
+      )
+    }
     extras = try [
-      .thrust: ExtraMotion("thrust.bin"),
-      .hilt: ExtraMotion("hilt.bin"),
-      .down: ExtraMotion("down.bin"),
+      .thrust: ExtraMotion(read("thrust")),
+      .hilt: ExtraMotion(read("hilt")),
+      .down: ExtraMotion(read("down")),
     ]
-    let data = try Self.read("motion.bin")
+    let data = try read("motion")
     let size = Self.frames * Self.stride
     guard data.count == 16 + 4 * size else {
       throw Problem.invalid
@@ -65,6 +62,8 @@ struct Gerald {
         )
       }
     }
+    guard poses.allSatisfy(\.isFinite)
+    else { throw Problem.invalid }
   }
 
   func sample(

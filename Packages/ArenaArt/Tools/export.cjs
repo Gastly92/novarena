@@ -16,7 +16,7 @@ assert.equal(values.length,516*count)
 const data=Buffer.alloc(16+values.length*4)
 ;[1,rate,count,516].forEach((n,i)=>data.writeUInt32LE(n,i*4))
 values.forEach((n,i)=>data.writeFloatLE(n,16+i*4))
-fs.writeFileSync('Sources/ArenaArt/Assets/motion.bin',data)
+fs.writeFileSync('Sources/ArenaArt/Assets/gerald/motion.bin',data)
 console.log(count,'samples per clip')
 
 // Each extra pose carries its own drive.
@@ -35,6 +35,6 @@ for(const name of ['thrust','hilt','down']){
   })
  }
  fs.writeFileSync(
-  'Sources/ArenaArt/Assets/'+name+'.bin',
+  'Sources/ArenaArt/Assets/gerald/'+name+'.bin',
   bytes)
 }

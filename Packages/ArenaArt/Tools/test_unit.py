@@ -32,6 +32,7 @@ class Pipeline(unittest.TestCase):
     for name in (
       "oak.bin", "paint.rgba", "motion.bin",
       "thrust.bin", "hilt.bin", "down.bin",
+      "manifest.json", "portrait.png",
     ):
       self.assertTrue(
         (out / name).read_bytes()
@@ -65,6 +66,9 @@ finish = (frame, kind) => {
 }
 """)
     run("export", source, out)
+    self.assertFalse(
+      (out / "portrait.png").exists()
+    )
     data = (out / "manifest.json")
     generated = json.loads(data.read_text())
     self.assertEqual(
@@ -134,6 +138,8 @@ finish = (frame, kind) => {
   def test_bad_inputs(self):
     with self.assertRaises(ValueError):
       unit.safe(unit.LIVE / "trial")
+    with self.assertRaises(ValueError):
+      unit.safe(unit.LIVE.parent / "dummy")
     with self.assertRaises(ValueError):
       unit.key("../other")
     path = self.root / "unit.json"

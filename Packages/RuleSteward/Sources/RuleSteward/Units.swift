@@ -89,13 +89,15 @@ public extension Unit {
         "Hellclaw",
         power: 1000,
         kind: .slash,
-        discipline: .unarmed
+        discipline: .unarmed,
+        contentID: "ashka.hellclaw"
       ),
       Ability(
         "Brimstone Comet",
         power: 1534,
         kind: .burn,
         discipline: .fire,
+        contentID: "ashka.brimstone-comet",
         costs: [.mana: 40],
         weight: .heavy,
         reach: .ranged(500),
@@ -106,6 +108,7 @@ public extension Unit {
         )
       ),
     ],
+    contentID: "ashka",
     pools: [
       Pool(
         .movement,
@@ -150,10 +153,12 @@ public extension Unit {
         power: 800,
         kind: .crush,
         discipline: .shields,
+        contentID: "oswin.bulwark-rush",
         weight: .light,
         push: 100
       ),
     ],
+    contentID: "oswin",
     pools: [
       Pool(
         .movement,
@@ -201,6 +206,7 @@ public extension Unit {
         power: 1000,
         kind: .crush,
         discipline: .unarmed,
+        contentID: "kestrel.hydraulic-ram",
         push: 150
       ),
       Ability(
@@ -208,12 +214,14 @@ public extension Unit {
         power: 1060,
         kind: .shock,
         discipline: .lightning,
+        contentID: "kestrel.arc-lance",
         costs: [.charge: 50],
         reach: .ranged(450),
         measure: .arc,
         inflicts: .shocked
       ),
     ],
+    contentID: "kestrel",
     size: .large,
     pools: [
       Pool(

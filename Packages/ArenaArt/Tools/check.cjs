@@ -1,6 +1,6 @@
 // Validate the packed resources without Xcode.
 const assert = require('node:assert/strict')
-const read = name => require('node:fs').readFileSync('Sources/ArenaArt/Assets/' + name)
+const read = name => require('node:fs').readFileSync('Sources/ArenaArt/Assets/gerald/' + name)
 const mesh = read('oak.bin')
 const count = mesh.readUInt32LE()
 assert.equal(count, 60350)

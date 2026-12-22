@@ -21,7 +21,7 @@ final class BattleMotionTests: XCTestCase {
       tracks[2]?.last
     )
     XCTAssertEqual(walk.clip, .trot)
-    XCTAssertEqual(swing.clip, .holyBlade)
+    XCTAssertEqual(swing.clip, .swing)
     XCTAssertGreaterThanOrEqual(
       swing.began, walk.end
     )
@@ -34,15 +34,12 @@ final class BattleMotionTests: XCTestCase {
     )
   }
 
-  func testBlobAndRingPath() throws {
+  func testRingPath() throws {
     let fight = Fight(stage: .foes)
     let id = try XCTUnwrap(fight.actor?.id)
     let tracks = fight.motion.tracks
     let leg = try XCTUnwrap(
       tracks[id]?.first
-    )
-    XCTAssertFalse(
-      fight.drawing.knights.contains(id)
     )
     XCTAssertEqual(leg.clip, .trot)
     let pose = Pose(
@@ -83,14 +80,15 @@ final class BattleMotionTests: XCTestCase {
       settings: .manual
     )
     XCTAssertEqual(
-      fight.drawing.knights, [0, 1]
+      fight.drawing.models,
+      [0: "gerald", 1: "gerald"]
     )
     let id = try XCTUnwrap(fight.actor?.id)
     let other = 1 - id
     fight.take(.use(Action(0, on: other)))
     let tracks = fight.motion.tracks
     XCTAssertEqual(
-      tracks[id]?.last?.clip, .holyBlade
+      tracks[id]?.last?.clip, .swing
     )
     XCTAssertEqual(
       tracks[other]?.last?.clip, .recoil
@@ -127,7 +125,7 @@ final class BattleMotionTests: XCTestCase {
     let swing = try XCTUnwrap(
       tracks[2]?.last
     )
-    XCTAssertEqual(swing.clip, .holyBlade)
+    XCTAssertEqual(swing.clip, .swing)
     XCTAssertEqual(swing.goal, oswin.place)
     XCTAssertEqual(
       swing.radius, oswin.unit.size.radius

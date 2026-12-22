@@ -20,8 +20,8 @@ test model, and native integration.
 
 ## Gerald's portraits in 0.0.75
 
-GeraldOak.png is a 576 × 288 export of
-the approved Oak character sheet. Keep
+Gerald's portrait.png is a 576 × 288
+export of the approved Oak sheet. Keep
 both square cells together. The left
 bust fills the turn header and zooms
 closer for the order. The right pose
@@ -52,8 +52,8 @@ can be edited and exported today. The
 and [checklist](#acceptance-checklist)
 are ready to copy.
 The rig 1 tools support offline packs.
-The shared native catalog below remains
-a proposal.
+Rig 1 now ships with folder discovery.
+The broader design below is proposed.
 
 | Part | Shipped | Next check or change |
 |---|---|---|
@@ -68,10 +68,8 @@ a proposal.
 Give each ability a unique, permanent
 `contentID` in RuleSteward. A missing or
 unknown ID is safe. The rules select the
-ability, then ArenaArt looks up its ID in
-`Gerald.Clip.bindings`. Reuse a clip there
-or add a pose in Tools/Source, export it
-and register its file in Gerald. Keep
+ability. Map its ID in the unit's
+unit.json and export the pack. Keep
 bindings independent of translated labels
 and skill order. Check the contact frame,
 recovery and a mirrored duel in tests.
@@ -175,7 +173,7 @@ node Tools/check.cjs
 
 Check the diff and commit the source and
 updated motion together. Xcode bundles the
-files under `Sources/ArenaArt/Assets`. No
+files in the gerald asset folder. No
 JavaScript runs on the phone. Keep the
 imported oak.bin mesh and paint.rgba atlas as
 masters for Gerald. The production guide
@@ -332,9 +330,11 @@ Browser approval alone is visual approval.
 
 ## Proposed unit packages
 
-The offline tools implement a smaller
-rig 1 record. They do not load a shared
-catalog on iPhone.
+The tools and iPhone share a smaller
+rig 1 record. See the [guide][guide]
+for the shipping folder layout. Each
+unit owns its mesh, atlas, seven clips,
+skill bindings and optional portrait.
 
 Use a stable unit key as the folder boundary.
 Suggested layout under `Units/<key>/` is

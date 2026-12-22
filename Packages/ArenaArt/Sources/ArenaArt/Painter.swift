@@ -11,13 +11,17 @@ struct Painter {
   let solid: Pipeline
   let glow: Pipeline
   let light: Pipeline
-  let gerald: Gerald
+  let model: Rig
+  let offset: Int
 
-  init(_ device: any MTLDevice) throws {
-    gerald = try Gerald()
+  init(
+    _ device: any MTLDevice, _ pack: UnitPack
+  ) throws {
+    model = pack.model
+    offset = pack.offset
     guard let result =
       device.makeCommandQueue()
-    else { throw Gerald.Problem.graphics }
+    else { throw Rig.Problem.graphics }
     queue = result
     let library = try device
       .makeDefaultLibrary(bundle: .module)
@@ -42,36 +46,30 @@ struct Painter {
       fragment: "radiance",
       glow: true
     )
-    mesh = try Self.buffer(device)
-    atlas = try Self.texture(device)
+    mesh = try Self.buffer(device, pack.mesh)
+    atlas = try Self.texture(
+      device, pack.atlas
+    )
   }
 
   private static func buffer(
-    _ device: any MTLDevice
+    _ device: any MTLDevice, _ data: Data
   ) throws -> any MTLBuffer {
-    let data = try Gerald.read("oak.bin")
-    guard data.count == Gerald.meshSize
-    else { throw Gerald.Problem.invalid }
-    return try data.withUnsafeBytes { raw in
-      let count = raw.loadUnaligned(
-        as: UInt32.self
-      )
-      guard Int(count) == Gerald.vertices,
-        let start = raw.baseAddress,
+    try data.withUnsafeBytes { raw in
+      guard let start = raw.baseAddress,
         let result = device.makeBuffer(
           bytes: start,
           length: raw.count,
           options: .storageModeShared
         )
-      else { throw Gerald.Problem.invalid }
+      else { throw Rig.Problem.invalid }
       return result
     }
   }
 
   private static func texture(
-    _ device: any MTLDevice
+    _ device: any MTLDevice, _ data: Data
   ) throws -> any MTLTexture {
-    let data = try Gerald.read("paint.rgba")
     let spec = MTLTextureDescriptor
       .texture2DDescriptor(
         pixelFormat: .rgba8Unorm,
@@ -80,14 +78,13 @@ struct Painter {
         mipmapped: false
       )
     spec.storageMode = .shared
-    guard data.count == 768 * 384 * 4,
-      let result = device.makeTexture(
-        descriptor: spec
-      )
-    else { throw Gerald.Problem.invalid }
+    guard let result = device.makeTexture(
+      descriptor: spec
+    )
+    else { throw Rig.Problem.invalid }
     try data.withUnsafeBytes { raw in
       guard let start = raw.baseAddress
-      else { throw Gerald.Problem.invalid }
+      else { throw Rig.Problem.invalid }
       result.replace(
         region: MTLRegionMake2D(
           0, 0, 768, 384
@@ -135,7 +132,7 @@ struct Painter {
     encoder.setVertexBuffer(
       mesh, offset: 4, index: 0
     )
-    let pose = gerald.sample(
+    let pose = model.sample(
       actor.frame, actor.clip
     )
     pose.withUnsafeBufferPointer {
@@ -149,7 +146,6 @@ struct Painter {
     encoder.setFragmentTexture(
       atlas, index: 0
     )
-    let offset = 4 + Gerald.vertices * 18
     encoder.drawIndexedPrimitives(
       type: .triangle,
       indexCount: (mesh.length - offset) / 2,
@@ -162,7 +158,7 @@ struct Painter {
   func trail(
     _ actor: Actor, _ encoder: Encoder
   ) {
-    let rays = gerald.sigil(
+    let rays = model.sigil(
       actor.frame, actor.clip
     )
     if !rays.isEmpty {
@@ -180,9 +176,9 @@ struct Painter {
         vertexCount: 4
       )
     }
-    let strip = actor.clip == .holyBlade
-      ? gerald.ribbon(actor.frame)
-      : gerald.flash(actor.frame, actor.clip)
+    let strip = actor.clip == .swing
+      ? model.ribbon(actor.frame)
+      : model.flash(actor.frame, actor.clip)
     guard strip.count >= 6 else {
       return
     }

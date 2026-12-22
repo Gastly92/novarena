@@ -28,6 +28,7 @@ public extension Unit {
         power: 1000,
         kind: .slash,
         discipline: .blades,
+        contentID: "wren.shadowstep-cut",
         depth: 1,
         angle: .backstab(50)
       ),
@@ -36,11 +37,13 @@ public extension Unit {
         power: 450,
         kind: .pierce,
         discipline: .blades,
+        contentID: "wren.dagger-throw",
         bonus: Bonus("throw"),
         reach: .ranged(300),
         measure: .step
       ),
     ],
+    contentID: "wren",
     size: .small,
     pools: [
       Pool(

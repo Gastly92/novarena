@@ -9,7 +9,12 @@ public final class BattlePlayer {
   var viewport: Viewport?
   var lens = BattleLens()
   var middle: CGPoint?
-  private var buffers: [Int: PortraitBuffer]
+  private struct Target {
+    let key: String
+    let buffer: PortraitBuffer
+  }
+
+  private var buffers: [Int: Target]
 
   /// Allocate render targets on demand.
   public init() {
@@ -19,10 +24,24 @@ public final class BattlePlayer {
 
 @MainActor
 extension BattlePlayer {
-  private static let painter: Painter? =
-    MTLCreateSystemDefaultDevice().flatMap {
-      try? Painter($0)
+  private static var painters =
+    [String: Painter]()
+
+  private static func painter(
+    _ key: String
+  ) -> Painter? {
+    if let cached = painters[key] {
+      return cached
     }
+    guard let pack =
+      ArtCatalog.shared.pack(key),
+      let device =
+        MTLCreateSystemDefaultDevice()
+    else { return nil }
+    let result = try? Painter(device, pack)
+    painters[key] = result
+    return result
+  }
 
   /// Attach the model to the existing
   /// SpriteKit ordering and camera.
@@ -34,8 +53,12 @@ extension BattlePlayer {
   ) -> SKNode {
     let node = SKNode()
     node.addChild(body)
-    let buffer = piece.knight
-      ? buffer(for: piece.id) : nil
+    let renderer = piece.model.flatMap {
+      Self.painter($0)
+    }
+    let buffer = renderer.flatMap {
+      self.buffer(for: piece, using: $0)
+    }
     if let sprite = buffer?.sprite {
       sprite.removeFromParent()
       let anchor = SKNode()
@@ -52,8 +75,6 @@ extension BattlePlayer {
       body: body,
       base: base
     )
-    let renderer = buffer == nil
-      ? nil : Self.painter
     update.draw(renderer)
     if buffer != nil || !beats.isEmpty {
       let draw = SKAction.customAction(
@@ -69,18 +90,23 @@ extension BattlePlayer {
   }
 
   private func buffer(
-    for id: Int
+    for piece: Piece, using painter: Painter
   ) -> PortraitBuffer? {
-    if let existing = buffers[id] {
-      return existing
-    }
-    guard let painter = Self.painter else {
+    guard let key = piece.model else {
       return nil
+    }
+    if let cached = buffers[piece.id],
+      cached.key == key {
+      return cached.buffer
     }
     let result = PortraitBuffer(
       painter.queue.device
     )
-    buffers[id] = result
+    if let result {
+      buffers[piece.id] = Target(
+        key: key, buffer: result
+      )
+    }
     return result
   }
 }
@@ -99,7 +125,7 @@ public extension BattlePlayer {
     let id: Int
     let place: Point
     let enemy: Bool
-    let knight: Bool
+    let model: String?
     let foot: CGPoint
     let facing: Point?
     let down: Bool
@@ -112,7 +138,7 @@ public extension BattlePlayer {
       id: Int,
       place: Point,
       enemy: Bool,
-      knight: Bool,
+      model: String?,
       foot: CGPoint,
       facing: Point? = nil,
       down: Bool = false
@@ -120,7 +146,7 @@ public extension BattlePlayer {
       self.id = id
       self.place = place
       self.enemy = enemy
-      self.knight = knight
+      self.model = model
       self.foot = foot
       self.facing = facing
       self.down = down

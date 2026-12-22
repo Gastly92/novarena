@@ -11,13 +11,11 @@ and scrub them in Blender. These tools
 run on a development machine. The iPhone
 app uses Swift, Metal and SpriteKit.
 
-**Where integration starts.** Gerald is
-the one native model. A pack on disk
-does not register a new unit. Follow
-[the native steps](#native-integration)
-before enabling a second one. The
-[larger package proposal][packs]
-is a roadmap.
+**Parallel work.** One agent per key,
+one branch and PR per unit. The app
+discovers [native packs](#native-integration)
+by folder. Gerald is the first. Further
+[package ideas][packs] are a roadmap.
 
 ## First ten minutes
 
@@ -91,13 +89,13 @@ git diff --stat
 
 For model work, edit the recovered
 source folder and export to a new folder.
-Compare it to `Sources/ArenaArt/Assets`.
-Copy back only the intended binaries.
+Compare against the gerald folder under
+`Sources/ArenaArt/Assets`. Keep counts in
+the manifest in sync with the mesh.
 Port any edited scripts to `Tools/Source`.
-If topology changed, update the mesh
-counts in `Gerald.swift` and
-`Tools/check.cjs` together. Run both
-test commands again before pushing.
+Update Gerald’s reference counts in
+`Tools/check.cjs` if topology changed.
+Run both tests again before pushing.
 Keep the original editable work and its
 revision with the unit brief.
 
@@ -227,8 +225,8 @@ under `passives` to shared or silent.
 These record intended behavior. Check
 the list against RuleSteward manually.
 The exporter checks syntax and writes
-counts in `manifest.json`. The native app
-does not parse this file.
+counts in `manifest.json`. The app reads
+that file. PackTests checks all active IDs.
 
 Each unit has its own output directory.
 Keep the legacy filenames inside it.
@@ -256,73 +254,56 @@ recoil, each eight column-major 4 × 4
 Float32 matrices. The last four floats
 are forward drive, recoil distance,
 action time and padding. Never reorder
-the first four cases in `Gerald.Clip`.
+the first four cases in `Rig.Clip`.
 
 ## Native integration
 
-Use a separate integration PR after the
-first motion proof. The following is the
-current code map and the work a second
-native unit requires.
+1. Start from the same main revision.
+   Use the unit's existing `contentID`
+   from RuleSteward as the key. See
+   Units, UnitsMore, Android and Rogue.
+   Keep source, brief and proof under
+   `Units/<key>/` in this package.
+   Work on a private copy of Source.
+   Reserve Tools/Source for Gerald.
+2. Complete the skill map in unit.json.
+   Use token for an unanimated action.
+   Reactions still use the real recipient.
+   Passive declarations are notes.
+   New rig layouts, effects and passive
+   choreography need a separate shared PR.
+3. Optionally add portrait.png beside
+   unit.json. Supply two square RGBA cells
+   side by side, bust then full pose.
+   Gerald uses 288 px per cell.
+   His optional paladin object enables
+   gold effects. It gives tip, grip and
+   pommel as XYZ arrays local to joint 6.
+   Omit it to skip both seal and trail.
+4. Export outside the package, then
+   install the entire approved result
+   under `Sources/ArenaArt/Assets/<key>/`.
+   For a first install from this package,
+   with key and work set in your shell
 
-1. **Rules.** Assign stable unit and
-   ability `contentID` values in
-   `Packages/RuleSteward`. Compare the
-   exported manifest to those keys.
-   Preserve unit instance IDs for target
-   selection. Run the rule tests if the
-   definitions change.
-2. **Resources.** Stage the six binaries
-   under a distinct folder in
-   `Sources/ArenaArt/Assets`. SwiftPM
-   copies that tree. Keep Gerald's root
-   files intact. Make `Gerald.read`,
-   `ExtraMotion` and `Painter` accept a
-   per-unit asset descriptor. Use the
-   exported vertex and triangle counts
-   for that unit. Expected byte count is
-   4 + 18 × vertices + 6 × triangles.
-   Check the header, bounds and buffer
-   sizes before uploading to Metal.
-3. **Selection.** Replace the Gerald-only
-   set from `BattleMotion.knights` with
-   instance ID → art key. Pass it through
-   `ArenaDrawing`, `ArenaPaint` and
-   `BattlePlayer.Piece`. Cache immutable
-   painter resources per art key. Keep
-   `PortraitBuffer`, pose clocks and
-   facing separate per battle instance.
-   Fall back to the token for unknown
-   or unavailable art.
-4. **Actions.** In `BattleMotion.perform`
-   and `strike`, resolve the unit key
-   together with its ability ID. See
-   `Gerald.Clip.bindings` in
-   `ExtraMotion.swift`. Token skills keep
-   the resolved hit and reaction. Never
-   select a clip by display name or slot.
-   Queue the actual recipient after
-   interception. Keep all gameplay and
-   damage decisions in RuleSteward.
-5. **Effects.** Record blade tip, grip
-   and pommel in rest space. Replace
-   Gerald's joint 6 points in `Ribbon`
-   with per-unit attachments when gear
-   differs. Select effects explicitly.
-   Preserve the impact camera in
-   `Playback.Actor` and the sprite offset
-   in `PortraitBuffer`. Test late recovery
-   at maximum reach on both render paths.
-6. **Portraits.** See `OakArt.swift`,
-   `TurnHead`, `TurnRow` and
-   `UnitCardView` in the app. Use a
-   typed image set. GeraldOak has two
-   288 px square cells. The left bust
-   supplies the header and order, the
-   right pose the card. Keep labels,
-   team marks, tap and Inspect. Record
-   snapshots and inspect the real pixels.
-7. **Verify.** Start with
+   ```sh
+   dest="Sources/ArenaArt/Assets/$key"
+   python3 Tools/unit.py export "Units/$key/source" "$work/pack" &&
+     test ! -e "$dest" && cp -R "$work/pack" "$dest"
+   ```
+
+   SwiftPM copies that tree. ArtCatalog
+   reads each folder once on demand.
+   Folder and unit must agree. Missing
+   or invalid packs leave tokens in play.
+   The playground still studies Gerald.
+5. Keep other folders and shared code
+   untouched. Coordinate the build number,
+   iteration notes and shared snapshots
+   at integration. Rebase each PR after
+   the preceding merge and check both
+   units together.
+6. **Verify.** Start with
    `NovarenaTests/GeraldTests.swift`.
    Test renamed and reordered skills,
    missing keys, two identical units,

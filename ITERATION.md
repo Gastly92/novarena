@@ -1393,6 +1393,12 @@ starts.
   phone size and long press Gerald to
   see the shield on his card.
 
+- **0.0.77, independent unit art**.
+  Each fighter can load its own pack.
+  Gerald moves into his own folder.
+  Check his seals and portraits alongside
+  tokens and in a mirror match.
+
 [way]: #the-way-there-proposed
 
 ## Decisions

@@ -219,7 +219,7 @@ extension ArenaPaint {
   /// The target's diamond, floating a
   /// little over `token`'s figure: over
   /// its sprite's frame, if it's a
-  /// `knight`, else its placeholder.
+  /// `modeled`, else its placeholder.
   /// Gold, edged dark, like a marker
   /// over a picked character (0.0.54's
   /// notes). It goes on the unit's
@@ -228,14 +228,14 @@ extension ArenaPaint {
   /// (Dot's review).
   static func diamond(
     over token: ArenaDrawing.Token,
-    knight: Bool
+    modeled: Bool
   ) -> SKShapeNode {
     let size = ArenaCamera.body(
       radius: token.radius
     )
     let foot = placed(token.place)
     let sprite = BattlePlayer.headroom
-    let top = knight
+    let top = modeled
       ? max(size.height, sprite)
       : size.height
     let half = max(8, size.width / 5)
