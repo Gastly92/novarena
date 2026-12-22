@@ -58,6 +58,9 @@ uploading) runs in CI.
   TestFlight and ask how it felt, and let
   that choose the next. Record decisions
   and feedback in `ITERATION.md`.
+- For animation work start with the
+  [unit guide][art-guide] and run its
+  round-trip tests before changing art.
 - [Artwork plan](ARTWORK.md): studies
   can run alongside battle iteration.
 - The name: nova (a new star) and arena
@@ -68,6 +71,8 @@ uploading) runs in CI.
 - Bundle ID `com.gastly92.novarena`.
 - Repo `gastly92/novarena` (first
   created as `ios-game-01`).
+
+[art-guide]: Packages/ArenaArt/README.md
 
 ## The rules (Packages/RuleSteward)
 - The game's rules, carried out, with no
