@@ -1,15 +1,14 @@
 import Foundation
 
-extension Gerald {
+extension Rig {
   /// Eight joint matrices and a drive
   /// distance per frame, at 60 Hz.
   struct ExtraMotion {
-    static let width = Gerald.joints + 1
+    static let width = Rig.joints + 1
     let values: [Float]
 
-    init(_ file: String) throws {
-      let data = try Gerald.read(file)
-      let count = Gerald.frames * Self.width
+    init(_ data: Data) throws {
+      let count = Rig.frames * Self.width
       guard data.count == count * 4 else {
         throw Problem.invalid
       }
@@ -21,6 +20,9 @@ extension Gerald {
           )
         }
       }
+      try Rig.validate(
+        values, width: Self.width
+      )
     }
   }
 
@@ -36,15 +38,9 @@ extension Gerald {
   }
 }
 
-extension Gerald.Clip {
-  static let bindings: [String: Self] = [
-    "gerald.holy-blade": .holyBlade,
-    "gerald.judgement-thrust": .thrust,
-    "gerald.hilt-of-dawn": .hilt,
-  ]
-
+extension Rig.Clip {
   var strikes: Bool {
-    self == .holyBlade || self == .thrust
+    self == .swing || self == .thrust
       || self == .hilt
   }
 

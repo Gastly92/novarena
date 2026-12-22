@@ -1,0 +1,29 @@
+{
+  "rig": 1,
+  "unit": "gerald",
+  "skills": {
+    "gerald.holy-blade": "swing",
+    "gerald.judgement-thrust": "thrust",
+    "gerald.hilt-of-dawn": "hilt"
+  },
+  "passives": {},
+  "paladin": {
+    "tip": [
+      -1.976,
+      -0.822,
+      3.096
+    ],
+    "grip": [
+      -1.33,
+      -0.646,
+      1.61
+    ],
+    "pommel": [
+      -1.16,
+      -0.69,
+      1.15
+    ]
+  },
+  "vertices": 60350,
+  "triangles": 101640
+}

@@ -23,8 +23,8 @@ final class ArenaMarkerTests: XCTestCase {
         .filter(\.targeted).map(\.id),
       [0]
     )
-    XCTAssertTrue(
-      drawing.knights.contains(0)
+    XCTAssertEqual(
+      drawing.models[0], "gerald"
     )
     let scene = ArenaPaint.scene()
     ArenaPaint.paint(scene, ArenaPaint.Shown(

@@ -31,13 +31,15 @@ public extension Unit {
         "Tectonic Hammer",
         power: 1000,
         kind: .crush,
-        discipline: .maces
+        discipline: .maces,
+        contentID: "axiom.tectonic-hammer"
       ),
       Ability(
         "Photon Cannon",
         power: 1100,
         kind: .burn,
         discipline: .guns,
+        contentID: "axiom.photon-cannon",
         costs: [.charge: 40],
         reach: .ranged(450),
         measure: .step
@@ -47,6 +49,7 @@ public extension Unit {
         power: 850,
         kind: .crush,
         discipline: .maces,
+        contentID: "axiom.seismic-slam",
         costs: [.charge: 50],
         reach: .melee(150),
         push: 100,
@@ -57,6 +60,7 @@ public extension Unit {
         power: 0,
         kind: .boon,
         discipline: .machines,
+        contentID: "axiom.nano-shroud",
         costs: [.charge: 40],
         bonus: Bonus("swarm"),
         reach: .ranged(300),
@@ -64,6 +68,7 @@ public extension Unit {
         grants: .shrouded
       ),
     ],
+    contentID: "axiom",
     pools: [
       Pool(
         .movement,

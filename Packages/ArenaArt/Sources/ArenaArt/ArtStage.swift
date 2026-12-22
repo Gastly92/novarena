@@ -30,7 +30,12 @@ public struct ArtStage: UIViewRepresentable {
     }
     guard let device =
       MTLCreateSystemDefaultDevice(),
-      let painter = try? Painter(device)
+      let pack = ArtCatalog.shared.pack(
+        "gerald"
+      ),
+      let painter = try? Painter(
+        device, pack
+      )
     else {
       let label = UILabel()
       label.text = failure
@@ -156,7 +161,7 @@ private final class CanvasStage: UIView,
         let actor = Actor(
           index,
           settings,
-          painter.gerald,
+          painter.model,
           tick: tick,
           size: size
         )
