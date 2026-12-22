@@ -218,7 +218,10 @@ struct Painter {
 final class Painters {
   private var cache = [String: Painter]()
 
-  nonisolated init() {}
+  nonisolated init() {
+    // A catalog can load off the main
+    // actor. Only drawing needs Metal.
+  }
 
   func painter(
     for pack: UnitPack

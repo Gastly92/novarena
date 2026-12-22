@@ -275,7 +275,8 @@ extension PackTests {
     )
     XCTAssertEqual(
       pack.model.sample(31, .thrust)
-        .dropFirst(12).first, 0.5
+        .dropFirst(12).first,
+      0.5
     )
     try render(keys, catalog, motion)
   }
@@ -309,9 +310,9 @@ extension PackTests {
       let pair = try XCTUnwrap(
         player.resources(for: piece)
       )
-      XCTAssertTrue(
-        pair.buffer.sprite.parent?.parent
-          === node
+      XCTAssertIdentical(
+        pair.buffer.sprite.parent?.parent,
+        node
       )
       return pair
     }
@@ -330,23 +331,22 @@ extension PackTests {
       -> BattlePlayer.Resources
   ) throws {
     let twin = try bind(2, first.key)
-    XCTAssertTrue(
-      first.painter.mesh
-        === twin.painter.mesh
+    XCTAssertIdentical(
+      first.painter.mesh, twin.painter.mesh
     )
-    XCTAssertFalse(
-      first.buffer === twin.buffer
+    XCTAssertNotIdentical(
+      first.buffer, twin.buffer
     )
     let reused = try bind(0, second.key)
-    XCTAssertFalse(
-      first.buffer === reused.buffer
+    XCTAssertNotIdentical(
+      first.buffer, reused.buffer
     )
-    XCTAssertFalse(
-      second.buffer === reused.buffer
+    XCTAssertNotIdentical(
+      second.buffer, reused.buffer
     )
-    XCTAssertTrue(
-      reused.painter.mesh
-        === second.painter.mesh
+    XCTAssertIdentical(
+      reused.painter.mesh,
+      second.painter.mesh
     )
   }
 
@@ -356,12 +356,14 @@ extension PackTests {
   ) {
     let left = first.painter
     let right = second.painter
-    XCTAssertFalse(
-      first.buffer === second.buffer
+    XCTAssertNotIdentical(
+      first.buffer, second.buffer
     )
-    XCTAssertFalse(left.mesh === right.mesh)
-    XCTAssertFalse(
-      left.atlas === right.atlas
+    XCTAssertNotIdentical(
+      left.mesh, right.mesh
+    )
+    XCTAssertNotIdentical(
+      left.atlas, right.atlas
     )
     XCTAssertEqual(left.mesh.length, 64)
     XCTAssertNotEqual(right.mesh.length, 64)
