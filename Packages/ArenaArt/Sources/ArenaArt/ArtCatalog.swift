@@ -78,6 +78,8 @@ extension ArtCatalog {
   private static var sheets =
     [String: UIImage]()
 
+  /// The bust and full pose, side by side.
+  /// Missing sheets keep the turn labels.
   public static func portrait(
     _ key: String?
   ) -> UIImage? {
