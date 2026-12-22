@@ -49,7 +49,7 @@ final class BattleCameraTests: XCTestCase {
     let shots = fight.motion.shots
     let strike = try XCTUnwrap(
       shots.first {
-        $0.beat?.clip == .holyBlade
+        $0.beat?.clip == .swing
       }?.beat
     )
     let next = try XCTUnwrap(shots.last)
@@ -71,7 +71,7 @@ final class BattleCameraTests: XCTestCase {
       XCTAssertEqual(pose.frame, 131)
       XCTAssertEqual(
         pose.clip,
-        id == 0 ? .holyBlade : .recoil
+        id == 0 ? .swing : .recoil
       )
     }
   }
