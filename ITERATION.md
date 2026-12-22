@@ -1398,6 +1398,15 @@ starts.
   Gerald moves into his own folder.
   Check his seals and portraits alongside
   tokens and in a mirror match.
+- **0.0.78, Gerald**.
+  Thrust and Dawn both read as lunges.
+  Give Thrust a low windup and Dawn a
+  jumping pommel strike. Align the rings
+  with the blade and replace the stacked
+  Vs on Holy Blade with sparks. Keep the
+  mouse modest outside skills. The owner
+  picked the open eyes and small smile.
+  Check both crops and effects on device.
 
 [way]: #the-way-there-proposed
 

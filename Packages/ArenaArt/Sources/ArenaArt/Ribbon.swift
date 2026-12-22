@@ -49,8 +49,8 @@ extension Rig {
       )
       let amount = Float(index - 23)
         / Float(frame - 23)
-      let alpha = fade * amount
-      let width = amount * 0.58
+      let alpha = fade * amount.squareRoot()
+      let width = amount * 0.86
       strip.append(tip)
       strip.append(
         SIMD4(1, 0.95, 0.62, alpha)
@@ -89,9 +89,14 @@ extension Rig {
     let white = SIMD4<Float>(
       1, 1, 0.85, size
     )
-    let ray = SIMD4<Float>(
-      0, (jab ? 0.42 : 1.25) * size, 0, 0
+    let grip = joint(
+      frame, clip, weapon.grip
     )
+    let along = jab
+      ? SIMD4<Float>(0, 1, 0, 0)
+      : simd_normalize(point - grip)
+    let reach: Float = jab ? 0.42 : 1.25
+    let ray = along * (reach * size)
     var result = [SIMD4<Float>]()
     for axis in [
       SIMD4<Float>(1, 0, 0, 0),
@@ -130,13 +135,25 @@ extension Rig {
       clip == .thrust ? 1 : 0,
       0
     )
-    return [mark, phase]
+    let grip = joint(hit, clip, weapon.grip)
+    return [mark, phase, mark - grip]
   }
 
   private func contact(
     _ frame: Int,
     _ clip: Clip,
     _ weapon: UnitPack.Weapon
+  ) -> SIMD4<Float> {
+    let tip = clip == .hilt
+      ? weapon.pommel
+      : weapon.tip
+    return joint(frame, clip, tip)
+  }
+
+  private func joint(
+    _ frame: Int,
+    _ clip: Clip,
+    _ tip: SIMD3<Float>
   ) -> SIMD4<Float> {
     let pose = sample(frame, clip)
     let hand = pose.startIndex + 96
@@ -150,9 +167,6 @@ extension Rig {
         pose[index + 3]
       )
     }
-    let tip = clip == .hilt
-      ? weapon.pommel
-      : weapon.tip
     let base = column(12) + column(0) * tip.x
     return base + column(4) * tip.y
       + column(8) * tip.z

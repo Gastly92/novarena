@@ -18,6 +18,29 @@ test model, and native integration.
 [guide]: Packages/ArenaArt/README.md
 [brief-unit]: Packages/ArenaArt/BRIEF.md
 
+## Gerald in 0.0.78
+
+Keep Gerald modest between attacks. His
+open eyes, small smile and simple armor
+carry the portrait. Save divine light
+for skills. Both crops use the new Oak
+sheet at the same size as in 0.0.75.
+
+- Holy Blade keeps the swing. A wider
+  gold trail ends in a flash and sparks.
+- Judgement Thrust coils low and rises
+  into the stab. Aim the flash along
+  the sword from grip to tip. Lock the
+  rings to that line at impact and fade
+  them before he lifts into guard.
+- Hilt of Dawn hops, drives the pommel
+  down and rebounds. Keep the sunburst.
+
+Scrub frames 19, 31, 38 and 45 from
+both sides. Check the blade angle,
+contact and return to idle. Check the
+face at turn order size on the phone.
+
 ## Gerald's portraits in 0.0.75
 
 Gerald's portrait.png is a 576 × 288
