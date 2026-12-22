@@ -35,6 +35,34 @@ final class JumpTests: XCTestCase {
     )
   }
 
+  /// A battle left with its skills open
+  /// starts again at the commands after
+  /// a jump to the same screen: the
+  /// fight is a new one, not the one
+  /// left.
+  @MainActor
+  func testJumpStartsANewFight() {
+    let app = App.show(.battle)
+    app.buttons["skills"].tap()
+    let skill = app.buttons["data-ability-0"]
+    XCTAssertTrue(skill.appears())
+    let again = App.jump(
+      to: .battle, in: app
+    )
+    XCTAssertTrue(
+      again.buttons["skills"].appears()
+    )
+    XCTAssertTrue(
+      again.buttons["move"].exists
+    )
+    XCTAssertFalse(
+      again.buttons["data-ability-0"].exists
+    )
+    XCTAssertFalse(
+      again.buttons["back"].exists
+    )
+  }
+
   /// A launch isn't taken for a jump:
   /// with the app forgotten, `show`
   /// launches it again, as it does when

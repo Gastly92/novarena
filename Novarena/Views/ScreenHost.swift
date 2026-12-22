@@ -20,6 +20,14 @@ struct ScreenHost: View {
   /// Whether the screen is still pushed
   /// over the title.
   @State private var pushed: Bool
+  /// The jumps so far. The body reads it,
+  /// so each jump runs it again and
+  /// builds the screen's fight anew: a
+  /// jump to the screen already shown
+  /// changes nothing else here, and the
+  /// old fight came back as it was left
+  /// (the skills still open).
+  @State private var jumps = 0
 
   init(
     screen: ScreenID,
@@ -39,11 +47,13 @@ struct ScreenHost: View {
     // settings emptied as at launch, so
     // no state carries over.
     NavigationStack { root }
+      .id(jumps)
       .screenJumps(
         jumpable,
         screen: $screen
       ) { _ in
         AppLaunch.reset(defaults)
+        jumps += 1
       }
       .preferredColorScheme(Look.scheme)
       .tint(Look.gold)
