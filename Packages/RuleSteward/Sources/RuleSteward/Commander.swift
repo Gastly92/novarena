@@ -28,7 +28,9 @@ public struct Commander: Sendable,
 public enum Order: Sendable, Equatable {
   /// Gives back a quarter of the unit's
   /// outermost layer that isn't whole, a
-  /// broken one too, up to whole.
+  /// broken one too, up to whole, and
+  /// what's left over to the layers
+  /// under it.
   case restore(Int)
   /// A ward for the unit: its next three
   /// hits soaked whole. Once a unit a
@@ -173,24 +175,33 @@ extension Battle {
 
   /// Gives back a quarter of unit `id`'s
   /// outermost layer that isn't whole,
-  /// up to whole.
+  /// up to whole; what's left over goes
+  /// on to the next layer in, and so on
+  /// (0.0.77's notes: a nearly whole
+  /// layer wasted most of it).
   private mutating func restore(_ id: Int) {
-    if let index = restorable(id) {
-      let layer = units[id].unit
-        .layers[index]
-      let left = units[id].layers[index]
-      let gained = min(
-        layer.points - left, layer.points / 4
-      )
-      units[id].layers[index] += gained
-      log.append(.mends(
-        Struck(
-          name: units[id].unit.name, id: id
-        ),
-        layer.name,
-        gained: gained,
-        now: left + gained
-      ))
+    if let first = restorable(id) {
+      let layers = units[id].unit.layers
+      var budget = layers[first].points / 4
+      for index in first..<layers.count {
+        let left = units[id].layers[index]
+        let gained = min(
+          layers[index].points - left, budget
+        )
+        if gained > 0 {
+          budget -= gained
+          units[id].layers[index] += gained
+          log.append(.mends(
+            Struck(
+              name: units[id].unit.name,
+              id: id
+            ),
+            layers[index].name,
+            gained: gained,
+            now: left + gained
+          ))
+        }
+      }
     }
   }
 }

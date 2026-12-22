@@ -11,7 +11,8 @@ final class FightOrdersTests: XCTestCase {
   /// Restore picked: worn Oswin can take
   /// it, a foe can't; tapping the foe aims
   /// nothing, tapping Oswin aims it, and
-  /// its row says what it would mend.
+  /// its row says what it would mend,
+  /// which blinks on his bars alone.
   /// Picked again, it's unpicked.
   func testRestore() {
     let fight = Fight(stage: .commanding)
@@ -30,6 +31,11 @@ final class FightOrdersTests: XCTestCase {
       fight.plannedOrder, .restore(1)
     )
     XCTAssertNotNil(fight.orderSays)
+    XCTAssertEqual(
+      fight.projection(on: 1)?.gains.isEmpty,
+      false
+    )
+    XCTAssertNil(fight.projection(on: 0))
     XCTAssertEqual(
       fight.orderTitle, "Restore Oswin"
     )

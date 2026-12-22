@@ -1375,6 +1375,57 @@ starts.
   gap, minds that plan (0.0.76, D5),
   was started meanwhile. Not yet said
   how 0.0.67 to 0.0.74 felt.
+- **0.0.76, minds that plan** (#124).
+  Shipped to TestFlight with Gerald's
+  portraits (0.0.75, #123).
+  - Felt (owner), with 0.0.67 on:
+    1. Gerald's portrait is missing
+       from the target picker.
+    2. Restore doesn't blink on the
+       bars what it would mend, as a
+       skill does.
+    3. Restore should carry over: what
+       the layer doesn't need goes to
+       the next.
+    4. The camera cutting to a foe's
+       attack is abrupt. Say first
+       "X targets Y with A"; pan and
+       zoom smoothly to fit both; play
+       the attack; then return to
+       where the view was, as the unit
+       may have more to do.
+    5. Big damage numbers over a unit
+       as it's hit.
+    6. Gerald's hilt and thrust
+       animations still look bad.
+    7. The title's artwork: who works
+       on it?
+    8. The arena is a prototype to
+       settle the battle system; game
+       modes and many more kinds of
+       unit can follow. The commander
+       could use items, bought with
+       currency won in the Novarena
+       (`brainstorm-3.md`).
+  - Plan (Claude): 1 to 3 in 0.0.77; 4
+    and 5 next, as one step on how a foe's
+    action is shown; 6 and 7 stay with
+    Codex (animation and art, owner's
+    call from 0.0.71's notes).
+- **0.0.77, fixes from 0.0.76.**
+  - Restore gives back a quarter of
+    the outermost layer that isn't
+    whole, as before, and what that
+    layer doesn't need goes on to the
+    next layer in, and the next. A log
+    line for each layer.
+  - What the order aimed would mend
+    blinks on the ally's bars, as a
+    heal does, and its line lists
+    every layer reached.
+  - A unit's portrait shows wherever
+    its initial did: the picked row,
+    the target picker and the matchup.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

@@ -171,6 +171,24 @@ Open:
   upgrades or items, cosmetics.
   `brainstorm-2.md` has the options.
 
+## The commander's items (0.0.76's notes)
+
+An idea for flavor (owner): the
+commander doesn't cast, it uses items.
+
+- **Orders are items.** Restore is a
+  heal thrown into the arena. Ward is a
+  capsule that throws a bubble up
+  round a unit. More items follow.
+- **The commander's turn** is looking
+  through a suitcase: its inventory,
+  and what each could do now.
+- **Currency buys them**: fights in the
+  Novarena earn it (see Currency).
+- Open: whether an item is used up,
+  how many fit in the case, and what
+  the foes' master carries.
+
 ## Saving
 
 The first time the game needs saved data:

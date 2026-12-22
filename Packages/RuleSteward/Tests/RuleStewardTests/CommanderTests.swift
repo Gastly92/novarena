@@ -136,6 +136,52 @@ final class CommanderTests: XCTestCase {
     )
   }
 
+  /// What a restore doesn't use on the
+  /// outer layer goes to the next worn
+  /// one in (0.0.77's notes): of Shell's
+  /// quarter, 25, 5 make it whole and 20
+  /// go to Core. The forecast shows
+  /// both; a ward, or a restore that
+  /// can't be given, shows none.
+  func testRestoreCarriesOver() throws {
+    var fight = battle()
+    let layers = ["Shell", "Core"].map {
+      Layer(
+        $0, material: .flesh, points: 100
+      )
+    }
+    fight.units[0] = BattleUnit(
+      id: 0,
+      side: .party,
+      unit: Fixtures.unit(
+        "A", layers: layers
+      ),
+      place: fight.units[0].place
+    )
+    XCTAssertNil(fight.forecast(.restore(0)))
+    XCTAssertNil(fight.forecast(.ward(0)))
+    fight.units[0].layers = [95, 40]
+    let gains = fight.forecast(.restore(0))?
+      .gains
+    XCTAssertEqual(
+      gains?.map(\.gained), [5, 20]
+    )
+    XCTAssertEqual(
+      gains?.map(\.now), [100, 60]
+    )
+    try fight.command(.restore(0))
+    XCTAssertEqual(
+      fight.units[0].layers, [100, 60]
+    )
+    XCTAssertEqual(
+      Fixtures.lines(fight).suffix(2),
+      [
+        "  A's Shell +5 (100)",
+        "  A's Core +20 (60)",
+      ]
+    )
+  }
+
   /// A ward soaks the next three hits whole,
   /// once a unit a battle; the forecast
   /// shows no loss.
