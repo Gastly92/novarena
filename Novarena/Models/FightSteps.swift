@@ -311,6 +311,7 @@ extension Fight {
     var steps = [Step.begin]
     steps += [turn.before].compactMap(\.self)
       .map(Step.move)
+    steps += turn.opens.map(Step.use)
     steps += [turn.action].compactMap(\.self)
       .map(Step.use)
     steps += turn.bonuses.map(Step.use)

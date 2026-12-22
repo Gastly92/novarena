@@ -102,7 +102,16 @@ public extension Battle {
   ) throws(Mistake) -> Forecast {
     var after = self
     try after.act(turn)
-    return Forecast(
+    return forecast(turn, after: after)
+  }
+
+  /// What `turn` did, as `after` (the
+  /// battle once it's played) shows.
+  internal func forecast(
+    _ turn: Turn,
+    after: Self
+  ) -> Forecast {
+    Forecast(
       strike: turn.action.map { action in
         wall(of: action.target).map {
           chip($0, after: after)

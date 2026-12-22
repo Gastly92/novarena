@@ -251,6 +251,11 @@ public extension Battle {
     if let spot = turn.before {
       try after.move(to: spot)
     }
+    for open in turn.opens {
+      try after.use(
+        open.ability, on: open.target
+      )
+    }
     if let action = turn.action {
       try after.use(
         action.ability, on: action.target

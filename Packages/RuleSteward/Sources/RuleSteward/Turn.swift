@@ -27,6 +27,9 @@ public struct Turn: Sendable, Equatable {
   /// Where it moves first, in a straight
   /// line.
   public var before: Point?
+  /// Bonus actions it takes there first
+  /// (0.0.76): a stance before a shot.
+  public var opens: [Action]
   /// What it does there.
   public var action: Action?
   /// Bonus actions it takes next, in order.
@@ -41,12 +44,14 @@ public struct Turn: Sendable, Equatable {
   /// A turn.
   public init(
     before: Point? = nil,
+    opens: [Action] = [],
     action: Action? = nil,
     bonuses: [Action] = [],
     after: Point? = nil,
     face: Point? = nil
   ) {
     self.before = before
+    self.opens = opens
     self.action = action
     self.bonuses = bonuses
     self.after = after

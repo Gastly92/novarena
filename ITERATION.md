@@ -1370,6 +1370,11 @@ starts.
   (#120). Sent to TestFlight; the next
   gap, statuses that help (0.0.74, D5),
   was started meanwhile.
+- **0.0.74, statuses that help**
+  (#122). Sent to TestFlight; the third
+  gap, minds that plan (0.0.76, D5),
+  was started meanwhile. Not yet said
+  how 0.0.67 to 0.0.74 felt.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
@@ -2869,7 +2874,10 @@ Agreed after 0.0.71 (owner), before
 10. **Minds that plan** with splash,
     pushes, drains, statuses and
     burning ground (0.0.72: they count
-    everyone a hit catches). Then a
+    everyone a hit catches; 0.0.76:
+    the tactical mind weighs statuses,
+    drains and burning ground, and
+    takes a stance first). Then a
     balance pass, with the check back
     on.
 
@@ -4950,6 +4958,83 @@ version targets after each phone trial.
     numbers are the same.
   - The sample battle's log is
     unchanged (neither unit is in it).
+- **0.0.76, minds that plan** (the
+  third of the three gaps; see [the
+  way there][way]). 0.0.75 is Codex's
+  portraits (#123).
+  - As built:
+    - The tactical mind (the foes', and
+      auto battle's) chose by knockouts,
+      then by layer points worn off or
+      mended. It now adds, to those
+      points, what else the turn is
+      worth (`Worth.swift`):
+      - a status left on a foe: a burn
+        its power for each turn it
+        lasts (Burning, 300); a tax 4
+        a percent a turn (Shocked,
+        200); a hobble 1 a percent a
+        turn (Chilled, 100); a stun 5
+        a tick (Stunned, 150). One a
+        layer stops counts nothing;
+      - a drain: 5 a point of what the
+        foe holds in that pool, so
+        nothing from an empty one
+        (Dot's review);
+      - burning ground: its power, for
+        a foe the turn puts on it (a
+        push onto the vents, reeds
+        lit under it), against for an
+        ally, and against for the
+        mover wherever it ends its
+        turn. A turn that knocks the
+        mover out (fire, or a counter)
+        counts as a knockout less
+        (Dot's review).
+    - A turn can open with bonus
+      actions before its main one
+      (`Turn.opens`). The tactical
+      mind tries each turn with and
+      without a stance that makes it
+      hit harder taken first, so
+      Tamsin takes Hunter's Focus,
+      then shoots a quarter harder,
+      where it used to shoot, then
+      focus. If the stance leaves too
+      little to pay for the shot, it
+      shoots.
+    - The plain mind is unchanged, as
+      the one to measure against.
+    - The weights are first guesses,
+      to tune in the balance pass.
+    - Not yet: it doesn't look for a
+      spot to push from, weigh a
+      shelter given before a foe's
+      turn, or walk round burning
+      ground on the way.
+  - The tactical mind as the party
+    against the plain mind, both ways
+    round, in percent of battles won
+    (`simulate.sh`, no commander),
+    before → after:
+
+    | Arena | One on one | Pairs |
+    |---|---|---|
+    | Open | 50 → 50 | 49 → 51 |
+    | Fen | 50 → 50 | 51 → 53 |
+
+    Tamsin gains most: 55 → 61 one on
+    one and 57 → 60 in pairs in the
+    open arena, 66 → 72 and 58 → 63 in
+    the fen. The others move by 2 or
+    less in pairs. Before this, the
+    tactical mind was no better than
+    the plain one in the open arena.
+    Threes and the other arenas not
+    run.
+  - The plain mind's code isn't
+    touched, and the sample battle's
+    log is unchanged.
   them on the unit's own screen. Explain
   triggers, ongoing effects and duration
   where relevant. Distinguish always-on
