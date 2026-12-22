@@ -101,6 +101,36 @@ finish = (frame, kind) => {
     with self.assertRaises(ValueError):
       unit.export(source, out)
 
+  def test_rigid_motion(self):
+    # Alter a single joint at contact.
+    # The main file has 32 matrices per
+    # frame, an extra clip has eight.
+    for name, width, header in (
+      ("motion", 516, 16), ("down", 129, 0)
+    ):
+      file = unit.LIVE / (name + ".bin")
+      raw = file.read_bytes()
+      last = width // 16 - 1
+      start = 31 * width + last * 16
+      offset = header + 4 * start
+      for case, axis in (
+        ("scale", (2, 0, 0)),
+        ("shear", (.8, .6, 0)),
+        ("reflection", (-1, 0, 0)),
+        ("singular", (0, 0, 0)),
+      ):
+        with self.subTest(name, bad=case):
+          data = bytearray(raw)
+          struct.pack_into(
+            "<16f", data, offset,
+            *axis, 0, 0, 1, 0, 0,
+            0, 0, 1, 0, 2, 3, 4, 1
+          )
+          with self.assertRaisesRegex(
+            ValueError, "non-rigid matrix"
+          ):
+            unit.validate(data, name)
+
   def test_bad_inputs(self):
     with self.assertRaises(ValueError):
       unit.safe(unit.LIVE / "trial")

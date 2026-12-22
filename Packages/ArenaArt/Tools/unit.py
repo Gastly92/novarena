@@ -150,6 +150,31 @@ def motions(folder, out):
       (out / file).write_bytes(data)
 
 
+def rigid(matrix):
+  # Float32 rotation columns must be
+  # orthonormal and right-handed.
+  eps = 1e-5
+  axes = (
+    matrix[:3], matrix[4:7], matrix[8:11]
+  )
+  for i, axis in enumerate(axes):
+    if abs(math.hypot(*axis) - 1) > eps:
+      return False
+    for other in axes[:i]:
+      dot = sum(
+        a * b for a, b in zip(axis, other)
+      )
+      if abs(dot) > eps:
+        return False
+  x, y, z = axes
+  cross = (
+    x[1] * y[2] - x[2] * y[1],
+    x[2] * y[0] - x[0] * y[2],
+    x[0] * y[1] - x[1] * y[0],
+  )
+  return math.dist(cross, z) <= eps
+
+
 def validate(data, name):
   main = name == "motion"
   if main:
@@ -160,9 +185,10 @@ def validate(data, name):
   width = 516 if main else 129
   require(len(data) == 132 * width * 4,
           "bad frame count")
-  for row in struct.iter_unpack(
+  rows = struct.iter_unpack(
     f"<{width}f", data
-  ):
+  )
+  for frame, row in enumerate(rows):
     require(all(map(math.isfinite, row)),
             "nonfinite motion")
     for j in range(0, width // 16 * 16, 16):
@@ -170,6 +196,23 @@ def validate(data, name):
         row[j+3:j+16:4] == (0, 0, 0, 1),
         "bad joint matrix"
       )
+      require(
+        rigid(row[j:j + 16]),
+        f"{name} frame {frame}: "
+        f"non-rigid matrix {j // 16}"
+      )
+
+
+def preview(args):
+  folder = args.folder.resolve()
+  clip = args.clip
+  name = clip if clip in EXTRA else "motion"
+  data = folder / (name + ".bin")
+  validate(data.read_bytes(), name)
+  blender(
+    "preview", folder / "oak.bin",
+    clip, args.target.resolve()
+  )
 
 
 def export(folder, target):
@@ -229,11 +272,7 @@ def cli():
     run=lambda a: export(a.folder, a.target)
   )
   view = sub.add_parser("preview")
-  view.set_defaults(run=lambda a: blender(
-    "preview",
-    a.folder.resolve() / "oak.bin",
-    a.clip, a.target.resolve()
-  ))
+  view.set_defaults(run=preview)
   for cmd in (new, recover, pack, view):
     cmd.add_argument("folder", type=Path)
   view.add_argument("clip", choices=CLIPS)

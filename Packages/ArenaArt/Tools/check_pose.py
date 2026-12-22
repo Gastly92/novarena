@@ -36,14 +36,21 @@ def inspect(root, source):
   )
   obj = bpy.context.active_object
   joint = obj.data.attributes["joint"]
-  for invalid in (8, 1):
+  original = joint.data[0].value
+  for invalid, expected in (
+    (8, "unknown joint"),
+    (1, "face spans multiple joints"),
+  ):
     joint.data[0].value = invalid
     try:
       pack(obj)
     except ValueError as error:
-      print("Rejected:", error)
+      check(str(error) == expected,
+            f"{invalid}: {error}")
     else:
-      raise AssertionError("invalid joint")
+      raise AssertionError(expected)
+    finally:
+      joint.data[0].value = original
 
 
 args = sys.argv[sys.argv.index("--") + 1:]

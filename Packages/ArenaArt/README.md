@@ -191,6 +191,14 @@ posed space. Compose parent and child via
 `chain(parent, child)`. Adjust the pivots
 in every clip using that body part.
 
+Use rotation and translation only.
+Export and preview check unit length,
+orthogonality and right-handedness
+within 1e-5. A non-rigid matrix error
+names the file, frame and matrix slot.
+Fix the source transform before export.
+Blender keys location and rotation.
+
 | Preview key | File | Edit |
 |---|---|---|
 | idle, trot | rig.js | pose, stride, foot lift, ear lag |
