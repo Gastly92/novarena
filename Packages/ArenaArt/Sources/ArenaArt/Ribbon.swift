@@ -151,7 +151,8 @@ extension Rig {
   }
 
   private func joint(
-    _ frame: Int, _ clip: Clip,
+    _ frame: Int,
+    _ clip: Clip,
     _ tip: SIMD3<Float>
   ) -> SIMD4<Float> {
     let pose = sample(frame, clip)
