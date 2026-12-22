@@ -188,11 +188,13 @@ extension GeraldTests {
       let scale = ray.y / axis.y
       XCTAssertGreaterThan(scale, 0)
       XCTAssertEqual(
-        ray.x, axis.x * scale,
+        ray.x,
+        axis.x * scale,
         accuracy: 0.001
       )
       XCTAssertEqual(
-        ray.z, axis.z * scale,
+        ray.z,
+        axis.z * scale,
         accuracy: 0.001
       )
     }
