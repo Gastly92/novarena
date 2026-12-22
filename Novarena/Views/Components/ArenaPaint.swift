@@ -75,13 +75,12 @@ enum ArenaPaint {
     let bases = drawing.tokens.map(base)
     node.addChild(floor(drawing, bases))
     for token in standing(drawing) {
-      let knight = drawing.knights
-        .contains(token.id)
+      let model = drawing.models[token.id]
       let piece = BattlePlayer.Piece(
         id: token.id,
         place: token.place,
         enemy: token.side == .foes,
-        knight: knight,
+        model: model,
         foot: placed(token.place),
         facing: token.facing,
         down: !token.isUp
@@ -97,7 +96,7 @@ enum ArenaPaint {
       )
       if token.targeted {
         root.addChild(diamond(
-          over: token, knight: knight
+          over: token, modeled: model != nil
         ))
       }
       node.addChild(root)

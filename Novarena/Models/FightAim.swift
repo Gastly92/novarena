@@ -205,7 +205,7 @@ extension Fight {
   /// area does, for a unit it catches
   /// (0.0.72). On the commander's turn,
   /// what the order aimed at it would
-  /// mend (0.0.77).
+  /// mend (0.0.79).
   func projection(on id: Int) -> Strike? {
     if let plannedOrder, orderTarget == id {
       return battle.forecast(plannedOrder)

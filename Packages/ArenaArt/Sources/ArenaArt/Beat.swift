@@ -8,7 +8,7 @@ struct Beat: Equatable {
   let from: Point
   let goal: Point
   let began: Double
-  var clip = Gerald.Clip.trot
+  var clip = Rig.Clip.trot
   var slideHeading: Double?
   var firstFrame = 0
   var radius = 0
@@ -32,9 +32,9 @@ struct Beat: Equatable {
   }
 
   var end: Double {
-    let count = Gerald.frames - firstFrame
+    let count = Rig.frames - firstFrame
     let duration = Double(count)
-      / Double(Gerald.rate)
+      / Double(Rig.rate)
     return began + (clip == .trot
       ? distance / 320 : duration) / pace
   }
@@ -58,7 +58,7 @@ struct Pose {
   var offset = CGPoint.zero
   var heading: Double
   var frame: Int
-  var clip = Gerald.Clip.idle
+  var clip = Rig.Clip.idle
   var extensionLength = 0.0
 
   /// The pose at `now`, along `beats`;
@@ -78,13 +78,13 @@ struct Pose {
   ) {
     heading = enemy ? 5 * .pi / 4 : .pi / 4
     frame = (Int(now * 60) + unit * 23)
-      % Gerald.frames
+      % Rig.frames
     guard let next = beats.first(where: {
       $0.end > now
     }) else {
       if down {
         clip = .down
-        frame = Gerald.frames - 1
+        frame = Rig.frames - 1
         if let hit = beats.last,
           hit.clip == .down {
           heading = hit.heading
@@ -116,7 +116,7 @@ struct Pose {
     if let held = next.slideHeading {
       heading = held
       clip = .recoil
-      frame = Gerald.frames - 1
+      frame = Rig.frames - 1
       return
     }
     clip = next.clip
@@ -126,10 +126,10 @@ struct Pose {
         * 60 * next.pace) % 120
     } else {
       frame = min(
-        Gerald.frames - 1,
+        Rig.frames - 1,
         next.firstFrame + Int(
           (now - next.began)
-            * Double(Gerald.rate)
+            * Double(Rig.rate)
             * next.pace
         )
       )
@@ -171,7 +171,7 @@ struct Pose {
         x: -kick * sin(heading),
         y: kick * (1 - cos(heading) / 2)
       )
-    case .idle, .holyBlade, .thrust, .hilt:
+    case .idle, .swing, .thrust, .hilt:
       return .zero
     }
   }

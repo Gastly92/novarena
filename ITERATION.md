@@ -1407,12 +1407,12 @@ starts.
        could use items, bought with
        currency won in the Novarena
        (`brainstorm-3.md`).
-  - Plan (Claude): 1 to 3 in 0.0.77; 4
+  - Plan (Claude): 1 to 3 in 0.0.79; 4
     and 5 next, as one step on how a foe's
     action is shown; 6 and 7 stay with
     Codex (animation and art, owner's
     call from 0.0.71's notes).
-- **0.0.77, fixes from 0.0.76.**
+- **0.0.79, fixes from 0.0.76.**
   - Restore gives back a quarter of
     the outermost layer that isn't
     whole, as before, and what that
@@ -1443,6 +1443,21 @@ starts.
   use the Oak study. Check the order at
   phone size and long press Gerald to
   see the shield on his card.
+
+- **0.0.77, independent unit art**.
+  Each fighter can load its own pack.
+  Gerald moves into his own folder.
+  Check his seals and portraits alongside
+  tokens and in a mirror match.
+- **0.0.78, Gerald**.
+  Thrust and Dawn both read as lunges.
+  Give Thrust a low windup and Dawn a
+  jumping pommel strike. Align the rings
+  with the blade and replace the stacked
+  Vs on Holy Blade with sparks. Keep the
+  mouse modest outside skills. The owner
+  picked the open eyes and small smile.
+  Check both crops and effects on device.
 
 [way]: #the-way-there-proposed
 

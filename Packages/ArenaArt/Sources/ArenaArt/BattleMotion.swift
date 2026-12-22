@@ -34,13 +34,17 @@ public struct BattleMotion: Equatable {
     }
   }
 
-  public static func knights(
-    _ battle: Battle
-  ) -> Set<Int> {
-    let knights = battle.units.filter {
-      $0.unit.contentID == "gerald"
+  public static func models(
+    _ battle: Battle,
+    catalog: ArtCatalog = .shared
+  ) -> [Int: String] {
+    var result = [Int: String]()
+    for unit in battle.units {
+      let key = unit.unit.contentID
+      let pack = catalog.pack(key)
+      result[unit.id] = pack?.info.unit
     }
-    return Set(knights.map(\.id))
+    return result
   }
 
   /// When everything queued has played:
@@ -98,7 +102,8 @@ public struct BattleMotion: Equatable {
   public mutating func perform(
     _ action: Action,
     from old: Battle,
-    to new: Battle
+    to new: Battle,
+    catalog: ArtCatalog = .shared
   ) {
     defer { shove(from: old, to: new) }
     let events = new.log.dropFirst(
@@ -117,9 +122,9 @@ public struct BattleMotion: Equatable {
     ) else { return }
     let key = skills[action.ability]
       .contentID
-    let clip = key.flatMap {
-      Gerald.Clip.bindings[$0]
-    }
+    let clip = catalog.clip(
+      actor.unit.contentID, skill: key
+    )
     let time = ready
     let swing = strike(
       clip,
@@ -138,15 +143,13 @@ public struct BattleMotion: Equatable {
   }
 
   private mutating func strike(
-    _ clip: Gerald.Clip?,
+    _ clip: Rig.Clip?,
     _ action: Action,
     from old: Battle,
     to new: Battle,
     at time: Double
   ) -> Beat? {
-    guard let clip, let id = old.next,
-      old.units[id].unit.contentID
-        == "gerald"
+    guard let clip, let id = old.next
     else { return nil }
     let guardID = new.units.first {
       $0.guarded != old.units[$0.id].guarded

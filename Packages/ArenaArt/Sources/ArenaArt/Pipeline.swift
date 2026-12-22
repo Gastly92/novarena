@@ -21,7 +21,7 @@ struct Pipeline {
       .depth32Float
     guard let color =
       pipeline.colorAttachments[0]
-    else { throw Gerald.Problem.graphics }
+    else { throw Rig.Problem.graphics }
     color.pixelFormat = .bgra8Unorm
     color.isBlendingEnabled = glow
     color.sourceRGBBlendFactor = .sourceAlpha
@@ -41,7 +41,7 @@ struct Pipeline {
       .makeDepthStencilState(
         descriptor: test
       )
-    else { throw Gerald.Problem.graphics }
+    else { throw Rig.Problem.graphics }
     depth = result
   }
 }

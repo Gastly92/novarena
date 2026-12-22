@@ -1,6 +1,6 @@
 import simd
 
-extension Gerald {
+extension Rig {
   /// Joint six drives both blade and
   /// ribbon. The extra translation keeps
   /// past samples in world space.
@@ -29,26 +29,28 @@ extension Gerald {
     _ frame: Int
   ) -> [SIMD4<Float>] {
     let time = value(frame, 2)
-    guard frame >= 24, time > 0.398,
+    guard let weapon, frame >= 24,
+      time > 0.398,
       time < 0.78
     else { return [] }
     let fade = min(1, (0.78 - time) / 0.17)
     var strip = [SIMD4<Float>]()
-    for index in 24...frame {
+    let first = max(24, frame - 62)
+    for index in first...frame {
       let tip = point(
         index,
         frame,
-        SIMD3(-1.976, -0.822, 3.096)
+        weapon.tip
       )
       let grip = point(
         index,
         frame,
-        SIMD3(-1.33, -0.646, 1.61)
+        weapon.grip
       )
       let amount = Float(index - 23)
         / Float(frame - 23)
-      let alpha = fade * amount
-      let width = amount * 0.58
+      let alpha = fade * amount.squareRoot()
+      let width = amount * 0.86
       strip.append(tip)
       strip.append(
         SIMD4(1, 0.95, 0.62, alpha)
@@ -64,7 +66,7 @@ extension Gerald {
   }
 }
 
-extension Gerald {
+extension Rig {
   /// Follow the striking end of the weapon
   /// through windup, contact and release.
   func flash(
@@ -72,10 +74,11 @@ extension Gerald {
   ) -> [SIMD4<Float>] {
     let jab = clip == .hilt
     let start = jab ? 28 : 14
-    guard frame > start, frame < 49 else {
+    guard let weapon, frame > start,
+      frame < 49 else {
       return []
     }
-    let point = contact(frame, clip)
+    let point = contact(frame, clip, weapon)
     let fade = min(1, Float(49 - frame) / 13)
     let rise = min(1, Float(frame - start)
       / Float(31 - start))
@@ -86,9 +89,14 @@ extension Gerald {
     let white = SIMD4<Float>(
       1, 1, 0.85, size
     )
-    let ray = SIMD4<Float>(
-      0, (jab ? 0.42 : 1.25) * size, 0, 0
+    let grip = joint(
+      frame, clip, weapon.grip
     )
+    let along = jab
+      ? SIMD4<Float>(0, 1, 0, 0)
+      : simd_normalize(point - grip)
+    let reach: Float = jab ? 0.42 : 1.25
+    let ray = along * (reach * size)
     var result = [SIMD4<Float>]()
     for axis in [
       SIMD4<Float>(1, 0, 0, 0),
@@ -116,22 +124,36 @@ extension Gerald {
   func sigil(
     _ frame: Int, _ clip: Clip
   ) -> [SIMD4<Float>] {
-    guard clip.strikes,
+    guard let weapon, clip.strikes,
       Self.sealFrames.contains(frame)
     else { return [] }
     let hit = min(frame, Self.impact)
-    let mark = contact(hit, clip)
+    let mark = contact(hit, clip, weapon)
     let phase = SIMD4<Float>(
       Float(frame - Self.impact),
-      clip == .holyBlade ? 1 : 0,
+      clip == .swing ? 1 : 0,
       clip == .thrust ? 1 : 0,
       0
     )
-    return [mark, phase]
+    let grip = joint(hit, clip, weapon.grip)
+    return [mark, phase, mark - grip]
   }
 
   private func contact(
-    _ frame: Int, _ clip: Clip
+    _ frame: Int,
+    _ clip: Clip,
+    _ weapon: UnitPack.Weapon
+  ) -> SIMD4<Float> {
+    let tip = clip == .hilt
+      ? weapon.pommel
+      : weapon.tip
+    return joint(frame, clip, tip)
+  }
+
+  private func joint(
+    _ frame: Int,
+    _ clip: Clip,
+    _ tip: SIMD3<Float>
   ) -> SIMD4<Float> {
     let pose = sample(frame, clip)
     let hand = pose.startIndex + 96
@@ -145,9 +167,6 @@ extension Gerald {
         pose[index + 3]
       )
     }
-    let tip: SIMD3<Float> = clip == .hilt
-      ? SIMD3(-1.16, -0.69, 1.15)
-      : SIMD3(-1.976, -0.822, 3.096)
     let base = column(12) + column(0) * tip.x
     return base + column(4) * tip.y
       + column(8) * tip.z

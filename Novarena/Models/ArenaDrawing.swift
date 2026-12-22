@@ -105,7 +105,7 @@ struct ArenaDrawing: Equatable {
   let ghost: Ghost?
   let reach: Ring?
   var motion = BattleMotion()
-  var knights = Set<Int>()
+  var models = [Int: String]()
 
   /// `range` as the scene draws it: one
   /// smooth outline round it, and one
@@ -193,7 +193,7 @@ extension Fight {
         )
       },
       motion: motion,
-      knights: BattleMotion.knights(battle)
+      models: BattleMotion.models(battle)
     )
   }
 

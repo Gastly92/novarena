@@ -1,6 +1,6 @@
 // Validate the packed resources without Xcode.
 const assert = require('node:assert/strict')
-const read = name => require('node:fs').readFileSync('Sources/ArenaArt/Assets/' + name)
+const read = name => require('node:fs').readFileSync('Sources/ArenaArt/Assets/gerald/' + name)
 const mesh = read('oak.bin')
 const count = mesh.readUInt32LE()
 assert.equal(count, 60350)
@@ -66,17 +66,22 @@ for(const name of ['thrust','hilt','down']){
  const tip=name==='thrust'
   ?[-1.976,-.822,3.096]
   :[-1.16,-.69,1.15]
- // Dawn raises the pommel. Thrust
- // levels the blade before the step.
+ // Keep the windups distinct even with the effects disabled.
  const high=k=>at(19,96+k)
  const height=high(2)*tip[0]
   +high(6)*tip[1]+high(10)*tip[2]
   +high(14)
  if(name==='hilt'){
-  assert(height>3)
+  assert(height>3.8)
+  // Both boots clear the ground at the top of the hop.
+  for(const foot of [64,80]){
+   assert(at(19,foot+14)>.6)
+   assert.equal(at(31,foot+14),0)
+  }
   assert.equal(at(19,128),0)
  }else{
-  assert(height<2.3)
+  assert(height>.15 && height<.8)
+  assert.equal(at(19,80+14),0)
   assert(at(19,128)<.05)
  }
  const hand=k=>at(31,96+k)

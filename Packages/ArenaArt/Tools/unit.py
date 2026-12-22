@@ -13,7 +13,8 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
-ASSETS = Path("Sources/ArenaArt/Assets")
+ROOT = Path("Sources/ArenaArt/Assets")
+ASSETS = ROOT / "gerald"
 LIVE = TOOLS.parent / ASSETS
 SIZE = (768, 384)
 EXTRA = ("hilt", "thrust", "down")
@@ -70,23 +71,37 @@ def create(folder, name=None):
     image = Image.frombytes(
       "RGBA", SIZE, data
     )
-    skills = {
-      "gerald.holy-blade": "swing",
-      "gerald.judgement-thrust": "thrust",
-      "gerald.hilt-of-dawn": "hilt",
-    }
+    data = LIVE / "manifest.json"
+    info = json.loads(data.read_text())
+    del info["vertices"], info["triangles"]
+    copy_portrait(LIVE, folder)
   else:
     blender("new", model)
     image = Image.new("RGBA", SIZE)
-    skills = {name + ".bash": "hilt"}
+    info = {
+      "rig": 1, "unit": name,
+      "skills": {name + ".bash": "hilt"},
+      "passives": {},
+    }
   image.save(folder / "paint.png")
   shutil.copytree(
     TOOLS / "Source", folder / "Source"
   )
-  save(folder / "unit.json", {
-    "rig": 1, "unit": name,
-    "skills": skills, "passives": {},
-  })
+  save(folder / "unit.json", info)
+
+
+def copy_portrait(folder, out):
+  path = folder / "portrait.png"
+  if path.exists():
+    with Image.open(path) as image:
+      require(
+        image.format == "PNG"
+        and image.mode == "RGBA"
+        and image.width == image.height * 2,
+        "need two square RGBA cells"
+      )
+      image.load()
+    shutil.copyfile(path, out / path.name)
 
 
 def unique(pairs):
@@ -125,6 +140,18 @@ def manifest(folder):
     key(name)
     require(action in ("shared", "silent"),
             "unknown passive treatment")
+  if "paladin" in info:
+    for part in ("tip", "grip", "pommel"):
+      point = info["paladin"][part]
+      require(
+        isinstance(point, list)
+        and len(point) == 3
+        and all(type(v) in (int, float)
+                and math.isfinite(v)
+                and abs(v) < 1e10
+                for v in point),
+        "invalid attachment"
+      )
   return info
 
 
@@ -237,6 +264,7 @@ def export(folder, target):
       source=folder / "source.blend"
     )
     (out / "paint.rgba").write_bytes(atlas)
+    copy_portrait(folder, out)
     motions(folder, out)
     raw = mesh.read_bytes()
     n, = struct.unpack_from("<I", raw)
@@ -250,7 +278,9 @@ def export(folder, target):
 
 def safe(path):
   require(
-    not path.resolve().is_relative_to(LIVE),
+    not path.resolve().is_relative_to(
+      TOOLS.parent / ROOT
+    ),
     "use a separate work folder"
   )
 

@@ -1,9 +1,11 @@
+import ArenaArt
 import RuleSteward
 import SwiftUI
 
 extension BattleUnit {
-  var hasOakArt: Bool {
-    unit.contentID == "gerald"
+  @MainActor
+  var sheet: UIImage? {
+    ArtCatalog.portrait(unit.contentID)
   }
 
   /// Keep the turn label and its actions
@@ -13,7 +15,7 @@ extension BattleUnit {
   func portrait(
     size: CGFloat, tight: Bool
   ) -> some View {
-    if hasOakArt {
+    if let sheet {
       let zoom = tight ? 1.42 : 1.08
       let lift = tight ? 0.16 : 0.04
       let dash: [CGFloat] = side == .party
@@ -22,7 +24,11 @@ extension BattleUnit {
         .fill(side.color)
         .frame(width: size, height: size)
         .overlay {
-          OakArt(size: size, shield: false)
+          UnitArt(
+            sheet: sheet,
+            size: size,
+            shield: false
+          )
             .scaleEffect(zoom)
             .offset(y: size * lift)
             .clipShape(Circle())
@@ -47,16 +53,13 @@ extension BattleUnit {
 /// Two square cells on the approved
 /// sheet. Clip before zooming so the
 /// adjacent pose never enters the frame.
-struct OakArt: View {
-  static let sheet = UIImage(
-    resource: .geraldOak
-  )
-
+struct UnitArt: View {
+  let sheet: UIImage
   let size: CGFloat
   let shield: Bool
 
   var body: some View {
-    Image(uiImage: Self.sheet)
+    Image(uiImage: sheet)
       .resizable()
       .frame(width: 2 * size, height: size)
       .frame(

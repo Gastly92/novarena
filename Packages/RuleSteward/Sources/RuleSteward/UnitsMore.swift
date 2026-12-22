@@ -33,13 +33,15 @@ public extension Unit {
         "Sanctified Mace",
         power: 1000,
         kind: .crush,
-        discipline: .maces
+        discipline: .maces,
+        contentID: "maren.sanctified-mace"
       ),
       Ability(
         "Pillar of Light",
         power: 1400,
         kind: .radiant,
         discipline: .faith,
+        contentID: "maren.pillar-of-light",
         costs: [.mana: 50],
         reach: .ranged(400),
         measure: .cast
@@ -49,12 +51,14 @@ public extension Unit {
         power: 750,
         kind: .mend,
         discipline: .faith,
+        contentID: "maren.grace",
         costs: [.mana: 30],
         bonus: Bonus("prayer"),
         reach: .ranged(400),
         measure: .cast
       ),
     ],
+    contentID: "maren",
     pools: [
       Pool(
         .movement,
@@ -97,6 +101,7 @@ public extension Unit {
         power: 900,
         kind: .pierce,
         discipline: .bows,
+        contentID: "tamsin.skyfall-arrow",
         reach: .ranged(700),
         measure: .step
       ),
@@ -105,6 +110,7 @@ public extension Unit {
         power: 650,
         kind: .slash,
         discipline: .blades,
+        contentID: "tamsin.quickblade",
         angle: .sweep(30)
       ),
       Ability(
@@ -112,11 +118,13 @@ public extension Unit {
         power: 0,
         kind: .boon,
         discipline: .bows,
+        contentID: "tamsin.hunters-focus",
         costs: [.stamina: 40],
         bonus: Bonus("focus"),
         grants: .focused
       ),
     ],
+    contentID: "tamsin",
     pools: [
       Pool(
         .movement,
@@ -159,6 +167,7 @@ public extension Unit {
         power: 1385,
         kind: .crush,
         discipline: .unarmed,
+        contentID: "gorrum.earthshaker",
         costs: [.stamina: 25],
         weight: .heavy,
         inflicts: .stunned,
@@ -171,11 +180,13 @@ public extension Unit {
         power: 1150,
         kind: .crush,
         discipline: .unarmed,
+        contentID: "gorrum.boulder-toss",
         costs: [.stamina: 50],
         reach: .ranged(300),
         measure: .step
       ),
     ],
+    contentID: "gorrum",
     size: .large,
     pools: [
       Pool(
@@ -220,6 +231,7 @@ public extension Unit {
         power: 900,
         kind: .freeze,
         discipline: .frost,
+        contentID: "isolde.frost-bolt",
         reach: .ranged(450),
         measure: .cast
       ),
@@ -228,6 +240,7 @@ public extension Unit {
         power: 1634,
         kind: .freeze,
         discipline: .frost,
+        contentID: "isolde.glacier-spear",
         costs: [.mana: 50],
         weight: .heavy,
         reach: .ranged(500),
@@ -240,6 +253,7 @@ public extension Unit {
         power: 450,
         kind: .freeze,
         discipline: .frost,
+        contentID: "isolde.ice-shard",
         bonus: Bonus("cantrip"),
         reach: .ranged(350),
         measure: .cast
@@ -249,9 +263,11 @@ public extension Unit {
         power: 500,
         kind: .freeze,
         discipline: .frost,
+        contentID: "isolde.chill-touch",
         bonus: Bonus("cantrip")
       ),
     ],
+    contentID: "isolde",
     pools: [
       Pool(
         .movement,

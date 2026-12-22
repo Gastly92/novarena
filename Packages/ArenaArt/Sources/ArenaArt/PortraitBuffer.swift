@@ -2,7 +2,7 @@ import MetalKit
 import SpriteKit
 
 /// One reusable pair of render targets
-/// per knight. Poll the last submission
+/// per figure. Poll the last submission
 /// without blocking SpriteKit on the GPU.
 @MainActor
 final class PortraitBuffer {
@@ -75,7 +75,7 @@ final class PortraitBuffer {
       }
       self.pending = nil
     }
-    let actor = Actor(pose, painter.gerald)
+    let actor = Actor(pose, painter.model)
     if let previous,
       previous.clip == actor.clip,
       previous.frame == actor.frame,
@@ -146,17 +146,17 @@ final class PortraitBuffer {
 }
 
 extension Pose {
-  func drive(_ gerald: Gerald) -> CGPoint {
+  func drive(_ model: Rig) -> CGPoint {
     let step: Double
     switch clip {
-    case .holyBlade, .thrust, .hilt:
+    case .swing, .thrust, .hilt:
       let reach = 50 / 3.3
         + extensionLength / 0.47
-      let drive = gerald.drive(frame, clip)
+      let drive = model.drive(frame, clip)
       step = Double(drive)
         * reach
     case .recoil:
-      step = -Double(gerald.value(frame, 1))
+      step = -Double(model.value(frame, 1))
         * 50 / 3.3
     case .idle, .trot, .down:
       return .zero

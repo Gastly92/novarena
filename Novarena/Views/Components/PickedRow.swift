@@ -65,7 +65,7 @@ struct PickedRow: View {
 
 /// A unit's initial in its side's color,
 /// in a circle, under its portrait if it
-/// has one (0.0.77's notes: Gerald's was
+/// has one (0.0.76's notes: Gerald's was
 /// missing from the target picker). From
 /// the rules, so a `data-` identifier.
 struct Initial: View {

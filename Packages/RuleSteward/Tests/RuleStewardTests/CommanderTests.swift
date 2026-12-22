@@ -138,7 +138,7 @@ final class CommanderTests: XCTestCase {
 
   /// What a restore doesn't use on the
   /// outer layer goes to the next worn
-  /// one in (0.0.77's notes): of Shell's
+  /// one in (0.0.76's notes): of Shell's
   /// quarter, 25, 5 make it whole and 20
   /// go to Core. The forecast shows
   /// both; a ward, or a restore that

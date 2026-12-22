@@ -33,27 +33,29 @@ final class GeraldTests: XCTestCase {
   }
 
   func testOakPortrait() throws {
-    let sheet = try XCTUnwrap(
-      OakArt.sheet.cgImage
-    )
-    XCTAssertEqual(sheet.width, 576)
-    XCTAssertEqual(sheet.height, 288)
     let skills = RuleSteward.Unit.gerald
       .abilities
     let pair = duel(skills).battle.units
-    XCTAssertTrue(pair[0].hasOakArt)
-    XCTAssertTrue(pair[1].hasOakArt)
-    let fight = Fight(stage: .planned)
-    XCTAssertFalse(
-      fight.battle.units[1].hasOakArt
+    let sheet = try XCTUnwrap(
+      pair[0].sheet?.cgImage
+    )
+    XCTAssertEqual(sheet.width, 576)
+    XCTAssertEqual(sheet.height, 288)
+    XCTAssertNotNil(pair[1].sheet)
+    XCTAssertNil(ArtCatalog.portrait(nil))
+  }
+
+  private func knight() throws -> Rig {
+    try XCTUnwrap(
+      ArtCatalog.shared.pack("gerald")?.model
     )
   }
 
   func testReorderedSkills() throws {
     let skills = RuleSteward.Unit.gerald
       .abilities
-    let clips: [Gerald.Clip] = [
-      .hilt, .thrust, .holyBlade,
+    let clips: [Rig.Clip] = [
+      .hilt, .thrust, .swing,
     ]
     for (slot, clip) in clips.enumerated() {
       let fight = duel(
@@ -110,12 +112,12 @@ final class GeraldTests: XCTestCase {
     )
     XCTAssertEqual(held.clip, .down)
     XCTAssertEqual(
-      held.frame, Gerald.frames - 1
+      held.frame, Rig.frames - 1
     )
   }
 
   func testPlayground() throws {
-    let model = try Gerald()
+    let model = try knight()
     var play = Playback()
     play.mode = 4
     XCTAssertEqual(play.clip(0), .thrust)
@@ -124,7 +126,7 @@ final class GeraldTests: XCTestCase {
     XCTAssertEqual(play.clip(1), .hilt)
     play.mode = 6
     XCTAssertEqual(play.clip(0), .down)
-    for clip in [Gerald.Clip.thrust, .hilt] {
+    for clip in [Rig.Clip.thrust, .hilt] {
       XCTAssertEqual(
         model.sample(31, clip).count, 128
       )
@@ -140,15 +142,19 @@ final class GeraldTests: XCTestCase {
 
 extension GeraldTests {
   func testWeaponSeals() throws {
-    let model = try Gerald()
-    let attacks: [Gerald.Clip] = [
-      .holyBlade, .thrust, .hilt,
+    let model = try knight()
+    let attacks: [Rig.Clip] = [
+      .swing, .thrust, .hilt,
     ]
     var styles = Set<SIMD4<Float>>()
     for clip in attacks {
       let hit = model.sigil(31, clip)
-      XCTAssertEqual(hit.count, 2)
-      styles.insert(try XCTUnwrap(hit.last))
+      XCTAssertEqual(hit.count, 3)
+      styles.insert(hit[1])
+      XCTAssertEqual(
+        hit.last,
+        model.sigil(38, clip).last
+      )
       XCTAssertEqual(
         hit.first,
         model.sigil(38, clip).first
@@ -168,6 +174,30 @@ extension GeraldTests {
     XCTAssertTrue(
       model.sigil(31, .idle).isEmpty
     )
+  }
+
+  func testThrustFollowsSword() throws {
+    let model = try knight()
+    for frame in [19, 26, 31] {
+      let seal = model.sigil(frame, .thrust)
+      let flash = model.flash(frame, .thrust)
+      let axis = try XCTUnwrap(seal.last)
+      let ray = flash[0] - seal[0]
+      XCTAssertEqual(axis.w, 0)
+      XCTAssertGreaterThan(abs(axis.x), 0.01)
+      let scale = ray.y / axis.y
+      XCTAssertGreaterThan(scale, 0)
+      XCTAssertEqual(
+        ray.x,
+        axis.x * scale,
+        accuracy: 0.001
+      )
+      XCTAssertEqual(
+        ray.z,
+        axis.z * scale,
+        accuracy: 0.001
+      )
+    }
   }
 
   func testHeldDirection() {
@@ -278,7 +308,7 @@ extension GeraldTests {
   /// Match Metal before SpriteKit adds
   /// the battle sprite translation.
   private func centre(
-    _ actor: Actor, _ model: Gerald
+    _ actor: Actor, _ model: Rig
   ) throws -> SIMD2<Float> {
     let mark = try XCTUnwrap(
       model.sigil(actor.frame, actor.clip)
@@ -296,7 +326,7 @@ extension GeraldTests {
   }
 
   func testBattleSeal() throws {
-    let model = try Gerald()
+    let model = try knight()
     var pose = Pose(
       [],
       unit: 0,
@@ -330,7 +360,7 @@ extension GeraldTests {
   }
 
   func testPlaygroundSeal() throws {
-    let model = try Gerald()
+    let model = try knight()
     var play = Playback()
     play.mode = 5
     play.reversed = true

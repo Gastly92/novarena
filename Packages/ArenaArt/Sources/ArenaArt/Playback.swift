@@ -27,7 +27,7 @@ public struct Playback: Equatable {
 
   var count: Int { mode == 3 ? 12 : 2 }
 
-  func clip(_ index: Int) -> Gerald.Clip {
+  func clip(_ index: Int) -> Rig.Clip {
     switch mode {
     case 1:
       return .idle
@@ -44,14 +44,14 @@ public struct Playback: Equatable {
       if mode == 5 {
         return .hilt
       }
-      return .holyBlade
+      return .swing
     }
   }
 }
 
 struct Actor {
   let frame: Int
-  let clip: Gerald.Clip
+  let clip: Rig.Clip
   let base: CGPoint
   let camera: [SIMD4<Float>]
 
@@ -61,16 +61,16 @@ struct Actor {
   /// body retreats. Shift the texture
   /// toward the burst so both fit even
   /// at maximum reach.
-  init(_ pose: Pose, _ gerald: Gerald) {
+  init(_ pose: Pose, _ model: Rig) {
     frame = pose.frame
     clip = pose.clip
-    let foot = pose.drive(gerald)
+    let foot = pose.drive(model)
     var held = pose
     if clip.strikes,
-      Gerald.sealFrames.contains(frame) {
-      held.frame = min(frame, Gerald.impact)
+      Rig.sealFrames.contains(frame) {
+      held.frame = min(frame, Rig.impact)
     }
-    let hit = held.drive(gerald)
+    let hit = held.drive(model)
     let origin = foot.toward(hit, by: 0.8)
     base = origin
     let yaw = Float.pi - Float(pose.heading)
@@ -97,7 +97,7 @@ struct Actor {
   init(
     _ index: Int,
     _ settings: Playback,
-    _ gerald: Gerald,
+    _ model: Rig,
     tick: Int,
     size: CGSize
   ) {
@@ -106,7 +106,7 @@ struct Actor {
     let pair = index / 2
     let crowd = settings.count > 2
     let step = (tick + pair * 17)
-      % Gerald.frames
+      % Rig.frames
     frame = step
     let action = settings.clip(index)
     clip = action
@@ -131,7 +131,7 @@ struct Actor {
     )
     func view(_ time: Int)
       -> [SIMD4<Float>] {
-      let move = gerald.shift(action, time)
+      let move = model.shift(action, time)
       let delta = side * move
       let yaw = (side > 0 ? Float.zero : .pi)
         - angle
@@ -150,7 +150,7 @@ struct Actor {
       ]
     }
     camera = view(step)
-    seal = view(min(step, Gerald.impact))
+    seal = view(min(step, Rig.impact))
   }
 }
 
@@ -184,7 +184,7 @@ public final class FrameCursor {
       if let last {
         let elapsed = min(0.1, now - last)
         clock += elapsed
-          * Double(Gerald.rate)
+          * Double(Rig.rate)
           * max(
             play.clip(0).speed,
             play.clip(1).speed
@@ -199,12 +199,12 @@ public final class FrameCursor {
   }
 }
 
-private extension Gerald {
+private extension Rig {
   func shift(
     _ action: Clip, _ step: Int
   ) -> Float {
     switch action {
-    case .holyBlade, .thrust, .hilt:
+    case .swing, .thrust, .hilt:
       -drive(step, action)
     case .recoil:
       value(step, 1)

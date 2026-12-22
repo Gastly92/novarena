@@ -177,7 +177,7 @@ extension Battle {
   /// outermost layer that isn't whole,
   /// up to whole; what's left over goes
   /// on to the next layer in, and so on
-  /// (0.0.77's notes: a nearly whole
+  /// (0.0.76's notes: a nearly whole
   /// layer wasted most of it).
   private mutating func restore(_ id: Int) {
     if let first = restorable(id) {
