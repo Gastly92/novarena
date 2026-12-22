@@ -9,6 +9,7 @@ public final class BattlePlayer {
   var viewport: Viewport?
   var lens = BattleLens()
   var middle: CGPoint?
+
   private struct Target {
     let key: String
     let buffer: PortraitBuffer

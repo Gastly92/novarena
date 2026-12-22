@@ -1,19 +1,21 @@
 import Foundation
-import UIKit
 import os
+import UIKit
 
 /// One lazy load per bundled folder.
 /// A bad package only disables that unit.
 public struct ArtCatalog: Sendable {
-  static let shared = ArtCatalog(
+  static let shared = Self(
     Bundle.module.bundleURL.appending(
       path: "Assets"
     )
   )
 
+  private typealias Load =
+    Result<UnitPack, Error>
+
   private struct Entry: Sendable {
     let folder: URL
-    typealias Load = Result<UnitPack, Error>
     let cache = OSAllocatedUnfairLock(
       initialState: Load?.none
     )
@@ -54,27 +56,34 @@ public struct ArtCatalog: Sendable {
   }
 
   func pack(_ key: String?) -> UnitPack? {
-    guard let key else { return nil }
+    guard let key else {
+      return nil
+    }
     return entries[key]?.load()
   }
 
   func clip(
     _ key: String?, skill: String?
   ) -> Rig.Clip? {
-    guard let skill else { return nil }
+    guard let skill else {
+      return nil
+    }
     let move = pack(key)?.info.skills[skill]
     return move?.clip
   }
+}
 
-  @MainActor
+@MainActor
+extension ArtCatalog {
   private static var sheets =
     [String: UIImage]()
 
-  @MainActor
   public static func portrait(
     _ key: String?
   ) -> UIImage? {
-    guard let key else { return nil }
+    guard let key else {
+      return nil
+    }
     if let sheet = sheets[key] {
       return sheet
     }
