@@ -211,3 +211,27 @@ struct Painter {
     }
   }
 }
+
+/// Share GPU resources across arenas only
+/// when they use the same asset catalog.
+@MainActor
+final class Painters {
+  private var cache = [String: Painter]()
+
+  nonisolated init() {}
+
+  func painter(
+    for pack: UnitPack
+  ) -> Painter? {
+    let key = pack.info.unit
+    if let cached = cache[key] {
+      return cached
+    }
+    guard let device =
+      MTLCreateSystemDefaultDevice()
+    else { return nil }
+    let result = try? Painter(device, pack)
+    cache[key] = result
+    return result
+  }
+}

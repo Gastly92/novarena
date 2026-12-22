@@ -5,7 +5,8 @@ import UIKit
 /// One lazy load per bundled folder.
 /// A bad package only disables that unit.
 public struct ArtCatalog: Sendable {
-  static let shared = Self(
+  /// Unit folders shipped with the game.
+  public static let shared = Self(
     Bundle.module.bundleURL.appending(
       path: "Assets"
     )
@@ -34,6 +35,7 @@ public struct ArtCatalog: Sendable {
     }
   }
 
+  let painters = Painters()
   private let entries: [String: Entry]
 
   init(_ root: URL) {

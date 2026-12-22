@@ -35,13 +35,14 @@ public struct BattleMotion: Equatable {
   }
 
   public static func models(
-    _ battle: Battle
+    _ battle: Battle,
+    catalog: ArtCatalog = .shared
   ) -> [Int: String] {
     var result = [Int: String]()
     for unit in battle.units {
       let key = unit.unit.contentID
-      result[unit.id] = ArtCatalog.shared
-        .pack(key)?.info.unit
+      let pack = catalog.pack(key)
+      result[unit.id] = pack?.info.unit
     }
     return result
   }
@@ -101,7 +102,8 @@ public struct BattleMotion: Equatable {
   public mutating func perform(
     _ action: Action,
     from old: Battle,
-    to new: Battle
+    to new: Battle,
+    catalog: ArtCatalog = .shared
   ) {
     defer { shove(from: old, to: new) }
     let events = new.log.dropFirst(
@@ -120,7 +122,7 @@ public struct BattleMotion: Equatable {
     ) else { return }
     let key = skills[action.ability]
       .contentID
-    let clip = ArtCatalog.shared.clip(
+    let clip = catalog.clip(
       actor.unit.contentID, skill: key
     )
     let time = ready

@@ -20,8 +20,9 @@ extension Rig {
           )
         }
       }
-      guard values.allSatisfy(\.isFinite)
-      else { throw Problem.invalid }
+      try Rig.validate(
+        values, width: Self.width
+      )
     }
   }
 

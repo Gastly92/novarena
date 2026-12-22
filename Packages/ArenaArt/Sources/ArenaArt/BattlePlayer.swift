@@ -10,38 +10,51 @@ public final class BattlePlayer {
   var lens = BattleLens()
   var middle: CGPoint?
 
-  private struct Target {
+  struct Resources {
     let key: String
+    let painter: Painter
     let buffer: PortraitBuffer
   }
 
-  private var buffers: [Int: Target]
+  private let catalog: ArtCatalog
+  private var buffers: [Int: Resources]
 
   /// Allocate render targets on demand.
-  public init() {
+  public init(
+    catalog: ArtCatalog = .shared
+  ) {
+    self.catalog = catalog
     buffers = [:]
   }
 }
 
 @MainActor
 extension BattlePlayer {
-  private static var painters =
-    [String: Painter]()
-
-  private static func painter(
-    _ key: String
-  ) -> Painter? {
-    if let cached = painters[key] {
+  func resources(
+    for piece: Piece
+  ) -> Resources? {
+    guard let key = piece.model else {
+      buffers[piece.id] = nil
+      return nil
+    }
+    if let cached = buffers[piece.id],
+      cached.key == key {
       return cached
     }
-    guard let pack =
-      ArtCatalog.shared.pack(key),
-      let device =
-        MTLCreateSystemDefaultDevice()
+    guard let pack = catalog.pack(key),
+      let painter = catalog.painters
+        .painter(for: pack),
+      let buffer = PortraitBuffer(
+        painter.queue.device
+      )
     else { return nil }
-    let result = try? Painter(device, pack)
-    painters[key] = result
-    return result
+    let pair = Resources(
+      key: key,
+      painter: painter,
+      buffer: buffer
+    )
+    buffers[piece.id] = pair
+    return pair
   }
 
   /// Attach the model to the existing
@@ -54,12 +67,9 @@ extension BattlePlayer {
   ) -> SKNode {
     let node = SKNode()
     node.addChild(body)
-    let renderer = piece.model.flatMap {
-      Self.painter($0)
-    }
-    let buffer = renderer.flatMap {
-      self.buffer(for: piece, using: $0)
-    }
+    let pair = resources(for: piece)
+    let renderer = pair?.painter
+    let buffer = pair?.buffer
     if let sprite = buffer?.sprite {
       sprite.removeFromParent()
       let anchor = SKNode()
@@ -88,27 +98,6 @@ extension BattlePlayer {
       node.run(.repeatForever(draw))
     }
     return node
-  }
-
-  private func buffer(
-    for piece: Piece, using painter: Painter
-  ) -> PortraitBuffer? {
-    guard let key = piece.model else {
-      return nil
-    }
-    if let cached = buffers[piece.id],
-      cached.key == key {
-      return cached.buffer
-    }
-    let result = PortraitBuffer(
-      painter.queue.device
-    )
-    if let result {
-      buffers[piece.id] = Target(
-        key: key, buffer: result
-      )
-    }
-    return result
   }
 }
 
