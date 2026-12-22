@@ -44,7 +44,10 @@ final class JumpTests: XCTestCase {
     let app = App.show(.home)
     ScreenJumping.forget()
     XCTExpectFailure("A launch, no jump") {
-      App.jump(to: .settings, in: app)
+      let shown = App.jump(
+        to: .settings, in: app
+      )
+      XCTAssertEqual(shown.jumps, 0)
     }
   }
 }
