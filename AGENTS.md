@@ -404,13 +404,33 @@ uploading) runs in CI.
   call `App.show(screen)`: the first
   launches with `-screenJumps`, and the
   rest jump within that app with hidden
-  buttons `ScreenHost` shows (it builds
-  the screen afresh), launching again
+  buttons (`ScreenHost`'s `screenJumps`),
+  which empty the settings as a launch
+  does (`AppLaunch.reset`) and build the
+  screen afresh, launching again (logged)
   only if a jump fails.
   `LocalizationCheck` checks every screen
-  in one launch the same way. Tests that
-  change settings (`HomeTests`) launch
-  fresh with `App.start`.
+  in one launch the same way, and fails
+  a screen whose jump fails. A test of
+  the jump itself uses `App.jump`, which
+  fails if the app was launched instead
+  (`JumpTests`). Tests that need launch
+  arguments or the whole app
+  (`HomeTests`) launch fresh with
+  `App.start`.
+- The jumps (`screenJumps`, for the app)
+  and `ScreenJumping` and
+  `LocalizationCheck` (for UI tests) are
+  the template's `Screens` package,
+  which `project.yml` lists from `.ci`
+  (the template's `.github` at the
+  release this repo pins), so a release
+  bump brings its fixes; never edit it
+  in `.ci`. The app keeps what's its
+  own: `ScreenID` (`Sendable`, and
+  `Jumpable` in `ScreenID+Jumps.swift`),
+  what a jump resets and the check's
+  allow-list.
 - The arena is a SpriteKit scene, which
   snapshot tests can't draw: they show a
   still placeholder (`stillArena`). Under
@@ -489,8 +509,18 @@ uploading) runs in CI.
   while the label is on, success once
   it's off. `snapshot-status.yml` sets it
   on PR open, reopen, push and changes
-  to the label. Fork PRs get no status:
-  their token is read-only. The
+  to the label, by calling the
+  template's `app-status.yml` pinned to
+  a release (as job `Status`), so a fix
+  to it comes with the bump PR. A fork's
+  PR gets a read-only token, which can't
+  set the status: there the caller's
+  `pass` job passes a check named
+  `Snapshots` instead, which the ruleset
+  takes as it takes the status, so a
+  fork's PR merges without a bypass
+  (recording from a fork isn't
+  supported). The
   `Release the merge` job sets it when
   a recording ends. A pending status
   does not fail CI or send a "Run

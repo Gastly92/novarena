@@ -54,6 +54,20 @@ struct AppLaunch {
     }
   }
 
+  /// Empties UI tests' settings, as a
+  /// launch does, so a jump
+  /// (`ScreenHost`) shows its screen as
+  /// a fresh launch on it would (one
+  /// without `-byHand`: `App.show` and
+  /// the localization check pass none).
+  static func reset(
+    _ defaults: UserDefaults
+  ) {
+    defaults.removePersistentDomain(
+      forName: testSuite
+    )
+  }
+
   /// The suite `name`, emptied.
   static func clean(
     _ name: String
