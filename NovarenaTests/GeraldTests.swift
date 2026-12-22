@@ -182,7 +182,7 @@ extension GeraldTests {
       let seal = model.sigil(frame, .thrust)
       let flash = model.flash(frame, .thrust)
       let axis = try XCTUnwrap(seal.last)
-      let ray = seal[0] - flash[0]
+      let ray = flash[0] - seal[0]
       XCTAssertEqual(axis.w, 0)
       XCTAssertGreaterThan(abs(axis.x), 0.01)
       let scale = ray.y / axis.y
