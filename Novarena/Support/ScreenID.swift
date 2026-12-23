@@ -26,6 +26,7 @@ enum ScreenID: String, CaseIterable,
   case battleEnd, battleInfo
   case battleHealing, battleExposed
   case battleFoes, battleLog
+  case battleStriking
   case battleCard, battleCardExposed
   case battleCardOut, battleCardWard
   case battleCardHidden, battleCardStatus

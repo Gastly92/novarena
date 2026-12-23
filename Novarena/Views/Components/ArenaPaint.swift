@@ -63,10 +63,10 @@ enum ArenaPaint {
         centre: placed(shown.centre),
         shift: shown.shift / shown.zoom,
         window: shown.window,
-        manual: shown.manual
+        manual: shown.manual,
+        scale: 1 / shown.zoom
       )
     )
-    scene.camera?.setScale(1 / shown.zoom)
     scene.childNode(withName: world)?
       .removeFromParent()
     let node = SKNode()
@@ -83,7 +83,10 @@ enum ArenaPaint {
         model: model,
         foot: placed(token.place),
         facing: token.facing,
-        down: !token.isUp
+        down: !token.isUp,
+        head: height(
+          of: token, modeled: model != nil
+        )
       )
       let body = figure(
         token, covers: drawing.covers(token)
@@ -148,6 +151,24 @@ enum ArenaPaint {
       placed($0.place).y
         > placed($1.place).y
     }
+  }
+
+  /// How far above its foot `token`'s
+  /// figure reaches: its sprite's frame,
+  /// if it's `modeled`, else its
+  /// placeholder. Markers and numbers
+  /// go over it.
+  static func height(
+    of token: ArenaDrawing.Token,
+    modeled: Bool
+  ) -> CGFloat {
+    let size = ArenaCamera.body(
+      radius: token.radius
+    )
+    let sprite = BattlePlayer.headroom
+    return modeled
+      ? max(size.height, sprite)
+      : size.height
   }
 
   /// The name of the node holding it all.

@@ -1426,6 +1426,52 @@ starts.
   - A unit's portrait shows wherever
     its initial did: the picked row,
     the target picker and the matchup.
+  - Felt (owner): "It's fine". On to
+    4 and 5.
+- **0.0.80, a played action shown.**
+  From 0.0.76's notes, 4 and 5.
+  - A foe's action (with auto battle,
+    a party unit's too) is said over
+    the arena's top as it's taken:
+    "Ashka targets Oswin with Brimstone
+    Comet", or "Axiom uses Seismic
+    Slam" for a skill on no one else.
+    It stays until the next step.
+  - The view first eases, over about
+    half a second, to hold the unit and
+    its target, zooming out (up to
+    three times as wide) if they don't
+    both fit. The attack waits for it.
+    Then the view goes back to the
+    unit on turn, at the player's
+    zoom, before its next step. A
+    player's own action isn't said or
+    framed: they just aimed it.
+  - Numbers over units: what a hit
+    took, white, as it lands, and what
+    a skill mended, green with a plus.
+    They rise and fade in under a
+    second. One number a unit a step
+    (a hit through three layers is one
+    sum). What fire or a burn costs at
+    a turn's end shows too, and what
+    the commander's Restore mends.
+    Nothing over a
+    foe's layer the party hasn't seen,
+    as the log gives no figure there.
+  - Not done: the bars and the step's
+    log lines still change as the step
+    is taken, before the swing lands;
+    a walk isn't said.
+  - Dot's review: a turn ended by
+    hand showed no number for fire or
+    a burn; a touch while the view was
+    wide landed where things stood at
+    the player's zoom; a heal after a
+    walk showed its number during the
+    walk. Numbers now wait for what
+    was last queued (`cue`), and a
+    touch reads the width drawn.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

@@ -13,6 +13,13 @@ struct BattleLens {
   var shots: [Shot] = []
   /// The spot last shown.
   var last: CGPoint?
+  /// How wide the view is, of the
+  /// player's zoom: 1, or more while a
+  /// pair is framed (`Shot.wide`).
+  var wide = 1.0
+  /// How wide it was as the shot playing
+  /// began.
+  var widened = 1.0
 
   mutating func prepare(
     _ motion: BattleMotion,
@@ -23,10 +30,12 @@ struct BattleLens {
       origin = centre
       shots = []
       finished = 0
+      widened = 1
     } else if manual {
       origin = centre
       shots = []
       finished = motion.shots.last?.end ?? 0
+      widened = 1
     } else {
       let kept = motion.shots.filter {
         $0.end > finished
@@ -34,6 +43,7 @@ struct BattleLens {
       if let first = shots.first,
         !kept.contains(first) {
         origin = last ?? origin
+        widened = wide
       }
       origin = origin ?? centre
       shots = kept
@@ -45,19 +55,28 @@ struct BattleLens {
     at now: Double
   ) -> CGPoint {
     var spot = origin ?? .zero
+    var width = widened
     while let shot = shots.first,
       shot.began <= now {
       spot = shot.aim(
-        from: spot, in: window, at: now
+        from: spot,
+        in: window,
+        at: now,
+        wide: widened
+      )
+      width = shot.wide(
+        from: widened, in: window, at: now
       )
       if now < shot.end {
         break
       }
       origin = spot
+      widened = width
       finished = shot.end
       shots.removeFirst()
     }
     last = spot
+    wide = width
     return spot
   }
 }
@@ -77,6 +96,14 @@ public extension BattlePlayer {
       x: Int(x.rounded()),
       y: Int(y.rounded())
     )
+  }
+
+  /// How wide the view is drawn, of the
+  /// player's zoom: more than 1 while a
+  /// pair is framed. A touch reads it,
+  /// to land where things are drawn.
+  var wide: Double {
+    lens.wide
   }
 
   /// Bind camera and feet to the same
@@ -139,13 +166,16 @@ public extension BattlePlayer {
     let spot = lens.sample(
       view.window, at: now
     )
-    let height = spot.y - lift.value(now)
+    let height = spot.y
+      - lift.value(now) * wide
     middle = CGPoint(
-      x: spot.x, y: height + view.shift
+      x: spot.x,
+      y: height + view.shift * wide
     )
     camera.position = CGPoint(
       x: spot.x, y: height
     )
+    camera.setScale(view.scale * wide)
     if lens.shots.isEmpty, !lift.moves(now) {
       camera.removeAllActions()
     }
@@ -157,18 +187,23 @@ public extension BattlePlayer {
     let shift: Double
     let window: BattleWindow
     let manual: Bool
+    /// The camera's scale at the
+    /// player's zoom.
+    let scale: Double
 
     /// Frame the unobscured area.
     public init(
       centre: CGPoint,
       shift: Double,
       window: BattleWindow,
-      manual: Bool
+      manual: Bool,
+      scale: Double = 1
     ) {
       self.centre = centre
       self.shift = shift
       self.window = window
       self.manual = manual
+      self.scale = scale
     }
   }
 }

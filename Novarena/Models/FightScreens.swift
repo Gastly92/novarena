@@ -20,6 +20,7 @@ extension Fight.Stage {
       .battleHealing: .healing,
       .battleExposed: .exposed,
       .battleFoes: .foes,
+      .battleStriking: .striking,
       .battleApproaching: .approaching,
       .battleEdge: .edge,
       .battleCommanding: .commanding,

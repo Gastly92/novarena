@@ -129,10 +129,12 @@ extension Fight {
   /// `shown`. A turn's end, which shows
   /// nothing, goes with the step after
   /// (the next turn's start), so each step
-  /// shows something. Nothing on a turn
-  /// played by hand. The party counters a
-  /// foe's spell it can unless the
-  /// settings say never (`reacts`).
+  /// shows something; an action is said
+  /// over the arena too (`announced`).
+  /// Nothing on a turn played by hand.
+  /// The party counters a foe's spell it
+  /// can unless the settings say never
+  /// (`reacts`).
   func advance() {
     advance(reacting: reacts)
   }
@@ -151,6 +153,7 @@ extension Fight {
   /// The same, the party countering a
   /// spell it can only if `reacting`.
   func advance(reacting: Bool) {
+    announced = nil
     if steps.first == .end {
       take(steps.removeFirst())
     }
@@ -161,9 +164,10 @@ extension Fight {
       return
     }
     let mark = battle.log.count
-    take(
-      steps.removeFirst(), reacting: reacting
-    )
+    let step = steps.removeFirst()
+    let line = announce(step)
+    take(step, reacting: reacting)
+    announced = line
     shown = battle.log[mark...]
       .map(says)
   }
@@ -203,7 +207,7 @@ extension Fight {
       return line
     }
     let struck = battle.units[unit.id]
-    if !struck.shows(index) {
+    if isHidden(layer, of: unit.id) {
       return Self.hidden(
         unit.name, event: event
       )

@@ -115,6 +115,9 @@ final class Fight {
   var steps: [Step] = []
   /// The log lines the last step added.
   var shown: [String] = []
+  /// What a played step's action is,
+  /// said over the arena (`announce`).
+  var announced: String?
   /// The units whose zones the arena
   /// shades: where each could hit next
   /// turn, as far as the party knows.
@@ -318,8 +321,7 @@ final class Fight {
     try? battle.act(Turn(
       before: ghost, face: faced
     ))
-    motion.walk(from: before, to: battle)
-    motion.focus(centre)
+    settle(from: before)
     facing = false
     faced = nil
     ghost = nil
@@ -338,6 +340,7 @@ final class Fight {
   /// nothing planned (`restart`).
   func rewind() {
     battle = start
+    announced = nil
     aimed = nil
     aimMoved = false
     lastTarget = nil
@@ -354,6 +357,7 @@ final class Fight {
     orderTarget = nil
     let mark = battle.log.count
     try? battle.command(order)
+    number(from: mark)
     motion.focus(centre)
     // What it did, without its turn's
     // start.
@@ -365,36 +369,30 @@ final class Fight {
 
   /// Takes `step` in the battle. A step
   /// that can't be taken (the end, once
-  /// someone has won) does nothing.
+  /// someone has won) does nothing. The
+  /// arena then shows it (`stage`).
   func take(
     _ step: Step,
     reacting: Bool = true
   ) {
+    let before = battle
+    let played = isPlayed
     switch step {
     case .begin:
       try? battle.beginTurn()
     case let .move(spot):
-      let before = battle
-      let follows = isPlayed
       try? battle.move(to: spot)
-      motion.walk(
-        from: before,
-        to: battle,
-        follows: follows
-      )
     case let .use(action):
-      let before = battle
       try? battle.use(
         action.ability,
         on: action.target,
         reacting: reacting
       )
-      motion.perform(
-        action, from: before, to: battle
-      )
     case .end:
       try? battle.endTurn()
-      motion.focus(centre)
     }
+    stage(
+      step, from: before, played: played
+    )
   }
 }
