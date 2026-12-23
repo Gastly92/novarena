@@ -53,11 +53,15 @@ extension Fight.Stage {
     fight.choose(3)
   }
 
-  /// The foes' stage: Gerald's turn
-  /// ended, Ashka's move shown.
+  /// The foes' stages: Gerald's turn
+  /// ended, Ashka's move shown; striking,
+  /// her comet after it.
   @MainActor
   func foes(_ fight: Fight) {
     fight.endTurn()
     fight.advance()
+    if self == .striking {
+      fight.advance()
+    }
   }
 }

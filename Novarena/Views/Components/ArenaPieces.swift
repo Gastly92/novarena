@@ -234,10 +234,9 @@ extension ArenaPaint {
       radius: token.radius
     )
     let foot = placed(token.place)
-    let sprite = BattlePlayer.headroom
-    let top = modeled
-      ? max(size.height, sprite)
-      : size.height
+    let top = height(
+      of: token, modeled: modeled
+    )
     let half = max(8, size.width / 5)
     let tall = half * 1.5
     let mid = CGPoint(

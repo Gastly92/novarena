@@ -164,8 +164,9 @@ struct BattleView: View {
   /// hung under its button when it's
   /// open; then, over the arena,
   /// the unit picked (on the right) when
-  /// the turn card has no picker, and
-  /// what the last tap showed. Those
+  /// the turn card has no picker, what
+  /// the last tap showed, and a played
+  /// action said (`Announcement`). Those
   /// don't count: as they came and went,
   /// the arena jumped (from 0.0.41).
   private var header: some View {
@@ -181,6 +182,9 @@ struct BattleView: View {
         .panel()
       }
       lines
+      if let line = fight.announced {
+        Announcement(line: line)
+      }
     }
   }
 

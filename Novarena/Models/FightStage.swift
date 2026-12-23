@@ -52,6 +52,10 @@ extension Fight {
     /// moving: Ashka's turn begun, then her
     /// move shown, a step at a time.
     case foes
+    /// The same, a step on: Ashka's
+    /// Brimstone Comet on Oswin, said
+    /// over the arena (0.0.80).
+    case striking
     /// Gerald's first turn, the move open,
     /// Ashka tapped: walk up close (into
     /// range greyed: no skill of his gets
@@ -302,7 +306,7 @@ extension Fight.Stage {
   var turns: Int {
     switch self {
     case .start, .moving, .aiming, .foes,
-      .approaching, .short,
+      .striking, .approaching, .short,
       .edge, .commanding, .warded,
       .dodging, .countering, .walled,
       .breaking, .fen, .focused, .reading,
@@ -339,7 +343,7 @@ extension Fight.Stage {
       fight.orderFrom = 8
     case .picking, .reaching:
       picker(fight)
-    case .foes:
+    case .foes, .striking:
       foes(fight)
     case .breaking:
       breaking(fight)

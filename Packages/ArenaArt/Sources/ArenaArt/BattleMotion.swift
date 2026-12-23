@@ -7,6 +7,8 @@ public struct BattleMotion: Equatable {
   var tracks: [Int: [Beat]]
 
   var shots: [Shot] = []
+  /// Numbers over units (`Pop`).
+  var pops: [Pop] = []
   /// How fast what's queued from now on
   /// plays: 2 is twice as fast (auto
   /// battle's very fast).
@@ -99,10 +101,16 @@ public struct BattleMotion: Equatable {
     }
   }
 
+  /// Play `action`, used from `old` to
+  /// `new`. `framed` (a played turn's,
+  /// 0.0.80), the view first eases to
+  /// hold the unit and its target, and
+  /// the swing waits for it.
   public mutating func perform(
     _ action: Action,
     from old: Battle,
     to new: Battle,
+    framed: Bool = false,
     catalog: ArtCatalog = .shared
   ) {
     defer { shove(from: old, to: new) }
@@ -125,6 +133,15 @@ public struct BattleMotion: Equatable {
     let clip = catalog.clip(
       actor.unit.contentID, skill: key
     )
+    let aim = old.units[action.target].place
+    if framed, aim != actor.place {
+      frame(Shot(
+        framing: actor.place,
+        with: aim,
+        began: ready,
+        pace: pace
+      ))
+    }
     let time = ready
     let swing = strike(
       clip,
@@ -249,6 +266,16 @@ public struct BattleMotion: Equatable {
     ))
   }
 
+  private mutating func append(
+    _ beat: Beat, for id: Int
+  ) {
+    let now = CACurrentMediaTime()
+    tracks[id]?.removeAll { $0.end <= now }
+    tracks[id, default: []].append(beat)
+  }
+}
+
+extension BattleMotion {
   /// Ease to a target picked, with the
   /// turn start's easing, from wherever
   /// the view is: a pick still easing
@@ -281,16 +308,6 @@ public struct BattleMotion: Equatable {
     }
   }
 
-  private mutating func append(
-    _ beat: Beat, for id: Int
-  ) {
-    let now = CACurrentMediaTime()
-    tracks[id]?.removeAll { $0.end <= now }
-    tracks[id, default: []].append(beat)
-  }
-}
-
-extension BattleMotion {
   /// Slide each unit an action knocked
   /// back (0.0.68) from where it stood
   /// in `old` to where it stands in

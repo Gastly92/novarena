@@ -78,6 +78,13 @@ extension BattlePlayer {
       anchor.addChild(sprite)
       sprite.alpha = body.alpha
     }
+    for pop in motion.pops
+    where pop.unit == piece.id {
+      node.addChild(pop.node(at: CGPoint(
+        x: piece.foot.x,
+        y: piece.foot.y + piece.head
+      )))
+    }
     let beats = motion.tracks[piece.id] ?? []
     let update = Tick(
       piece: piece,
@@ -119,6 +126,9 @@ public extension BattlePlayer {
     let foot: CGPoint
     let facing: Point?
     let down: Bool
+    /// How far above its foot a number
+    /// over it starts (`Pop`).
+    let head: CGFloat
 
     /// Pair an instance with its foot in
     /// both rule and scene coordinates,
@@ -131,7 +141,8 @@ public extension BattlePlayer {
       model: String?,
       foot: CGPoint,
       facing: Point? = nil,
-      down: Bool = false
+      down: Bool = false,
+      head: CGFloat = 0
     ) {
       self.id = id
       self.place = place
@@ -140,6 +151,7 @@ public extension BattlePlayer {
       self.foot = foot
       self.facing = facing
       self.down = down
+      self.head = head
     }
   }
 }
