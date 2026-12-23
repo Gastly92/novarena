@@ -200,6 +200,20 @@ public extension Battle {
     )
   }
 
+  /// What the commander's `order` would
+  /// mend, as a heal's strike on the
+  /// unit; none for a ward or a pass, or
+  /// if it can't be given.
+  public func forecast(
+    _ order: Order
+  ) -> Strike? {
+    var after = self
+    guard case let .restore(id) = order,
+      (try? after.command(order)) != nil
+    else { return nil }
+    return outcome(of: id, after: after)
+  }
+
   /// What the turn did to unit `hit`, as
   /// `after` shows.
   private func outcome(

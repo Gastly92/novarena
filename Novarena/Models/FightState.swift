@@ -82,27 +82,21 @@ extension Fight {
 
   /// What the commander restoring ally
   /// `id` would mend, as its row says it
-  /// ("Plate +475: 900 → 1,375 of 1,900");
-  /// none if it can't, or would mend
-  /// nothing.
+  /// ("Plate +475: 900 → 1,375 of 1,900"),
+  /// a line for each layer it reaches;
+  /// none if it can't.
   func restoreSays(_ id: Int) -> String? {
-    var after = battle
-    guard (try? after.command(.restore(id)))
-      != nil
-    else { return nil }
-    let before = battle.units[id]
-    let now = after.units[id]
-    return before.layers.indices.first {
-      now.layers[$0] != before.layers[$0]
-    }
-    .map {
-      before.says(
-        $0,
-        gaining: now.layers[$0]
-          - before.layers[$0],
-        now: now.layers[$0]
-      )
-    }
+    let unit = battle.units[id]
+    return battle.forecast(.restore(id))?
+      .gains
+      .map {
+        unit.says(
+          $0.layer,
+          gaining: $0.gained,
+          now: $0.now
+        )
+      }
+      .joined(separator: "\n")
   }
 
   /// Whether Leave asks first: while the

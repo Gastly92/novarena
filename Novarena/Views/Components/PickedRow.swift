@@ -64,8 +64,10 @@ struct PickedRow: View {
 }
 
 /// A unit's initial in its side's color,
-/// in a circle. From the rules, so a
-/// `data-` identifier.
+/// in a circle, under its portrait if it
+/// has one (0.0.76's notes: Gerald's was
+/// missing from the target picker). From
+/// the rules, so a `data-` identifier.
 struct Initial: View {
   let unit: BattleUnit
   @ScaledMetric private var size = 36.0
@@ -83,5 +85,10 @@ struct Initial: View {
       .background(
         Circle().fill(unit.side.color)
       )
+      .overlay {
+        unit.portrait(
+          size: size, tight: true
+        )
+      }
   }
 }

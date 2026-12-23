@@ -203,9 +203,14 @@ extension Fight {
   /// it would land on someone else (a
   /// bodyguard stepping in); what its
   /// area does, for a unit it catches
-  /// (0.0.72).
+  /// (0.0.72). On the commander's turn,
+  /// what the order aimed at it would
+  /// mend (0.0.79).
   func projection(on id: Int) -> Strike? {
-    outlook(on: id, with: chosen)?
+    if let plannedOrder, orderTarget == id {
+      return battle.forecast(plannedOrder)
+    }
+    return outlook(on: id, with: chosen)?
       .hits.first { $0.hit == id }
   }
 
