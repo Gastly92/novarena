@@ -1472,6 +1472,14 @@ starts.
     walk. Numbers now wait for what
     was last queued (`cue`), and a
     touch reads the width drawn.
+  - On the phone as build 79. How it
+    felt isn't recorded yet: ask the
+    owner, and let that choose the
+    next pull request.
+  - Next, proposed: the balance pass
+    with the balance check back on,
+    tuning the tactical mind's weights
+    (step 10 of [the way there][way]).
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

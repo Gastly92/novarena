@@ -169,8 +169,8 @@ uploading) runs in CI.
   `record-snapshots.yml` call its
   `app-ci.yml`, `testflight.yml` its
   `app-upload.yml` and `pages.yml` its
-  `app-pages.yml`, pinned to a release
-  (`@v2.0.1`), with its
+  `app-pages.yml`, pinned to a release,
+  with its
   `.github/scripts` at that release
   (`.ci`, which `.github/setup-ci.sh`
   fetches and `.github/scripts` links to;
