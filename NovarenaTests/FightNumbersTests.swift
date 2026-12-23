@@ -75,9 +75,9 @@ final class FightNumbersTests: XCTestCase {
 
   /// A camera seen twice as wide draws a
   /// unit half as far from the middle,
-  /// and a touch there hits it; at the
-  /// player's zoom the same point is
-  /// somewhere else.
+  /// and a touch there lands on its
+  /// spot; at the player's zoom the same
+  /// point is somewhere else.
   func testTouchWhileWide() {
     let fight = Fight()
     let base = ArenaCamera(
@@ -106,16 +106,18 @@ final class FightNumbersTests: XCTestCase {
         at: near,
         centre: centre,
         among: tokens
-      ),
-      .unit(2, place: foe.place)
+      )
+      .spot,
+      foe.place
     )
     XCTAssertNotEqual(
       base.hit(
         at: near,
         centre: centre,
         among: tokens
-      ),
-      .unit(2, place: foe.place)
+      )
+      .spot,
+      foe.place
     )
   }
 
@@ -162,8 +164,12 @@ final class FightNumbersTests: XCTestCase {
     }
     direct(motion)
     XCTAssertGreaterThan(player.wide, 1)
+    // The node keeps its scale less
+    // exactly than a Double.
     XCTAssertEqual(
-      camera.xScale, player.wide
+      camera.xScale,
+      player.wide,
+      accuracy: 0.001
     )
     direct(BattleMotion())
     XCTAssertEqual(player.wide, 1)
