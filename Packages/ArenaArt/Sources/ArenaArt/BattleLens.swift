@@ -98,6 +98,14 @@ public extension BattlePlayer {
     )
   }
 
+  /// How wide the view is drawn, of the
+  /// player's zoom: more than 1 while a
+  /// pair is framed. A touch reads it,
+  /// to land where things are drawn.
+  var wide: Double {
+    lens.wide
+  }
+
   /// Bind camera and feet to the same
   /// monotonic clock without rebuilding
   /// the scene every frame.
@@ -158,7 +166,6 @@ public extension BattlePlayer {
     let spot = lens.sample(
       view.window, at: now
     )
-    let wide = lens.wide
     let height = spot.y
       - lift.value(now) * wide
     middle = CGPoint(

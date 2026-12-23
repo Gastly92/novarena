@@ -321,8 +321,7 @@ final class Fight {
     try? battle.act(Turn(
       before: ghost, face: faced
     ))
-    motion.walk(from: before, to: battle)
-    motion.focus(centre)
+    settle(from: before)
     facing = false
     faced = nil
     ghost = nil
@@ -358,6 +357,7 @@ final class Fight {
     orderTarget = nil
     let mark = battle.log.count
     try? battle.command(order)
+    number(from: mark)
     motion.focus(centre)
     // What it did, without its turn's
     // start.

@@ -179,7 +179,9 @@ struct ArenaView: View {
             area, value.startLocation
           ),
           time: value.time,
-          camera: camera,
+          camera: ArenaCamera(
+            camera, wide: player.wide
+          ),
           fight: fight,
           visible: player.visible
         )

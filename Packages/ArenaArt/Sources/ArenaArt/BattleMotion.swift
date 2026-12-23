@@ -9,6 +9,12 @@ public struct BattleMotion: Equatable {
   var shots: [Shot] = []
   /// Numbers over units (`Pop`).
   var pops: [Pop] = []
+  /// When what was last queued takes
+  /// effect: a walk's end, an action's
+  /// start, the camera's arrival. A
+  /// number with no hit of its own
+  /// waits for it.
+  var cue = 0.0
   /// How fast what's queued from now on
   /// plays: 2 is twice as fast (auto
   /// battle's very fast).
@@ -99,6 +105,7 @@ public struct BattleMotion: Equatable {
       time = step.end
       point = spot
     }
+    cue = time
   }
 
   /// Play `action`, used from `old` to
@@ -143,6 +150,7 @@ public struct BattleMotion: Equatable {
       ))
     }
     let time = ready
+    cue = time
     let swing = strike(
       clip,
       action,
@@ -257,13 +265,15 @@ public struct BattleMotion: Equatable {
   ) {
     let pause = settles
       + 0.2 / pace
-    frame(Shot(
+    let shot = Shot(
       spot: spot,
       began: max(
         CACurrentMediaTime(), pause
       ),
       pace: pace
-    ))
+    )
+    frame(shot)
+    cue = shot.end
   }
 
   private mutating func append(

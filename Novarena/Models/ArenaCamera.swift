@@ -44,6 +44,16 @@ struct ArenaCamera {
     )
   }
 
+  /// `camera` seen `wide` times as wide:
+  /// as the arena draws it while a pair
+  /// is framed (0.0.80), so a touch
+  /// lands on what's drawn there.
+  init(_ camera: Self, wide: Double) {
+    arena = camera.arena
+    zoom = camera.zoom / wide
+    middle = camera.middle
+  }
+
   /// How far down the screen the arena's
   /// centre is drawn: in the middle of
   /// what the panels leave clear (from

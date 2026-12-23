@@ -53,7 +53,9 @@ struct Pop: Equatable {
 public extension BattleMotion {
   /// Show `amount` over unit `id`: as
   /// the hit queued for it lands, else
-  /// once the view has framed it, a
+  /// as what was last queued takes
+  /// effect (`cue`: after the walk to
+  /// it, once the view is there), a
   /// moment after an earlier number.
   mutating func pop(
     _ amount: Int, over id: Int
@@ -67,19 +69,18 @@ public extension BattleMotion {
       $0.began + Double(31 - $0.firstFrame)
         / Double(Rig.rate) / $0.pace
     }
-    let framed = shots.last {
-      $0.pair != nil
-    }?.end
     let before = pops.last { $0.unit == id }
     let earlier = before.map {
       $0.began + 0.3 / pace
     }
-    let times = [lands, framed, earlier]
+    let times = [lands, earlier]
       .compactMap(\.self)
     pops.append(Pop(
       unit: id,
       amount: amount,
-      began: times.reduce(now, max),
+      began: times.reduce(
+        max(now, cue), max
+      ),
       pace: pace
     ))
   }

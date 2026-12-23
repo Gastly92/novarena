@@ -1453,16 +1453,25 @@ starts.
     They rise and fade in under a
     second. One number a unit a step
     (a hit through three layers is one
-    sum). Fire at a turn's start or
-    end shows too. Nothing over a
+    sum). What fire or a burn costs at
+    a turn's end shows too, and what
+    the commander's Restore mends.
+    Nothing over a
     foe's layer the party hasn't seen,
     as the log gives no figure there.
   - Not done: the bars and the step's
     log lines still change as the step
     is taken, before the swing lands;
-    the commander's Restore shows no
-    number (its bars blink); a walk
-    isn't said.
+    a walk isn't said.
+  - Dot's review: a turn ended by
+    hand showed no number for fire or
+    a burn; a touch while the view was
+    wide landed where things stood at
+    the player's zoom; a heal after a
+    walk showed its number during the
+    walk. Numbers now wait for what
+    was last queued (`cue`), and a
+    touch reads the width drawn.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

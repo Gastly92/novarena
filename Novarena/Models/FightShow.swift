@@ -13,15 +13,16 @@ extension Fight {
   /// `played`, then back on the unit on
   /// turn, in case it does more; a
   /// turn's end, on to the next unit.
-  /// Then what it cost or mended, over
-  /// each unit.
+  /// What it cost or mended goes over
+  /// each unit before the view moves on.
   func stage(
     _ step: Step,
     from before: Battle,
     played: Bool
   ) {
+    var returns = step == .end
     switch step {
-    case .begin:
+    case .begin, .end:
       break
     case .move:
       motion.walk(
@@ -36,14 +37,29 @@ extension Fight {
         to: battle,
         framed: played
       )
-      if played {
-        motion.focus(centre)
-      }
-    case .end:
+      returns = played
+    }
+    number(from: before.log.count)
+    if returns {
       motion.focus(centre)
     }
-    let events = battle.log
-      .dropFirst(before.log.count)
+  }
+
+  /// Shows a turn ended by hand, from
+  /// `before`: its walk, what its end
+  /// cost (fire underfoot, a burn), then
+  /// on to the next unit.
+  func settle(from before: Battle) {
+    motion.walk(from: before, to: battle)
+    number(from: before.log.count)
+    motion.focus(centre)
+  }
+
+  /// Puts the numbers of the log's
+  /// events from `mark` on over units
+  /// (`pops`).
+  func number(from mark: Int) {
+    let events = battle.log.dropFirst(mark)
     for pop in pops(events) {
       motion.pop(pop.amount, over: pop.id)
     }
@@ -52,7 +68,8 @@ extension Fight {
   /// The numbers `events` put over
   /// units, in the units' order: what
   /// each lost (below zero), then what
-  /// each was mended by a skill. Only
+  /// each was mended, by a skill or the
+  /// commander's Restore. Only
   /// over layers the party has seen: the
   /// log doesn't say how hard a hidden
   /// one was hit either (`logged`).
