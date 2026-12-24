@@ -5,6 +5,57 @@ import XCTest
 
 @MainActor
 final class BattleMotionTests: XCTestCase {
+  func testBattleReach() throws {
+    let model = try XCTUnwrap(
+      ArtCatalog.shared.pack("gerald")?.model
+    )
+    let start = Point(x: 0, y: 0)
+    let clips: [Rig.Clip] = [
+      .swing, .thrust, .hilt,
+    ]
+    for clip in clips {
+      func step(_ gap: Int) -> Double {
+        var beat = Beat(
+          from: start,
+          goal: Point(x: gap, y: 0),
+          began: 0
+        )
+        beat.clip = clip
+        beat.radius = Size.small.radius
+        beat.pace = clip.speed * 2
+        let time = Double(Rig.impact) + 0.5
+        let pose = Pose(
+          [beat],
+          unit: 0,
+          foot: start,
+          enemy: false,
+          now: time / Double(Rig.rate)
+            / beat.pace
+        )
+        return pose.drive(model).x
+          / sin(pose.heading)
+      }
+      let base = Double(
+        model.drive(Rig.impact, clip)
+      ) * 50 / 3.3
+      checkReach(step, base)
+    }
+  }
+
+  private func checkReach(
+    _ step: (Int) -> Double, _ base: Double
+  ) {
+    XCTAssertEqual(
+      step(62), base, accuracy: 0.001
+    )
+    XCTAssertEqual(
+      step(92), base + 30, accuracy: 0.001
+    )
+    XCTAssertEqual(
+      step(120), base + 40, accuracy: 0.001
+    )
+  }
+
   func testMoveThenSwing() throws {
     let fight = Fight(stage: .planned)
     fight.target(2)
