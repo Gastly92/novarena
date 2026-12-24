@@ -1481,6 +1481,16 @@ starts.
     tuning the tactical mind's weights
     (step 10 of [the way there][way]).
 
+- **0.0.81, Gerald's reach.**
+  The owner saw awkward thrusts in a
+  Very Fast mirror match. The preview
+  looked right. Battle scaled the extra
+  distance by Holy Blade's step even
+  for Thrust and Dawn, carrying Gerald
+  into the target. Use each skill's own
+  step at contact. Check both teams at
+  full reach on Fast and Very Fast.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects

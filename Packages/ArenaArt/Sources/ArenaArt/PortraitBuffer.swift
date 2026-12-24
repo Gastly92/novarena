@@ -150,11 +150,17 @@ extension Pose {
     let step: Double
     switch clip {
     case .swing, .thrust, .hilt:
-      let reach = 50 / 3.3
-        + extensionLength / 0.47
+      // The authored step stays intact.
+      // Scale only the extra gap by this
+      // clip's progress toward contact.
       let drive = model.drive(frame, clip)
-      step = Double(drive)
-        * reach
+      let impact = model.drive(
+        Rig.impact, clip
+      )
+      let progress = impact > 0
+        ? min(1, max(0, drive / impact)) : 0
+      step = Double(drive) * 50 / 3.3
+        + Double(progress) * extensionLength
     case .recoil:
       step = -Double(model.value(frame, 1))
         * 50 / 3.3
