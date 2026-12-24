@@ -95,15 +95,14 @@ struct Actor {
     let height = Float(size.height)
     let pair = index / 2
     let crowd = settings.count > 2
-    let step = (tick + pair * 17)
-      % Rig.frames
-    frame = step
+    let step = tick + pair * 17
+    frame = step % Rig.frames
     let action = settings.clip(index)
     clip = action
     let side: Float =
       index.isMultiple(of: 2) ? -1 : 1
-    let zoom = Float(settings.zoom)
-    let scale = zoom * 50 / 3.3
+    let scale = Float(settings.zoom) * 50
+      / 3.3
     let angle = Float(settings.angle)
       * .pi / 180
     let horizontal = scale * sin(angle)
@@ -140,8 +139,8 @@ struct Actor {
       ]
     }
     lightBase = base
-    camera = view(step)
-    seal = view(min(step, Rig.impact))
+    camera = view(frame)
+    seal = view(min(frame, Rig.impact))
   }
 }
 

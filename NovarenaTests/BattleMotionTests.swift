@@ -54,7 +54,9 @@ final class BattleMotionTests: XCTestCase {
       pose(1.75).bounce.x, 0
     )
   }
+}
 
+extension BattleMotionTests {
   func testBattleReach() throws {
     let model = try XCTUnwrap(
       ArtCatalog.shared.pack("gerald")?.model

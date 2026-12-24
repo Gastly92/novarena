@@ -44,7 +44,9 @@ final class PortraitBuffer {
   /// Both passes use one command buffer.
   /// Swap them together on completion.
   private func present() -> Bool {
-    guard let pending else { return true }
+    guard let pending else {
+      return true
+    }
     if pending.status == .completed,
       let previous {
       sprite.texture = body.texture()
@@ -68,7 +70,9 @@ final class PortraitBuffer {
   func draw(
     _ pose: Pose, using painter: Painter
   ) {
-    guard present() else { return }
+    guard present() else {
+      return
+    }
     let actor = Actor(pose, painter.model)
     if let previous,
       previous.clip == actor.clip,
