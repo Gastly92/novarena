@@ -134,9 +134,12 @@ struct Pose {
         )
       )
       if clip.strikes {
+        // Preview feet are 62 cm apart.
+        // A small target fills the last
+        // 25 cm of that distance.
         extensionLength = min(40, max(
           0, next.distance
-            - Double(next.radius) - 34
+            - Double(next.radius) - 37
         ))
       }
     }
