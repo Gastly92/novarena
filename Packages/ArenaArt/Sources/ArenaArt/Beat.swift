@@ -9,12 +9,14 @@ struct Beat: Equatable {
   let goal: Point
   let began: Double
   var clip = Rig.Clip.trot
-  var slideHeading: Double?
+  /// Direction at contact, held through
+  /// recoil, knockback and defeat.
+  var facing: Point?
   var firstFrame = 0
   var radius = 0
   var departure = 0.0
   /// How fast it plays: 2 is twice as
-  /// fast (auto battle's very fast).
+  /// fast (a shove, for example).
   var pace = 1.0
 
   var distance: Double {
@@ -25,6 +27,10 @@ struct Beat: Equatable {
   }
 
   var heading: Double {
+    facing.map(Pose.way) ?? direction
+  }
+
+  var direction: Double {
     atan2(
       Double(goal.y - from.y),
       Double(goal.x - from.x)
@@ -60,6 +66,9 @@ struct Pose {
   var frame: Int
   var clip = Rig.Clip.idle
   var extensionLength = 0.0
+  // The force comes from the attacker,
+  // even when the target looks away.
+  var source: Double?
 
   /// The pose at `now`, along `beats`;
   /// at rest, turned the way the rules
@@ -101,9 +110,10 @@ struct Pose {
       y: point.y - Double(foot.y)
     )
     if now < next.began {
-      heading = beats.last {
-        $0.end <= now
-      }?.heading ?? heading
+      let last = beats.last { $0.end <= now }
+      heading = next.facing.map(Self.way)
+        ?? last?.heading
+        ?? facing.map(Self.way) ?? heading
       return
     }
     play(next, at: now)
@@ -113,14 +123,15 @@ struct Pose {
     _ next: Beat, at now: Double
   ) {
     // Slide without turning to run away.
-    if let held = next.slideHeading {
-      heading = held
+    heading = next.heading
+    if next.clip == .trot,
+      next.facing != nil {
       clip = .recoil
       frame = Rig.frames - 1
       return
     }
     clip = next.clip
-    heading = next.heading
+    source = next.direction
     if clip == .trot {
       frame = Int((now - next.departure)
         * 60 * next.pace) % 120
@@ -166,13 +177,14 @@ struct Pose {
         x: 2 * step, y: 4 * abs(step)
       )
     case .recoil, .down:
+      let angle = source ?? heading
       let time = Double(frame - 31) / 30
       let kick = 9 * sin(.pi * min(
         1, max(0, time)
       ))
       return CGPoint(
-        x: -kick * sin(heading),
-        y: kick * (1 - cos(heading) / 2)
+        x: -kick * sin(angle),
+        y: kick * (1 - cos(angle) / 2)
       )
     case .idle, .swing, .thrust, .hilt:
       return .zero

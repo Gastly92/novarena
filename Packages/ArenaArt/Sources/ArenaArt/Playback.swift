@@ -57,41 +57,31 @@ struct Actor {
 
   let seal: [SIMD4<Float>]
 
-  /// Keep the burst at impact while the
-  /// body retreats. Shift the texture
-  /// toward the burst so both fit even
-  /// at maximum reach.
+  /// Battle renders the light on a
+  /// separate sprite at the striking
+  /// foot, held still through recovery.
+  let lightBase: CGPoint
+
   init(_ pose: Pose, _ model: Rig) {
     frame = pose.frame
     clip = pose.clip
-    let foot = pose.drive(model)
+    base = pose.drive(model)
     var held = pose
-    if clip.strikes,
-      Rig.sealFrames.contains(frame) {
+    if clip.strikes {
       held.frame = min(frame, Rig.impact)
     }
-    let hit = held.drive(model)
-    let origin = foot.toward(hit, by: 0.8)
-    base = origin
+    lightBase = held.drive(model)
     let yaw = Float.pi - Float(pose.heading)
-    let half = PortraitBuffer.side / 2
-    let scale = Float(50 / 3.3 / half)
-    func view(_ point: CGPoint)
+    func view(_ side: Double)
       -> [SIMD4<Float>] {
-      let x = (point.x - origin.x) / half
-      let y = (point.y - origin.y) / half
+      let scale = Float(50 / 3.3 * 2 / side)
       return [
-        SIMD4(
-          Float(x),
-          Float(y) - 0.25,
-          scale,
-          scale
-        ),
+        SIMD4(0, -0.25, scale, scale),
         SIMD4(cos(yaw), sin(yaw), 0, 0),
       ]
     }
-    camera = view(foot)
-    seal = view(hit)
+    camera = view(PortraitBuffer.side)
+    seal = view(PortraitBuffer.lightSide)
   }
 
   init(
@@ -105,15 +95,14 @@ struct Actor {
     let height = Float(size.height)
     let pair = index / 2
     let crowd = settings.count > 2
-    let step = (tick + pair * 17)
-      % Rig.frames
-    frame = step
+    let step = tick + pair * 17
+    frame = step % Rig.frames
     let action = settings.clip(index)
     clip = action
     let side: Float =
       index.isMultiple(of: 2) ? -1 : 1
-    let zoom = Float(settings.zoom)
-    let scale = zoom * 50 / 3.3
+    let scale = Float(settings.zoom) * 50
+      / 3.3
     let angle = Float(settings.angle)
       * .pi / 180
     let horizontal = scale * sin(angle)
@@ -149,8 +138,9 @@ struct Actor {
         SIMD4(cos(yaw), sin(yaw), depth, 0),
       ]
     }
-    camera = view(step)
-    seal = view(min(step, Rig.impact))
+    lightBase = base
+    camera = view(frame)
+    seal = view(min(frame, Rig.impact))
   }
 }
 

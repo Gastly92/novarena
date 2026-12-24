@@ -13,8 +13,7 @@ final class PopTests: XCTestCase {
     let pop = Pop(
       unit: 0,
       amount: -1004,
-      began: 10,
-      pace: 1
+      began: 10
     )
     XCTAssertEqual(pop.text, "1,004")
     XCTAssertNil(pop.look(at: 9.9))
@@ -34,8 +33,7 @@ final class PopTests: XCTestCase {
     let mend = Pop(
       unit: 0,
       amount: 700,
-      began: 0,
-      pace: 1
+      began: 0
     )
     XCTAssertEqual(mend.text, "+700")
   }
@@ -68,8 +66,7 @@ final class PopTests: XCTestCase {
     let live = Pop(
       unit: 0,
       amount: -5,
-      began: now,
-      pace: 1
+      began: now
     )
     let label = try XCTUnwrap(
       live.node(at: spot) as? SKLabelNode
@@ -83,8 +80,7 @@ final class PopTests: XCTestCase {
     let over = Pop(
       unit: 0,
       amount: 5,
-      began: now - 10,
-      pace: 1
+      began: now - 10
     )
     XCTAssertEqual(
       over.node(at: spot).alpha, 0

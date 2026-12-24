@@ -130,8 +130,7 @@ final class FightNumbersTests: XCTestCase {
     let framing = Shot(
       framing: Point(x: 0, y: 0),
       with: Point(x: 900, y: 0),
-      began: now - 1,
-      pace: 1
+      began: now - 1
     )
     var swing = Beat(
       from: Point(x: 0, y: 0),

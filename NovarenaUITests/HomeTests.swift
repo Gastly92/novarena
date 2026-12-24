@@ -74,22 +74,16 @@ final class HomeTests: XCTestCase {
     open(speed, in: app)
     XCTAssertEqual(speed.label, "Fast")
     speed.tap()
-    XCTAssertEqual(
-      speed.label, "Very fast"
-    )
+    XCTAssertEqual(speed.label, "Slow")
     leave(app)
     app.buttons["Fight"].tap()
     open(speed, in: app)
-    XCTAssertEqual(
-      speed.label, "Very fast"
-    )
+    XCTAssertEqual(speed.label, "Slow")
     leave(app)
     app.buttons["Choose who fights"].tap()
     app.buttons["start-fight"].tap()
     open(speed, in: app)
-    XCTAssertEqual(
-      speed.label, "Very fast"
-    )
+    XCTAssertEqual(speed.label, "Slow")
   }
 
   /// Begins the battle and opens the menu

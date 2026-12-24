@@ -78,8 +78,7 @@ extension Fight {
   /// screen has gone). A step taken
   /// during the wait (Next) starts the
   /// wait again, from that step, so it
-  /// gets its whole pause. Its motion
-  /// plays at the speed's pace.
+  /// gets its whole pause.
   func playOn(
     now: @Sendable () -> Double,
     wait: @Sendable (Double) async -> Bool
@@ -89,9 +88,7 @@ extension Fight {
       guard await wait(pause(at: now()))
       else { return }
       if playsOn, battle.log.count == mark {
-        motion.pace = settings.speed.pace
         advance()
-        motion.pace = 1
       }
     }
   }

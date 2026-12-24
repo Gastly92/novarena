@@ -10,10 +10,9 @@ struct Pop: Equatable {
   /// What it gained: below zero, damage.
   let amount: Int
   let began: Double
-  let pace: Double
 
   var end: Double {
-    began + 0.9 / pace
+    began + 0.9
   }
 
   /// How a number looks at a moment: how
@@ -28,7 +27,7 @@ struct Pop: Equatable {
   /// How it looks at `now`; none before
   /// it begins or once it's gone.
   func look(at now: Double) -> Look? {
-    let part = (now - began) * pace / 0.9
+    let part = (now - began) / 0.9
     guard part >= 0, part < 1 else {
       return nil
     }
@@ -71,7 +70,7 @@ public extension BattleMotion {
     }
     let before = pops.last { $0.unit == id }
     let earlier = before.map {
-      $0.began + 0.3 / pace
+      $0.began + 0.3
     }
     let times = [lands, earlier]
       .compactMap(\.self)
@@ -80,8 +79,7 @@ public extension BattleMotion {
       amount: amount,
       began: times.reduce(
         max(now, cue), max
-      ),
-      pace: pace
+      )
     ))
   }
 }

@@ -116,7 +116,15 @@ extension Rig {
   }
 
   static let impact = 31
-  static let sealFrames = 8..<55
+  /// Give every burst half a second,
+  /// including the quick pommel strike.
+  static func phase(
+    _ frame: Int, _ clip: Clip
+  ) -> Float {
+    let age = frame - impact
+    return age < 0 ? Float(age)
+      : Float(age) / Float(clip.speed)
+  }
 
   /// Follow the weapon as it charges,
   /// then leave the seal at impact while
@@ -124,13 +132,14 @@ extension Rig {
   func sigil(
     _ frame: Int, _ clip: Clip
   ) -> [SIMD4<Float>] {
+    let time = Self.phase(frame, clip)
     guard let weapon, clip.strikes,
-      Self.sealFrames.contains(frame)
+      time >= -23, time < 30
     else { return [] }
     let hit = min(frame, Self.impact)
     let mark = contact(hit, clip, weapon)
     let phase = SIMD4<Float>(
-      Float(frame - Self.impact),
+      time,
       clip == .swing ? 1 : 0,
       clip == .thrust ? 1 : 0,
       0

@@ -167,7 +167,7 @@ extension GeraldTests {
         model.sigil(7, clip).isEmpty
       )
       XCTAssertTrue(
-        model.sigil(55, clip).isEmpty
+        model.sigil(106, clip).isEmpty
       )
     }
     XCTAssertEqual(styles.count, 3)
@@ -209,6 +209,7 @@ extension GeraldTests {
       began: 1
     )
     fall.clip = .down
+    fall.facing = facing
     func pose(_ now: Double) -> Pose {
       Pose(
         [fall],
@@ -222,7 +223,7 @@ extension GeraldTests {
     }
     let before = pose(fall.end - 0.001)
     let after = pose(fall.end + 0.001)
-    XCTAssertNotEqual(
+    XCTAssertEqual(
       before.heading, Pose.way(facing)
     )
     XCTAssertEqual(after.clip, .down)
@@ -280,6 +281,8 @@ extension GeraldTests {
     _ hit: Beat,
     _ slide: Beat
   ) {
+    XCTAssertNotNil(hit.facing)
+    XCTAssertEqual(slide.facing, hit.facing)
     func pose(_ time: Double) -> Pose {
       Pose(
         beats,
@@ -341,14 +344,16 @@ extension GeraldTests {
       pose.frame = frame
       let actor = Actor(pose, model)
       let base = SIMD2<Float>(
-        Float(actor.base.x),
-        Float(actor.base.y)
+        Float(actor.lightBase.x),
+        Float(actor.lightBase.y)
       )
       let mark = try centre(actor, model)
-      return base + mark * 80
+      return base + mark * Float(
+        PortraitBuffer.lightSide / 2
+      )
     }
     let hit = try point(31)
-    for frame in [46, 50, 54] {
+    for frame in [46, 54, 75, 105] {
       let held = try point(frame)
       XCTAssertEqual(
         hit.x, held.x, accuracy: 0.001

@@ -65,8 +65,7 @@ final class FramingTests: XCTestCase {
     let framing = Shot(
       framing: Point(x: 0, y: 0),
       with: far,
-      began: 0,
-      pace: 1
+      began: 0
     )
     let goal = window.frame(
       Shot.project(Point(x: 0, y: 0)),
@@ -140,8 +139,7 @@ final class FramingTests: XCTestCase {
     let framing = Shot(
       framing: Point(x: 0, y: 0),
       with: far,
-      began: 0,
-      pace: 1
+      began: 0
     )
     let back = Shot(
       spot: Point(x: 0, y: 0),
