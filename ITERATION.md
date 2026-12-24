@@ -1490,6 +1490,24 @@ starts.
   into the target. Use each skill's own
   step at contact. Check both teams at
   full reach on Fast and Very Fast.
+  - Felt a bit better on build 80.
+    The owner found Very Fast too close
+    to Fast. Targets turned into hits
+    and the holy effects were hard to
+    spot.
+
+- **0.0.82, readable attacks.**
+  - Keep Slow, Medium and Fast. A saved
+    Very Fast falls back to Fast.
+  - Keep the target's facing as the hit
+    lands, through recoil, a shove or
+    defeat. The push still follows the
+    blow. Damage rules stay the same.
+  - Cast the gold light above the units
+    for half a second after contact.
+    Check the fan of rays, sword beam
+    and rising sun in a crowded fight
+    on Fast, especially from behind.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

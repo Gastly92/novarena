@@ -8,7 +8,7 @@ final class AutoTests: XCTestCase {
   /// Next. Pause turns the button to Play
   /// and brings Next; Play takes it away.
   /// The speed button moves on a speed,
-  /// Fast to Very fast.
+  /// Fast to Slow.
   @MainActor
   func testPlaysItself() {
     let app = App.show(.battleWatching)
@@ -33,8 +33,6 @@ final class AutoTests: XCTestCase {
     let speed = app.buttons["speed"]
     XCTAssertEqual(speed.label, "Fast")
     speed.tap()
-    XCTAssertEqual(
-      speed.label, "Very fast"
-    )
+    XCTAssertEqual(speed.label, "Slow")
   }
 }

@@ -234,7 +234,7 @@ final class BattleTests: XCTestCase {
   }
 
   /// The menu's speed moves on a speed,
-  /// Fast to Very fast, and leaves the
+  /// Fast to Slow, and leaves the
   /// menu open.
   @MainActor
   func testChangesTheSpeed() {
@@ -244,9 +244,7 @@ final class BattleTests: XCTestCase {
     XCTAssertTrue(speed.appears())
     XCTAssertEqual(speed.label, "Fast")
     speed.tap()
-    XCTAssertEqual(
-      speed.label, "Very fast"
-    )
+    XCTAssertEqual(speed.label, "Slow")
   }
 
   /// The menu's Log opens the log.

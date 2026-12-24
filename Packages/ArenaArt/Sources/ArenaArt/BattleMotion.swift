@@ -15,10 +15,6 @@ public struct BattleMotion: Equatable {
   /// number with no hit of its own
   /// waits for it.
   var cue = 0.0
-  /// How fast what's queued from now on
-  /// plays: 2 is twice as fast (auto
-  /// battle's very fast).
-  public var pace = 1.0
 
   public init() {
     tracks = [:]
@@ -95,7 +91,6 @@ public struct BattleMotion: Equatable {
         began: time
       )
       step.departure = start
-      step.pace = pace
       append(step, for: id)
       frame(Shot(
         beat: step,
@@ -145,8 +140,7 @@ public struct BattleMotion: Equatable {
       frame(Shot(
         framing: actor.place,
         with: aim,
-        began: ready,
-        pace: pace
+        began: ready
       ))
     }
     let time = ready
@@ -189,7 +183,7 @@ public struct BattleMotion: Equatable {
     )
     swing.clip = clip
     swing.radius = other.unit.size.radius
-    swing.pace = pace * clip.speed
+    swing.pace = clip.speed
     append(swing, for: id)
     frame(Shot(beat: swing, follows: false))
     return swing
@@ -220,9 +214,10 @@ public struct BattleMotion: Equatable {
         goal: old.units[id].place,
         began: time
       )
+      response.facing = old.units[hit].facing
       response.clip = battle.units[hit].isUp
         ? .recoil : .down
-      response.pace = swing?.pace ?? pace * 2
+      response.pace = swing?.pace ?? 2
       if swing == nil {
         response.firstFrame = 31
         if seen.count == 1 {
@@ -263,14 +258,12 @@ public struct BattleMotion: Equatable {
   public mutating func focus(
     _ spot: Point
   ) {
-    let pause = settles
-      + 0.2 / pace
+    let pause = settles + 0.2
     let shot = Shot(
       spot: spot,
       began: max(
         CACurrentMediaTime(), pause
-      ),
-      pace: pace
+      )
     )
     frame(shot)
     cue = shot.end
@@ -343,9 +336,9 @@ extension BattleMotion {
       )
       if let hit = tracks[unit.id]?.last,
         hit.clip == .recoil {
-        slide.slideHeading = hit.heading
+        slide.facing = hit.facing
       }
-      slide.pace = pace * 2
+      slide.pace = 2
       append(slide, for: unit.id)
     }
   }

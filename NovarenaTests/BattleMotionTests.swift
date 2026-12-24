@@ -5,6 +5,56 @@ import XCTest
 
 @MainActor
 final class BattleMotionTests: XCTestCase {
+  func testLightDuration() throws {
+    let model = try XCTUnwrap(
+      ArtCatalog.shared.pack("gerald")?.model
+    )
+    let clips: [Rig.Clip] = [
+      .swing, .thrust, .hilt,
+    ]
+    for clip in clips {
+      let end = Rig.impact + Int(
+        (30 * clip.speed).rounded(.up)
+      )
+      XCTAssertFalse(
+        model.sigil(end - 1, clip).isEmpty
+      )
+      XCTAssertTrue(
+        model.sigil(end, clip).isEmpty
+      )
+    }
+  }
+
+  func testRearHitKeepsFacing() {
+    let foot = Point(x: 100, y: 0)
+    let way = Point(x: 1, y: 0)
+    var hit = Beat(
+      from: foot,
+      goal: Point(x: 0, y: 0),
+      began: 1
+    )
+    hit.facing = way
+    hit.clip = .recoil
+    func pose(_ time: Double) -> Pose {
+      Pose(
+        [hit],
+        unit: 1,
+        foot: foot,
+        enemy: true,
+        now: time,
+        facing: way
+      )
+    }
+    for time in [0, 1, 1.75, hit.end] {
+      XCTAssertEqual(
+        pose(time).heading, Pose.way(way)
+      )
+    }
+    XCTAssertGreaterThan(
+      pose(1.75).bounce.x, 0
+    )
+  }
+
   func testBattleReach() throws {
     let model = try XCTUnwrap(
       ArtCatalog.shared.pack("gerald")?.model
@@ -22,7 +72,7 @@ final class BattleMotionTests: XCTestCase {
         )
         beat.clip = clip
         beat.radius = Size.small.radius
-        beat.pace = clip.speed * 2
+        beat.pace = clip.speed
         let time = Double(Rig.impact) + 0.5
         let pose = Pose(
           [beat],
@@ -78,6 +128,7 @@ final class BattleMotionTests: XCTestCase {
     )
     XCTAssertEqual(swing.goal, target.place)
     XCTAssertEqual(hit.clip, .recoil)
+    XCTAssertEqual(hit.facing, target.facing)
     XCTAssertEqual(hit.began, swing.began)
     fight.restart()
     XCTAssertTrue(

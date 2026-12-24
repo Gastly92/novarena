@@ -116,6 +116,10 @@ struct Painter {
     for actor in actors
     where actor.clip.strikes {
       trail(actor, encoder)
+      let rays = model.sigil(
+        actor.frame, actor.clip
+      )
+      illuminate(actor, rays, encoder)
     }
     encoder.endEncoding()
     batch.present(image)
@@ -155,12 +159,11 @@ struct Painter {
     )
   }
 
-  func trail(
-    _ actor: Actor, _ encoder: Encoder
+  func illuminate(
+    _ actor: Actor,
+    _ rays: [SIMD4<Float>],
+    _ encoder: Encoder
   ) {
-    let rays = model.sigil(
-      actor.frame, actor.clip
-    )
     if !rays.isEmpty {
       encoder.setRenderPipelineState(
         light.state
@@ -176,6 +179,11 @@ struct Painter {
         vertexCount: 4
       )
     }
+  }
+
+  func trail(
+    _ actor: Actor, _ encoder: Encoder
+  ) {
     let strip = actor.clip == .swing
       ? model.ribbon(actor.frame)
       : model.flash(actor.frame, actor.clip)

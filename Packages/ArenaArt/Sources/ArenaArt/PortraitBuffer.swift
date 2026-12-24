@@ -1,26 +1,133 @@
 import MetalKit
 import SpriteKit
 
-/// One reusable pair of render targets
-/// per figure. Poll the last submission
+/// Reuse the body and light targets.
+/// Poll the last submission
 /// without blocking SpriteKit on the GPU.
 @MainActor
 final class PortraitBuffer {
-  private static let pixels = 400
-  private let color: any MTLTexture
-  private let pass =
-    MTLRenderPassDescriptor()
+  private let body: RenderTarget
+  private var light: RenderTarget?
+  private let device: any MTLDevice
   private var pending:
     (any MTLCommandBuffer)?
   private var previous: Actor?
-  private var foot = CGPoint.zero
+  private var lit = false
   let sprite = SKSpriteNode()
-  /// The sprite's frame, square, in
-  /// points.
+  private let burst = SKSpriteNode()
   nonisolated static let side = 160.0
-  /// Where the foot is up the frame, 0
-  /// to 1.
+  nonisolated static let lightSide = 320.0
   nonisolated static let rise = 0.375
+
+  init?(_ device: any MTLDevice) {
+    guard let target = RenderTarget(device)
+    else { return nil }
+    self.device = device
+    body = target
+    sprite.size = CGSize(
+      width: Self.side, height: Self.side
+    )
+    sprite.anchorPoint = CGPoint(
+      x: 0.5, y: Self.rise
+    )
+    burst.size = CGSize(
+      width: Self.lightSide,
+      height: Self.lightSide
+    )
+    burst.anchorPoint = sprite.anchorPoint
+    // Above all units, below damage.
+    burst.isHidden = true
+    burst.zPosition = 10_000
+    sprite.addChild(burst)
+  }
+
+  /// Both passes use one command buffer.
+  /// Swap them together on completion.
+  private func present() -> Bool {
+    guard let pending else { return true }
+    if pending.status == .completed,
+      let previous {
+      sprite.texture = body.texture()
+      sprite.position = previous.base
+      burst.texture = lit
+        ? light?.texture() : nil
+      burst.isHidden = burst.texture == nil
+      burst.position = CGPoint(
+        x: previous.lightBase.x
+          - previous.base.x,
+        y: previous.lightBase.y
+          - previous.base.y
+      )
+    } else if pending.status != .error {
+      return false
+    }
+    self.pending = nil
+    return true
+  }
+
+  func draw(
+    _ pose: Pose, using painter: Painter
+  ) {
+    guard present() else { return }
+    let actor = Actor(pose, painter.model)
+    if let previous,
+      previous.clip == actor.clip,
+      previous.frame == actor.frame,
+      previous.base == actor.base,
+      previous.camera == actor.camera,
+      previous.lightBase == actor.lightBase,
+      sprite.texture != nil {
+      return
+    }
+    guard let batch = painter.queue
+      .makeCommandBuffer(),
+      let encoder = batch
+        .makeRenderCommandEncoder(
+          descriptor: body.pass
+        )
+    else { return }
+    painter.paint(actor, encoder)
+    if pose.clip.strikes {
+      painter.trail(actor, encoder)
+    }
+    encoder.endEncoding()
+    lit = illuminate(actor, painter, batch)
+    previous = actor
+    pending = batch
+    batch.commit()
+  }
+
+  private func illuminate(
+    _ actor: Actor,
+    _ painter: Painter,
+    _ batch: any MTLCommandBuffer
+  ) -> Bool {
+    let rays = painter.model.sigil(
+      actor.frame, actor.clip
+    )
+    guard !rays.isEmpty else {
+      return false
+    }
+    if light == nil {
+      light = RenderTarget(device)
+    }
+    guard let light, let encoder =
+      batch.makeRenderCommandEncoder(
+        descriptor: light.pass
+      )
+    else { return false }
+    painter.illuminate(actor, rays, encoder)
+    encoder.endEncoding()
+    return true
+  }
+}
+
+@MainActor
+private final class RenderTarget {
+  private static let pixels = 400
+  private let color: any MTLTexture
+  let pass =
+    MTLRenderPassDescriptor()
 
   init?(_ device: any MTLDevice) {
     let spec = MTLTextureDescriptor
@@ -55,55 +162,9 @@ final class PortraitBuffer {
     pass.depthAttachment.storeAction =
       .dontCare
     pass.depthAttachment.clearDepth = 1
-    sprite.size = CGSize(
-      width: Self.side, height: Self.side
-    )
-    sprite.anchorPoint = CGPoint(
-      x: 0.5, y: Self.rise
-    )
   }
 
-  func draw(
-    _ pose: Pose, using painter: Painter
-  ) {
-    if let pending {
-      if pending.status == .completed {
-        sprite.texture = texture()
-        sprite.position = foot
-      } else if pending.status != .error {
-        return
-      }
-      self.pending = nil
-    }
-    let actor = Actor(pose, painter.model)
-    if let previous,
-      previous.clip == actor.clip,
-      previous.frame == actor.frame,
-      previous.base == actor.base,
-      previous.camera == actor.camera,
-      previous.seal == actor.seal,
-      sprite.texture != nil {
-      return
-    }
-    guard let batch = painter.queue
-      .makeCommandBuffer(),
-      let encoder = batch
-        .makeRenderCommandEncoder(
-          descriptor: pass
-        )
-    else { return }
-    painter.paint(actor, encoder)
-    if pose.clip.strikes {
-      painter.trail(actor, encoder)
-    }
-    encoder.endEncoding()
-    foot = actor.base
-    previous = actor
-    pending = batch
-    batch.commit()
-  }
-
-  private func texture() -> SKTexture? {
+  func texture() -> SKTexture? {
     let edge = Self.pixels
     let row = edge * 4
     var bytes = Data(count: row * edge)
@@ -167,9 +228,11 @@ extension Pose {
     case .idle, .trot, .down:
       return .zero
     }
+    let angle = clip == .recoil
+      ? source ?? heading : heading
     return CGPoint(
-      x: sin(heading) * step,
-      y: cos(heading) * step / 2
+      x: sin(angle) * step,
+      y: cos(angle) * step / 2
     )
   }
 }

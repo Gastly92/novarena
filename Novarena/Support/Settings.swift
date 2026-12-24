@@ -16,18 +16,12 @@ struct Settings: Equatable {
     case never
   }
 
-  /// How fast auto battle plays: the
-  /// pause after each step's motion
-  /// (from 0.0.57's notes: fast was the
-  /// only one); very fast plays the
-  /// motion itself twice as fast too
-  /// (0.0.59's notes: instant, which
-  /// dropped it, was abrupt and shook).
+  /// Auto battle changes the pause after
+  /// each step. Motion plays in full.
   enum Speed: String, CaseIterable {
     case slow
     case medium
     case fast
-    case veryFast
 
     /// The pause, in seconds, once the
     /// arena has settled.
@@ -39,16 +33,7 @@ struct Settings: Equatable {
         1.3
       case .fast:
         0.7
-      case .veryFast:
-        0.3
       }
-    }
-
-    /// How fast the arena plays each
-    /// step's walks and swings: twice as
-    /// fast when very fast.
-    var pace: Double {
-      self == .veryFast ? 2 : 1
     }
 
     /// The one after it, round to the
@@ -71,8 +56,6 @@ struct Settings: Equatable {
         String(localized: "Medium")
       case .fast:
         String(localized: "Fast")
-      case .veryFast:
-        String(localized: "Very fast")
       }
     }
   }

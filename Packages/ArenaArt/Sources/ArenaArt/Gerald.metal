@@ -78,8 +78,9 @@ vertex Seal sigil(
   float4 dir = cam.direction;
   float3 p = yawPoint(data[0].xyz,dir);
   s.position = projectPoint(p,cam);
-  s.uv = float2(i & 1, i >> 1)*4.6f-2.3f;
-  s.position.xy += s.uv*cam.placement.zw;
+  s.uv = float2(i & 1, i >> 1)*5.f-2.5f;
+  // Double the reach of the light only.
+  s.position.xy += 2.f*s.uv*cam.placement.zw;
   // Clear the shield even from behind.
   s.position.z = 0.01f;
   float3 blade = yawPoint(data[2].xyz,dir);
@@ -92,7 +93,7 @@ vertex Seal sigil(
 }
 
 float halo(float r, float radius) {
-  return 1.f-smoothstep(.02f,.1f,
+  return 1.f-smoothstep(.035f,.14f,
     abs(r-radius));
 }
 
@@ -105,14 +106,20 @@ float shaft(float2 p, float reach,
 }
 
 float sparks(float2 p, float t) {
-  float light = shaft(p,.43f,1.48f)
-    + shaft(p.yx,.30f,1.07f);
+  // A fan of ivory rays and rising stars.
+  float light = shaft(p,.43f,2.1f);
+  float2 wing = float2(abs(p.x),p.y);
+  float2 ray = float2(.8f,.6f);
+  float2 q = float2(dot(wing,ray),
+    dot(wing,float2(-ray.y,ray.x)));
+  light += shaft(q,2.25f,.22f);
+  light += .6f*halo(length(p),.6f+t);
   for (int i=0; i<7; ++i) {
     float a = 2.4f*float(i);
-    float d = .5f+t*1.8f+.16f*float(i%3);
-    float2 q = p-d*float2(cos(a),sin(a));
-    light += shaft(q,.09f,.26f)
-      + shaft(q.yx,.07f,.17f);
+    float d = .5f+t*1.35f+.16f*float(i%3);
+    float2 star = p-d*float2(cos(a),sin(a));
+    light += shaft(star,.11f,.31f)
+      + shaft(star.yx,.09f,.2f);
   }
   return light;
 }
@@ -121,7 +128,7 @@ float lance(float2 uv, float2 axis) {
   float2 across = float2(-axis.y,axis.x);
   float2 p = float2(dot(uv,axis),
     dot(uv,across));
-  float beam = shaft(p,2.18f,.26f);
+  float beam = shaft(p,2.44f,.31f);
   for (int i=0; i<2; ++i) {
     float2 ring = p;
     ring.x = (ring.x+.85f-.68f*i)*2.7f;
@@ -135,7 +142,7 @@ float dawn(float2 p, float t) {
   float a = atan2(p.y,p.x+.00001f);
   float spoke = cos(a*6.f+.78f);
   float rays = pow(abs(spoke),12.f);
-  float edge = 1.f-smoothstep(.5f,1.9f,r);
+  float edge = 1.f-smoothstep(.6f,2.4f,r);
   return rays*edge+halo(r,.55f+t*.93f);
 }
 
@@ -144,33 +151,32 @@ fragment float4 radiance(
 ) {
   float f = s.phase.x;
   float charge = smoothstep(-23.f,0.f,f);
-  float t = saturate(f/24.f);
-  float fade = 1.f-smoothstep(.28f,1.f,t);
+  float t = saturate(f/30.f);
+  float fade = 1.f-smoothstep(.38f,1.f,t);
   float r = length(s.uv);
   float shine = .0f;
   if (f<0.f) {
     // Contract onto the blade or pommel.
-    shine = halo(r,1.25f-charge)*.8f
+    shine = halo(r,1.5f-1.2f*charge)*.9f
       + .6f*halo(r,.15f+.45f*charge);
   } else {
-    float2 p = s.uv/(.68f+.32f*
+    float2 p = s.uv/(.82f+.18f*
       smoothstep(0.f,.26f,t));
     if (s.phase.y>.5f) {
       shine = sparks(p,t);
     } else if (s.phase.z>.5f) {
       shine = lance(p,s.axis);
-      fade = 1.f-smoothstep(4.f,12.f,f);
     } else {
       shine = dawn(p,t);
       shine += .7f*halo(r,.25f+1.72f*t);
     }
   }
-  float core = exp(-r*r*3.f);
-  float glow = exp(-r*r*1.4f);
+  float core = exp(-r*r*4.f);
+  float glow = exp(-r*r*1.2f);
   float3 gold = float3(1.f,.49f,.055f);
   float3 ivory = float3(1.f,1.f,.82f);
   float3 rgb = mix(gold,ivory,
     saturate(shine*shine+core));
-  float alpha = saturate(shine+glow*.65f);
+  float alpha = saturate(shine+glow*.58f);
   return float4(rgb,alpha*fade*charge);
 }
