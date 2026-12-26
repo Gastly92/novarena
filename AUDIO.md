@@ -50,19 +50,21 @@ of sources, previews and exports.
 This branch tries a different entrance
 for listening and phone review. The
 first 2.3 s opens with a warm pitched
-swell. After 1.3 s, timpani begin a
-one-second crescendo with crisp mallet
-attacks. The pad yields to the timpani
-as they accelerate into a powerful roll. Gold particles converge as the
+swell and a final one-second crescendo.
+Gold particles converge as the
 art emerges. The original first downbeat
-lands with a cymbal splash and tuned
-timpani, the title splash and a brief
-gold ring. The bright cymbal rings
-out for 1.5 s over the original score,
-then the score plays as before. No new recording or third-party
-sample is used: the swell and accent
-are synthesized by TitleIntro.swift.
+lands with the title splash and a brief
+gold ring. Listening feedback rejected
+the added timpani roll and cymbal crash.
+Leave those out: use the original
+downbeat without a second accent.
+No new recording or third-party sample
+is used in the branch; the swell is
+synthesized by TitleIntro.swift.
 The existing Glide layers stay unchanged.
+An acoustic orchestral alternative
+can be auditioned privately before
+considering a new audio asset.
 
 The intro clock is separate from the
 score's loop and is used to drive the

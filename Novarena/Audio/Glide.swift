@@ -12,8 +12,6 @@ struct Glide: Sendable {
   static let beat = 15_000
   private let layers: [[Sample]]
   private let riser: [Pair]
-  private let accent: [Pair]
-  private var accentFrame: Int?
   private(set) var introFrame: Int
   private var residue = Pair.zero
   private var fade = 0
@@ -36,8 +34,6 @@ struct Glide: Sendable {
       && frame == 0
     introFrame = opens ? 0 : TitleIntro.end
     riser = opens ? TitleIntro.samples() : []
-    accent = opens
-      ? TitleIntro.accentSamples() : []
     onTitle = !menu
     elapsed = menu ? 180_000 : nil
     layers = try (0...8).map { index in
@@ -93,10 +89,6 @@ struct Glide: Sendable {
 
   mutating func next() -> Pair {
     if introFrame < TitleIntro.end {
-      if introFrame == TitleIntro.hit {
-        accentFrame = accent.isEmpty
-          ? nil : 0
-      }
       introFrame += 1
       if introFrame <= riser.count {
         return riser[introFrame - 1]
@@ -129,14 +121,7 @@ struct Glide: Sendable {
     let wave = Pair(
       tanhf(input.x), tanhf(input.y)
     )
-    var output = filter(wave) * 0.566
-    if let index = accentFrame {
-      output = TitleIntro.mixAccent(
-        output, accent[index]
-      )
-      accentFrame = index + 1 < accent.count
-        ? index + 1 : nil
-    }
+    let output = filter(wave) * 0.566
     guard fade > 0 else { return output }
     let blend = Float(fade) / 320
     let tail = residue * blend

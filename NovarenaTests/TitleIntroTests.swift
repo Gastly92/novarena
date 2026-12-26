@@ -64,10 +64,11 @@ final class TitleIntroTests: XCTestCase {
     XCTAssertLessThan(step, 0.09)
   }
 
-  func testExtendedRiseAndRoll() throws {
-    let start = TitleIntro.rollStart
-    let count = TitleIntro.hit - start
-    XCTAssertEqual(count, 32_000)
+  func testExtendedRise() {
+    let start = TitleIntro.riseStart
+    XCTAssertEqual(
+      TitleIntro.hit - start, 32_000
+    )
     XCTAssertEqual(
       TitleIntro.progress(start),
       Float(41_600) / 57_600,
@@ -76,60 +77,6 @@ final class TitleIntroTests: XCTestCase {
     XCTAssertEqual(
       TitleIntro.progress(TitleIntro.hit), 1
     )
-    let roll = TitleIntro.timpaniRoll()
-    XCTAssertEqual(roll.count, count)
-    XCTAssertEqual(
-      try XCTUnwrap(roll.first), 0
-    )
-    XCTAssertEqual(
-      try XCTUnwrap(roll.last), 0
-    )
-    let early = roll.prefix(8_000).reduce(
-      Float.zero
-    ) { $0 + $1 * $1 }
-    let late = roll.suffix(8_000).reduce(
-      Float.zero
-    ) { $0 + $1 * $1 }
-    XCTAssertGreaterThan(late, early * 4)
-    XCTAssertTrue(roll.allSatisfy {
-      $0.isFinite && abs($0) < 0.75
-    })
-  }
-
-  func testAccent() throws {
-    let accent = TitleIntro.accentSamples()
-    XCTAssertEqual(accent.count, 48_000)
-    XCTAssertEqual(
-      try XCTUnwrap(accent.first), .zero
-    )
-    XCTAssertEqual(
-      try XCTUnwrap(accent.last), .zero
-    )
-    let peak = accent.reduce(Float.zero) {
-      max($0, abs($1.x), abs($1.y))
-    }
-    XCTAssertGreaterThan(peak, 0.15)
-    XCTAssertLessThan(peak, 0.85)
-    XCTAssertTrue(accent.allSatisfy {
-      $0.x.isFinite && $0.y.isFinite
-    })
-    let ring = accent[32_000..<38_400]
-      .reduce(Float.zero) {
-        $0 + $1.x * $1.x + $1.y * $1.y
-      } / 6_400
-    XCTAssertGreaterThan(ring, 0.0001)
-    let full = SIMD2<Float>(0.99, -0.99)
-    for sample in accent {
-      let mixed = TitleIntro.mixAccent(
-        full, sample
-      )
-      XCTAssertLessThanOrEqual(
-        abs(mixed.x), 1
-      )
-      XCTAssertLessThanOrEqual(
-        abs(mixed.y), 1
-      )
-    }
   }
 
   func testImpactClock() {

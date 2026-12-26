@@ -23,12 +23,12 @@ final class GlideTests: XCTestCase {
     XCTAssertEqual(
       song.introFrame, TitleIntro.hit
     )
-    let accent = TitleIntro.accentSamples()
-    for sample in accent {
-      let dry = original.next()
+    // The reveal and subsequent playback use
+    // the original score, with no added hit.
+    let settle = TitleIntro.end - TitleIntro.hit
+    for _ in 0..<settle {
       XCTAssertEqual(
-        song.next(),
-        TitleIntro.mixAccent(dry, sample)
+        song.next(), original.next()
       )
     }
     XCTAssertEqual(
@@ -42,7 +42,7 @@ final class GlideTests: XCTestCase {
       song.introFrame, TitleIntro.end
     )
     XCTAssertEqual(
-      song.frame, accent.count + 2
+      song.frame, settle + 2
     )
   }
 
