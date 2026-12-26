@@ -169,68 +169,56 @@ uploading) runs in CI.
 - This container is Linux: nothing
   Swift/Xcode builds locally. CI is the
   compiler.
-- CI comes from `gastly92/ios-template`
-  (its docs, e.g. `docs/NEW-APP.md`, are
-  the setup guides for this app too):
-  `ios-build.yml` and
-  `record-snapshots.yml` call its
+- CI is shared. `ios-build.yml` and
+  `record-snapshots.yml` call the template's
   `app-ci.yml`, `testflight.yml` its
-  `app-upload.yml` and `pages.yml` its
-  `app-pages.yml`, pinned to a release,
-  with its
-  `.github/scripts` at that release
-  (`.ci`, which `.github/setup-ci.sh`
-  fetches and `.github/scripts` links to;
-  neither is committed). A CI or script
-  fix is made there and reaches here as a
-  Dependabot PR moving every pin to the
-  new release: check its CI and the
-  release notes; the user merges. The
-  shared workflows' settings (their
-  inputs) are off here: turn on
-  `compiled-strings` in both callers once
-  the app gets translated. The rules'
-  job (`Rule tests`) stays in
-  `ios-build.yml`, with its scripts in
-  `.github/rules/`, and `CI Gate` needs
-  it too.
-- `.github/workflows/ios-build.yml` runs
-  on every PR and push to `main` (macOS
-  runners: GitHub's `xcode-27` image, as
-  App Store Connect refuses builds from
-  an older SDK from April 2027, and
-  `macos-26` jobs sat queued until GitHub
-  cancelled them; the next Xcode comes
-  with a template release). One job,
-  `Build & Test`, runs on one Mac: it
-  generates the project, builds the tests
-  once and the Release device build, then
-  runs two shards in turn on one
-  simulator (`run-tests.sh`: `main`,
-  and `localization` for
-  `LocalizationTests` alone) and merges
-  their results for coverage. A retry
-  repeats the whole job.
-  (`parallel: true` in both
-  `ios-build.yml` and
-  `record-snapshots.yml` would give each
-  shard its own Mac; Novarena keeps the
-  default, as the account's few Macs
-  queue.) A push to `main` with the
-  files of a PR (one merged up to date)
-  whose run passed `Build & Test` skips
-  the tests and Release build: they ran
-  on the same files. A docs-only
-  PR skips those jobs, so they still run
-  on `main` after it. The CI summary
-  shows how long building and each shard
-  took. Docs-only
-  PRs (`*.md`, `docs/`, `site/`) skip the
-  macOS jobs. `CI Gate` reports whether
-  the checks passed. `Snapshots` holds
-  the merge while recording. Keep both
-  names for the `main` ruleset (see the
-  template's `docs/NEW-APP.md`).
+  `app-upload.yml`, `pages.yml` its
+  `app-pages.yml` and `snapshot-status.yml`
+  its `app-status.yml`, all pinned to one
+  release of `Gastly92/ios-template`, and run
+  its scripts at that release from `.ci`. The
+  pin is whatever `ios-build.yml` says
+  (`app-ci.yml@v...`): read it there, as a
+  version written in a doc goes stale. A CI
+  or script fix is made in the template and
+  reaches here as a Dependabot PR moving
+  every pin to the new release: check its CI
+  and the release notes; the maintainer
+  merges.
+- How that CI works is the template's to
+  explain, at the release pinned, not this
+  file's: the jobs and test sessions, what a
+  docs-only PR or push skips, when a run
+  reuses an earlier one, which stalls get a
+  second try, how images are recorded and
+  what holds a merge. Read its `AGENTS.md`
+  ("Building") and `docs/` at that release,
+  `docs/CI-REUSE.md` above all. After running
+  `.github/setup-ci.sh`:
+
+  ```sh
+  git -C .ci show HEAD:AGENTS.md
+  git -C .ci show HEAD:docs/CI-REUSE.md
+  ```
+
+  or open the tag on GitHub. A green check
+  alone doesn't say a build was tested: read
+  the run's summary, and report reuse as
+  WORKFLOW.md says.
+- This app's settings: the shared workflows'
+  inputs are off here (turn on
+  `compiled-strings` in both callers once the
+  app gets translated), so one Mac runs every
+  session. The rules' job (`Rule tests`)
+  stays in `ios-build.yml`, with its scripts
+  in `.github/rules/`. `CI Gate` (`gate.sh`,
+  a job of `ios-build.yml` itself) is the
+  single pass/fail check for a PR and needs
+  the shared jobs (`Checks`) and
+  `Rule tests`; a job added there goes in the
+  gate's `needs`. The `main` ruleset requires
+  `CI Gate` and `Snapshots`, so keep both
+  names.
 - Tests: `NovarenaTests/` (unit tests for
   logic in `Novarena/Models/`) and
   `NovarenaUITests/` (XCTest UI tests that
@@ -246,7 +234,7 @@ uploading) runs in CI.
   `Novarena/Views/ScreenHost.swift`, which
   UI tests open directly with
   `-showScreen <id>`. CI's `Screen list`
-  job fails if a screen in
+  check fails if a screen in
   `Views/Screens/` isn't in `ScreenHost`.
   `Build & Test`'s `Screen list gate`
   (`unpictured.sh`) fails on view code no
@@ -294,7 +282,7 @@ uploading) runs in CI.
     day" / "2 days") get plural forms in
     `Novarena/Localizable.xcstrings`; edit
     its JSON by hand (no Xcode here).
-  - CI's `String catalog` job
+  - CI's `String catalog` check
     (`check-strings.py`) fails on catalog
     keys no Swift string uses any more;
     delete them with the code.
@@ -316,14 +304,14 @@ uploading) runs in CI.
   off in `.swiftlint.yml` with a reason.
   Run `.github/scripts/swiftlint.sh`
   before pushing Swift changes: CI's
-  SwiftLint job runs the same script, in
+  `SwiftLint` check runs the same script, in
   Docker with the version the template
   pins (the session start hook prepares
   it).
 - Lines max 45 chars, so a diff line fits
   a phone in portrait without wrapping.
   This covers docs, YAML and scripts too:
-  CI's `Line length` job runs
+  CI's `Line length` check runs
   `check-lines.py` (it skips URLs, single
   unbreakable words, Markdown tables and
   code blocks, and `uses:` lines). It
@@ -390,22 +378,22 @@ uploading) runs in CI.
   initializer shows its private property
   defaults as untested; give it an
   explicit `init`.
-- UI tests launch the app with
-  `App.start`, which passes `-uiTesting`;
-  the app then turns off UIKit animations,
-  so a test never acts on a screen still
-  sliding in. No retries or longer waits
-  in UI tests. `run-tests.sh` runs a shard
-  once more only when the UI test runner
-  failed to start and no UI test ran, or
-  the simulator dropped out before any
-  test ran; it adds a warning and a
-  summary line. (The template's
-  long-press helper, `menuItem`, retried
-  a long-press read as a tap after a
-  runner stall; bring it back from
-  `gastly92/ios-template` when a screen
-  needs a long-press.)
+- UI tests launch the app with `App.start`,
+  which passes `-uiTesting`; the app then
+  turns off UIKit animations, so a test never
+  acts on a screen still sliding in. No
+  retries or longer waits in UI tests. When
+  CI runs a test session once more is the
+  template's rule, at the release pinned
+  (`launch-stall.py` and its `AGENTS.md`):
+  only on a detected stall sign, never blind,
+  with a warning and a summary line. Any
+  other failure stands, a failed screen jump
+  included. (The template's long-press
+  helper, `menuItem`, retried a long-press
+  read as a tap after a runner stall; bring
+  it back from `gastly92/ios-template` when a
+  screen needs a long-press.)
 - A launch takes 10-15 s on CI's
   overloaded runners (the iOS simulator
   keeps the 3 cores busy the whole run),
@@ -472,111 +460,36 @@ uploading) runs in CI.
   screens show dates, fix the day too
   (the template's `\.now` environment
   value). Images live in
-  `NovarenaTests/__Snapshots__/`. CI records
-  missing ones and commits them to the PR
-  branch (pull before pushing again),
-  pushing with the snapshot app's token so
-  CI runs on the new commit
-  (the template's `docs/SNAPSHOT-APP.md`).
-  Without the
-  app's secrets (e.g. Dependabot PRs) it
-  pushes with CI's own token and starts
-  the run itself; GitHub then also holds a
-  duplicate behind "Approve and run"
-  (`action_required` in `actions_list`),
-  which needs no approval. Look at the
-  images, then push the next real change.
-  Deleting images re-records them too.
-  After an intended visual change, add
-  the `record-snapshots` label to the PR
-  to record all of them again; a failed
-  comparison uploads `snapshot-diffs`.
-  The label starts
-  `record-snapshots.yml`, which runs the
-  template's `app-ci.yml` with `record`
-  and `hold` (the build, the quick checks
-  and the `main` shard without UI tests:
-  the app's unit and snapshot tests; no
-  Release build or Coverage). The `iOS`
-  workflow skips labels: a PR shows
-  only a workflow's newest run, so a
-  label's run hid the push's
-  `CI Gate`. Other labels (`lgtm:*`) just
-  skip the jobs there. Don't delete
-  images in the push the label follows:
-  both runs would commit them. Recording
-  all fails each snapshot test by design;
-  `run-tests.sh` passes the run only when
-  nothing else failed. A recording saves
-  images only onto the commit it tested;
-  a push while the label is on records
-  that commit afresh. The label comes off
-  when a recording finishes (images
-  changed or not) and stays on if it
-  fails, so the merge stays held. The
-  hold is the PR commit's `Snapshots`
-  status (`snapshot-status.sh`): pending
-  while the label is on, success once
-  it's off. `snapshot-status.yml` sets it
-  on PR open, reopen, push and changes
-  to the label, by calling the
-  template's `app-status.yml` pinned to
-  a release (as job `Status`), so a fix
-  to it comes with the bump PR. A fork's
-  PR gets a read-only token, which can't
-  set the status: there the caller's
-  `pass` job passes a check named
-  `Snapshots` instead, which the ruleset
-  takes as it takes the status, so a
-  fork's PR merges without a bypass
-  (recording from a fork isn't
-  supported). The
-  `Release the merge` job sets it when
-  a recording ends. A pending status
-  does not fail CI or send a "Run
-  failed" email. `CI Gate` does not read
-  labels. A push with CI's own token
-  starts no run, so `save-snapshots.sh`
-  starts CI and sets the status itself.
-  Each writer reads the labels again
-  after writing, so an older read can't
-  release a recording. Removing
-  the label by hand cancels a recording
-  and releases the merge. Job names
-  hold no `${{ }}`: GitHub leaves a
-  skipped job's name raw, and appends
-  matrix values itself.
-  `precision: 0.9999` lets only 0.01% of
-  pixels differ (~130 on a phone image):
-  runners now and then draw up to ~36 a
-  shade off, so 1 and 0.99999 were
-  flaky. Don't loosen it further: at
-  0.99 a changed date format passed.
-  Re-record after Xcode, iOS or snapshot
-  library updates. Nothing animated on a
-  snapshot screen: a `ProgressView`
-  spinner draws a different frame each
-  run, so use a still image there.
-  CI tests on iPhone 17 with the iOS the
-  images were drawn on, saved in
-  `__Snapshots__/iOS.txt` (`run-tests.sh`
-  logs which), so every run matches even
-  while GitHub rolls out a new runner
-  image. `record-snapshots` draws on the
-  newest iOS and saves it; so does the
-  first run without the file (a new app).
-  A newer iOS on the runner only warns on
-  the PR: move to it by adding
-  `record-snapshots`. If the saved iOS is
-  gone, the snapshot tests fail and say
-  to record again (iOS draws system
-  controls, e.g. the date picker's
-  format). On `main`, a newer iOS opens a
-  PR moving to it, assigned to the owner
-  (the template's `docs/IOS-UPDATES.md`).
-  Tests run in
-  US English and UTC whatever the
-  simulator's settings (`project.yml`
+  `NovarenaTests/__Snapshots__/`.
+  How images are recorded and compared is the
+  template's, at the release pinned (its
+  `AGENTS.md`, "Building", with
+  `docs/SNAPSHOT-APP.md` and
+  `docs/IOS-UPDATES.md`): missing images, the
+  `record-snapshots` label, the `Snapshots`
+  hold, the iOS saved in
+  `__Snapshots__/iOS.txt` and the precision.
+  What to do here: CI commits missing images
+  to the PR branch, so fetch before pushing
+  again, and look at them in that commit, as
+  a new image was only compared with itself.
+  After an intended visual change, add the
+  `record-snapshots` label first, then push,
+  and don't delete images in that push; the
+  label comes off after one recording, so a
+  later visual change needs it again. A
+  failed comparison uploads `snapshot-diffs`.
+  A run GitHub holds behind "Approve and run"
+  is the owner's to approve: inspect it,
+  never approve it yourself. Re-record after
+  Xcode, iOS or snapshot library updates.
+  Nothing animated on a snapshot screen (a
+  `ProgressView` spinner draws a different
+  frame each run): use a still image. Don't
+  loosen `precision: 0.9999`: at 0.99 a
+  changed date format passed.
+  Tests run in US English and UTC whatever
+  the simulator's settings (`project.yml`
   scheme, `App.start`).
 - Test-only Swift packages are declared in
   `Packages/TestSupport/Package.swift`
@@ -588,13 +501,27 @@ uploading) runs in CI.
   (release notes); the user merges. If
   snapshots change, re-record them before
   merging.
-- CI's `Workflows & scripts` job runs
-  actionlint on `.github/workflows/` and
-  ShellCheck on every `*.sh`. The session
-  start hook installs both (at the
-  versions the template pins), so run
-  them before pushing workflow or script
-  changes.
+- CI's `actionlint` and `ShellCheck` checks
+  (steps of the template's `Quick checks`
+  job) run actionlint on `.github/workflows/`
+  and ShellCheck on every `*.sh`. The session
+  start hook installs both, at the versions
+  the template pins, so run them before
+  pushing workflow or script changes.
+- `.github/scripts` is not this repo's: it is
+  an ignored link into `.ci` (the template's
+  `.github` at the release pinned), which
+  `.github/setup-ci.sh` makes and
+  `.gitignore` lists. Git tracks nothing in
+  it, so a file added or edited there never
+  reaches a commit or CI and is gone with the
+  next fetch. This app's own scripts live in
+  tracked paths outside it (`.github/rules/`,
+  the rules' test and balance scripts), and
+  workflows and docs name them there. A fix
+  to a shared script is made in
+  `Gastly92/ios-template` and arrives with a
+  release.
 - Periphery (CI step after the build)
   fails on unused code. Delete it rather
   than ignore it; no `periphery:ignore`
@@ -701,6 +628,30 @@ uploading) runs in CI.
   `UserDefaults` / `@AppStorage`: reason
   `CA92.1`). `PrivacyInfoTests` checks the
   manifest.
+- Claims about the app are accurate and
+  scoped, wherever they appear: the App Store
+  listing and its privacy answers, posters
+  and captions, `site/`, the README and
+  in-app copy. Say what the app itself does,
+  not what happens to the user's data
+  everywhere. Before writing "nothing leaves
+  the phone", "offline", "no data collected"
+  or the like, account for each way out: what
+  the user shares or saves on purpose (the
+  Share Sheet, Files, Photos), what the
+  system syncs or backs up (iCloud, CloudKit,
+  device backups, App Groups and the
+  Keychain), and every outside service the
+  app or its backend talks to (an API, a
+  sign-in, a bank or AI provider). Name the
+  exception or narrow the claim, and keep the
+  listing, the privacy manifest and the
+  privacy page saying the same thing. A claim
+  no test or code path backs is rewritten or
+  dropped. For this app: no account or
+  backend, and settings stay on the phone;
+  recheck both when saved runs, sync or
+  online play arrive.
 - `site/` holds the App Store support and
   privacy pages; `pages.yml` publishes
   them to GitHub Pages (the template's
