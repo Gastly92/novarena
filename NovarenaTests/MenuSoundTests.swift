@@ -6,9 +6,12 @@ final class MenuSoundTests: XCTestCase {
   @MainActor
   func testRouteChange() async throws {
     var starts = 0
-    let music = MenuSound { _ in
-      starts += 1
-    }
+    let music = MenuSound(
+      running: { _ in false },
+      start: { _ in
+        starts += 1
+      }
+    )
     music.play(true)
     music.setMenu(true)
     let feed = try XCTUnwrap(music.feed)
