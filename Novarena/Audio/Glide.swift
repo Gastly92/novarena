@@ -123,9 +123,10 @@ struct Glide: Sendable {
     )
     let output = filter(wave) * 0.566
     guard fade > 0 else { return output }
-    let tail = residue * (Float(fade) / 320)
+    let blend = Float(fade) / 320
+    let tail = residue * blend
     fade -= 1
-    return output + tail
+    return output * (1 - blend) + tail
   }
 
   /// 26 Hz high pass at 32 kHz.

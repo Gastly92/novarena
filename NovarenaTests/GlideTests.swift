@@ -45,14 +45,15 @@ final class GlideTests: XCTestCase {
 
   func testSkipOpening() throws {
     var song = try Glide(buildup: true)
+    var previous = Glide.Pair.zero
     for _ in 0..<40_000 {
-      _ = song.next()
+      previous = song.next()
     }
     song.enter()
     XCTAssertEqual(
       song.introFrame, TitleIntro.end
     )
-    _ = song.next()
+    XCTAssertEqual(song.next(), previous)
     song.leave()
     _ = song.next()
     XCTAssertEqual(song.frame, 2)

@@ -14,8 +14,8 @@ final class TitleIntroTests: XCTestCase {
     let peak = samples.reduce(Float.zero) {
       max($0, abs($1.x), abs($1.y))
     }
-    XCTAssertGreaterThan(peak, 0.02)
-    XCTAssertLessThan(peak, 0.30)
+    XCTAssertGreaterThan(peak, 0.30)
+    XCTAssertLessThan(peak, 0.75)
     XCTAssertTrue(samples.allSatisfy {
       $0.x.isFinite && $0.y.isFinite
     })
@@ -30,9 +30,11 @@ final class TitleIntroTests: XCTestCase {
           $0 + $1.x * $1.x + $1.y * $1.y
         } / Float(span)
     }
-    XCTAssertLessThan(
-      energy(0) * 16, energy(32_000)
-    )
+    let early = energy(3_200)
+    let late = energy(36_800)
+    XCTAssertGreaterThan(early, 0.03)
+    XCTAssertGreaterThan(late, early * 2.5)
+    XCTAssertLessThan(late, early * 10)
     let step = zip(
       samples, samples.dropFirst()
     ).reduce(Float.zero) { peak, pair in
@@ -41,7 +43,7 @@ final class TitleIntroTests: XCTestCase {
         peak, abs(change.x), abs(change.y)
       )
     }
-    XCTAssertLessThan(step, 0.04)
+    XCTAssertLessThan(step, 0.06)
   }
 
   func testImpactClock() {

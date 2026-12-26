@@ -28,13 +28,25 @@ enum TitleIntro {
         phase * 1.0006, color: color
       ) * 0.75
       let tail = Float(hit - 1 - index)
-      let gain = unit * unit
-        * (3 - 2 * unit) * min(1, tail / 640)
+      // A short attack reaches mezzo forte;
+      // the crescendo leads to fortissimo.
+      let attack = min(
+        1, Float(index) / 1_600
+      )
+      let release = min(1, tail / 320)
+      let gain = (1.3 + 2.9 * unit)
+        * smooth(attack) * smooth(release)
       return SIMD2(
         (center + left) * gain,
         (center + right) * gain
       )
     }
+  }
+
+  private static func smooth(
+    _ unit: Float
+  ) -> Float {
+    unit * unit * (3 - 2 * unit)
   }
 
   /// Slightly detuned, rounded partials
