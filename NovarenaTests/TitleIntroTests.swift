@@ -21,6 +21,18 @@ final class TitleIntroTests: XCTestCase {
     })
   }
 
+  func testExponentialLevel() {
+    let start = TitleIntro.level(0)
+    let mid = TitleIntro.level(0.5)
+    let end = TitleIntro.level(1)
+    XCTAssertEqual(start, 0.75)
+    XCTAssertEqual(end, 4.7, accuracy: 0.001)
+    XCTAssertEqual(
+      mid / start, end / mid,
+      accuracy: 0.001
+    )
+  }
+
   func testSwellGrowsWithoutStatic() {
     let samples = TitleIntro.samples()
     let span = TitleIntro.rate / 4
@@ -35,7 +47,7 @@ final class TitleIntroTests: XCTestCase {
       TitleIntro.hit - 11_200
     )
     XCTAssertGreaterThan(early, 0.01)
-    XCTAssertGreaterThan(late, early * 5)
+    XCTAssertGreaterThan(late, early * 8)
     XCTAssertLessThan(late, early * 24)
     let step = zip(
       samples, samples.dropFirst()

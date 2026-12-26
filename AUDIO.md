@@ -50,8 +50,9 @@ of sources, previews and exports.
 This branch tries a different entrance
 for listening and phone review. The
 first 1.8 s is a warm pitched swell,
-from a softer start to fortissimo,
-with no noise or drum beat. Gold
+rising exponentially from a softer
+start to fortissimo, without noise
+or a drum beat. Gold
 particles converge as the existing art
 emerges. The original first downbeat
 lands with a title splash and a brief

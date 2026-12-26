@@ -34,15 +34,19 @@ enum TitleIntro {
         1, Float(index) / 1_600
       )
       let release = min(1, tail / 320)
-      let level = 0.75 + 3.95 * unit
-        * (0.65 + 0.35 * unit)
-      let gain = level
+      let gain = level(unit)
         * smooth(attack) * smooth(release)
       return SIMD2(
         (center + left) * gain,
         (center + right) * gain
       )
     }
+  }
+
+  /// Exponential amplitude from 0.75
+  /// to 4.7, before attack and release.
+  static func level(_ unit: Float) -> Float {
+    0.75 * powf(4.7 / 0.75, unit)
   }
 
   private static func smooth(
