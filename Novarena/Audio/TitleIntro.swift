@@ -5,84 +5,42 @@ import Foundation
 /// is 2.3 seconds later.
 enum TitleIntro {
   static let rate = 32_000
-  static let riseStart = 41_600
   static let hit = 73_600
   static let end = 83_200
+  static let count = 84_480
 
-  /// A warm, pitched swell instead of
-  /// filtered noise. The root and fifth
-  /// resolve into the original opening.
-  static func samples() -> [SIMD2<Float>] {
-    (0..<hit).map { index in
-      let time = Float(index) / Float(rate)
-      let unit = progress(index)
-      let phase = 2 * Float.pi * time
-        * (0.985 + 0.0075 * unit)
-      let color = 0.25 + 0.75 * unit
-      let low = 0.044 * sinf(87.307 * phase)
-      let center = low
-        + 0.45 * voice(phase, color: color)
-      let left = voice(
-        phase * 0.9994, color: color
-      ) * 0.75
-      let right = voice(
-        phase * 1.0006, color: color
-      ) * 0.75
-      let tail = Float(hit - 1 - index)
-      // A gentle attack gives way to a
-      // steeper crescendo into fortissimo.
-      let attack = min(
-        1, Float(index) / 1_600
-      )
-      let release = min(1, tail / 320)
-      let gain = level(unit)
-        * smooth(attack) * smooth(release)
-      return SIMD2(
-        (center + left) * gain,
-        (center + right) * gain
-      )
+  /// Approved orchestral cue, with a
+  /// short tail over the first beat.
+  static func samples(
+    bundle: Bundle = .main
+  ) throws -> [SIMD2<Float>] {
+    guard let url = bundle.url(
+      forResource: "TitleIntro",
+      withExtension: "pcm",
+      subdirectory: "Layers"
+    ) else {
+      throw CocoaError(.fileNoSuchFile)
+    }
+    let data = try Data(contentsOf: url)
+    let frames = try Glide.decode(
+      data, frames: count
+    )
+    return frames.map {
+      SIMD2<Float>($0) / 32_767
     }
   }
 
-  /// Preserve the original soft entrance.
-  /// Stretch its final rise to one second.
-  static func progress(
-    _ index: Int
-  ) -> Float {
-    let lead = min(index, riseStart)
-    let rise = max(0, index - riseStart)
-    let shape = riseStart
-      + (hit - riseStart) / 2
-    return (Float(lead) + Float(rise) * 0.5)
-      / Float(shape)
-  }
-
-  /// Exponential amplitude from 0.75
-  /// to 4.7, accelerating near the hit.
-  static func level(_ unit: Float) -> Float {
-    0.75 * powf(4.7 / 0.75, unit * unit)
-  }
-
-  private static func smooth(
-    _ unit: Float
-  ) -> Float {
-    unit * unit * (3 - 2 * unit)
-  }
-
-  /// Slightly detuned, rounded partials
-  /// give the swell a soft string-like
-  /// body without a hiss or drum attack.
-  private static func voice(
-    _ phase: Float, color: Float
-  ) -> Float {
-    let root = 174.614 * phase
-    let fifth = 261.626 * phase
-    let body = 0.075 * sinf(root)
-      + 0.045 * sinf(fifth + 0.8)
-    let upper = 0.032 * sinf(2 * root + 0.5)
-      + 0.018 * sinf(3 * root + 1.1)
-      + 0.016 * sinf(2 * fifth + 0.4)
-    return body + color * upper
+  /// Keep the original score at unity
+  /// and use only its remaining headroom.
+  static func mixTail(
+    _ score: SIMD2<Float>,
+    _ tail: SIMD2<Float>
+  ) -> SIMD2<Float> {
+    let room = SIMD2(
+      max(0, 1 - abs(score.x)),
+      max(0, 1 - abs(score.y))
+    )
+    return score + tail * room
   }
 }
 
@@ -124,8 +82,31 @@ struct TitleCue {
     return Double(tail) / Double(span)
   }
 
+  /// Studio credit on black first.
+  /// Fade it before unveiling the art.
+  var studioOpacity: Double {
+    let age = Double(frame)
+    let intro = smooth(age / 6_400)
+    let outro = smooth(
+      (age - 36_800) / 14_400
+    )
+    return intro * (1 - outro)
+  }
+
+  private var artRise: Double {
+    smooth(
+      Double(frame - 51_200) / 22_400
+    )
+  }
+
   var shade: Double {
-    1 - rise * rise * (3 - 2 * rise)
+    1 - artRise
+  }
+
+  private func smooth(_ value: Double)
+    -> Double {
+    let unit = max(0, min(1, value))
+    return unit * unit * (3 - 2 * unit)
   }
 
   var titleOpacity: Double {
@@ -146,7 +127,7 @@ struct TitleCue {
   }
 
   var particleOpacity: Double {
-    0.65 * rise * (1 - settle)
+    0.65 * artRise * (1 - settle)
   }
 
   var particleDistance: CGFloat {

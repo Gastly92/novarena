@@ -47,41 +47,47 @@ of sources, previews and exports.
 
 ### Proposed one-shot title buildup
 
-This branch tries a different entrance
-for listening and phone review. The
-first 2.3 s opens with a warm pitched
-swell and a final one-second crescendo.
-Gold particles converge as the
-art emerges. The original first downbeat
-lands with the title splash and a brief
-gold ring. Listening feedback rejected
-the added timpani roll and cymbal crash.
-Leave those out: use the original
-downbeat without a second accent.
-No new recording or third-party sample
-is used in the branch; the swell is
-synthesized by TitleIntro.swift.
-The existing Glide layers stay unchanged.
-An acoustic orchestral alternative
-can be auditioned privately before
-considering a new audio asset.
+This branch uses the orchestral swell
+approved in the contributor listening
+test. See [cue source][intro-source]
+for the original generated audio,
+provenance and reproducible render.
+The first 2.3 s grows from a single
+F minor chord into the original score.
+The blended orchestral percussion is
+part of that cue; do not layer separate
+synthetic timpani or cymbal effects.
+The 0.34 s tail uses the score's spare
+headroom. The existing music layers
+and their loop stay unchanged.
 
-The intro clock is separate from the
-score's loop and is used to drive the
-title's animation. A tap during it
-skips the buildup and opens the menu,
-with a short fade to avoid a click.
+On black, show "Presented by" and the
+studio credit. The studio name is TBD;
+"TBD Studios" is a replaceable
+placeholder, not an approved brand.
+Fade the credit out by 1.6 s, then
+reveal the art and gathering particles.
+At 2.3 s the title lands oversized
+with the original first beat and an
+expanding gold ring. It settles by
+2.6 s. The audio clock drives both
+the credit and the title reveal.
+
+A tap skips the buildup and opens the
+menu with a short fade to avoid a click.
 Return to Title does not replay it.
 A muted launch uses a visual timer;
 Reduce Motion shows the settled title.
 
-Pending: listening approval, iPhone
-alignment and interruption checks,
-native tests and maintainer review.
-The approved direction above remains
-the reference until this alternative
-is accepted. No release is proposed
-yet.
+Listening direction approved for this
+review branch. Pending: final studio
+name, iPhone alignment and interruption
+checks, native tests, rights review
+and maintainer approval for release.
+The prior approved direction above
+remains the release reference.
+
+[intro-source]: Audio/TitleIntro/README.md
 
 ### Glide v2 in the app
 

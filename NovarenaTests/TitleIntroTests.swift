@@ -3,8 +3,8 @@ import XCTest
 
 final class TitleIntroTests: XCTestCase {
   func testRiser() throws {
-    let samples = TitleIntro.samples()
-    XCTAssertEqual(samples.count, 73_600)
+    let samples = try TitleIntro.samples()
+    XCTAssertEqual(samples.count, 84_480)
     XCTAssertEqual(
       try XCTUnwrap(samples.first), .zero
     )
@@ -21,24 +21,16 @@ final class TitleIntroTests: XCTestCase {
     })
   }
 
-  func testAcceleratingLevel() {
-    let start = TitleIntro.level(0)
-    let mid = TitleIntro.level(0.5)
-    let end = TitleIntro.level(1)
-    XCTAssertEqual(start, 0.75)
-    XCTAssertEqual(end, 4.7, accuracy: 0.001)
-    XCTAssertLessThan(
-      mid / start, end / mid
-    )
-    let late = TitleIntro.level(0.75)
-    let early = TitleIntro.level(0.25)
-    XCTAssertGreaterThan(
-      end / late, early / start
+  func testMissingCue() {
+    XCTAssertThrowsError(
+      try TitleIntro.samples(
+        bundle: Bundle(for: Self.self)
+      )
     )
   }
 
-  func testSwellGrowsWithoutStatic() {
-    let samples = TitleIntro.samples()
+  func testSwellGrowsWithoutStatic() throws {
+    let samples = try TitleIntro.samples()
     let span = TitleIntro.rate / 4
     func energy(_ start: Int) -> Float {
       samples[start..<(start + span)]
@@ -50,9 +42,11 @@ final class TitleIntroTests: XCTestCase {
     let late = energy(
       TitleIntro.hit - 11_200
     )
-    XCTAssertGreaterThan(early, 0.006)
-    XCTAssertGreaterThan(late, early * 12)
-    XCTAssertLessThan(late, early * 55)
+    let middle = energy(24_000)
+    XCTAssertGreaterThan(early, 0.001)
+    XCTAssertGreaterThan(middle, early * 3)
+    XCTAssertGreaterThan(late, middle * 8)
+    XCTAssertLessThan(late, early * 65)
     let step = zip(
       samples, samples.dropFirst()
     ).reduce(Float.zero) { peak, pair in
@@ -61,21 +55,57 @@ final class TitleIntroTests: XCTestCase {
         peak, abs(change.x), abs(change.y)
       )
     }
-    XCTAssertLessThan(step, 0.09)
+    XCTAssertLessThan(step, 0.10)
   }
 
-  func testExtendedRise() {
-    let start = TitleIntro.riseStart
+  func testTailHeadroom() {
+    let score = SIMD2<Float>(0.99, -0.99)
+    let tail = SIMD2<Float>(0.5, -0.5)
+    let mix = TitleIntro.mixTail(score, tail)
     XCTAssertEqual(
-      TitleIntro.hit - start, 32_000
+      mix.x, 0.995, accuracy: 0.0001
     )
     XCTAssertEqual(
-      TitleIntro.progress(start),
-      Float(41_600) / 57_600,
-      accuracy: 0.0001
+      mix.y, -0.995, accuracy: 0.0001
     )
     XCTAssertEqual(
-      TitleIntro.progress(TitleIntro.hit), 1
+      TitleIntro.mixTail(score, .zero),
+      score
+    )
+  }
+
+  func testStudioCredit() {
+    func cue(_ frame: Int) -> TitleCue {
+      TitleCue.resolve(
+        audio: frame, seconds: 0,
+        motion: true
+      )
+    }
+    XCTAssertEqual(cue(0).studioOpacity, 0)
+    XCTAssertEqual(
+      cue(6_400).studioOpacity, 1
+    )
+    let holding = cue(32_000)
+    XCTAssertEqual(holding.shade, 1)
+    XCTAssertEqual(holding.titleOpacity, 0)
+    XCTAssertEqual(
+      holding.particleOpacity, 0
+    )
+    let fading = cue(44_000)
+    XCTAssertEqual(fading.studioOpacity, 0.5)
+    XCTAssertEqual(fading.shade, 1)
+    let gone = cue(51_200)
+    XCTAssertEqual(gone.studioOpacity, 0)
+    XCTAssertEqual(gone.shade, 1)
+    let emerging = cue(62_400)
+    XCTAssertEqual(emerging.studioOpacity, 0)
+    XCTAssertEqual(emerging.shade, 0.5)
+    XCTAssertEqual(emerging.titleOpacity, 0)
+    XCTAssertEqual(
+      cue(73_600).titleOpacity, 1
+    )
+    XCTAssertEqual(
+      cue(83_200).studioOpacity, 0
     )
   }
 
@@ -157,5 +187,6 @@ final class TitleIntroTests: XCTestCase {
       still.frame, TitleIntro.end
     )
     XCTAssertEqual(still.titleOpacity, 1)
+    XCTAssertEqual(still.studioOpacity, 0)
   }
 }

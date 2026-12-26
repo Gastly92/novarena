@@ -86,6 +86,14 @@ struct HomeView: View {
           )
       }
     }
+    .overlay {
+      studioCredit
+        .opacity(cue.studioOpacity)
+        .allowsHitTesting(false)
+        .accessibilityHidden(
+          cue.studioOpacity == 0
+        )
+    }
     .background {
       Image(decorative: "Spire")
         .resizable()
@@ -108,6 +116,21 @@ struct HomeView: View {
         }
         .ignoresSafeArea()
     }
+  }
+
+  private var studioCredit: some View {
+    VStack(spacing: 12) {
+      Text("Presented by")
+        .font(.subheadline)
+        .tracking(3)
+      // Temporary name, pending decision.
+      Text("TBD Studios")
+        .font(.title2.weight(.semibold))
+        .tracking(2)
+    }
+    .foregroundStyle(.white)
+    .multilineTextAlignment(.center)
+    .padding()
   }
 
   private func crest(

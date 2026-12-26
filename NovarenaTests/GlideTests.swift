@@ -11,24 +11,32 @@ final class GlideTests: XCTestCase {
     XCTAssertThrowsError(
       try Glide.decode(Data())
     )
+    XCTAssertThrowsError(
+      try Glide(
+        bundle: bundle, buildup: true
+      )
+    )
   }
 
   func testOpeningOnce() throws {
     var song = try Glide(buildup: true)
     var original = try Glide()
-    for _ in 0..<TitleIntro.hit {
-      _ = song.next()
+    let cue = try TitleIntro.samples()
+    let opening = cue.prefix(TitleIntro.hit)
+    for sample in opening {
+      XCTAssertEqual(song.next(), sample)
     }
     XCTAssertEqual(song.frame, 0)
     XCTAssertEqual(
       song.introFrame, TitleIntro.hit
     )
-    // The reveal and subsequent playback use
-    // the original score, with no added hit.
-    let settle = TitleIntro.end - TitleIntro.hit
-    for _ in 0..<settle {
+    for sample in cue.dropFirst(
+      TitleIntro.hit
+    ) {
+      let dry = original.next()
       XCTAssertEqual(
-        song.next(), original.next()
+        song.next(),
+        TitleIntro.mixTail(dry, sample)
       )
     }
     XCTAssertEqual(
@@ -42,7 +50,8 @@ final class GlideTests: XCTestCase {
       song.introFrame, TitleIntro.end
     )
     XCTAssertEqual(
-      song.frame, settle + 2
+      song.frame,
+      TitleIntro.count - TitleIntro.hit + 2
     )
   }
 

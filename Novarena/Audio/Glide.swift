@@ -12,6 +12,7 @@ struct Glide: Sendable {
   static let beat = 15_000
   private let layers: [[Sample]]
   private let riser: [Pair]
+  private var tailFrame: Int?
   private(set) var introFrame: Int
   private var residue = Pair.zero
   private var fade = 0
@@ -32,8 +33,12 @@ struct Glide: Sendable {
     self.frame = menu ? 256_000 : frame
     let opens = buildup && !menu
       && frame == 0
-    introFrame = opens ? 0 : TitleIntro.end
-    riser = opens ? TitleIntro.samples() : []
+    riser = opens
+      ? (try? TitleIntro.samples(
+        bundle: bundle
+      )) ?? [] : []
+    introFrame = riser.isEmpty
+      ? TitleIntro.end : 0
     onTitle = !menu
     elapsed = menu ? 180_000 : nil
     layers = try (0...8).map { index in
@@ -71,7 +76,8 @@ struct Glide: Sendable {
     // Keep a short tail when a tap cuts
     // the riser before its own fade.
     if introFrame > 0,
-      introFrame < riser.count {
+      introFrame <= TitleIntro.hit,
+      !riser.isEmpty {
       residue = riser[introFrame - 1]
       fade = 320
     }
@@ -89,8 +95,11 @@ struct Glide: Sendable {
 
   mutating func next() -> Pair {
     if introFrame < TitleIntro.end {
+      if introFrame == TitleIntro.hit {
+        tailFrame = introFrame
+      }
       introFrame += 1
-      if introFrame <= riser.count {
+      if introFrame <= TitleIntro.hit {
         return riser[introFrame - 1]
       }
     }
@@ -121,7 +130,14 @@ struct Glide: Sendable {
     let wave = Pair(
       tanhf(input.x), tanhf(input.y)
     )
-    let output = filter(wave) * 0.566
+    var output = filter(wave) * 0.566
+    if let index = tailFrame {
+      output = TitleIntro.mixTail(
+        output, riser[index]
+      )
+      tailFrame = index + 1 < riser.count
+        ? index + 1 : nil
+    }
     guard fade > 0 else { return output }
     let blend = Float(fade) / 320
     let tail = residue * blend
