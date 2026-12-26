@@ -23,23 +23,26 @@ final class GlideTests: XCTestCase {
     XCTAssertEqual(
       song.introFrame, TitleIntro.hit
     )
+    let accent = TitleIntro.accentSamples()
+    for sample in accent {
+      let dry = original.next()
+      XCTAssertEqual(
+        song.next(),
+        TitleIntro.mixAccent(dry, sample)
+      )
+    }
     XCTAssertEqual(
       song.next(), original.next()
     )
-    XCTAssertEqual(song.frame, 1)
-    let tail = TitleIntro.end
-      - TitleIntro.hit
-    for _ in 0..<tail {
-      _ = song.next()
-    }
     song.leave()
-    _ = song.next()
+    XCTAssertEqual(
+      song.next(), original.next()
+    )
     XCTAssertEqual(
       song.introFrame, TitleIntro.end
     )
     XCTAssertEqual(
-      song.frame,
-      TitleIntro.end - TitleIntro.hit + 2
+      song.frame, accent.count + 2
     )
   }
 
@@ -58,9 +61,18 @@ final class GlideTests: XCTestCase {
     _ = song.next()
     XCTAssertEqual(song.frame, 2)
     XCTAssertNil(song.elapsed)
+    var original = try Glide()
+    original.enter()
+    _ = original.next()
+    original.leave()
+    _ = original.next()
     for _ in 0..<320 {
       XCTAssertTrue(song.next().x.isFinite)
+      _ = original.next()
     }
+    XCTAssertEqual(
+      song.next(), original.next()
+    )
     let menu = try Glide(
       menu: true, buildup: true
     )

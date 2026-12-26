@@ -7,6 +7,7 @@ enum TitleIntro {
   static let rate = 32_000
   static let hit = 57_600
   static let end = 67_200
+  static let accentLength = 19_200
 
   /// A warm, pitched swell instead of
   /// filtered noise. The root and fifth
@@ -44,9 +45,84 @@ enum TitleIntro {
   }
 
   /// Exponential amplitude from 0.75
-  /// to 4.7, before attack and release.
+  /// to 4.7, accelerating near the hit.
   static func level(_ unit: Float) -> Float {
-    0.75 * powf(4.7 / 0.75, unit)
+    0.75 * powf(4.7 / 0.75, unit * unit)
+  }
+
+  /// One-shot splash and tuned drum,
+  /// rendered in advance of playback.
+  static func accentSamples()
+    -> [SIMD2<Float>] {
+    var seed: UInt32 = 137
+    var slow: Float = 0
+    var fast: Float = 0
+    return (0..<accentLength).map { index in
+      let time = Float(index) / Float(rate)
+      seed = seed &* 1_664_525
+        &+ 1_013_904_223
+      let noise = Float(seed >> 8)
+        / 8_388_608 - 1
+      slow += (noise - slow) * 0.25
+      fast += (noise - fast) * 0.77
+      let phase = 2 * Float.pi * time
+      let splash = cymbal(
+        phase, air: fast - slow, time: time
+      )
+      let drum = timpani(time)
+      let attack = min(1, Float(index) / 80)
+      let tail = Float(
+        accentLength - 1 - index
+      )
+      let gain = smooth(attack)
+        * smooth(min(1, tail / 1_920))
+      return SIMD2(
+        (drum + 0.84 * splash) * gain,
+        (drum + 1.10 * splash) * gain
+      )
+    }
+  }
+
+  private static func cymbal(
+    _ phase: Float, air: Float, time: Float
+  ) -> Float {
+    let bronze = 0.042 * sinf(2_729 * phase)
+      + 0.032 * sinf(3_947 * phase + 0.3)
+      + 0.021 * sinf(5_437 * phase + 1.2)
+      + 0.014 * sinf(7_103 * phase)
+    return (0.34 * air + bronze)
+      * expf(-time / 0.135)
+  }
+
+  private static func timpani(
+    _ time: Float
+  ) -> Float {
+    let bend = 0.002
+      * (1 - expf(-time / 0.025))
+    let phase = 2 * Float.pi * 87.307
+      * (time + bend)
+    let body = 0.26 * sinf(phase)
+      * expf(-time / 0.19)
+    let ring = 0.105 * sinf(1.5 * phase)
+      * expf(-time / 0.11)
+    let mallet = 0.065 * sinf(2 * phase)
+      * expf(-time / 0.065)
+    return body + ring + mallet
+      + 0.03 * sinf(2.44 * phase)
+      * expf(-time / 0.039)
+  }
+
+  /// Use the score's remaining headroom
+  /// so the new impact does not clip.
+  static func mixAccent(
+    _ score: SIMD2<Float>,
+    _ accent: SIMD2<Float>
+  ) -> SIMD2<Float> {
+    let room = SIMD2(
+      max(0, 1 - abs(score.x)),
+      max(0, 1 - abs(score.y))
+    )
+    return score + accent * room
   }
 
   private static func smooth(

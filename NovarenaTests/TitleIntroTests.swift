@@ -21,15 +21,19 @@ final class TitleIntroTests: XCTestCase {
     })
   }
 
-  func testExponentialLevel() {
+  func testAcceleratingLevel() {
     let start = TitleIntro.level(0)
     let mid = TitleIntro.level(0.5)
     let end = TitleIntro.level(1)
     XCTAssertEqual(start, 0.75)
     XCTAssertEqual(end, 4.7, accuracy: 0.001)
-    XCTAssertEqual(
-      mid / start, end / mid,
-      accuracy: 0.001
+    XCTAssertLessThan(
+      mid / start, end / mid
+    )
+    let late = TitleIntro.level(0.75)
+    let early = TitleIntro.level(0.25)
+    XCTAssertGreaterThan(
+      end / late, early / start
     )
   }
 
@@ -46,7 +50,7 @@ final class TitleIntroTests: XCTestCase {
     let late = energy(
       TitleIntro.hit - 11_200
     )
-    XCTAssertGreaterThan(early, 0.01)
+    XCTAssertGreaterThan(early, 0.006)
     XCTAssertGreaterThan(late, early * 8)
     XCTAssertLessThan(late, early * 24)
     let step = zip(
@@ -58,6 +62,37 @@ final class TitleIntroTests: XCTestCase {
       )
     }
     XCTAssertLessThan(step, 0.06)
+  }
+
+  func testAccent() throws {
+    let accent = TitleIntro.accentSamples()
+    XCTAssertEqual(accent.count, 19_200)
+    XCTAssertEqual(
+      try XCTUnwrap(accent.first), .zero
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(accent.last), .zero
+    )
+    let peak = accent.reduce(Float.zero) {
+      max($0, abs($1.x), abs($1.y))
+    }
+    XCTAssertGreaterThan(peak, 0.15)
+    XCTAssertLessThan(peak, 0.8)
+    XCTAssertTrue(accent.allSatisfy {
+      $0.x.isFinite && $0.y.isFinite
+    })
+    let full = SIMD2<Float>(0.99, -0.99)
+    for sample in accent {
+      let mixed = TitleIntro.mixAccent(
+        full, sample
+      )
+      XCTAssertLessThanOrEqual(
+        abs(mixed.x), 1
+      )
+      XCTAssertLessThanOrEqual(
+        abs(mixed.y), 1
+      )
+    }
   }
 
   func testImpactClock() {

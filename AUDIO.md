@@ -50,17 +50,18 @@ of sources, previews and exports.
 This branch tries a different entrance
 for listening and phone review. The
 first 1.8 s is a warm pitched swell,
-rising exponentially from a softer
-start to fortissimo, without noise
-or a drum beat. Gold
-particles converge as the existing art
+rising exponentially with a steeper
+finish, without noise or a drum beat.
+Gold particles converge as the art
 emerges. The original first downbeat
-lands with a title splash and a brief
-gold ring, then the score plays as
+lands with a cymbal splash and tuned
+timpani, the title splash and a brief
+gold ring. The extra percussion decays
+over 0.6 s, then the score plays as
 before. No new recording or third-party
-sample is used: the riser is synthesized
-by TitleIntro.swift, and the existing
-Glide layers stay unchanged.
+sample is used: the swell and accent
+are synthesized by TitleIntro.swift.
+The existing Glide layers stay unchanged.
 
 The intro clock is separate from the
 score's loop and is used to drive the
