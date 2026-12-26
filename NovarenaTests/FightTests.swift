@@ -93,7 +93,7 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
       fight.preview(of: 2),
-      ["Ember Hide −19%, 81% left"]
+      ["Ember Hide −20%, 80% left"]
     )
     XCTAssertEqual(
       fight.preview(of: 3), ["Out of reach"]
@@ -264,10 +264,10 @@ final class FightTests: XCTestCase {
 
   /// Maren's Grace (750, by half on
   /// metal) can only go on an ally it
-  /// can mend: Gerald, his plate at 178,
+  /// can mend: Gerald, his plate at 101,
   /// or Maren herself, not a foe.
   /// Tapping him in the arena plans it;
-  /// using it heals him to 553, and the
+  /// using it heals him to 476, and the
   /// skills stay open for her Sanctified
   /// Mace.
   func testHeals() {
@@ -275,7 +275,7 @@ final class FightTests: XCTestCase {
     XCTAssertEqual(fight.actor?.id, 1)
     XCTAssertEqual(
       fight.preview(of: 0),
-      ["Plate +375: 178 → 553 of 2,700"]
+      ["Plate +375: 101 → 476 of 2,700"]
     )
     let foe = fight.preview(of: 2)
     XCTAssertTrue(foe.isEmpty)
@@ -287,7 +287,7 @@ final class FightTests: XCTestCase {
     fight.use()
     XCTAssertEqual(
       fight.battle.units[0].layers,
-      [553, 2310]
+      [476, 2310]
     )
     XCTAssertNil(fight.chosen)
   }
