@@ -208,7 +208,9 @@ public extension Battle {
   /// scaled by its main action's weight
   /// and by how much of its movement it
   /// used (`Rules.pace`). Burning ground
-  /// it ends on burns it (`scorch`). If
+  /// it ends on burns it (`scorch`), its
+  /// burns burn, then it stokes the
+  /// battle if it does (`stoke`). If
   /// it didn't choose which way to face,
   /// it faces the nearest foe.
   mutating func endTurn() throws(Mistake) {
@@ -235,7 +237,25 @@ public extension Battle {
       units[mover.id].isUp {
       suffer(mover.id)
     }
+    stoke(by: mover.id)
     settle()
+  }
+
+  /// Unit `id`, its turn over and still
+  /// up, raises the intensity by what its
+  /// passives stoke, logged.
+  private mutating func stoke(by id: Int) {
+    let unit = units[id]
+    let more = unit.unit.stokes
+    guard more > 0, unit.isUp else {
+      return
+    }
+    stoked += more
+    log.append(.stokes(
+      unit.unit.name,
+      adds: more,
+      now: intensity
+    ))
   }
 
   /// Plays the rest of the unit on turn's

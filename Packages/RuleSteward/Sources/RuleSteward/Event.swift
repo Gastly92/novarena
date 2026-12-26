@@ -95,6 +95,10 @@ public enum Event: Sendable, Equatable {
   case suffers(String, status: String)
   /// A status runs out.
   case wearsOff(String, status: String)
+  /// A unit raises the battle's
+  /// intensity as its turn ends: by how
+  /// much, and what it is now.
+  case stokes(String, adds: Int, now: Int)
   case wins(Side)
 }
 
@@ -202,6 +206,11 @@ extension Event: CustomStringConvertible {
       "  \(name) suffers: \(status)"
     case let .wearsOff(name, status):
       "  \(name) is no longer \(status)"
+    case let .stokes(name, more, now):
+      """
+        \(name) stokes: intensity \
+      +\(more) (\(now)%)
+      """
     case .wins(.party):
       "The party wins"
     case .wins(.foes):

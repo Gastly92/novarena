@@ -70,7 +70,8 @@ public extension Unit {
 
   /// A fire demon: no armor, but a thick
   /// ember hide that grows back and that
-  /// fire can't touch; a master of fire.
+  /// fire can't touch; a master of fire,
+  /// whose presence heats the battle.
   static let ashka = Unit(
     "Ashka",
     kind: "fire demon",
@@ -121,6 +122,7 @@ public extension Unit {
         refill: 10
       ),
     ],
+    passives: [.stokes(2)]
   )
 
   /// A shield bearer: a tower shield over

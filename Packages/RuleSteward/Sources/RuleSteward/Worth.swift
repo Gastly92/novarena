@@ -10,11 +10,16 @@ extension Effect {
   /// hobble 1 a percent a turn (Chilled,
   /// 100); a stun 5 a tick (Stunned,
   /// 150).
-  /// Nothing for one that helps.
-  func worth(for turns: Int) -> Int {
+  /// Nothing for one that helps. A burn
+  /// counts by the battle's `intensity`,
+  /// in percent, as it burns by it.
+  func worth(
+    for turns: Int,
+    at intensity: Int
+  ) -> Int {
     switch self {
     case let .burn(power):
-      power * turns
+      power * intensity / 100 * turns
 
     case let .tax(percent):
       (percent - 100) * 4 * turns
@@ -64,13 +69,18 @@ extension Battle {
   /// reeds lit under it), an ally's
   /// against, and all of `mover`'s own
   /// against, even if it knocked it out
-  /// (`score` counts that too).
+  /// (`score` counts that too). Burns
+  /// and heat count by the intensity on
+  /// `mover`'s turn.
   func worth(
     of forecast: Forecast,
     after: Self,
     by mover: BattleUnit
   ) -> Int {
     var worth = 0
+    let intensity = intensity(
+      at: max(tick, mover.nextTurn)
+    )
     for hit in forecast.hits
     where units.indices.contains(hit.hit) {
       let foe = units[hit.hit]
@@ -78,7 +88,9 @@ extension Battle {
         continue
       }
       worth += hit.inflicts.map {
-        $0.effect.worth(for: $0.turns)
+        $0.effect.worth(
+          for: $0.turns, at: intensity
+        )
       } ?? 0
       worth += hit.drains.map {
         5 * min(
@@ -90,10 +102,10 @@ extension Battle {
     where unit.isUp || unit.id == mover.id {
       let now = after.arena.heat(
         at: unit.place
-      )
+      ) * intensity / 100
       let more = now - arena.heat(
         at: units[unit.id].place
-      )
+      ) * intensity / 100
       if unit.id == mover.id {
         worth -= now
       } else if unit.side == mover.side {

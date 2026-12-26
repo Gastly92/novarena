@@ -48,6 +48,10 @@ public struct Battle: Sendable {
   public internal(set) var log: [Event] = []
   /// The time, in ticks (100 a round).
   public internal(set) var tick = 0
+  /// What skills and passives have added
+  /// to the intensity, on top of the
+  /// rounds (`intensity`).
+  public internal(set) var stoked = 0
   /// The patches of ground that have
   /// changed for a while, and when each
   /// is over.

@@ -19,6 +19,11 @@ extension Passive {
         Last stand: with its body broken, \
         only exposed, not knocked out
         """)
+    case let .stokes(amount):
+      String(localized: """
+        Stoke: the battle's intensity \
+        +\(amount) as each of its turns ends
+        """)
     case let .steadyAim(percent):
       String(localized: """
         Steady aim: ranged hits \

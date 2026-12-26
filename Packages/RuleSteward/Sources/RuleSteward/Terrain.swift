@@ -261,8 +261,7 @@ extension Battle {
     )
     strike(
       id,
-      by: power * Rules.intensity(at: tick)
-        / 100,
+      by: power * intensity / 100,
       with: fire
     )
     if let side = winner {

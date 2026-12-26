@@ -246,11 +246,10 @@ extension Battle {
         kind: .burn,
         discipline: .fire
       )
-      let heat = Rules.intensity(at: tick)
       strike(
         id,
         by: Rules.damage(
-          fire, intensity: heat
+          fire, intensity: intensity
         ),
         with: fire
       )
