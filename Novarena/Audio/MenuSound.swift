@@ -85,9 +85,7 @@ final class MenuSound {
   private let running: Running
 
   init(
-    running: @escaping Running = {
-      $0.isRunning
-    },
+    running: @escaping Running = \.isRunning,
     start: @escaping Start = { engine in
       try? engine.start()
     }

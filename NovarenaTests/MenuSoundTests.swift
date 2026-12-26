@@ -56,11 +56,12 @@ final class MenuSoundTests: XCTestCase {
     var active = false
     var attempts = 0
     let music = MenuSound(
-      running: { _ in active }
-    ) { _ in
-      attempts += 1
-      active = attempts == 1
-    }
+      running: { _ in active },
+      start: { _ in
+        attempts += 1
+        active = attempts == 1
+      }
+    )
     music.play(true)
     let feed = try XCTUnwrap(music.feed)
     feed.reveal.withLock { $0 = 16_000 }
