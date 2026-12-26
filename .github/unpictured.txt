@@ -194,7 +194,6 @@ ScreenHost.swift
 HomeView.swift
   private func showTitle(_ show: Bool) {
   opened = nil
-  if settled { opened = nil }
   showTitle(false)
   showTitle(true)
   music?.setMenu(!show)

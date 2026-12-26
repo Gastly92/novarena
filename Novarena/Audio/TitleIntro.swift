@@ -44,21 +44,30 @@ enum TitleIntro {
   }
 }
 
-/// The visual reads the audio's cursor
-/// rather than starting a second timer.
-/// A muted title uses elapsed wall time.
+/// Follow the playing audio cursor.
+/// A monotonic deadline lets a muted,
+/// stalled or late engine reveal safely.
 struct TitleCue {
   let frame: Int
 
   static func resolve(
     audio: Int?,
     seconds: TimeInterval,
-    motion: Bool
+    motion: Bool,
+    previous: Int = 0
   ) -> Self {
     let elapsed = max(0, seconds)
       * Double(TitleIntro.rate)
-    let clock = audio ?? Int(
-      min(elapsed, Double(TitleIntro.end))
+    let end = Double(TitleIntro.end)
+    let wall = Int(min(elapsed, end))
+    // Give healthy audio a quarter second
+    // of slack. A silent or frozen cursor
+    // must not hide the title indefinitely.
+    let floor = Int(
+      min(end, max(0, elapsed - 8000))
+    )
+    let clock = max(
+      audio ?? wall, floor, previous
     )
     let bounded = min(
       TitleIntro.end, max(0, clock)
@@ -82,21 +91,10 @@ struct TitleCue {
     return Double(tail) / Double(span)
   }
 
-  /// Studio credit on black first.
-  /// Fade it before unveiling the art.
-  var studioOpacity: Double {
-    let age = Double(frame)
-    let intro = smooth(age / 6_400)
-    let outro = smooth(
-      (age - 36_800) / 14_400
-    )
-    return intro * (1 - outro)
-  }
-
+  /// Reveal the art and gathering gold
+  /// particles throughout the swell.
   private var artRise: Double {
-    smooth(
-      Double(frame - 51_200) / 22_400
-    )
+    smooth(rise)
   }
 
   var shade: Double {

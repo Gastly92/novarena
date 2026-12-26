@@ -38,7 +38,7 @@ final class TitleIntroTests: XCTestCase {
           $0 + $1.x * $1.x + $1.y * $1.y
         } / Float(span)
     }
-    let early = energy(3_200)
+    let early = energy(3200)
     let late = energy(
       TitleIntro.hit - 11_200
     )
@@ -74,46 +74,74 @@ final class TitleIntroTests: XCTestCase {
     )
   }
 
-  func testStudioCredit() {
-    func cue(_ frame: Int) -> TitleCue {
-      TitleCue.resolve(
-        audio: frame, seconds: 0,
-        motion: true
-      )
-    }
-    XCTAssertEqual(cue(0).studioOpacity, 0)
-    XCTAssertEqual(
-      cue(6_400).studioOpacity, 1
+  func testArtBuildup() {
+    let start = TitleCue(frame: 0)
+    XCTAssertEqual(start.shade, 1)
+    XCTAssertEqual(start.particleOpacity, 0)
+    let middle = TitleCue(frame: 36_800)
+    XCTAssertEqual(middle.shade, 0.5)
+    XCTAssertEqual(middle.titleOpacity, 0)
+    XCTAssertGreaterThan(
+      middle.particleOpacity, 0
     )
-    let holding = cue(32_000)
-    XCTAssertEqual(holding.shade, 1)
-    XCTAssertEqual(holding.titleOpacity, 0)
-    XCTAssertEqual(
-      holding.particleOpacity, 0
+    let hit = TitleCue(frame: TitleIntro.hit)
+    XCTAssertEqual(hit.shade, 0)
+    XCTAssertEqual(hit.titleOpacity, 1)
+  }
+
+  func testStalledClock() {
+    // A healthy cursor leads the reveal.
+    let live = cue(16_000, 0.6)
+    XCTAssertEqual(live.frame, 16_000)
+    // Even if the engine reports running,
+    // stale frames yield to the deadline.
+    let stalled = cue(
+      16_000,
+      1,
+      after: live.frame
     )
-    let fading = cue(44_000)
-    XCTAssertEqual(fading.studioOpacity, 0.5)
-    XCTAssertEqual(fading.shade, 1)
-    let gone = cue(51_200)
-    XCTAssertEqual(gone.studioOpacity, 0)
-    XCTAssertEqual(gone.shade, 1)
-    let emerging = cue(62_400)
-    XCTAssertEqual(emerging.studioOpacity, 0)
-    XCTAssertEqual(emerging.shade, 0.5)
-    XCTAssertEqual(emerging.titleOpacity, 0)
-    XCTAssertEqual(
-      cue(73_600).titleOpacity, 1
+    XCTAssertEqual(stalled.frame, 24_000)
+    let silent = cue(
+      nil,
+      1.5,
+      after: stalled.frame
+    )
+    XCTAssertEqual(silent.frame, 48_000)
+    // A late return to the audio cursor
+    // cannot rewind the animation.
+    let late = cue(
+      17_000,
+      1.625,
+      after: silent.frame
+    )
+    XCTAssertEqual(late.frame, silent.frame)
+    let done = cue(
+      17_000,
+      3,
+      after: late.frame
     )
     XCTAssertEqual(
-      cue(83_200).studioOpacity, 0
+      done.frame, TitleIntro.end
+    )
+    let reset = cue(0, 0, after: done.frame)
+    XCTAssertEqual(reset.frame, done.frame)
+  }
+
+  private func cue(
+    _ audio: Int?,
+    _ seconds: TimeInterval,
+    after previous: Int = 0
+  ) -> TitleCue {
+    TitleCue.resolve(
+      audio: audio,
+      seconds: seconds,
+      motion: true,
+      previous: previous
     )
   }
 
   func testImpactClock() {
-    let before = TitleCue.resolve(
-      audio: TitleIntro.hit - 1, seconds: 0,
-      motion: true
-    )
+    let before = cue(TitleIntro.hit - 1, 0)
     XCTAssertEqual(before.titleOpacity, 0)
     XCTAssertEqual(before.ringOpacity, 0)
     XCTAssertGreaterThan(
@@ -123,10 +151,7 @@ final class TitleIntroTests: XCTestCase {
       before.particleDistance, 32
     )
     XCTAssertGreaterThan(before.shade, 0)
-    let hit = TitleCue.resolve(
-      audio: TitleIntro.hit, seconds: 0,
-      motion: true
-    )
+    let hit = cue(TitleIntro.hit, 0)
     XCTAssertEqual(hit.titleOpacity, 1)
     XCTAssertEqual(hit.shade, 0)
     XCTAssertEqual(hit.scale, 1.18)
@@ -134,59 +159,42 @@ final class TitleIntroTests: XCTestCase {
     XCTAssertEqual(hit.ringScale, 0.14)
     XCTAssertEqual(hit.settle, 0)
     XCTAssertEqual(hit.rise, 1)
-    let after = TitleCue.resolve(
-      audio: TitleIntro.end, seconds: 0,
-      motion: true
-    )
+    let after = cue(TitleIntro.end, 0)
     XCTAssertEqual(after.scale, 1)
     XCTAssertEqual(after.ringOpacity, 0)
     XCTAssertEqual(after.particleOpacity, 0)
   }
 
   func testSilentAndStillTitle() {
-    let start = TitleCue.resolve(
-      audio: nil, seconds: -1,
-      motion: true
-    )
+    let start = cue(nil, -1)
     XCTAssertEqual(start.frame, 0)
     XCTAssertEqual(start.shade, 1)
     XCTAssertEqual(start.particleOpacity, 0)
-    let muted = TitleCue.resolve(
-      audio: nil, seconds: 2.3,
-      motion: true
-    )
+    let muted = cue(nil, 2.3)
     XCTAssertEqual(
       muted.frame, TitleIntro.hit
     )
-    let settling = TitleCue.resolve(
-      audio: nil, seconds: 2.5,
-      motion: true
-    )
+    let settling = cue(nil, 2.5)
     XCTAssertLessThan(
       settling.frame, TitleIntro.end
     )
     XCTAssertGreaterThan(
       settling.frame, TitleIntro.hit
     )
-    let end = TitleCue.resolve(
-      audio: nil, seconds: 2.6,
-      motion: true
-    )
+    let end = cue(nil, 2.6)
     XCTAssertEqual(end.frame, TitleIntro.end)
-    let long = TitleCue.resolve(
-      audio: nil, seconds: 10,
-      motion: true
-    )
+    let long = cue(nil, 10)
     XCTAssertEqual(
       long.frame, TitleIntro.end
     )
     let still = TitleCue.resolve(
-      audio: 0, seconds: 0, motion: false
+      audio: 0,
+      seconds: 0,
+      motion: false
     )
     XCTAssertEqual(
       still.frame, TitleIntro.end
     )
     XCTAssertEqual(still.titleOpacity, 1)
-    XCTAssertEqual(still.studioOpacity, 0)
   }
 }

@@ -61,28 +61,29 @@ The 0.34 s tail uses the score's spare
 headroom. The existing music layers
 and their loop stay unchanged.
 
-On black, show "Presented by" and the
-studio credit. The studio name is TBD;
-"TBD Studios" is a replaceable
-placeholder, not an approved brand.
-Fade the credit out by 1.6 s, then
-reveal the art and gathering particles.
-At 2.3 s the title lands oversized
-with the original first beat and an
-expanding gold ring. It settles by
-2.6 s. The audio clock drives both
-the credit and the title reveal.
+The studio credit is deferred until
+the maintainer approves a name. Start
+on black and gradually reveal the art
+and gathering gold particles during
+the swell. At 2.3 s the title lands
+oversized with the original first beat
+and an expanding gold ring. It settles
+by 2.6 s. The playing audio cursor
+drives the title reveal.
 
 A tap skips the buildup and opens the
 menu with a short fade to avoid a click.
 Return to Title does not replay it.
-A muted launch uses a visual timer;
+A muted or paused engine uses elapsed
+monotonic time. A stalled cursor may
+lag that time by at most 0.25 s; late
+audio cannot rewind the animation.
 Reduce Motion shows the settled title.
 
 Listening direction approved for this
-review branch. Pending: final studio
-name, iPhone alignment and interruption
-checks, native tests, rights review
+review branch. Pending: iPhone
+alignment and interruption checks,
+native tests, rights review
 and maintainer approval for release.
 The prior approved direction above
 remains the release reference.

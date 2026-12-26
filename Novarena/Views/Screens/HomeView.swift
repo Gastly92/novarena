@@ -3,11 +3,13 @@ import SwiftUI
 /// Title and menu share the same sky.
 struct HomeView: View {
   typealias Sky = AnimationTimelineSchedule
+  typealias Instant = ContinuousClock.Instant
 
   let defaults: UserDefaults
   @State private var fight: Fight?
   @State private var title: Bool
-  @State private var opened: Date?
+  @State private var opened: Instant?
+  @State private var lastFrame: Int
   @Environment(\.soundtrack)
   private var music
   @Environment(\.stillBlink)
@@ -22,9 +24,11 @@ struct HomeView: View {
   ) {
     self.defaults = defaults
     _title = State(initialValue: title)
+    let now = ContinuousClock().now
     _opened = State(
-      initialValue: title ? .now : nil
+      initialValue: title ? now : nil
     )
+    _lastFrame = State(initialValue: 0)
   }
 
   private var motion: Bool {
@@ -34,29 +38,50 @@ struct HomeView: View {
   var body: some View {
     TimelineView(sky) { tick in
       let time = age(tick.date)
-      let cue = opening(tick.date)
+      let cue = TitleCue(
+        frame: motion && opened != nil
+          ? lastFrame : TitleIntro.end
+      )
       scene(time, cue: cue)
         .onChange(
-          of: cue.frame == TitleIntro.end,
+          of: tick.date,
           initial: true
-        ) { _, settled in
-          if settled { opened = nil }
+        ) { _, _ in
+          updateOpening()
+        }
+        .onChange(
+          of: motion,
+          initial: true
+        ) { _, _ in
+          updateOpening()
         }
     }
     .opens($fight)
     .testID(title ? "enter" : "home")
   }
 
-  private func opening(
-    _ date: Date
-  ) -> TitleCue {
-    TitleCue.resolve(
+  // Sample once per timeline tick, not
+  // from the view's body. State changes
+  // cannot move the reveal backwards.
+  private func updateOpening() {
+    guard let opened else {
+      return
+    }
+    let elapsed = opened.duration(
+      to: ContinuousClock().now
+    ).components
+    let seconds = Double(elapsed.seconds)
+      + Double(elapsed.attoseconds) / 1e18
+    let cue = TitleCue.resolve(
       audio: music?.introFrame,
-      seconds: date.timeIntervalSince(
-        opened ?? date
-      ),
-      motion: motion && opened != nil
+      seconds: seconds,
+      motion: motion,
+      previous: lastFrame
     )
+    lastFrame = cue.frame
+    if cue.frame == TitleIntro.end {
+      self.opened = nil
+    }
   }
 
   private func scene(
@@ -90,67 +115,19 @@ struct HomeView: View {
       maxWidth: .infinity,
       maxHeight: .infinity
     )
-    .overlay {
-      studioCredit
-        .opacity(cue.studioOpacity)
-        .allowsHitTesting(false)
-        .accessibilityHidden(
-          cue.studioOpacity == 0
-        )
+    .background {
+      TitleBackdrop(
+        title: title,
+        shade: cue.shade
+      )
     }
-    .background { backdrop(cue) }
-  }
-
-  /// Size the art and shade together,
-  /// including the home indicator inset.
-  /// Only the shade changes on entry.
-  private func backdrop(
-    _ cue: TitleCue
-  ) -> some View {
-    GeometryReader { space in
-      Image(decorative: "Spire")
-        .resizable()
-        .scaledToFill()
-        .frame(
-          width: space.size.width,
-          height: space.size.height
-        )
-        .clipped()
-        .overlay {
-          LinearGradient(
-            colors: [.clear, .black],
-            startPoint: .center,
-            endPoint: .bottom
-          )
-          .opacity(title ? 0 : 0.9)
-        }
-        .overlay {
-          Color.black.opacity(cue.shade)
-        }
-    }
-    .ignoresSafeArea()
-  }
-
-  private var studioCredit: some View {
-    VStack(spacing: 12) {
-      Text("Presented by")
-        .font(.subheadline)
-        .tracking(3)
-      // Temporary name, pending decision.
-      Text("TBD Studios")
-        .font(.title2.weight(.semibold))
-        .tracking(2)
-    }
-    .foregroundStyle(.white)
-    .multilineTextAlignment(.center)
-    .padding()
   }
 
   private func crest(
     _ time: Double
   ) -> some View {
     VStack(spacing: 14) {
-      star(time)
+      TitleStar(time: time)
       Text("Novarena")
         .font(
           .system(
@@ -183,39 +160,6 @@ struct HomeView: View {
 
   private func age(_ date: Date) -> Double {
     motion ? date.timeIntervalSince1970 : 0
-  }
-
-  private func star(
-    _ time: Double
-  ) -> some View {
-    let phase = time
-      .truncatingRemainder(dividingBy: 24)
-    return Image(systemName: "sparkle")
-      .font(.title)
-      .foregroundStyle(.white)
-      .shadow(color: Look.gold, radius: 6)
-      .opacity(0.85 + 0.15 * cos(time * 2))
-      .overlay { orbit }
-      .rotationEffect(.degrees(phase * 15))
-      .accessibilityHidden(true)
-  }
-
-  private var orbit: some View {
-    Circle()
-      .stroke(Look.gold.opacity(0.65))
-      .frame(width: 48, height: 48)
-      .overlay {
-        ForEach(0..<5) { index in
-          Circle()
-            .fill(Look.gold)
-            .frame(width: 3, height: 3)
-            .opacity(1 - Double(index) / 5)
-            .offset(y: -24)
-            .rotationEffect(
-              .degrees(-Double(index) * 12)
-            )
-        }
-      }
   }
 
   private func showTitle(_ show: Bool) {

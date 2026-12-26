@@ -73,22 +73,27 @@ extension EnvironmentValues {
 @MainActor
 final class MenuSound {
   typealias Start = (AVAudioEngine) -> Void
+  typealias Running = (AVAudioEngine) -> Bool
 
   var battle = false
   private var entered = false
   private(set) var feed: MusicFeed?
   let engine = AVAudioEngine()
   private var wanted = false
-  private var started = false
   private var tokens = Set<AnyCancellable>()
   private let start: Start
+  private let running: Running
 
   init(
+    running: @escaping Running = {
+      $0.isRunning
+    },
     start: @escaping Start = { engine in
       try? engine.start()
     }
   ) {
     self.start = start
+    self.running = running
     NotificationCenter.default.publisher(
       for: .AVAudioEngineConfigurationChange,
       object: engine
@@ -102,7 +107,7 @@ final class MenuSound {
   }
 
   var introFrame: Int? {
-    started
+    wanted && !battle && running(engine)
       ? feed?.reveal.withLock { $0 } : nil
   }
 
@@ -123,12 +128,11 @@ final class MenuSound {
 
   private func resume() {
     guard wanted, !battle, feed != nil,
-      !engine.isRunning else { return }
+      !running(engine) else { return }
     let session =
       AVAudioSession.sharedInstance()
     try? session.setCategory(.ambient)
     start(engine)
-    started = started || engine.isRunning
   }
 
   private func prepare() {

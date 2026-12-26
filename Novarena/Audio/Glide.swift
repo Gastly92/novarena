@@ -138,7 +138,9 @@ struct Glide: Sendable {
       tailFrame = index + 1 < riser.count
         ? index + 1 : nil
     }
-    guard fade > 0 else { return output }
+    guard fade > 0 else {
+      return output
+    }
     let blend = Float(fade) / 320
     let tail = residue * blend
     fade -= 1
