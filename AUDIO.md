@@ -49,8 +49,8 @@ of sources, previews and exports.
 
 This branch tries a different entrance
 for listening and phone review. The
-first 1.5 s is a quiet rumble and rising
-filtered air, with no drum beat. Gold
+first 1.5 s is a warm pitched swell,
+with no noise or drum beat. Gold
 particles converge as the existing art
 emerges. The original first downbeat
 lands with a title splash and a brief

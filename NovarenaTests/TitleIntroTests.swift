@@ -21,6 +21,29 @@ final class TitleIntroTests: XCTestCase {
     })
   }
 
+  func testSwellGrowsWithoutStatic() {
+    let samples = TitleIntro.samples()
+    let span = TitleIntro.rate / 4
+    func energy(_ start: Int) -> Float {
+      samples[start..<(start + span)]
+        .reduce(Float.zero) {
+          $0 + $1.x * $1.x + $1.y * $1.y
+        } / Float(span)
+    }
+    XCTAssertLessThan(
+      energy(0) * 16, energy(32_000)
+    )
+    let step = zip(
+      samples, samples.dropFirst()
+    ).reduce(Float.zero) { peak, pair in
+      let change = pair.1 - pair.0
+      return max(
+        peak, abs(change.x), abs(change.y)
+      )
+    }
+    XCTAssertLessThan(step, 0.04)
+  }
+
   func testImpactClock() {
     let before = TitleCue.resolve(
       audio: 47_999, seconds: 0,

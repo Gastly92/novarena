@@ -8,37 +8,49 @@ enum TitleIntro {
   static let hit = 48_000
   static let end = 57_600
 
-  /// Make the riser before rendering:
-  /// a low rumble and rising filtered
-  /// air, without a separate beat.
+  /// A warm, pitched swell instead of
+  /// filtered noise. The root and fifth
+  /// resolve into the original opening.
   static func samples() -> [SIMD2<Float>] {
-    var seed: UInt32 = 71
-    var soft: Float = 0
-    var bright: Float = 0
-    return (0..<hit).map { index in
+    (0..<hit).map { index in
       let time = Float(index) / Float(rate)
       let unit = Float(index) / Float(hit)
-      seed = seed &* 1_664_525
-        &+ 1_013_904_223
-      let noise = Float(seed >> 8)
-        / 8_388_608 - 1
-      soft += (noise - soft) * 0.025
-      bright += (noise - bright)
-        * (0.08 + 0.30 * unit)
-      let air = (bright - soft) * 0.18
-      let width = (noise - bright) * 0.035
-      let phase = 2 * Float.pi
-        * (38 * time + 3 * time * time)
-      let low = 0.045 * sinf(phase)
-        + 0.012 * sinf(2 * phase + 0.5)
+      let phase = 2 * Float.pi * time
+        * (0.985 + 0.0075 * unit)
+      let color = 0.25 + 0.75 * unit
+      let low = 0.044 * sinf(87.307 * phase)
+      let center = low
+        + 0.45 * voice(phase, color: color)
+      let left = voice(
+        phase * 0.9994, color: color
+      ) * 0.75
+      let right = voice(
+        phase * 1.0006, color: color
+      ) * 0.75
       let tail = Float(hit - 1 - index)
       let gain = unit * unit
         * (3 - 2 * unit) * min(1, tail / 640)
       return SIMD2(
-        (low + air + width) * gain,
-        (low + air - width) * gain
+        (center + left) * gain,
+        (center + right) * gain
       )
     }
+  }
+
+  /// Slightly detuned, rounded partials
+  /// give the swell a soft string-like
+  /// body without a hiss or drum attack.
+  private static func voice(
+    _ phase: Float, color: Float
+  ) -> Float {
+    let root = 174.614 * phase
+    let fifth = 261.626 * phase
+    let body = 0.075 * sinf(root)
+      + 0.045 * sinf(fifth + 0.8)
+    let upper = 0.032 * sinf(2 * root + 0.5)
+      + 0.018 * sinf(3 * root + 1.1)
+      + 0.016 * sinf(2 * fifth + 0.4)
+    return body + color * upper
   }
 }
 
