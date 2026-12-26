@@ -22,7 +22,11 @@ final class Fight {
   /// again.
   private let start: Battle
   /// How the player likes it to play.
-  var settings: Settings
+  var settings: Settings {
+    didSet {
+      motion.fast = settings.speed == .fast
+    }
+  }
   /// How the foes choose their turns.
   let mind: Mind
   /// The skill picked for the unit on
@@ -135,6 +139,7 @@ final class Fight {
     start = battle
     self.battle = battle
     self.settings = settings
+    motion.fast = settings.speed == .fast
     noteTurn()
   }
 

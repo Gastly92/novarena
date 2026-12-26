@@ -285,6 +285,7 @@ extension BattleMotionTests {
   /// followed as a foe is.
   func testSettlesAndFollows() throws {
     var motion = BattleMotion()
+    motion.fast = true
     XCTAssertEqual(motion.settles, 0)
     let old = Fight(stage: .start).battle
     var new = old
@@ -300,9 +301,36 @@ extension BattleMotionTests {
     let walk = try XCTUnwrap(
       motion.tracks[id]?.last
     )
+    XCTAssertEqual(walk.pace, 2)
+    XCTAssertEqual(
+      motion.shots.last?.end, walk.end
+    )
     XCTAssertEqual(motion.settles, walk.end)
     XCTAssertEqual(
       motion.shots.last?.follows, true
+    )
+  }
+
+  func testFocusSpeed() throws {
+    var motion = BattleMotion()
+    let goal = Point(x: 50, y: 100)
+    motion.fast = true
+    motion.focus(goal)
+    let quick = try XCTUnwrap(
+      motion.shots.last
+    )
+    motion.fast = false
+    motion.focus(goal)
+    let normal = try XCTUnwrap(
+      motion.shots.last
+    )
+    XCTAssertEqual(
+      quick.end - quick.began, 0.2,
+      accuracy: 0.0001
+    )
+    XCTAssertEqual(
+      normal.end - normal.began, 0.4,
+      accuracy: 0.0001
     )
   }
 }

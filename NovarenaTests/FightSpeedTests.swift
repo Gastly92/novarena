@@ -11,6 +11,7 @@ final class FightSpeedTests: XCTestCase {
       [.medium, .fast, .slow]
     )
     let gaps = all.map(\.gap)
+    XCTAssertEqual(gaps, [2.2, 1.3, 0.2])
     XCTAssertEqual(
       gaps, gaps.sorted(by: >)
     )
@@ -39,8 +40,10 @@ final class FightSpeedTests: XCTestCase {
 
   func testFaster() {
     let fight = Fight(stage: .watching)
+    XCTAssertTrue(fight.motion.fast)
     let fast = fight.pause(at: 0)
     fight.faster()
+    XCTAssertFalse(fight.motion.fast)
     XCTAssertEqual(
       fight.settings.speed, .slow
     )

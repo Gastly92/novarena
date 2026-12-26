@@ -16,8 +16,8 @@ struct Settings: Equatable {
     case never
   }
 
-  /// Auto battle changes the pause after
-  /// each step. Motion plays in full.
+  /// Fast shortens travel and waits.
+  /// Attacks always play in full.
   enum Speed: String, CaseIterable {
     case slow
     case medium
@@ -32,7 +32,7 @@ struct Settings: Equatable {
       case .medium:
         1.3
       case .fast:
-        0.7
+        0.2
       }
     }
 
