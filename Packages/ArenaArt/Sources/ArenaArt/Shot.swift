@@ -39,33 +39,35 @@ struct Shot: Equatable {
   init(
     framing spot: Point,
     with other: Point,
-    began: Double
+    began: Double,
+    pace: Double = 1
   ) {
     beat = nil
     follows = true
     target = spot
     pair = other
     self.began = began
-    end = began + 0.45
+    end = began + 0.45 / pace
     glides = false
     centres = false
-    pace = 1
+    self.pace = pace
   }
 
   init(
     spot: Point,
     began: Double,
     glides: Bool = false,
-    centres: Bool = false
+    centres: Bool = false,
+    pace: Double = 1
   ) {
     beat = nil
     follows = true
     target = spot
     self.began = began
-    end = began + 0.4
+    end = began + 0.4 / pace
     self.glides = glides
     self.centres = centres
-    pace = 1
+    self.pace = pace
     pair = nil
   }
 

@@ -4,6 +4,13 @@ import RuleSteward
 /// Committed motion in world coordinates.
 /// Camera changes keep the same clock.
 public struct BattleMotion: Equatable {
+  /// Only affects newly queued motion.
+  public var fast = false
+
+  private var travel: Double {
+    fast ? 2 : 1
+  }
+
   var tracks: [Int: [Beat]]
 
   var shots: [Shot] = []
@@ -91,6 +98,7 @@ public struct BattleMotion: Equatable {
         began: time
       )
       step.departure = start
+      step.pace = travel
       append(step, for: id)
       frame(Shot(
         beat: step,
@@ -140,7 +148,8 @@ public struct BattleMotion: Equatable {
       frame(Shot(
         framing: actor.place,
         with: aim,
-        began: ready
+        began: ready,
+        pace: travel
       ))
     }
     let time = ready
@@ -258,12 +267,13 @@ public struct BattleMotion: Equatable {
   public mutating func focus(
     _ spot: Point
   ) {
-    let pause = settles + 0.2
+    let pause = settles + 0.2 / travel
     let shot = Shot(
       spot: spot,
       began: max(
         CACurrentMediaTime(), pause
-      )
+      ),
+      pace: travel
     )
     frame(shot)
     cue = shot.end
@@ -298,7 +308,8 @@ extension BattleMotion {
       spot: spot,
       began: max(now, settles),
       glides: true,
-      centres: centring
+      centres: centring,
+      pace: travel
     ))
   }
 
@@ -314,7 +325,7 @@ extension BattleMotion {
   /// Slide each unit an action knocked
   /// back (0.0.68) from where it stood
   /// in `old` to where it stands in
-  /// `new`, twice as fast as a walk,
+  /// `new`, at its own pace,
   /// once what's queued for it has
   /// played. Each action ends with it
   /// (`perform`).

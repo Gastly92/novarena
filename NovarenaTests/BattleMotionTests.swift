@@ -284,9 +284,21 @@ extension BattleMotionTests {
   /// a party unit playing itself is
   /// followed as a foe is.
   func testSettlesAndFollows() throws {
-    var motion = BattleMotion()
-    XCTAssertEqual(motion.settles, 0)
-    let old = Fight(stage: .start).battle
+    let fight = Fight(stage: .start)
+    try checkRematch(fight, .fast, 2)
+    try checkRematch(fight, .medium, 1)
+  }
+
+  private func checkRematch(
+    _ fight: Fight,
+    _ speed: Settings.Speed,
+    _ pace: Double
+  ) throws {
+    fight.settings.speed = speed
+    fight.restart()
+    var motion = fight.motion
+    XCTAssertTrue(motion.tracks.isEmpty)
+    let old = fight.battle
     var new = old
     let id = try XCTUnwrap(old.next)
     let goal = Point(
@@ -300,9 +312,42 @@ extension BattleMotionTests {
     let walk = try XCTUnwrap(
       motion.tracks[id]?.last
     )
+    XCTAssertEqual(walk.pace, pace)
+    XCTAssertEqual(
+      motion.shots.last?.pace, pace
+    )
+    XCTAssertEqual(
+      motion.shots.last?.end, walk.end
+    )
     XCTAssertEqual(motion.settles, walk.end)
     XCTAssertEqual(
       motion.shots.last?.follows, true
+    )
+  }
+
+  func testFocusSpeed() throws {
+    var motion = BattleMotion()
+    XCTAssertEqual(motion.settles, 0)
+    let goal = Point(x: 50, y: 100)
+    motion.fast = true
+    motion.focus(goal)
+    let quick = try XCTUnwrap(
+      motion.shots.last
+    )
+    motion.fast = false
+    motion.focus(goal)
+    let normal = try XCTUnwrap(
+      motion.shots.last
+    )
+    XCTAssertEqual(
+      quick.end - quick.began,
+      0.2,
+      accuracy: 0.0001
+    )
+    XCTAssertEqual(
+      normal.end - normal.began,
+      0.4,
+      accuracy: 0.0001
     )
   }
 }

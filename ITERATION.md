@@ -1509,6 +1509,21 @@ starts.
     and rising sun in a crowded fight
     on Fast, especially from behind.
 
+  - On the phone Gerald's attacks looked
+    great. Fast still felt slow between
+    attacks, especially walking. The
+    title art looked warped.
+
+- **0.0.83, quicker turns.**
+  - Double walk and camera speed on Fast.
+    Cut the gap from 0.7 to 0.2 seconds.
+    Keep attacks and reactions intact.
+  - Retouch the arena and gold orbits.
+    Give the planet its wide rings.
+    Check the spires on entry and in
+    the menu, then watch a long walk
+    into a holy attack on Fast.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects

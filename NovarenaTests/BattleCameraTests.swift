@@ -43,7 +43,15 @@ final class BattleCameraTests: XCTestCase {
   }
 
   func testFullSwingBeforeHandoff() throws {
+    try checkHandoff(.fast, hold: 0.1)
+    try checkHandoff(.medium, hold: 0.2)
+  }
+
+  private func checkHandoff(
+    _ speed: Settings.Speed, hold: Double
+  ) throws {
     let fight = Fight(stage: .planned)
+    fight.settings.speed = speed
     fight.target(2)
     fight.endTurn()
     let shots = fight.motion.shots
@@ -55,7 +63,7 @@ final class BattleCameraTests: XCTestCase {
     let next = try XCTUnwrap(shots.last)
     XCTAssertNil(next.beat)
     XCTAssertGreaterThanOrEqual(
-      next.began, strike.end + 0.2
+      next.began, strike.end + hold
     )
     for id in [0, 2] {
       let beats = try XCTUnwrap(
