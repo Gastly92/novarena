@@ -86,6 +86,10 @@ struct HomeView: View {
           )
       }
     }
+    .frame(
+      maxWidth: .infinity,
+      maxHeight: .infinity
+    )
     .overlay {
       studioCredit
         .opacity(cue.studioOpacity)
@@ -94,28 +98,37 @@ struct HomeView: View {
           cue.studioOpacity == 0
         )
     }
-    .background {
+    .background { backdrop(cue) }
+  }
+
+  /// Size the art and shade together,
+  /// including the home indicator inset.
+  /// Only the shade changes on entry.
+  private func backdrop(
+    _ cue: TitleCue
+  ) -> some View {
+    GeometryReader { space in
       Image(decorative: "Spire")
         .resizable()
         .scaledToFill()
-        .scaleEffect(title ? 1 : 1.06)
+        .frame(
+          width: space.size.width,
+          height: space.size.height
+        )
+        .clipped()
         .overlay {
           LinearGradient(
-            colors: [
-              .clear,
-              .black.opacity(
-                title ? 0 : 0.9
-              ),
-            ],
+            colors: [.clear, .black],
             startPoint: .center,
             endPoint: .bottom
           )
+          .opacity(title ? 0 : 0.9)
         }
         .overlay {
           Color.black.opacity(cue.shade)
         }
-        .ignoresSafeArea()
     }
+    .ignoresSafeArea()
   }
 
   private var studioCredit: some View {
