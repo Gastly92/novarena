@@ -38,8 +38,9 @@ final class FightAutoTests: XCTestCase {
     let before = fight.battle
     fight.place(Point(x: 450, y: 200))
     XCTAssertNil(fight.ghost)
-    XCTAssertGreaterThanOrEqual(
-      fight.pause(at: 0), 0.7
+    XCTAssertEqual(
+      fight.pause(at: fight.motion.settles),
+      0.2
     )
     let first = fight.battle.log.count
     fight.foesGo()
