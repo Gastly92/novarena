@@ -2,11 +2,11 @@ import Foundation
 
 /// The one-shot clock starts before the
 /// untouched score. The first downbeat
-/// is 1.5 seconds later.
+/// is 1.8 seconds later.
 enum TitleIntro {
   static let rate = 32_000
-  static let hit = 48_000
-  static let end = 57_600
+  static let hit = 57_600
+  static let end = 67_200
 
   /// A warm, pitched swell instead of
   /// filtered noise. The root and fifth
@@ -34,7 +34,7 @@ enum TitleIntro {
         1, Float(index) / 1_600
       )
       let release = min(1, tail / 320)
-      let gain = (1.3 + 2.9 * unit)
+      let gain = (1.1 + 3.1 * unit)
         * smooth(attack) * smooth(release)
       return SIMD2(
         (center + left) * gain,
@@ -77,9 +77,11 @@ struct TitleCue {
     seconds: TimeInterval,
     motion: Bool
   ) -> Self {
-    let time = max(0, min(2, seconds))
-    let clock = audio
-      ?? Int(time * Double(TitleIntro.rate))
+    let elapsed = max(0, seconds)
+      * Double(TitleIntro.rate)
+    let clock = audio ?? Int(
+      min(elapsed, Double(TitleIntro.end))
+    )
     let bounded = min(
       TitleIntro.end, max(0, clock)
     )

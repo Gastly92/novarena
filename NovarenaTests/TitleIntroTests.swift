@@ -4,7 +4,7 @@ import XCTest
 final class TitleIntroTests: XCTestCase {
   func testRiser() throws {
     let samples = TitleIntro.samples()
-    XCTAssertEqual(samples.count, 48_000)
+    XCTAssertEqual(samples.count, 57_600)
     XCTAssertEqual(
       try XCTUnwrap(samples.first), .zero
     )
@@ -31,8 +31,10 @@ final class TitleIntroTests: XCTestCase {
         } / Float(span)
     }
     let early = energy(3_200)
-    let late = energy(36_800)
-    XCTAssertGreaterThan(early, 0.03)
+    let late = energy(
+      TitleIntro.hit - 11_200
+    )
+    XCTAssertGreaterThan(early, 0.02)
     XCTAssertGreaterThan(late, early * 2.5)
     XCTAssertLessThan(late, early * 10)
     let step = zip(
@@ -48,7 +50,7 @@ final class TitleIntroTests: XCTestCase {
 
   func testImpactClock() {
     let before = TitleCue.resolve(
-      audio: 47_999, seconds: 0,
+      audio: TitleIntro.hit - 1, seconds: 0,
       motion: true
     )
     XCTAssertEqual(before.titleOpacity, 0)
@@ -89,12 +91,27 @@ final class TitleIntroTests: XCTestCase {
     XCTAssertEqual(start.shade, 1)
     XCTAssertEqual(start.particleOpacity, 0)
     let muted = TitleCue.resolve(
-      audio: nil, seconds: 1.5,
+      audio: nil, seconds: 1.8,
       motion: true
     )
     XCTAssertEqual(
       muted.frame, TitleIntro.hit
     )
+    let settling = TitleCue.resolve(
+      audio: nil, seconds: 2,
+      motion: true
+    )
+    XCTAssertLessThan(
+      settling.frame, TitleIntro.end
+    )
+    XCTAssertGreaterThan(
+      settling.frame, TitleIntro.hit
+    )
+    let end = TitleCue.resolve(
+      audio: nil, seconds: 2.1,
+      motion: true
+    )
+    XCTAssertEqual(end.frame, TitleIntro.end)
     let long = TitleCue.resolve(
       audio: nil, seconds: 10,
       motion: true

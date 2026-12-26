@@ -49,7 +49,7 @@ of sources, previews and exports.
 
 This branch tries a different entrance
 for listening and phone review. The
-first 1.5 s is a warm pitched swell,
+first 1.8 s is a warm pitched swell,
 from mezzo forte to fortissimo, with
 no noise or drum beat. Gold
 particles converge as the existing art
