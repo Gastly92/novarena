@@ -52,7 +52,7 @@ final class TitleIntroTests: XCTestCase {
     )
     XCTAssertGreaterThan(early, 0.006)
     XCTAssertGreaterThan(late, early * 12)
-    XCTAssertLessThan(late, early * 32)
+    XCTAssertLessThan(late, early * 55)
     let step = zip(
       samples, samples.dropFirst()
     ).reduce(Float.zero) { peak, pair in
@@ -61,7 +61,7 @@ final class TitleIntroTests: XCTestCase {
         peak, abs(change.x), abs(change.y)
       )
     }
-    XCTAssertLessThan(step, 0.06)
+    XCTAssertLessThan(step, 0.09)
   }
 
   func testExtendedRiseAndRoll() throws {
@@ -92,13 +92,13 @@ final class TitleIntroTests: XCTestCase {
     ) { $0 + $1 * $1 }
     XCTAssertGreaterThan(late, early * 4)
     XCTAssertTrue(roll.allSatisfy {
-      $0.isFinite && abs($0) < 0.68
+      $0.isFinite && abs($0) < 0.75
     })
   }
 
   func testAccent() throws {
     let accent = TitleIntro.accentSamples()
-    XCTAssertEqual(accent.count, 19_200)
+    XCTAssertEqual(accent.count, 48_000)
     XCTAssertEqual(
       try XCTUnwrap(accent.first), .zero
     )
@@ -109,10 +109,15 @@ final class TitleIntroTests: XCTestCase {
       max($0, abs($1.x), abs($1.y))
     }
     XCTAssertGreaterThan(peak, 0.15)
-    XCTAssertLessThan(peak, 0.8)
+    XCTAssertLessThan(peak, 0.85)
     XCTAssertTrue(accent.allSatisfy {
       $0.x.isFinite && $0.y.isFinite
     })
+    let ring = accent[32_000..<38_400]
+      .reduce(Float.zero) {
+        $0 + $1.x * $1.x + $1.y * $1.y
+      } / 6_400
+    XCTAssertGreaterThan(ring, 0.0001)
     let full = SIMD2<Float>(0.99, -0.99)
     for sample in accent {
       let mixed = TitleIntro.mixAccent(

@@ -8,7 +8,7 @@ enum TitleIntro {
   static let rollStart = 41_600
   static let hit = 73_600
   static let end = 83_200
-  static let accentLength = 19_200
+  static let accentLength = 48_000
 
   /// A warm, pitched swell instead of
   /// filtered noise. The root and fifth
@@ -46,9 +46,15 @@ enum TitleIntro {
       guard index >= rollStart else {
         return swell
       }
+      let age = Float(index - rollStart)
+      let foreground = smooth(
+        min(1, age / 1_600)
+      )
+      let bed = swell
+        * (1 - 0.34 * foreground)
       let drum = roll[index - rollStart]
       return mixAccent(
-        swell, SIMD2(repeating: drum)
+        bed, SIMD2(repeating: drum)
       )
     }
   }
@@ -77,8 +83,9 @@ enum TitleIntro {
   static func timpaniRoll() -> [Float] {
     let count = hit - rollStart
     let offsets = [
-      0, 5_500, 10_400, 14_800, 18_800,
-      22_000, 24_800, 27_200, 29_300, 31_200
+      0, 3_360, 6_550, 9_550, 12_380,
+      15_020, 17_520, 19_850, 22_050,
+      24_110, 26_050, 27_880, 29_620, 31_230
     ]
     var roll = [Float](
       repeating: 0, count: count
@@ -86,22 +93,22 @@ enum TitleIntro {
     let strokes = offsets.enumerated()
     for (stroke, offset) in strokes {
       let unit = Float(offset) / Float(count)
-      let strength = 0.40 + unit * unit
+      let strength = 0.50 + 1.3 * unit * unit
       let detune: Float = stroke.isMultiple(
         of: 2
       ) ? 0.997 : 1.003
       for index in offset..<count {
         let age = Float(index - offset)
         let time = age / Float(rate) * detune
-        let attack = smooth(min(1, age / 96))
+        let attack = smooth(min(1, age / 48))
         roll[index] += strength
-          * timpani(time) * attack
+          * rollHit(time) * attack
       }
     }
     return roll.enumerated().map { pair in
       let (index, value) = pair
       let tail = Float(count - 1 - index)
-      return 0.68 * tanhf(1.65 * value)
+      return 0.75 * tanhf(1.6 * value)
         * smooth(min(1, tail / 320))
     }
   }
@@ -132,9 +139,13 @@ enum TitleIntro {
       )
       let gain = smooth(attack)
         * smooth(min(1, tail / 1_920))
+      let left = (drum + 0.84 * splash)
+        / 0.85
+      let right = (drum + 1.10 * splash)
+        / 0.85
       return SIMD2(
-        (drum + 0.84 * splash) * gain,
-        (drum + 1.10 * splash) * gain
+        0.85 * tanhf(left) * gain,
+        0.85 * tanhf(right) * gain
       )
     }
   }
@@ -142,12 +153,50 @@ enum TitleIntro {
   private static func cymbal(
     _ phase: Float, air: Float, time: Float
   ) -> Float {
-    let bronze = 0.042 * sinf(2_729 * phase)
-      + 0.032 * sinf(3_947 * phase + 0.3)
-      + 0.021 * sinf(5_437 * phase + 1.2)
-      + 0.014 * sinf(7_103 * phase)
-    return (0.34 * air + bronze)
-      * expf(-time / 0.135)
+    let edge = 0.065
+      * sinf(5_437 * phase + 1.2)
+      + 0.045 * sinf(7_103 * phase)
+      + 0.035 * sinf(8_291 * phase + 0.7)
+    let wobble = 0.4 * sinf(7 * phase)
+    let ring = 0.08
+      * sinf(2_729 * phase + wobble)
+      + 0.058 * sinf(3_947 * phase + 0.3)
+      + 0.032 * sinf(4_649 * phase + 0.9)
+    let strike = (0.58 * air + edge)
+      * expf(-time / 0.11)
+    let shimmer = (0.26 * air + ring
+      + 0.75 * edge)
+      * expf(-time / 0.58)
+    return strike + shimmer
+  }
+
+  /// Additional short-lived mallet modes
+  /// distinguish the roll above the pad,
+  /// even on small phone speakers.
+  private static func rollHit(
+    _ time: Float
+  ) -> Float {
+    let bend = 0.002
+      * (1 - expf(-time / 0.025))
+    let phase = 2 * Float.pi * 87.307
+      * (time + bend)
+    let body = 0.26 * sinf(phase)
+      * expf(-time / 0.19)
+    let ring = 0.20 * sinf(1.5 * phase + 0.2)
+      * expf(-time / 0.105)
+    let mid = 0.24 * sinf(2 * phase + 0.4)
+      * expf(-time / 0.105)
+    let skin = 0.14 * sinf(2.44 * phase)
+      * expf(-time / 0.065)
+    let mallet = 0.13
+      * sinf(3.32 * phase + 0.5)
+      * expf(-time / 0.042)
+    let knock = 0.09 * sinf(5.2 * phase)
+      * expf(-time / 0.018)
+      + 0.045 * sinf(8.1 * phase + 0.8)
+      * expf(-time / 0.010)
+    return body + ring + mid + skin
+      + mallet + knock
   }
 
   private static func timpani(
