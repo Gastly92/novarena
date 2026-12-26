@@ -2,20 +2,22 @@ import Foundation
 
 /// The one-shot clock starts before the
 /// untouched score. The first downbeat
-/// is 1.8 seconds later.
+/// is 2.3 seconds later.
 enum TitleIntro {
   static let rate = 32_000
-  static let hit = 57_600
-  static let end = 67_200
+  static let rollStart = 41_600
+  static let hit = 73_600
+  static let end = 83_200
   static let accentLength = 19_200
 
   /// A warm, pitched swell instead of
   /// filtered noise. The root and fifth
   /// resolve into the original opening.
   static func samples() -> [SIMD2<Float>] {
-    (0..<hit).map { index in
+    let roll = timpaniRoll()
+    return (0..<hit).map { index in
       let time = Float(index) / Float(rate)
-      let unit = Float(index) / Float(hit)
+      let unit = progress(index)
       let phase = 2 * Float.pi * time
         * (0.985 + 0.0075 * unit)
       let color = 0.25 + 0.75 * unit
@@ -37,17 +39,71 @@ enum TitleIntro {
       let release = min(1, tail / 320)
       let gain = level(unit)
         * smooth(attack) * smooth(release)
-      return SIMD2(
+      let swell = SIMD2(
         (center + left) * gain,
         (center + right) * gain
       )
+      guard index >= rollStart else {
+        return swell
+      }
+      let drum = roll[index - rollStart]
+      return mixAccent(
+        swell, SIMD2(repeating: drum)
+      )
     }
+  }
+
+  /// Preserve the original soft entrance.
+  /// Stretch its final rise to one second.
+  static func progress(
+    _ index: Int
+  ) -> Float {
+    let lead = min(index, rollStart)
+    let rise = max(0, index - rollStart)
+    let shape = rollStart
+      + (hit - rollStart) / 2
+    return (Float(lead) + Float(rise) * 0.5)
+      / Float(shape)
   }
 
   /// Exponential amplitude from 0.75
   /// to 4.7, accelerating near the hit.
   static func level(_ unit: Float) -> Float {
     0.75 * powf(4.7 / 0.75, unit * unit)
+  }
+
+  /// Timpani rolls build from spaced
+  /// mallet strokes into a dense rumble.
+  static func timpaniRoll() -> [Float] {
+    let count = hit - rollStart
+    let offsets = [
+      0, 5_500, 10_400, 14_800, 18_800,
+      22_000, 24_800, 27_200, 29_300, 31_200
+    ]
+    var roll = [Float](
+      repeating: 0, count: count
+    )
+    let strokes = offsets.enumerated()
+    for (stroke, offset) in strokes {
+      let unit = Float(offset) / Float(count)
+      let strength = 0.40 + unit * unit
+      let detune: Float = stroke.isMultiple(
+        of: 2
+      ) ? 0.997 : 1.003
+      for index in offset..<count {
+        let age = Float(index - offset)
+        let time = age / Float(rate) * detune
+        let attack = smooth(min(1, age / 96))
+        roll[index] += strength
+          * timpani(time) * attack
+      }
+    }
+    return roll.enumerated().map { pair in
+      let (index, value) = pair
+      let tail = Float(count - 1 - index)
+      return 0.68 * tanhf(1.65 * value)
+        * smooth(min(1, tail / 320))
+    }
   }
 
   /// One-shot splash and tuned drum,

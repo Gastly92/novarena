@@ -49,11 +49,12 @@ of sources, previews and exports.
 
 This branch tries a different entrance
 for listening and phone review. The
-first 1.8 s is a warm pitched swell,
-rising exponentially with a steeper
-finish, without noise or a drum beat.
-Gold particles converge as the art
-emerges. The original first downbeat
+first 2.3 s opens with a warm pitched
+swell. After 1.3 s, timpani begin a
+one-second crescendo, accelerating
+into a powerful roll as the swell
+grows. Gold particles converge as the
+art emerges. The original first downbeat
 lands with a cymbal splash and tuned
 timpani, the title splash and a brief
 gold ring. The extra percussion decays

@@ -4,7 +4,7 @@ import XCTest
 final class TitleIntroTests: XCTestCase {
   func testRiser() throws {
     let samples = TitleIntro.samples()
-    XCTAssertEqual(samples.count, 57_600)
+    XCTAssertEqual(samples.count, 73_600)
     XCTAssertEqual(
       try XCTUnwrap(samples.first), .zero
     )
@@ -15,7 +15,7 @@ final class TitleIntroTests: XCTestCase {
       max($0, abs($1.x), abs($1.y))
     }
     XCTAssertGreaterThan(peak, 0.30)
-    XCTAssertLessThan(peak, 0.75)
+    XCTAssertLessThan(peak, 0.9)
     XCTAssertTrue(samples.allSatisfy {
       $0.x.isFinite && $0.y.isFinite
     })
@@ -51,8 +51,8 @@ final class TitleIntroTests: XCTestCase {
       TitleIntro.hit - 11_200
     )
     XCTAssertGreaterThan(early, 0.006)
-    XCTAssertGreaterThan(late, early * 8)
-    XCTAssertLessThan(late, early * 24)
+    XCTAssertGreaterThan(late, early * 12)
+    XCTAssertLessThan(late, early * 32)
     let step = zip(
       samples, samples.dropFirst()
     ).reduce(Float.zero) { peak, pair in
@@ -62,6 +62,38 @@ final class TitleIntroTests: XCTestCase {
       )
     }
     XCTAssertLessThan(step, 0.06)
+  }
+
+  func testExtendedRiseAndRoll() throws {
+    let start = TitleIntro.rollStart
+    let count = TitleIntro.hit - start
+    XCTAssertEqual(count, 32_000)
+    XCTAssertEqual(
+      TitleIntro.progress(start),
+      Float(41_600) / 57_600,
+      accuracy: 0.0001
+    )
+    XCTAssertEqual(
+      TitleIntro.progress(TitleIntro.hit), 1
+    )
+    let roll = TitleIntro.timpaniRoll()
+    XCTAssertEqual(roll.count, count)
+    XCTAssertEqual(
+      try XCTUnwrap(roll.first), 0
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(roll.last), 0
+    )
+    let early = roll.prefix(8_000).reduce(
+      Float.zero
+    ) { $0 + $1 * $1 }
+    let late = roll.suffix(8_000).reduce(
+      Float.zero
+    ) { $0 + $1 * $1 }
+    XCTAssertGreaterThan(late, early * 4)
+    XCTAssertTrue(roll.allSatisfy {
+      $0.isFinite && abs($0) < 0.68
+    })
   }
 
   func testAccent() throws {
@@ -138,14 +170,14 @@ final class TitleIntroTests: XCTestCase {
     XCTAssertEqual(start.shade, 1)
     XCTAssertEqual(start.particleOpacity, 0)
     let muted = TitleCue.resolve(
-      audio: nil, seconds: 1.8,
+      audio: nil, seconds: 2.3,
       motion: true
     )
     XCTAssertEqual(
       muted.frame, TitleIntro.hit
     )
     let settling = TitleCue.resolve(
-      audio: nil, seconds: 2,
+      audio: nil, seconds: 2.5,
       motion: true
     )
     XCTAssertLessThan(
@@ -155,7 +187,7 @@ final class TitleIntroTests: XCTestCase {
       settling.frame, TitleIntro.hit
     )
     let end = TitleCue.resolve(
-      audio: nil, seconds: 2.1,
+      audio: nil, seconds: 2.6,
       motion: true
     )
     XCTAssertEqual(end.frame, TitleIntro.end)

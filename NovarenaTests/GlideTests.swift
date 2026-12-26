@@ -49,7 +49,7 @@ final class GlideTests: XCTestCase {
   func testSkipOpening() throws {
     var song = try Glide(buildup: true)
     var previous = Glide.Pair.zero
-    for _ in 0..<40_000 {
+    for _ in 0..<(TitleIntro.hit - 1_000) {
       previous = song.next()
     }
     song.enter()
