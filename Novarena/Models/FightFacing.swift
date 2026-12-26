@@ -47,6 +47,7 @@ extension Fight {
   /// begins at once.
   func restart() {
     motion = BattleMotion()
+    motion.fast = settings.speed == .fast
     rewind()
     forgetPan()
     moving = false
