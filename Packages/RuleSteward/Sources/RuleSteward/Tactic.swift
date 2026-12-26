@@ -170,29 +170,45 @@ public extension Battle {
     }
   }
 
-  /// How much `ability` would wear off
-  /// `target`'s layers, or for a heal
-  /// mend, as things stand, `extra`
-  /// percent more for where on its circle
-  /// a hit lands; a knockout beats any
-  /// amount.
-  private static func estimate(
+  /// How much `ability` by `mover` from
+  /// `spot` would wear off `target`'s
+  /// layers, or for a heal mend, as
+  /// things stand: what the hit would
+  /// do on its turn (`damage`: the
+  /// intensity then, its might, a steady
+  /// aim if it stays put), more for
+  /// where on the target's circle it
+  /// lands, less for a shelter on it; a
+  /// knockout beats any amount.
+  private func estimate(
     _ ability: Ability,
+    by mover: BattleUnit,
     on target: BattleUnit,
-    extra: Int
+    from spot: Point
   ) -> Int {
     var struck = target
-    let amount = Rules.damage(
-      ability, intensity: 100
-    ) * (100 + extra) / 100
+    let angled = 100 + extra(
+      ability, on: target.id, from: spot
+    )
     guard !ability.kind.heals else {
       let gains = struck.mend(
-        amount, from: ability
+        Rules.damage(
+          ability, intensity: 100
+        ) * angled / 100,
+        from: ability
       )
       return gains.map(\.gained).reduce(0, +)
     }
+    let amount = damage(
+      ability,
+      by: mover,
+      moved: mover.moving > 0
+        || spot != mover.place,
+      at: max(tick, mover.nextTurn)
+    ) * angled / 100
     let losses = struck.take(
-      amount, from: ability
+      amount * target.sheltered / 100,
+      from: ability
     )
     return struck.isOut ? 100_000
       : losses.map(\.lost).reduce(0, +)
@@ -269,14 +285,11 @@ public extension Battle {
     guard ability.grants == nil else {
       return 101 - target.percent
     }
-    return Self.estimate(
+    return estimate(
       ability,
+      by: mover,
       on: target,
-      extra: extra(
-        ability,
-        on: target.id,
-        from: mover.place
-      )
+      from: mover.place
     )
   }
 }
@@ -313,12 +326,11 @@ extension Battle {
       )
     }
     let amounts = hit.map {
-      Self.estimate(
+      estimate(
         ability,
+        by: mover,
         on: $0,
-        extra: extra(
-          ability, on: $0.id, from: spot
-        )
+        from: spot
       )
     }
     return (turn, amounts.reduce(0, +))

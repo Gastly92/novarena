@@ -120,6 +120,7 @@ final class FightClarityTests: XCTestCase {
       .repairs(15),
       .steadyAim(10),
       .lastStand,
+      .stokes(2),
     ].map(\.says)
     XCTAssertEqual(lines, [
       """
@@ -137,6 +138,10 @@ final class FightClarityTests: XCTestCase {
       """
       Last stand: with its body broken, \
       only exposed, not knocked out
+      """,
+      """
+      Stoke: the battle's intensity +2 as \
+      each of its turns ends
       """,
     ])
   }

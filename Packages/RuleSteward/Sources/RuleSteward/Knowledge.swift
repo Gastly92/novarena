@@ -62,10 +62,19 @@ public extension Battle {
     tick / 100 + 1
   }
 
-  /// How hard hits land now, in percent
-  /// (`Rules.intensity(at:)`).
+  /// How hard hits land now, in percent:
+  /// by the round (`Rules.intensity(at:)`)
+  /// and what's been added (`stoked`).
   var intensity: Int {
-    Rules.intensity(at: tick)
+    intensity(at: tick)
+  }
+
+  /// `intensity` as it would be at `time`,
+  /// with what's been added so far.
+  internal func intensity(
+    at time: Int
+  ) -> Int {
+    Rules.intensity(at: time) + stoked
   }
 }
 

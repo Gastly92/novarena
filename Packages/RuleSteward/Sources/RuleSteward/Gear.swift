@@ -84,6 +84,11 @@ public enum Passive: Sendable, Equatable {
   /// that does any damage knocks it out
   /// (D3: every unit was, until 0.0.49).
   case lastStand
+  /// As each of its turns ends, with it
+  /// still up, the battle's intensity
+  /// rises by this much, for good
+  /// (`Battle.stoked`).
+  case stokes(Int)
 }
 
 public extension Unit {
@@ -97,6 +102,16 @@ public extension Unit {
   var repairs: Int {
     passives.reduce(0) {
       guard case let .repairs(amount) = $1
+      else { return $0 }
+      return $0 + amount
+    }
+  }
+
+  /// How much its passives raise the
+  /// battle's intensity as its turn ends.
+  var stokes: Int {
+    passives.reduce(0) {
+      guard case let .stokes(amount) = $1
       else { return $0 }
       return $0 + amount
     }

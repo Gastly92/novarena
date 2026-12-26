@@ -1523,6 +1523,65 @@ starts.
     Check the spires on entry and in
     the menu, then watch a long walk
     into a holy attack on Fast.
+  - Felt (owner): the latest builds are
+    in a pretty good state. Visuals and
+    the camera (a bit shaky) can be
+    iterated on later.
+  - Agreed: before the balance pass,
+    review the battle system and its
+    formulas a piece at a time, starting
+    with intensity; build what a piece
+    turns up before the next.
+
+- **0.0.84, intensity that's stoked.**
+  From the review of intensity (owner:
+  the mechanic is in a good spot; it
+  isn't meant to shape fights, but
+  skills will play with it).
+  - Intensity is the rounds' share (92,
+    1 more a round) plus what's been
+    added (`Battle.stoked`), a number
+    the battle keeps. Hits, walls,
+    burns and burning ground all read
+    the one value; heals still don't.
+  - A passive, Stoke: as each of its
+    unit's turns ends, with it still
+    up, intensity rises by 2 for good.
+    The log says so ("Ashka stokes:
+    intensity +2 (95%)"). Ashka has it
+    (Claude's pick: a fire demon heats
+    the fight; easy to move). Knocking
+    Ashka out stops the rise; what was
+    added stays.
+  - Nothing lowers intensity yet. What
+    does will need a floor or a limit,
+    so fights still end (owner).
+  - The minds. The plain estimate (the
+    basic mind, and both minds' pick of
+    a bonus action's target) took every
+    hit at 100%: now as it would land on
+    the unit's turn, by the intensity
+    then, its might, a steady aim if it
+    stays put and the target's shelter.
+    So a knockout it counts is one. The
+    tactical mind weighs a burn and
+    burning ground by intensity too.
+  - The sample battle plays the same
+    turns to the same end, each hit
+    after Ashka's first turn a little
+    harder.
+  - Numbers, basic minds, open arena,
+    before → after: one on one, nobody
+    moved (Ashka 44%). In pairs, by a
+    point or two: Gerald 42 → 41, Ashka
+    47 → 48, Oswin 40 → 42, Tamsin 57 →
+    59, Isolde 47 → 48, Wren 51 → 49;
+    the rest the same. Threes not run.
+  - To check on the phone: Ashka's row
+    shows Stoke; the battle info's
+    intensity climbs faster with Ashka
+    up; her turn's log ends with the
+    stoke line.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
@@ -2751,7 +2810,10 @@ starts.
     battle (a calming aura, a frenzied
     roar), so it becomes a battle-wide
     value that rounds add to and skills
-    push.
+    push. From 0.0.84 it is: the rounds'
+    share plus what's been added, with
+    one passive that adds (Stoke).
+    Nothing lowers it yet.
   - **Layers instead of health: kept.**
     They read better than hit points.
     The owner asked whether layers need
@@ -2868,7 +2930,8 @@ read of the rules after 0.0.57.
     layer's own exceptions, gets there
     and grows more easily.
 - **Damage.** Power × intensity (92% in
-  round 1, 1 more a round) × the facing
+  round 1, 1 more a round, plus what's
+  been stoked, 0.0.84) × the facing
   extra (by the skill) × steady aim
   (ranged, unmoved); then, layer by
   layer, × the matchup, up to what the

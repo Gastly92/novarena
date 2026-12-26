@@ -63,9 +63,18 @@ final class WorthTests: XCTestCase {
       Status.burning, .shocked, .chilled,
       .stunned, .focused, .shrouded,
     ]
-    .map { $0.effect.worth(for: $0.turns) }
+    .map {
+      $0.effect.worth(
+        for: $0.turns, at: 100
+      )
+    }
     XCTAssertEqual(
       worths, [300, 200, 100, 150, 0, 0]
+    )
+    XCTAssertEqual(
+      Effect.burn(150)
+        .worth(for: 2, at: 110),
+      330
     )
   }
 
@@ -244,6 +253,7 @@ final class WorthTests: XCTestCase {
         by: battle.units[0]
       )
     }
-    XCTAssertEqual(worths, [-600, -600, 600])
+    // 600, at round 2's 93%.
+    XCTAssertEqual(worths, [-558, -558, 558])
   }
 }
