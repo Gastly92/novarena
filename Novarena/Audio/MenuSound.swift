@@ -11,10 +11,14 @@ struct MusicFeed: Sendable {
     initialState: false
   )
   let cursor: OSAllocatedUnfairLock<Glide>
+  let reveal: OSAllocatedUnfairLock<Int>
 
   init(_ score: Glide) {
     cursor = OSAllocatedUnfairLock(
       initialState: score
+    )
+    reveal = OSAllocatedUnfairLock(
+      initialState: score.introFrame
     )
   }
 
@@ -35,14 +39,19 @@ struct MusicFeed: Sendable {
     let tap = requested.withLockIfAvailable {
       $0
     }
-    cursor.withLockUnchecked { score in
-      if tap == true { score.enter() }
-      if tap == false { score.leave() }
+    let frame = cursor.withLockUnchecked {
+      if tap == true { $0.enter() }
+      if tap == false { $0.leave() }
       for index in 0..<Int(count) {
-        let pair = score.next()
+        let pair = $0.next()
         left?[index] = pair.x
         right?[index] = pair.y
       }
+      return $0.introFrame
+    }
+    // The UI must never make audio wait.
+    _ = reveal.withLockIfAvailable {
+      $0 = frame
     }
   }
 
@@ -70,6 +79,7 @@ final class MenuSound {
   private(set) var feed: MusicFeed?
   let engine = AVAudioEngine()
   private var wanted = false
+  private var started = false
   private var tokens = Set<AnyCancellable>()
   private let start: Start
 
@@ -89,6 +99,11 @@ final class MenuSound {
       }
     }
     .store(in: &tokens)
+  }
+
+  var introFrame: Int? {
+    started
+      ? feed?.reveal.withLock { $0 } : nil
   }
 
   func setMenu(_ menu: Bool) {
@@ -113,11 +128,14 @@ final class MenuSound {
       AVAudioSession.sharedInstance()
     try? session.setCategory(.ambient)
     start(engine)
+    started = started || engine.isRunning
   }
 
   private func prepare() {
     guard feed == nil,
-      let glide = try? Glide(menu: entered),
+      let glide = try? Glide(
+        menu: entered, buildup: true
+      ),
       let format = AVAudioFormat(
         standardFormatWithSampleRate: 32_000,
         channels: 2

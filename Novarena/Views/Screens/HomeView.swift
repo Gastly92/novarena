@@ -7,6 +7,7 @@ struct HomeView: View {
   let defaults: UserDefaults
   @State private var fight: Fight?
   @State private var title: Bool
+  @State private var opened: Date?
   @Environment(\.soundtrack)
   private var music
   @Environment(\.stillBlink)
@@ -21,6 +22,9 @@ struct HomeView: View {
   ) {
     self.defaults = defaults
     _title = State(initialValue: title)
+    _opened = State(
+      initialValue: title ? .now : nil
+    )
   }
 
   private var motion: Bool {
@@ -28,15 +32,51 @@ struct HomeView: View {
   }
 
   var body: some View {
+    TimelineView(sky) { tick in
+      let time = age(tick.date)
+      let cue = opening(tick.date)
+      scene(time, cue: cue)
+        .onChange(
+          of: cue.frame == TitleIntro.end,
+          initial: true
+        ) { _, settled in
+          if settled { opened = nil }
+        }
+    }
+    .opens($fight)
+    .testID(title ? "enter" : "home")
+  }
+
+  private func opening(
+    _ date: Date
+  ) -> TitleCue {
+    TitleCue.resolve(
+      audio: music?.introFrame,
+      seconds: date.timeIntervalSince(
+        opened ?? date
+      ),
+      motion: motion && opened != nil
+    )
+  }
+
+  private func scene(
+    _ time: Double, cue: TitleCue
+  ) -> some View {
     ZStack {
       VStack {
-        crest
+        crest(time)
+          .scaleEffect(CGFloat(cue.scale))
+          .opacity(cue.titleOpacity)
+          .background {
+            TitleFlare(cue: cue)
+          }
           .scaleEffect(title ? 1 : 0.8)
           .padding(.top, title ? 44 : 4)
         Spacer()
       }
       if title {
-        entrance.transition(.opacity)
+        entrance(time, cue: cue)
+          .transition(.opacity)
       } else {
         menu
           .transition(
@@ -63,15 +103,18 @@ struct HomeView: View {
             endPoint: .bottom
           )
         }
+        .overlay {
+          Color.black.opacity(cue.shade)
+        }
         .ignoresSafeArea()
     }
-    .opens($fight)
-    .testID(title ? "enter" : "home")
   }
 
-  private var crest: some View {
+  private func crest(
+    _ time: Double
+  ) -> some View {
     VStack(spacing: 14) {
-      star
+      star(time)
       Text("Novarena")
         .font(
           .system(
@@ -106,20 +149,19 @@ struct HomeView: View {
     motion ? date.timeIntervalSince1970 : 0
   }
 
-  private var star: some View {
-    TimelineView(sky) { tick in
-      let time = age(tick.date)
-      let phase = time
-        .truncatingRemainder(dividingBy: 24)
-      Image(systemName: "sparkle")
-        .font(.title)
-        .foregroundStyle(.white)
-        .shadow(color: Look.gold, radius: 6)
-        .opacity(0.85 + 0.15 * cos(time * 2))
-        .overlay { orbit }
-        .rotationEffect(.degrees(phase * 15))
-    }
-    .accessibilityHidden(true)
+  private func star(
+    _ time: Double
+  ) -> some View {
+    let phase = time
+      .truncatingRemainder(dividingBy: 24)
+    return Image(systemName: "sparkle")
+      .font(.title)
+      .foregroundStyle(.white)
+      .shadow(color: Look.gold, radius: 6)
+      .opacity(0.85 + 0.15 * cos(time * 2))
+      .overlay { orbit }
+      .rotationEffect(.degrees(phase * 15))
+      .accessibilityHidden(true)
   }
 
   private var orbit: some View {
@@ -141,33 +183,34 @@ struct HomeView: View {
   }
 
   private func showTitle(_ show: Bool) {
+    opened = nil
     music?.setMenu(!show)
     withAnimation(motion ? .smooth : nil) {
       title = show
     }
   }
 
-  private var entrance: some View {
+  private func entrance(
+    _ time: Double, cue: TitleCue
+  ) -> some View {
     Button {
       showTitle(false)
     } label: {
-      TimelineView(sky) { tick in
-        let time = age(tick.date)
-        Text("Tap to enter")
-          .font(.headline)
-          .tracking(2)
-          .foregroundStyle(.white)
-          .opacity(
-            0.825 + 0.175 * cos(time * 1.68)
-          )
-      }
-      .padding(.bottom, 54)
-      .fullWidth()
-      .frame(
-        maxHeight: .infinity,
-        alignment: .bottom
-      )
-      .contentShape(.rect)
+      Text("Tap to enter")
+        .font(.headline)
+        .tracking(2)
+        .foregroundStyle(.white)
+        .opacity(
+          0.825 + 0.175 * cos(time * 1.68)
+        )
+        .opacity(cue.titleOpacity)
+        .padding(.bottom, 54)
+        .fullWidth()
+        .frame(
+          maxHeight: .infinity,
+          alignment: .bottom
+        )
+        .contentShape(.rect)
     }
     .buttonStyle(.plain)
   }

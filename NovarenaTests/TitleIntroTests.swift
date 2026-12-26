@@ -1,0 +1,88 @@
+@testable import Novarena
+import XCTest
+
+final class TitleIntroTests: XCTestCase {
+  func testRiser() throws {
+    let samples = TitleIntro.samples()
+    XCTAssertEqual(samples.count, 48_000)
+    XCTAssertEqual(
+      try XCTUnwrap(samples.first), .zero
+    )
+    XCTAssertEqual(
+      try XCTUnwrap(samples.last), .zero
+    )
+    let peak = samples.reduce(Float.zero) {
+      max($0, abs($1.x), abs($1.y))
+    }
+    XCTAssertGreaterThan(peak, 0.02)
+    XCTAssertLessThan(peak, 0.30)
+    XCTAssertTrue(samples.allSatisfy {
+      $0.x.isFinite && $0.y.isFinite
+    })
+  }
+
+  func testImpactClock() {
+    let before = TitleCue.resolve(
+      audio: 47_999, seconds: 0,
+      motion: true
+    )
+    XCTAssertEqual(before.titleOpacity, 0)
+    XCTAssertEqual(before.ringOpacity, 0)
+    XCTAssertGreaterThan(
+      before.particleOpacity, 0
+    )
+    XCTAssertGreaterThan(
+      before.particleDistance, 32
+    )
+    XCTAssertGreaterThan(before.shade, 0)
+    let hit = TitleCue.resolve(
+      audio: TitleIntro.hit, seconds: 0,
+      motion: true
+    )
+    XCTAssertEqual(hit.titleOpacity, 1)
+    XCTAssertEqual(hit.shade, 0)
+    XCTAssertEqual(hit.scale, 1.18)
+    XCTAssertEqual(hit.ringOpacity, 0.65)
+    XCTAssertEqual(hit.ringScale, 0.14)
+    XCTAssertEqual(hit.settle, 0)
+    XCTAssertEqual(hit.rise, 1)
+    let after = TitleCue.resolve(
+      audio: TitleIntro.end, seconds: 0,
+      motion: true
+    )
+    XCTAssertEqual(after.scale, 1)
+    XCTAssertEqual(after.ringOpacity, 0)
+    XCTAssertEqual(after.particleOpacity, 0)
+  }
+
+  func testSilentAndStillTitle() {
+    let start = TitleCue.resolve(
+      audio: nil, seconds: -1,
+      motion: true
+    )
+    XCTAssertEqual(start.frame, 0)
+    XCTAssertEqual(start.shade, 1)
+    XCTAssertEqual(start.particleOpacity, 0)
+    let muted = TitleCue.resolve(
+      audio: nil, seconds: 1.5,
+      motion: true
+    )
+    XCTAssertEqual(
+      muted.frame, TitleIntro.hit
+    )
+    let long = TitleCue.resolve(
+      audio: nil, seconds: 10,
+      motion: true
+    )
+    XCTAssertEqual(
+      long.frame, TitleIntro.end
+    )
+    let still = TitleCue.resolve(
+      audio: 0, seconds: 0, motion: false
+    )
+    XCTAssertEqual(
+      still.frame, TitleIntro.end
+    )
+    XCTAssertEqual(still.titleOpacity, 1)
+  }
+}

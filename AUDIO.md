@@ -45,6 +45,38 @@ of sources, previews and exports.
 
 [ost]: https://music.apple.com/us/album/streets-of-rage-official-game-soundtrack/1513110952
 
+### Proposed one-shot title buildup
+
+This branch tries a different entrance
+for listening and phone review. The
+first 1.5 s is a quiet rumble and rising
+filtered air, with no drum beat. Gold
+particles converge as the existing art
+emerges. The original first downbeat
+lands with a title splash and a brief
+gold ring, then the score plays as
+before. No new recording or third-party
+sample is used: the riser is synthesized
+by TitleIntro.swift, and the existing
+Glide layers stay unchanged.
+
+The intro clock is separate from the
+score's loop and is used to drive the
+title's animation. A tap during it
+skips the buildup and opens the menu,
+with a short fade to avoid a click.
+Return to Title does not replay it.
+A muted launch uses a visual timer;
+Reduce Motion shows the settled title.
+
+Pending: listening approval, iPhone
+alignment and interruption checks,
+native tests and maintainer review.
+The approved direction above remains
+the reference until this alternative
+is accepted. No release is proposed
+yet.
+
 ### Glide v2 in the app
 
 Tap anywhere. The menu opens at once.

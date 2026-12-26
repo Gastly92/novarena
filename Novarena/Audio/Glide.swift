@@ -11,6 +11,10 @@ struct Glide: Sendable {
   static let end = 736_000
   static let beat = 15_000
   private let layers: [[Sample]]
+  private let riser: [Pair]
+  private(set) var introFrame: Int
+  private var residue = Pair.zero
+  private var fade = 0
   private(set) var frame: Int
   private(set) var elapsed: Int?
   private var alternate = false
@@ -22,9 +26,14 @@ struct Glide: Sendable {
   init(
     bundle: Bundle = .main,
     frame: Int = 0,
-    menu: Bool = false
+    menu: Bool = false,
+    buildup: Bool = false
   ) throws {
     self.frame = menu ? 256_000 : frame
+    let opens = buildup && !menu
+      && frame == 0
+    introFrame = opens ? 0 : TitleIntro.end
+    riser = opens ? TitleIntro.samples() : []
     onTitle = !menu
     elapsed = menu ? 180_000 : nil
     layers = try (0...8).map { index in
@@ -59,6 +68,14 @@ struct Glide: Sendable {
   /// A second tap cannot move the beat.
   mutating func enter() {
     onTitle = false
+    // Keep a short tail when a tap cuts
+    // the riser before its own fade.
+    if introFrame > 0,
+      introFrame < riser.count {
+      residue = riser[introFrame - 1]
+      fade = 320
+    }
+    introFrame = TitleIntro.end
     let step = Self.beat
     elapsed = elapsed
       ?? -((step - frame % step) % step)
@@ -71,6 +88,12 @@ struct Glide: Sendable {
   }
 
   mutating func next() -> Pair {
+    if introFrame < TitleIntro.end {
+      introFrame += 1
+      if introFrame <= riser.count {
+        return riser[introFrame - 1]
+      }
+    }
     var sound = mix()
     // The 15 s downbeat on every other
     // pass lands at 30, 60, ... seconds.
@@ -98,7 +121,11 @@ struct Glide: Sendable {
     let wave = Pair(
       tanhf(input.x), tanhf(input.y)
     )
-    return filter(wave) * 0.566
+    let output = filter(wave) * 0.566
+    guard fade > 0 else { return output }
+    let tail = residue * (Float(fade) / 320)
+    fade -= 1
+    return output + tail
   }
 
   /// 26 Hz high pass at 32 kHz.

@@ -13,6 +13,61 @@ final class GlideTests: XCTestCase {
     )
   }
 
+  func testOpeningOnce() throws {
+    var song = try Glide(buildup: true)
+    var original = try Glide()
+    for _ in 0..<TitleIntro.hit {
+      _ = song.next()
+    }
+    XCTAssertEqual(song.frame, 0)
+    XCTAssertEqual(
+      song.introFrame, TitleIntro.hit
+    )
+    XCTAssertEqual(
+      song.next(), original.next()
+    )
+    XCTAssertEqual(song.frame, 1)
+    let tail = TitleIntro.end
+      - TitleIntro.hit
+    for _ in 0..<tail {
+      _ = song.next()
+    }
+    song.leave()
+    _ = song.next()
+    XCTAssertEqual(
+      song.introFrame, TitleIntro.end
+    )
+    XCTAssertEqual(
+      song.frame,
+      TitleIntro.end - TitleIntro.hit + 2
+    )
+  }
+
+  func testSkipOpening() throws {
+    var song = try Glide(buildup: true)
+    for _ in 0..<40_000 {
+      _ = song.next()
+    }
+    song.enter()
+    XCTAssertEqual(
+      song.introFrame, TitleIntro.end
+    )
+    _ = song.next()
+    song.leave()
+    _ = song.next()
+    XCTAssertEqual(song.frame, 2)
+    XCTAssertNil(song.elapsed)
+    for _ in 0..<320 {
+      XCTAssertTrue(song.next().x.isFinite)
+    }
+    let menu = try Glide(
+      menu: true, buildup: true
+    )
+    XCTAssertEqual(
+      menu.introFrame, TitleIntro.end
+    )
+  }
+
   func testAcrossJoin() throws {
     var song = try Glide(frame: 735_999)
     song.enter()
@@ -144,6 +199,46 @@ final class GlideTests: XCTestCase {
     XCTAssertNil(song.elapsed)
   }
 
+  func testOpeningFeed() throws {
+    let song = try Glide(buildup: true)
+    let feed = MusicFeed(song)
+    let format = try XCTUnwrap(
+      AVAudioFormat(
+        standardFormatWithSampleRate: 32_000,
+        channels: 2
+      )
+    )
+    let audio = try XCTUnwrap(
+      AVAudioPCMBuffer(
+        pcmFormat: format,
+        frameCapacity: 1024
+      )
+    )
+    audio.frameLength = 1024
+    feed.render(
+      1024,
+      into: audio.mutableAudioBufferList
+    )
+    XCTAssertEqual(
+      feed.reveal.withLock { $0 }, 1024
+    )
+    XCTAssertEqual(
+      feed.cursor.withLock { $0.frame }, 0
+    )
+    feed.requested.withLock { $0 = true }
+    feed.render(
+      1024,
+      into: audio.mutableAudioBufferList
+    )
+    XCTAssertEqual(
+      feed.reveal.withLock { $0 },
+      TitleIntro.end
+    )
+    XCTAssertEqual(
+      feed.cursor.withLock { $0.frame }, 1024
+    )
+  }
+
   func testStereo() throws {
     let feed = try MusicFeed(Glide())
     let format = try XCTUnwrap(
@@ -169,6 +264,10 @@ final class GlideTests: XCTestCase {
       audio.mutableAudioBufferList
     )
     XCTAssertEqual(result, noErr)
+    XCTAssertEqual(
+      feed.reveal.withLock { $0 },
+      TitleIntro.end
+    )
     let frames = try XCTUnwrap(
       audio.floatChannelData
     )
