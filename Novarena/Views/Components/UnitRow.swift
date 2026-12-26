@@ -35,15 +35,7 @@ struct UnitRow: View {
           .testID("data-kind-\(unit.id)")
       }
       gauges
-      let passives = unit.unit.passives
-      ForEach(
-        Array(passives.enumerated()),
-        id: \.offset
-      ) {
-        Text($0.element.says)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
+      traits
       ForEach(preview, id: \.self) {
         Text($0)
           .font(.caption.bold())
@@ -51,6 +43,31 @@ struct UnitRow: View {
       }
     }
     .padding(.vertical, 2)
+  }
+
+  /// A separate inset for each passive.
+  private var traits: some View {
+    ForEach(
+      Array(
+        unit.unit.passives.enumerated()
+      ),
+      id: \.offset
+    ) { entry in
+      HStack(spacing: 8) {
+        Image(systemName: "sparkle")
+          .foregroundStyle(Look.gold)
+          .accessibilityHidden(true)
+        Text(entry.element.says)
+          .wrapsText()
+      }
+      .font(.footnote)
+      .padding(8)
+      .fullWidth(.leading)
+      .background(
+        Look.slate.opacity(0.65),
+        in: .rect(cornerRadius: 8)
+      )
+    }
   }
 
   /// Each layer, outermost first, with
@@ -108,12 +125,22 @@ struct UnitRow: View {
   private var pools: some View {
     ForEach(unit.shownPools, id: \.self) {
       let pool = unit.unit.pools[$0]
-      Text("""
-        \(pool.kind.name) \
-        \(unit.pools[$0]) of \
-        \(pool.maximum)
-        """)
-        .font(.caption)
+      let left = unit.pools[$0]
+      VStack(
+        alignment: .leading, spacing: 0
+      ) {
+        Text("""
+          \(pool.kind.name) \
+          \(left) of \(pool.maximum)
+          """)
+          .font(.caption)
+        ProgressView(
+          value: Double(left),
+          total: Double(pool.maximum)
+        )
+        .tint(.teal)
+        .accessibilityHidden(true)
+      }
     }
   }
 

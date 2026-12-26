@@ -46,27 +46,38 @@ struct HomeView: View {
           )
       }
     }
-    .background {
+    .frame(
+      maxWidth: .infinity,
+      maxHeight: .infinity
+    )
+    .background { backdrop }
+    .opens($fight)
+    .testID(title ? "enter" : "home")
+  }
+
+  /// Size the art and shade together,
+  /// including the home indicator inset.
+  /// Only the shade changes on entry.
+  private var backdrop: some View {
+    GeometryReader { space in
       Image(decorative: "Spire")
         .resizable()
         .scaledToFill()
-        .scaleEffect(title ? 1 : 1.06)
+        .frame(
+          width: space.size.width,
+          height: space.size.height
+        )
+        .clipped()
         .overlay {
           LinearGradient(
-            colors: [
-              .clear,
-              .black.opacity(
-                title ? 0 : 0.9
-              ),
-            ],
+            colors: [.clear, .black],
             startPoint: .center,
             endPoint: .bottom
           )
+          .opacity(title ? 0 : 0.9)
         }
-        .ignoresSafeArea()
     }
-    .opens($fight)
-    .testID(title ? "enter" : "home")
+    .ignoresSafeArea()
   }
 
   private var crest: some View {
