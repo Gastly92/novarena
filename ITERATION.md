@@ -1583,6 +1583,20 @@ starts.
     up; her turn's log ends with the
     stoke line.
 
+- **0.0.85, unit cards and title**.
+  - The owner missed a resource bar and
+    found passives hard to pick out.
+    Teal bars show the same pools as the
+    numbers. Each passive gets its own
+    inset below the gold layer bars.
+  - The bottom strip changed from black
+    to purple on entry and the art
+    shifted. Keep one full-screen crop
+    and fade the shade over it.
+  - On phone, check Oswin after spending
+    stamina and enter and leave the menu
+    with an eye on the bottom edge.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects
