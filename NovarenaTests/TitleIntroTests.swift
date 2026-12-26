@@ -34,9 +34,9 @@ final class TitleIntroTests: XCTestCase {
     let late = energy(
       TitleIntro.hit - 11_200
     )
-    XCTAssertGreaterThan(early, 0.02)
-    XCTAssertGreaterThan(late, early * 2.5)
-    XCTAssertLessThan(late, early * 10)
+    XCTAssertGreaterThan(early, 0.01)
+    XCTAssertGreaterThan(late, early * 5)
+    XCTAssertLessThan(late, early * 24)
     let step = zip(
       samples, samples.dropFirst()
     ).reduce(Float.zero) { peak, pair in

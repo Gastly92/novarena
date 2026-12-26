@@ -28,13 +28,15 @@ enum TitleIntro {
         phase * 1.0006, color: color
       ) * 0.75
       let tail = Float(hit - 1 - index)
-      // A short attack reaches mezzo forte;
-      // the crescendo leads to fortissimo.
+      // A gentle attack gives way to a
+      // steeper crescendo into fortissimo.
       let attack = min(
         1, Float(index) / 1_600
       )
       let release = min(1, tail / 320)
-      let gain = (1.1 + 3.1 * unit)
+      let level = 0.75 + 3.95 * unit
+        * (0.65 + 0.35 * unit)
+      let gain = level
         * smooth(attack) * smooth(release)
       return SIMD2(
         (center + left) * gain,
