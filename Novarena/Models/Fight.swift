@@ -3,11 +3,8 @@ import Foundation
 import Observation
 import RuleSteward
 
-/// A battle on screen. On a turn played
-/// by hand the player plans a move,
-/// picks a skill and a foe, and ends the
-/// turn; other turns play their side's
-/// mind's choice a step at a time.
+/// A battle with manual or automatic
+/// party turns and AI-controlled foes.
 @MainActor
 @Observable
 final class Fight {
@@ -18,10 +15,9 @@ final class Fight {
       noteTurn()
     }
   }
-  /// The battle as it began, to fight
-  /// again.
+  /// Starting state for a rematch.
   private let start: Battle
-  /// How the player likes it to play.
+  /// Speed changes affect new motion.
   var settings: Settings {
     didSet {
       motion.fast = settings.speed == .fast

@@ -325,11 +325,13 @@ extension BattleMotionTests {
       motion.shots.last
     )
     XCTAssertEqual(
-      quick.end - quick.began, 0.2,
+      quick.end - quick.began,
+      0.2,
       accuracy: 0.0001
     )
     XCTAssertEqual(
-      normal.end - normal.began, 0.4,
+      normal.end - normal.began,
+      0.4,
       accuracy: 0.0001
     )
   }
