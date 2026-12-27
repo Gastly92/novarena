@@ -151,10 +151,14 @@ final class KnowledgeTests: XCTestCase {
       places: Fixtures.together(2)
     )
     XCTAssertEqual(battle.round, 1)
-    XCTAssertEqual(battle.intensity, 92)
+    XCTAssertEqual(
+      battle.intensity.percent, 92
+    )
     try battle.act(0, on: 1)
     XCTAssertEqual(battle.tick, 100)
     XCTAssertEqual(battle.round, 2)
-    XCTAssertEqual(battle.intensity, 93)
+    XCTAssertEqual(
+      battle.intensity.percent, 93
+    )
   }
 }

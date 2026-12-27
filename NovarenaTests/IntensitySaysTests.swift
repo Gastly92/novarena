@@ -1,4 +1,5 @@
 @testable import Novarena
+import RuleSteward
 import XCTest
 
 /// The battle info's intensity: one
@@ -8,19 +9,18 @@ final class IntensitySaysTests: XCTestCase {
   /// Unmoved, just the percent.
   func testUnmoved() {
     XCTAssertEqual(
-      IntensitySays.says(92, shift: 0),
-      "92%"
+      Intensity(rounds: 92).says, "92%"
     )
   }
 
   /// Raised or lowered, both parts.
   func testMoved() {
     XCTAssertEqual(
-      IntensitySays.says(98, shift: 4),
+      Intensity(rounds: 94, skills: 4).says,
       "98% (rounds 94, skills +4)"
     )
     XCTAssertEqual(
-      IntensitySays.says(90, shift: -4),
+      Intensity(rounds: 94, skills: -4).says,
       "90% (rounds 94, skills -4)"
     )
   }

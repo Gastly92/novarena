@@ -1540,8 +1540,8 @@ starts.
   skills will play with it).
   - Intensity is the rounds' share (92,
     1 more a round) plus what's been
-    added (`Battle.stoked`, renamed
-    `Battle.shift` in 0.0.87), a number
+    added (`Battle.stoked`; from 0.0.87
+    `Battle.intensity.skills`), a number
     the battle keeps. Hits, walls,
     burns and burning ground all read
     the one value; heals still don't.
@@ -1602,13 +1602,23 @@ starts.
   The second pass over intensity, from
   the top (owner). The rules stand; two
   small things came of it.
-  - `Battle.stoked` is now
-    `Battle.shift` (owner: stoked reads
-    wrong once it can be negative). It
-    is how far skills and passives have
-    moved intensity, up or down. Stoke
-    stays the name of the passive that
-    raises it. No rule changed.
+  - `Battle.stoked` is gone (owner:
+    stoked reads wrong once it can be
+    negative). Intensity is its own
+    small type, `Intensity`: `rounds`
+    (the rounds' share, kept with the
+    tick), `skills` (what skills and
+    passives have added or taken, which
+    may go below 0) and `percent` (the
+    two together, what damage scales
+    by). Owner's pick, over a single
+    word (shift, swing, tide) and over
+    `fromSkills`, which other things
+    could be too. It matches what the
+    battle info says, and the floor has
+    a home. Stoke stays the name of the
+    passive that raises it. No rule
+    changed.
   - The battle info shows where the
     number comes from once a skill has
     moved it: "98% (rounds 94, skills
@@ -1624,7 +1634,7 @@ starts.
     big one-off stoke exists.
   - Still open: nothing lowers
     intensity. What does needs a floor
-    or a limit, set on the shift.
+    or a limit, kept in `Intensity`.
   - To check on the phone: with Ashka
     up, the battle info's intensity
     shows the rounds and skills apart

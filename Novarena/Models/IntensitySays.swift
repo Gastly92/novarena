@@ -1,38 +1,23 @@
 import RuleSteward
 
-/// The battle's intensity in words, for
-/// the battle info.
-enum IntensitySays {
-  /// `intensity` in percent, with the
-  /// rounds' share and what skills have
-  /// moved it by (`shift`) apart once
-  /// they have.
-  static func says(
-    _ intensity: Int,
-    shift: Int
-  ) -> String {
-    let rounds = intensity - shift
-    if shift > 0 {
+extension Intensity {
+  /// It in words, for the battle info:
+  /// the percent, with the rounds' share
+  /// and the skills' apart once skills
+  /// have moved it.
+  var says: String {
+    if skills > 0 {
       return String(localized: """
-        \(intensity)% (rounds \(rounds), \
-        skills +\(shift))
+        \(percent)% (rounds \(rounds), \
+        skills +\(skills))
         """)
     }
-    if shift < 0 {
+    if skills < 0 {
       return String(localized: """
-        \(intensity)% (rounds \(rounds), \
-        skills \(shift))
+        \(percent)% (rounds \(rounds), \
+        skills \(skills))
         """)
     }
-    return String(localized: "\(intensity)%")
-  }
-}
-
-extension Battle {
-  /// Its intensity now, in words.
-  var intensitySays: String {
-    IntensitySays.says(
-      intensity, shift: shift
-    )
+    return String(localized: "\(percent)%")
   }
 }

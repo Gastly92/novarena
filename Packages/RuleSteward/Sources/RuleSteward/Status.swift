@@ -249,7 +249,8 @@ extension Battle {
       strike(
         id,
         by: Rules.damage(
-          fire, intensity: intensity
+          fire,
+          intensity: intensity.percent
         ),
         with: fire
       )
