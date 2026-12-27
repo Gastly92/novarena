@@ -115,6 +115,10 @@ struct TitleCue {
     1 + 0.18 * (1 - settle) * (1 - settle)
   }
 
+  var zoom: Double {
+    1 - 0.3 * (1 - settle) * (1 - settle)
+  }
+
   var ringScale: Double {
     0.14 + 2.4 * settle
   }

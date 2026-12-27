@@ -46,18 +46,21 @@ struct TitleFlare: View {
 /// including the home indicator inset.
 struct TitleBackdrop: View {
   let title: Bool
-  let shade: Double
+  let cue: TitleCue
+  let time: Double
 
-  init(title: Bool, shade: Double) {
+  init(
+    title: Bool, cue: TitleCue,
+    time: Double
+  ) {
     self.title = title
-    self.shade = shade
+    self.cue = cue
+    self.time = time
   }
 
   var body: some View {
     GeometryReader { space in
-      Image(decorative: "Spire")
-        .resizable()
-        .scaledToFill()
+      artwork(space.size)
         .frame(
           width: space.size.width,
           height: space.size.height
@@ -72,10 +75,39 @@ struct TitleBackdrop: View {
           .opacity(title ? 0 : 0.9)
         }
         .overlay {
-          Color.black.opacity(shade)
+          Color.black.opacity(cue.shade)
         }
     }
     .ignoresSafeArea()
+  }
+
+  // Apply motion before cropping, so the
+  // mask stays aligned on every phone.
+  private func artwork(_ size: CGSize)
+    -> some View {
+    let width = max(
+      size.width, size.height / 2
+    )
+    let phase = time
+      .truncatingRemainder(dividingBy: 6)
+      * .pi
+    let effect = ShaderLibrary.lookout(
+      .float2(width, width * 2),
+      .image(Image(decorative: "Lookout")),
+      .float(cue.zoom),
+      .float(phase)
+    )
+    return Image(decorative: "Spire")
+      .resizable()
+      .frame(width: width, height: width * 2)
+      .layerEffect(
+        effect,
+        maxSampleOffset: CGSize(
+          width: width * 0.21,
+          height: width * 1.5
+        ),
+        isEnabled: time != 0
+      )
   }
 }
 

@@ -118,7 +118,8 @@ struct HomeView: View {
     .background {
       TitleBackdrop(
         title: title,
-        shade: cue.shade
+        cue: cue,
+        time: time
       )
     }
   }
