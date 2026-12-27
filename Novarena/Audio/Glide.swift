@@ -9,7 +9,8 @@ struct Glide: Sendable {
   typealias Sample = SIMD2<Int16>
 
   static let end = 736_000
-  static let beat = 15_000
+  // 1.5 seconds at 32 kHz.
+  static let blendFrames = 48_000
   private let layers: [[Sample]]
   private let riser: [Pair]
   private var tailFrame: Int?
@@ -40,7 +41,7 @@ struct Glide: Sendable {
     introFrame = riser.isEmpty
       ? TitleIntro.end : 0
     onTitle = !menu
-    elapsed = menu ? 180_000 : nil
+    elapsed = menu ? Self.blendFrames : nil
     layers = try (0...8).map { index in
       guard let url = bundle.url(
         forResource: String(index),
@@ -70,7 +71,7 @@ struct Glide: Sendable {
     }
   }
 
-  /// A second tap cannot move the beat.
+  /// Repeated taps keep the current mix.
   mutating func enter() {
     onTitle = false
     // Keep a short tail when a tap cuts
@@ -82,9 +83,7 @@ struct Glide: Sendable {
       fade = 320
     }
     introFrame = TitleIntro.end
-    let step = Self.beat
-    elapsed = elapsed
-      ?? -((step - frame % step) % step)
+    elapsed = elapsed ?? 0
   }
 
   /// Reverse only the blend. The clock
@@ -111,7 +110,11 @@ struct Glide: Sendable {
       striking = alternate && onTitle
     }
     if striking {
-      sound += Pair(layers[8][offset])
+      let progress = Float(elapsed ?? 0)
+        / Float(Self.blendFrames)
+      let hit = Pair(layers[8][offset])
+      let gain = 1 - Self.ramp(progress)
+      sound += hit * gain
       striking = offset + 1 < layers[8].count
     }
     frame += 1
@@ -123,7 +126,7 @@ struct Glide: Sendable {
       self.elapsed = elapsed > 1
         ? elapsed - 1 : nil
     } else if let elapsed,
-      elapsed < 180_000 {
+      elapsed < Self.blendFrames {
       self.elapsed = elapsed + 1
     }
     let input = sound * (1.58 / 16_384)
@@ -168,17 +171,19 @@ struct Glide: Sendable {
     guard let elapsed, elapsed > 0 else {
       return sum + layer(1)
     }
-    if elapsed >= 180_000 {
+    if elapsed >= Self.blendFrames {
       for index in 3...7 {
         sum += layer(index)
       }
       return sum
     }
-    let time = Float(elapsed) / 15_000
-    let bass = ramp(time / 4)
-    let bed = ramp((time - 0.65) / 7.05)
-    let keys = ramp((time - 1.7) / 7.6)
-    let air = ramp((time - 2) / 10)
+    // Fit all 12 ramp units into the fade.
+    let time = Float(elapsed) * 12
+      / Float(Self.blendFrames)
+    let bass = Self.ramp(time / 4)
+    let bed = Self.ramp((time - 0.65) / 7.05)
+    let keys = Self.ramp((time - 1.7) / 7.6)
+    let air = Self.ramp((time - 2) / 10)
     var horn = 1 - 0.18 * bass
     horn -= 0.65 * keys + 0.17 * air
     sum += layer(1) * horn
@@ -188,10 +193,18 @@ struct Glide: Sendable {
     sum += layer(4) * bed
     sum += layer(5) * (bed * keys)
     sum += layer(6) * keys
-    return sum + layer(7) * (keys * air)
+    sum += layer(7) * (keys * air)
+    return sum * Self.accent(elapsed)
   }
 
-  private func ramp(
+  // A gentle lift at the zoom landing.
+  static func accent(_ frame: Int) -> Float {
+    let distance = abs(frame - 12_800)
+    let rise = 1 - Float(distance) / 3200
+    return 1 + 0.08 * ramp(rise)
+  }
+
+  private static func ramp(
     _ phase: Float
   ) -> Float {
     let unit = min(1, max(0, phase))
