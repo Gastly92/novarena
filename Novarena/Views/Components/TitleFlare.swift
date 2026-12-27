@@ -61,7 +61,7 @@ struct TitleBackdrop: View {
 
   var body: some View {
     GeometryReader { space in
-      artwork(space.size)
+      backdrop(space.size)
         .frame(
           width: space.size.width,
           height: space.size.height
@@ -80,6 +80,18 @@ struct TitleBackdrop: View {
         }
     }
     .ignoresSafeArea()
+  }
+
+  @ViewBuilder
+  private func backdrop(_ size: CGSize)
+    -> some View {
+    if time == 0 || !title {
+      Image(decorative: "Spire")
+        .resizable()
+        .scaledToFill()
+    } else {
+      artwork(size)
+    }
   }
 
   // Apply motion before cropping, so the
@@ -107,8 +119,7 @@ struct TitleBackdrop: View {
         maxSampleOffset: CGSize(
           width: width * 0.5,
           height: width * 1.5
-        ),
-        isEnabled: time != 0
+        )
       )
   }
 }
