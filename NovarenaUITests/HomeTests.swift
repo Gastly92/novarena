@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 final class HomeTests: XCTestCase {
@@ -32,6 +33,33 @@ final class HomeTests: XCTestCase {
     enter.tap()
     XCTAssertTrue(
       app.buttons["Fight"].appears()
+    )
+  }
+
+  @MainActor
+  func testLargeTextMenu() {
+    let size = UIContentSizeCategory
+      .accessibilityMedium
+    let key =
+      "-UIPreferredContentSizeCategoryName"
+    let app = App.start(
+      screen: .home,
+      arguments: [key, size.rawValue]
+    )
+    let back = app.buttons["Return to Title"]
+    let fight = app.buttons["Fight"]
+    XCTAssertTrue(back.appears())
+    XCTAssertEqual(
+      fight.frame.midX,
+      back.frame.midX,
+      accuracy: 1
+    )
+    back.tap()
+    app.buttons["tap to enter"].tap()
+    XCTAssertTrue(fight.appears())
+    fight.tap()
+    XCTAssertTrue(
+      app.buttons["begin"].appears()
     )
   }
 

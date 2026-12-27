@@ -191,17 +191,54 @@ ScreenHost.swift
 # picker, and closes going back.
 # HomeTests.testReturnsToTitle taps both
 # ways. Snapshots open each state directly.
+# Screen jumps use standard text size.
+# The stacked menu appears only at
+# accessibility sizes. HomeTests covers
+# its title and fight actions separately.
 HomeView.swift
-  private func showTitle(_ show: Bool) {
+  func showTitle(_ show: Bool) {
   opened = nil
   showTitle(false)
   showTitle(true)
   music?.setMenu(!show)
-  withAnimation(motion ? .smooth : nil) {
+  let zoom = Animation.easeInOut(
+  duration: 0.4
+  withAnimation(motion ? zoom : nil) {
   title = show
+  func startFight() {
   let made = Lineup.random().fight(
   Settings(defaults)
   fight = made.onMatchup()
+  .buttonStyle(.game)
+  .buttonStyle(.gameMain)
+  .font(.headline)
+  .foregroundStyle(Look.gold)
+  .frame(
+  .fullWidth()
+  .padding(.bottom)
+  .padding(.top)
+  .padding(.vertical, 10)
+  .padding()
+  "Animation playground"
+  alignment: .bottom
+  Button("Fight", action: startFight)
+  Button("Return to Title") {
+  choices
+  Color.black.opacity(0.65)
+  Group {
+  maxHeight: .infinity,
+  menu
+  more
+  NavigationLink(
+  NavigationLink("Choose who fights") {
+  NavigationLink("Settings") {
+  picker
+  PlaygroundView()
+  SettingsView(defaults: defaults)
+  var choices: some View {
+  var menu: some View {
+  var more: some View {
+  VStack(spacing: 12) {
 FightLink.swift
   BattleView(
   fight: shown, shown: .matchup
