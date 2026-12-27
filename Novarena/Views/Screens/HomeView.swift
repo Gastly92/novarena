@@ -3,10 +3,13 @@ import SwiftUI
 /// Title and menu share the same sky.
 struct HomeView: View {
   typealias Sky = AnimationTimelineSchedule
+  typealias Instant = ContinuousClock.Instant
 
   let defaults: UserDefaults
   @State private var fight: Fight?
   @State private var title: Bool
+  @State private var opened: Instant?
+  @State private var lastFrame: Int
   @Environment(\.soundtrack)
   private var music
   @Environment(\.stillBlink)
@@ -21,6 +24,11 @@ struct HomeView: View {
   ) {
     self.defaults = defaults
     _title = State(initialValue: title)
+    let now = ContinuousClock().now
+    _opened = State(
+      initialValue: title ? now : nil
+    )
+    _lastFrame = State(initialValue: 0)
   }
 
   private var motion: Bool {
@@ -28,15 +36,72 @@ struct HomeView: View {
   }
 
   var body: some View {
+    TimelineView(sky) { tick in
+      let time = age(tick.date)
+      let cue = TitleCue(
+        frame: motion && opened != nil
+          ? lastFrame : TitleIntro.end
+      )
+      scene(time, cue: cue)
+        .onChange(
+          of: tick.date,
+          initial: true
+        ) { _, _ in
+          updateOpening()
+        }
+        .onChange(
+          of: motion,
+          initial: true
+        ) { _, _ in
+          updateOpening()
+        }
+    }
+    .opens($fight)
+    .testID(title ? "enter" : "home")
+  }
+
+  // Sample once per timeline tick, not
+  // from the view's body. State changes
+  // cannot move the reveal backwards.
+  private func updateOpening() {
+    guard let opened else {
+      return
+    }
+    let elapsed = opened.duration(
+      to: ContinuousClock().now
+    ).components
+    let seconds = Double(elapsed.seconds)
+      + Double(elapsed.attoseconds) / 1e18
+    let cue = TitleCue.resolve(
+      audio: music?.introFrame,
+      seconds: seconds,
+      motion: motion,
+      previous: lastFrame
+    )
+    lastFrame = cue.frame
+    if cue.frame == TitleIntro.end {
+      self.opened = nil
+    }
+  }
+
+  private func scene(
+    _ time: Double, cue: TitleCue
+  ) -> some View {
     ZStack {
       VStack {
-        crest
+        crest(time)
+          .scaleEffect(CGFloat(cue.scale))
+          .opacity(cue.titleOpacity)
+          .background {
+            TitleFlare(cue: cue)
+          }
           .scaleEffect(title ? 1 : 0.8)
           .padding(.top, title ? 44 : 4)
         Spacer()
       }
       if title {
-        entrance.transition(.opacity)
+        entrance(time, cue: cue)
+          .transition(.opacity)
       } else {
         menu
           .transition(
@@ -50,39 +115,19 @@ struct HomeView: View {
       maxWidth: .infinity,
       maxHeight: .infinity
     )
-    .background { backdrop }
-    .opens($fight)
-    .testID(title ? "enter" : "home")
-  }
-
-  /// Size the art and shade together,
-  /// including the home indicator inset.
-  /// Only the shade changes on entry.
-  private var backdrop: some View {
-    GeometryReader { space in
-      Image(decorative: "Spire")
-        .resizable()
-        .scaledToFill()
-        .frame(
-          width: space.size.width,
-          height: space.size.height
-        )
-        .clipped()
-        .overlay {
-          LinearGradient(
-            colors: [.clear, .black],
-            startPoint: .center,
-            endPoint: .bottom
-          )
-          .opacity(title ? 0 : 0.9)
-        }
+    .background {
+      TitleBackdrop(
+        title: title,
+        shade: cue.shade
+      )
     }
-    .ignoresSafeArea()
   }
 
-  private var crest: some View {
+  private func crest(
+    _ time: Double
+  ) -> some View {
     VStack(spacing: 14) {
-      star
+      TitleStar(time: time)
       Text("Novarena")
         .font(
           .system(
@@ -117,68 +162,35 @@ struct HomeView: View {
     motion ? date.timeIntervalSince1970 : 0
   }
 
-  private var star: some View {
-    TimelineView(sky) { tick in
-      let time = age(tick.date)
-      let phase = time
-        .truncatingRemainder(dividingBy: 24)
-      Image(systemName: "sparkle")
-        .font(.title)
-        .foregroundStyle(.white)
-        .shadow(color: Look.gold, radius: 6)
-        .opacity(0.85 + 0.15 * cos(time * 2))
-        .overlay { orbit }
-        .rotationEffect(.degrees(phase * 15))
-    }
-    .accessibilityHidden(true)
-  }
-
-  private var orbit: some View {
-    Circle()
-      .stroke(Look.gold.opacity(0.65))
-      .frame(width: 48, height: 48)
-      .overlay {
-        ForEach(0..<5) { index in
-          Circle()
-            .fill(Look.gold)
-            .frame(width: 3, height: 3)
-            .opacity(1 - Double(index) / 5)
-            .offset(y: -24)
-            .rotationEffect(
-              .degrees(-Double(index) * 12)
-            )
-        }
-      }
-  }
-
   private func showTitle(_ show: Bool) {
+    opened = nil
     music?.setMenu(!show)
     withAnimation(motion ? .smooth : nil) {
       title = show
     }
   }
 
-  private var entrance: some View {
+  private func entrance(
+    _ time: Double, cue: TitleCue
+  ) -> some View {
     Button {
       showTitle(false)
     } label: {
-      TimelineView(sky) { tick in
-        let time = age(tick.date)
-        Text("Tap to enter")
-          .font(.headline)
-          .tracking(2)
-          .foregroundStyle(.white)
-          .opacity(
-            0.825 + 0.175 * cos(time * 1.68)
-          )
-      }
-      .padding(.bottom, 54)
-      .fullWidth()
-      .frame(
-        maxHeight: .infinity,
-        alignment: .bottom
-      )
-      .contentShape(.rect)
+      Text("Tap to enter")
+        .font(.headline)
+        .tracking(2)
+        .foregroundStyle(.white)
+        .opacity(
+          0.825 + 0.175 * cos(time * 1.68)
+        )
+        .opacity(cue.titleOpacity)
+        .padding(.bottom, 54)
+        .fullWidth()
+        .frame(
+          maxHeight: .infinity,
+          alignment: .bottom
+        )
+        .contentShape(.rect)
     }
     .buttonStyle(.plain)
   }

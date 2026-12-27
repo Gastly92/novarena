@@ -11,6 +11,11 @@ struct Glide: Sendable {
   static let end = 736_000
   static let beat = 15_000
   private let layers: [[Sample]]
+  private let riser: [Pair]
+  private var tailFrame: Int?
+  private(set) var introFrame: Int
+  private var residue = Pair.zero
+  private var fade = 0
   private(set) var frame: Int
   private(set) var elapsed: Int?
   private var alternate = false
@@ -22,9 +27,18 @@ struct Glide: Sendable {
   init(
     bundle: Bundle = .main,
     frame: Int = 0,
-    menu: Bool = false
+    menu: Bool = false,
+    buildup: Bool = false
   ) throws {
     self.frame = menu ? 256_000 : frame
+    let opens = buildup && !menu
+      && frame == 0
+    riser = opens
+      ? (try? TitleIntro.samples(
+        bundle: bundle
+      )) ?? [] : []
+    introFrame = riser.isEmpty
+      ? TitleIntro.end : 0
     onTitle = !menu
     elapsed = menu ? 180_000 : nil
     layers = try (0...8).map { index in
@@ -59,6 +73,15 @@ struct Glide: Sendable {
   /// A second tap cannot move the beat.
   mutating func enter() {
     onTitle = false
+    // Keep a short tail when a tap cuts
+    // the riser before its own fade.
+    if introFrame > 0,
+      introFrame <= TitleIntro.hit,
+      !riser.isEmpty {
+      residue = riser[introFrame - 1]
+      fade = 320
+    }
+    introFrame = TitleIntro.end
     let step = Self.beat
     elapsed = elapsed
       ?? -((step - frame % step) % step)
@@ -71,6 +94,15 @@ struct Glide: Sendable {
   }
 
   mutating func next() -> Pair {
+    if introFrame < TitleIntro.end {
+      if introFrame == TitleIntro.hit {
+        tailFrame = introFrame
+      }
+      introFrame += 1
+      if introFrame <= TitleIntro.hit {
+        return riser[introFrame - 1]
+      }
+    }
     var sound = mix()
     // The 15 s downbeat on every other
     // pass lands at 30, 60, ... seconds.
@@ -98,7 +130,21 @@ struct Glide: Sendable {
     let wave = Pair(
       tanhf(input.x), tanhf(input.y)
     )
-    return filter(wave) * 0.566
+    var output = filter(wave) * 0.566
+    if let index = tailFrame {
+      output = TitleIntro.mixTail(
+        output, riser[index]
+      )
+      tailFrame = index + 1 < riser.count
+        ? index + 1 : nil
+    }
+    guard fade > 0 else {
+      return output
+    }
+    let blend = Float(fade) / 320
+    let tail = residue * blend
+    fade -= 1
+    return output * (1 - blend) + tail
   }
 
   /// 26 Hz high pass at 32 kHz.
