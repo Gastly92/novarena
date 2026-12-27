@@ -34,7 +34,7 @@ static float breeze(float2 p, float t) {
 [[ stitchable ]] half4 lookout(
   float2 pos, SwiftUI::Layer layer,
   float2 size, texture2d<half> mask,
-  float zoom, float phase
+  float zoom, float slide, float phase
 ) {
   float2 unit = size / art;
   float2 p = pos / unit;
@@ -51,7 +51,9 @@ static float breeze(float2 p, float t) {
   }
 
   float2 anchor = float2(0, 1480);
-  float2 q = anchor + (p - anchor) / zoom;
+  float2 local = p + float2(slide, 0);
+  float2 q = anchor
+    + (local - anchor) / zoom;
   q.y -= breeze(q, phase);
   float cover = maskAt(mask, q);
   half4 hero = layer.sample(q * unit);
@@ -79,8 +81,11 @@ static float breeze(float2 p, float t) {
   float fade = (1 - side)
     * smoothstep(top - 42, top, p.y)
     * (1 - smoothstep(1200.0, 1490.0, p.y));
-  float old = max(fade, maskAt(mask, p));
-  old *= smoothstep(0.0, 0.06, 1 - zoom);
+  float old = max(
+    fade * smoothstep(0.0, 55.0, slide),
+    maskAt(mask, p)
+  );
+  old *= smoothstep(0.0, 1.5, slide);
   float wave = breeze(p, phase);
   base = layer.sample(
     pos - float2(0, wave * unit.y)

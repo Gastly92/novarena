@@ -2,23 +2,26 @@
 import XCTest
 
 final class TitleIntroTests: XCTestCase {
-  func testLookoutZoom() {
+  func testLookoutSweep() {
     let hit = TitleIntro.hit
-    let end = TitleIntro.end
-    let start = TitleCue(frame: hit)
-    let half = TitleCue(
-      frame: (hit + end) / 2
+    let start = TitleCue(frame: hit - 16_000)
+    let midway = TitleCue(frame: hit - 8000)
+    XCTAssertGreaterThan(
+      start.slide, 405 * start.zoom
     )
     XCTAssertEqual(
-      TitleCue(frame: 0).zoom, start.zoom
+      TitleCue(frame: 0).slide, start.slide
     )
     XCTAssertEqual(start.zoom, 0.7)
+    XCTAssertEqual(midway.slide, 75)
     XCTAssertEqual(
-      half.zoom, 0.925, accuracy: 0.0001
+      midway.zoom, 0.925, accuracy: 0.0001
     )
-    XCTAssertEqual(
-      TitleCue(frame: end).zoom, 1
-    )
+    for frame in [hit, TitleIntro.end] {
+      let landed = TitleCue(frame: frame)
+      XCTAssertEqual(landed.slide, 0)
+      XCTAssertEqual(landed.zoom, 1)
+    }
   }
 
   func testRiser() throws {

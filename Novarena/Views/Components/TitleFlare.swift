@@ -50,7 +50,8 @@ struct TitleBackdrop: View {
   let time: Double
 
   init(
-    title: Bool, cue: TitleCue,
+    title: Bool,
+    cue: TitleCue,
     time: Double
   ) {
     self.title = title
@@ -95,6 +96,7 @@ struct TitleBackdrop: View {
       .float2(width, width * 2),
       .image(Image(decorative: "Lookout")),
       .float(cue.zoom),
+      .float(cue.slide),
       .float(phase)
     )
     return Image(decorative: "Spire")
@@ -103,7 +105,7 @@ struct TitleBackdrop: View {
       .layerEffect(
         effect,
         maxSampleOffset: CGSize(
-          width: width * 0.21,
+          width: width * 0.5,
           height: width * 1.5
         ),
         isEnabled: time != 0

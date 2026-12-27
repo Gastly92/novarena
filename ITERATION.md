@@ -1631,10 +1631,10 @@ starts.
 
 [way]: #the-way-there-proposed
 
-- **0.0.87, title motion**. On the hit,
-  bring the mouse and ledge forward to
-  their original framing. Keep the cape
-  moving while the title waits. Check the
+- **0.0.87, title motion**. Sweep in
+  from offscreen left and zoom to the
+  original framing on the first beat.
+  Keep the cape moving. Check the
   silhouette and timing on the phone.
 
 ## Decisions
