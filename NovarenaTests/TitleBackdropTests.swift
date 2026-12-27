@@ -6,7 +6,8 @@ import XCTest
 final class TitleBackdropTests: XCTestCase {
   func testMovingBackdrop() throws {
     let hit = TitleIntro.hit
-    for frame in [hit - 8000, hit] {
+    let start = hit - TitleIntro.rate / 2
+    for frame in [start, hit - 8000, hit] {
       let view = TitleBackdrop(
         title: true,
         cue: TitleCue(frame: frame),
