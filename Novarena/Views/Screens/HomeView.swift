@@ -142,6 +142,15 @@ private extension HomeView {
         cue: cue,
         time: title ? time : 0
       )
+      .colorEffect(
+        ShaderLibrary.glisten(
+          .boundingRect,
+          .float(time.truncatingRemainder(
+            dividingBy: 6
+          ))
+        ),
+        isEnabled: !title && motion
+      )
       .scaleEffect(title ? 1 : span / art)
       .offset(
         x: title ? 0 : -0.007 * span,
@@ -151,7 +160,7 @@ private extension HomeView {
         if largeText {
           Color.black.opacity(0.65)
         } else {
-          lights(span)
+          lights(span, time)
             .transition(.opacity)
         }
       }
@@ -166,11 +175,13 @@ private extension HomeView {
   // Offsets from the camera center are
   // measured in scaled artwork widths.
   func lights(
-    _ span: CGFloat
+    _ span: CGFloat, _ time: Double
   ) -> some View {
     ZStack {
       Button(action: startFight) {
-        light("Fight", below: true)
+        light(
+          "Fight", below: true, orbit: time
+        )
       }
       .offset(
         x: span * 0.046, y: -span * 0.012
@@ -216,44 +227,6 @@ private extension HomeView {
     .offset(
       x: span * 0.16, y: -span * 0.093
     )
-  }
-
-  func light(
-    _ name: LocalizedStringKey,
-    below: Bool = false
-  ) -> some View {
-    VStack(spacing: 0) {
-      if !below {
-        caption(name)
-      }
-      Circle()
-        .stroke(Look.gold, lineWidth: 2)
-        .frame(width: 32, height: 32)
-        .shadow(color: Look.gold, radius: 5)
-        .padding(6)
-      if below {
-        caption(name)
-      }
-    }
-    .contentShape(.rect)
-    .offset(y: below ? 22 : -22)
-  }
-
-  func caption(
-    _ name: LocalizedStringKey
-  ) -> some View {
-    Text(name)
-      .font(.caption.bold())
-      .foregroundStyle(.white)
-      .multilineTextAlignment(.center)
-      .lineLimit(2)
-      .minimumScaleFactor(0.6)
-      .padding(4)
-      .background(
-        .black.opacity(0.8),
-        in: .rect(cornerRadius: 8)
-      )
-      .frame(width: 80, height: 44)
   }
 }
 

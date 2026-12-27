@@ -93,3 +93,34 @@ static float breeze(float2 p, float t) {
   half4 back = mix(base, stars, half(old));
   return mix(back, hero, half(cover));
 }
+
+// A narrow sweep catches warm highlights.
+// Different speeds break up the shimmer.
+[[ stitchable ]] half4 glisten(
+  float2 pos, half4 color,
+  float4 bounds, float seconds
+) {
+  float2 uv = (pos - bounds.xy) / bounds.zw;
+  float3 rgb = float3(color.rgb);
+  float warm = smoothstep(
+    0.0, 0.16, rgb.r - rgb.b
+  );
+  float bright = smoothstep(
+    0.47, 0.92, min(rgb.r, rgb.g)
+  );
+  float phase = seconds * 1.04719755;
+  float sweep = cos(
+    18 * uv.x + 13 * uv.y - phase * 2
+  );
+  float spark = cos(
+    43 * uv.y - 27 * uv.x + phase * 3
+  );
+  float light = smoothstep(
+    0.84, 1.0, sweep
+  ) * (0.6 + 0.4 * spark);
+  float weight = bright * (0.3 + 0.7 * warm);
+  return mix(
+    color, half4(color.a),
+    half(weight * light * 0.92)
+  );
+}
