@@ -175,30 +175,7 @@ private extension HomeView {
       .offset(
         x: span * 0.046, y: -span * 0.012
       )
-      NavigationLink {
-        picker
-      } label: {
-        light("Choose who fights")
-      }
-      .offset(
-        x: span * 0.045, y: -span * 0.12
-      )
-      NavigationLink {
-        PlaygroundView()
-      } label: {
-        light("Animation playground")
-      }
-      .offset(
-        x: -span * 0.093, y: -span * 0.047
-      )
-      NavigationLink {
-        SettingsView(defaults: defaults)
-      } label: {
-        light("Settings")
-      }
-      .offset(
-        x: span * 0.16, y: -span * 0.093
-      )
+      destinations(span)
       Button {
         showTitle(true)
       } label: {
@@ -209,6 +186,36 @@ private extension HomeView {
       )
     }
     .buttonStyle(.plain)
+  }
+
+  @ViewBuilder
+  func destinations(
+    _ span: CGFloat
+  ) -> some View {
+    NavigationLink {
+      picker
+    } label: {
+      light("Choose who fights")
+    }
+    .offset(
+      x: span * 0.045, y: -span * 0.12
+    )
+    NavigationLink {
+      PlaygroundView()
+    } label: {
+      light("Animation playground")
+    }
+    .offset(
+      x: -span * 0.093, y: -span * 0.047
+    )
+    NavigationLink {
+      SettingsView(defaults: defaults)
+    } label: {
+      light("Settings")
+    }
+    .offset(
+      x: span * 0.16, y: -span * 0.093
+    )
   }
 
   func light(
