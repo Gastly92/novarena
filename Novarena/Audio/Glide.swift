@@ -110,11 +110,7 @@ struct Glide: Sendable {
       striking = alternate && onTitle
     }
     if striking {
-      let progress = Float(elapsed ?? 0)
-        / Float(Self.blendFrames)
-      let hit = Pair(layers[8][offset])
-      let gain = 1 - Self.ramp(progress)
-      sound += hit * gain
+      sound += impact(offset)
       striking = offset + 1 < layers[8].count
     }
     frame += 1
@@ -164,6 +160,15 @@ struct Glide: Sendable {
 
   private func layer(_ index: Int) -> Pair {
     Pair(layers[index][frame])
+  }
+
+  private func impact(
+    _ offset: Int
+  ) -> Pair {
+    let progress = Float(elapsed ?? 0)
+      / Float(Self.blendFrames)
+    let hit = Pair(layers[8][offset])
+    return hit * (1 - Self.ramp(progress))
   }
 
   private func mix() -> Pair {

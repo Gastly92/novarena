@@ -110,7 +110,8 @@ final class GlideTests: XCTestCase {
   func testZoomAccent() {
     XCTAssertEqual(Glide.accent(9600), 1)
     XCTAssertEqual(
-      Glide.accent(12_800), 1.08,
+      Glide.accent(12_800),
+      1.08,
       accuracy: 0.0001
     )
     XCTAssertEqual(Glide.accent(16_000), 1)
