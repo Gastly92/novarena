@@ -55,7 +55,7 @@ final class IntensityTests: XCTestCase {
     XCTAssertEqual(Unit.ashka.stokes, 2)
     var battle = duel(stoker)
     try battle.act(0, on: 1)
-    XCTAssertEqual(battle.stoked, 2)
+    XCTAssertEqual(battle.shift, 2)
     XCTAssertEqual(battle.intensity, 95)
     try battle.act(0, on: 1)
     XCTAssertEqual(battle.tick, 190)
@@ -85,7 +85,7 @@ final class IntensityTests: XCTestCase {
     battle.grant(.burning, to: 0)
     try battle.act(0, on: 1)
     XCTAssertFalse(battle.units[0].isUp)
-    XCTAssertEqual(battle.stoked, 0)
+    XCTAssertEqual(battle.shift, 0)
   }
 
   /// The plain choice reckons a hit as
@@ -98,9 +98,9 @@ final class IntensityTests: XCTestCase {
       Fixtures.unit("A", abilities: [hit])
     )
     XCTAssertEqual(try reckoned(battle), 93)
-    battle.stoked = 10
+    battle.shift = 10
     XCTAssertEqual(try reckoned(battle), 103)
-    battle.stoked = 0
+    battle.shift = 0
     battle.grant(.focused, to: 0)
     XCTAssertEqual(try reckoned(battle), 116)
     battle.grant(.shrouded, to: 1)

@@ -1540,7 +1540,8 @@ starts.
   skills will play with it).
   - Intensity is the rounds' share (92,
     1 more a round) plus what's been
-    added (`Battle.stoked`), a number
+    added (`Battle.stoked`, renamed
+    `Battle.shift` in 0.0.87), a number
     the battle keeps. Hits, walls,
     burns and burning ground all read
     the one value; heals still don't.
@@ -1596,6 +1597,38 @@ starts.
   - On phone, check Oswin after spending
     stamina and enter and leave the menu
     with an eye on the bottom edge.
+
+- **0.0.87, intensity reviewed again.**
+  The second pass over intensity, from
+  the top (owner). The rules stand; two
+  small things came of it.
+  - `Battle.stoked` is now
+    `Battle.shift` (owner: stoked reads
+    wrong once it can be negative). It
+    is how far skills and passives have
+    moved intensity, up or down. Stoke
+    stays the name of the passive that
+    raises it. No rule changed.
+  - The battle info shows where the
+    number comes from once a skill has
+    moved it: "98% (rounds 94, skills
+    +4)". Unmoved, it shows "92%" as
+    before. Owner: the right direction;
+    the sheet will be made better
+    looking later anyway.
+  - Noted, left alone: 92% is rarely
+    seen, as only units faster than 100
+    act before tick 100; the minds
+    count the shift so far, not stokes
+    to come, which matters only once a
+    big one-off stoke exists.
+  - Still open: nothing lowers
+    intensity. What does needs a floor
+    or a limit, set on the shift.
+  - To check on the phone: with Ashka
+    up, the battle info's intensity
+    shows the rounds and skills apart
+    after her first turn.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
