@@ -125,8 +125,10 @@ struct HomeView: View {
       .ignoresSafeArea()
     }
   }
+}
 
-  private func arena(
+private extension HomeView {
+  func arena(
     _ size: CGSize,
     _ time: Double,
     _ cue: TitleCue
@@ -163,7 +165,7 @@ struct HomeView: View {
   // Spire is twice as tall as wide.
   // Offsets from the camera center are
   // measured in scaled artwork widths.
-  private func lights(
+  func lights(
     _ span: CGFloat
   ) -> some View {
     ZStack {
@@ -209,7 +211,7 @@ struct HomeView: View {
     .buttonStyle(.plain)
   }
 
-  private func light(
+  func light(
     _ name: LocalizedStringKey,
     below: Bool = false
   ) -> some View {
@@ -230,7 +232,7 @@ struct HomeView: View {
     .offset(y: below ? 22 : -22)
   }
 
-  private func caption(
+  func caption(
     _ name: LocalizedStringKey
   ) -> some View {
     Text(name)
@@ -246,8 +248,10 @@ struct HomeView: View {
       )
       .frame(width: 80, height: 44)
   }
+}
 
-  private func crest(
+private extension HomeView {
+  func crest(
     _ time: Double
   ) -> some View {
     VStack(spacing: 14) {
@@ -275,18 +279,18 @@ struct HomeView: View {
     .padding(.horizontal)
   }
 
-  private var sky: Sky {
+  var sky: Sky {
     .animation(
       minimumInterval: 1.0 / 30,
       paused: !motion
     )
   }
 
-  private func age(_ date: Date) -> Double {
+  func age(_ date: Date) -> Double {
     motion ? date.timeIntervalSince1970 : 0
   }
 
-  private func showTitle(_ show: Bool) {
+  func showTitle(_ show: Bool) {
     opened = nil
     music?.setMenu(!show)
     let zoom = Animation.easeInOut(
@@ -297,7 +301,7 @@ struct HomeView: View {
     }
   }
 
-  private func entrance(
+  func entrance(
     _ time: Double, cue: TitleCue
   ) -> some View {
     Button {
@@ -322,7 +326,7 @@ struct HomeView: View {
     .buttonStyle(.plain)
   }
 
-  private var menu: some View {
+  var menu: some View {
     choices
       .frame(
         maxHeight: .infinity,
@@ -331,14 +335,14 @@ struct HomeView: View {
       .padding(.bottom)
   }
 
-  private func startFight() {
+  func startFight() {
     let made = Lineup.random().fight(
       Settings(defaults)
     )
     fight = made.onMatchup()
   }
 
-  private var choices: some View {
+  var choices: some View {
     VStack(spacing: 12) {
       Button("Fight", action: startFight)
         .buttonStyle(.gameMain)
@@ -357,7 +361,7 @@ struct HomeView: View {
 
   /// Choosing who fights, and the
   /// settings.
-  private var more: some View {
+  var more: some View {
     Group {
       NavigationLink("Choose who fights") {
         picker
@@ -376,7 +380,7 @@ struct HomeView: View {
 
   /// Choosing who fights, three a side at
   /// random to start.
-  private var picker: some View {
+  var picker: some View {
     PickerView(
       defaults: defaults,
       lineup: .random()
