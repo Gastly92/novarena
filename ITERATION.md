@@ -1641,12 +1641,6 @@ starts.
     up, the battle info's intensity
     shows the rounds and skills apart
     after her first turn.
-  - Not sent to CI yet (owner: a pull
-    request costs a Mac runner): the
-    commits wait on the branch for what
-    the rest of the review turns up.
-    The rules' tests and the lint pass;
-    the app's side hasn't compiled.
   - The review goes on a piece at a
     time. Order proposed by Claude, not
     yet agreed: the timeline (speed,
