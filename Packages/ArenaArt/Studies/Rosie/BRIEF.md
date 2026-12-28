@@ -58,7 +58,7 @@ Edit sculpt.py and idle.js. The script
 writes source/source.blend, an offline
 pack and the baked idle. The geometry
 uses vertex tint and a blank overlay.
-There are 29,242 vertices and 56,592
+There are 38,808 vertices and 75,472
 triangles. The loop takes 132 samples
 at 60 Hz. The origin is between the
 boots, with -Y forward and Z up.
@@ -69,6 +69,29 @@ The crest pivots at (0, .23, 3.15).
 The comet at (1.42, -.60, 2) inherits
 the open hand transform and adds its
 own toss. The loose curls ride the head.
+
+## Second 3D pass
+
+The first sculpt lost the expression
+and material detail of the approved
+illustration. Keep that illustration
+as the reference. Round the cheeks,
+fit the eyes to the face, and check
+the cuffs and tunic from behind.
+
+The offline preview uses NumPy on
+Linux and a local C++ shader. Quilting,
+grain, contact shade and bloom are
+preview effects. They still need an
+equivalent in the app. From the same
+shell after building the pack, run
+
+```sh
+cd Studies/Rosie
+g++ -O3 -shared -fPIC shade.cpp -o "$work/shade.so"
+OPENBLAS_NUM_THREADS=1 python3 turn.py "$work/rosie" "$work/shade.so" video |
+  ffmpeg -f rawvideo -pix_fmt rgb24 -s 960x960 -r 30 -i - -vf scale=800:800 -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart "$work/Rosie-3D-v2.mp4"
+```
 
 ## Pending
 
