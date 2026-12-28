@@ -46,18 +46,22 @@ struct TitleFlare: View {
 /// including the home indicator inset.
 struct TitleBackdrop: View {
   let title: Bool
-  let shade: Double
+  let cue: TitleCue
+  let time: Double
 
-  init(title: Bool, shade: Double) {
+  init(
+    title: Bool,
+    cue: TitleCue,
+    time: Double
+  ) {
     self.title = title
-    self.shade = shade
+    self.cue = cue
+    self.time = time
   }
 
   var body: some View {
     GeometryReader { space in
-      Image(decorative: "Spire")
-        .resizable()
-        .scaledToFill()
+      backdrop(space.size)
         .frame(
           width: space.size.width,
           height: space.size.height
@@ -72,10 +76,48 @@ struct TitleBackdrop: View {
           .opacity(title ? 0 : 0.9)
         }
         .overlay {
-          Color.black.opacity(shade)
+          Color.black.opacity(cue.shade)
         }
     }
     .ignoresSafeArea()
+  }
+
+  @ViewBuilder
+  private func backdrop(_ size: CGSize)
+    -> some View {
+    if time == 0 || !title {
+      Image(decorative: "Spire")
+        .resizable()
+        .scaledToFill()
+    } else {
+      artwork(size)
+    }
+  }
+
+  // Apply motion before cropping, so the
+  // cape stays aligned on every phone.
+  private func artwork(_ size: CGSize)
+    -> some View {
+    let width = max(
+      size.width, size.height / 2
+    )
+    let phase = time
+      .truncatingRemainder(dividingBy: 6)
+      * .pi
+    let effect = ShaderLibrary.lookout(
+      .float2(width, width * 2),
+      .float(phase)
+    )
+    return Image(decorative: "Spire")
+      .resizable()
+      .frame(width: width, height: width * 2)
+      .layerEffect(
+        effect,
+        maxSampleOffset: CGSize(
+          width: 0,
+          height: width * 0.013
+        )
+      )
   }
 }
 

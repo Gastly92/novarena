@@ -16,6 +16,8 @@ struct HomeView: View {
   private var still
   @Environment(\.accessibilityReduceMotion)
   private var reduced
+  @Environment(\.dynamicTypeSize)
+  private var typeSize
   @ScaledMetric private var size = 54.0
 
   init(
@@ -29,6 +31,10 @@ struct HomeView: View {
       initialValue: title ? now : nil
     )
     _lastFrame = State(initialValue: 0)
+  }
+
+  private var largeText: Bool {
+    typeSize.isAccessibilitySize
   }
 
   private var motion: Bool {
@@ -95,20 +101,17 @@ struct HomeView: View {
           .background {
             TitleFlare(cue: cue)
           }
-          .scaleEffect(title ? 1 : 0.8)
-          .padding(.top, title ? 44 : 4)
+          .opacity(title ? 1 : 0)
+          .padding(.top, 44)
+          .accessibilityHidden(!title)
+          .allowsHitTesting(false)
         Spacer()
       }
       if title {
         entrance(time, cue: cue)
           .transition(.opacity)
-      } else {
+      } else if largeText {
         menu
-          .transition(
-            .opacity.combined(
-              with: .move(edge: .bottom)
-            )
-          )
       }
     }
     .frame(
@@ -116,14 +119,119 @@ struct HomeView: View {
       maxHeight: .infinity
     )
     .background {
-      TitleBackdrop(
-        title: title,
-        shade: cue.shade
-      )
+      GeometryReader { proxy in
+        arena(proxy.size, time, cue)
+      }
+      .ignoresSafeArea()
     }
   }
+}
 
-  private func crest(
+private extension HomeView {
+  func arena(
+    _ size: CGSize,
+    _ time: Double,
+    _ cue: TitleCue
+  ) -> some View {
+    let width = size.width
+    let art = max(width, size.height / 2)
+    let span = width * 2.24
+    return ZStack {
+      TitleBackdrop(
+        title: true,
+        cue: cue,
+        time: title ? time : 0
+      )
+      .colorEffect(
+        ShaderLibrary.glisten(
+          .boundingRect,
+          .float(time.truncatingRemainder(
+            dividingBy: 6
+          ))
+        ),
+        isEnabled: !title && motion
+      )
+      .scaleEffect(title ? 1 : span / art)
+      .offset(
+        x: title ? 0 : -0.007 * span,
+        y: title ? 0 : 0.31 * span
+      )
+      if !title {
+        if largeText {
+          Color.black.opacity(0.65)
+        } else {
+          lights(span, time)
+            .transition(.opacity)
+        }
+      }
+    }
+    .frame(
+      width: width, height: size.height
+    )
+    .clipped()
+  }
+
+  // Spire is twice as tall as wide.
+  // Offsets from the camera center are
+  // measured in scaled artwork widths.
+  func lights(
+    _ span: CGFloat, _ time: Double
+  ) -> some View {
+    ZStack {
+      Button(action: startFight) {
+        light(
+          "Fight", below: true, orbit: time
+        )
+      }
+      .offset(
+        x: span * 0.046, y: -span * 0.012
+      )
+      destinations(span)
+      Button {
+        showTitle(true)
+      } label: {
+        light("Return to Title", below: true)
+      }
+      .offset(
+        x: -span * 0.161, y: span * 0.035
+      )
+    }
+    .buttonStyle(.plain)
+  }
+
+  @ViewBuilder
+  func destinations(
+    _ span: CGFloat
+  ) -> some View {
+    NavigationLink {
+      picker
+    } label: {
+      light("Choose who fights")
+    }
+    .offset(
+      x: span * 0.045, y: -span * 0.12
+    )
+    NavigationLink {
+      PlaygroundView()
+    } label: {
+      light("Animation playground")
+    }
+    .offset(
+      x: -span * 0.093, y: -span * 0.047
+    )
+    NavigationLink {
+      SettingsView(defaults: defaults)
+    } label: {
+      light("Settings")
+    }
+    .offset(
+      x: span * 0.16, y: -span * 0.093
+    )
+  }
+}
+
+private extension HomeView {
+  func crest(
     _ time: Double
   ) -> some View {
     VStack(spacing: 14) {
@@ -151,32 +259,35 @@ struct HomeView: View {
     .padding(.horizontal)
   }
 
-  private var sky: Sky {
+  var sky: Sky {
     .animation(
       minimumInterval: 1.0 / 30,
       paused: !motion
     )
   }
 
-  private func age(_ date: Date) -> Double {
+  func age(_ date: Date) -> Double {
     motion ? date.timeIntervalSince1970 : 0
   }
 
-  private func showTitle(_ show: Bool) {
+  func showTitle(_ show: Bool) {
     opened = nil
     music?.setMenu(!show)
-    withAnimation(motion ? .smooth : nil) {
+    let zoom = Animation.easeInOut(
+      duration: 0.4
+    )
+    withAnimation(motion ? zoom : nil) {
       title = show
     }
   }
 
-  private func entrance(
+  func entrance(
     _ time: Double, cue: TitleCue
   ) -> some View {
     Button {
       showTitle(false)
     } label: {
-      Text("Tap to enter")
+      Text("tap to enter")
         .font(.headline)
         .tracking(2)
         .foregroundStyle(.white)
@@ -195,7 +306,7 @@ struct HomeView: View {
     .buttonStyle(.plain)
   }
 
-  private var menu: some View {
+  var menu: some View {
     choices
       .frame(
         maxHeight: .infinity,
@@ -204,16 +315,18 @@ struct HomeView: View {
       .padding(.bottom)
   }
 
-  private var choices: some View {
+  func startFight() {
+    let made = Lineup.random().fight(
+      Settings(defaults)
+    )
+    fight = made.onMatchup()
+  }
+
+  var choices: some View {
     VStack(spacing: 12) {
-      Button("Fight") {
-        let made = Lineup.random().fight(
-          Settings(defaults)
-        )
-        fight = made.onMatchup()
-      }
-      .buttonStyle(.gameMain)
-      .padding(.top)
+      Button("Fight", action: startFight)
+        .buttonStyle(.gameMain)
+        .padding(.top)
       more
       Button("Return to Title") {
         showTitle(true)
@@ -228,7 +341,7 @@ struct HomeView: View {
 
   /// Choosing who fights, and the
   /// settings.
-  private var more: some View {
+  var more: some View {
     Group {
       NavigationLink("Choose who fights") {
         picker
@@ -247,7 +360,7 @@ struct HomeView: View {
 
   /// Choosing who fights, three a side at
   /// random to start.
-  private var picker: some View {
+  var picker: some View {
     PickerView(
       defaults: defaults,
       lineup: .random()

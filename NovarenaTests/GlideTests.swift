@@ -92,27 +92,35 @@ final class GlideTests: XCTestCase {
   func testAcrossJoin() throws {
     var song = try Glide(frame: 735_999)
     song.enter()
-    XCTAssertEqual(song.elapsed, -14_001)
+    XCTAssertEqual(song.elapsed, 0)
     _ = song.next()
     XCTAssertEqual(song.frame, 256_000)
     song.enter()
-    XCTAssertEqual(song.elapsed, -14_000)
-    for _ in 0..<14_000 {
+    XCTAssertEqual(song.elapsed, 1)
+    for _ in 1..<47_999 {
       _ = song.next()
     }
-    XCTAssertEqual(song.elapsed, 0)
-    for _ in 0..<180_001 {
-      _ = song.next()
-    }
-    XCTAssertEqual(song.elapsed, 180_000)
-    XCTAssertEqual(song.frame, 450_001)
+    XCTAssertEqual(song.elapsed, 47_999)
+    _ = song.next()
+    XCTAssertEqual(song.elapsed, 48_000)
+    XCTAssertEqual(song.frame, 303_999)
     XCTAssertTrue(song.next().x.isFinite)
+  }
+
+  func testZoomAccent() {
+    XCTAssertEqual(Glide.accent(9600), 1)
+    XCTAssertEqual(
+      Glide.accent(12_800),
+      1.08,
+      accuracy: 0.0001
+    )
+    XCTAssertEqual(Glide.accent(16_000), 1)
   }
 
   func testUnmuteInMenu() throws {
     let song = try Glide(menu: true)
     XCTAssertEqual(song.frame, 256_000)
-    XCTAssertEqual(song.elapsed, 180_000)
+    XCTAssertEqual(song.elapsed, 48_000)
   }
 
   func testTitleImpact() throws {
@@ -141,7 +149,7 @@ final class GlideTests: XCTestCase {
     title.leave()
     _ = title.next()
     _ = title.next()
-    XCTAssertEqual(title.elapsed, 179_998)
+    XCTAssertEqual(title.elapsed, 47_998)
     XCTAssertTrue(title.striking)
     title.enter()
     _ = title.next()
@@ -156,16 +164,16 @@ final class GlideTests: XCTestCase {
     var song = try Glide(menu: true)
     song.leave()
     _ = song.next()
-    XCTAssertEqual(song.elapsed, 179_999)
+    XCTAssertEqual(song.elapsed, 47_999)
     song.enter()
     _ = song.next()
-    XCTAssertEqual(song.elapsed, 180_000)
+    XCTAssertEqual(song.elapsed, 48_000)
     song.leave()
-    for _ in 0..<180_000 {
+    for _ in 0..<48_000 {
       _ = song.next()
     }
     XCTAssertNil(song.elapsed)
-    XCTAssertEqual(song.frame, 436_002)
+    XCTAssertEqual(song.frame, 304_002)
     song.enter()
     song.leave()
     _ = song.next()

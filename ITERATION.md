@@ -1690,6 +1690,20 @@ starts.
 
 [way]: #the-way-there-proposed
 
+- **0.0.87, title and menu**. The mouse
+  and cliff stay fixed during the reveal.
+  The cape ripples. On entry the camera
+  zooms to the arena lights in 0.4 s.
+  Accessibility sizes use stacked buttons.
+  Reduce Motion skips the zoom and wave.
+  The menu mix starts on tap and takes
+  1.5 s. It fades the repeat impact and
+  accents the camera landing at 0.4 s.
+  Native iOS CI passed on e4ba227,
+  including Glide, TitleBackdrop and Home.
+  Check the live cape, zoom, hit targets,
+  motion settings and sound on a phone.
+
 ## Decisions
 
 - **Auto battle is the default**
