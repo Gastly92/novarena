@@ -127,7 +127,7 @@ final class PassiveTests: XCTestCase {
       melee,
       Rules.damage(
         jab,
-        intensity: Rules.intensity(
+        intensity: Rules.rounds(
           at: battle.tick
         )
       )

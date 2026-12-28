@@ -26,7 +26,7 @@ final class RulesTests: XCTestCase {
   }
 
   func testIntensityRisesEachRound() {
-    let level = Rules.intensity(at:)
+    let level = Rules.rounds(at:)
     XCTAssertEqual(level(0), 92)
     XCTAssertEqual(level(99), 92)
     XCTAssertEqual(level(100), 93)

@@ -4,7 +4,7 @@
 public struct Intensity: Sendable {
   /// The rounds' share: 92 in the first
   /// round, 1 more each round after
-  /// (`Rules.intensity(at:)`).
+  /// (`Rules.rounds(at:)`).
   public internal(set) var rounds: Int
   /// What skills and passives have added
   /// or taken, for good: below 0 once

@@ -50,7 +50,7 @@ public struct Battle: Sendable {
   public internal(set) var tick = 0 {
     didSet {
       intensity.rounds =
-        Rules.intensity(at: tick)
+        Rules.rounds(at: tick)
     }
   }
 
@@ -58,7 +58,7 @@ public struct Battle: Sendable {
   /// share, kept with the tick, and what
   /// skills have added or taken.
   public internal(set) var intensity =
-    Intensity(rounds: Rules.intensity(at: 0))
+    Intensity(rounds: Rules.rounds(at: 0))
   /// The patches of ground that have
   /// changed for a while, and when each
   /// is over.

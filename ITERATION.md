@@ -1618,7 +1618,9 @@ starts.
     battle info says, and the floor has
     a home. Stoke stays the name of the
     passive that raises it. No rule
-    changed.
+    changed. The formula for the
+    rounds' share is `Rules.rounds(at:)`
+    (was `Rules.intensity(at:)`).
   - The battle info shows where the
     number comes from once a skill has
     moved it: "98% (rounds 94, skills
@@ -1639,6 +1641,26 @@ starts.
     up, the battle info's intensity
     shows the rounds and skills apart
     after her first turn.
+  - Not sent to CI yet (owner: a pull
+    request costs a Mac runner): the
+    commits wait on the branch for what
+    the rest of the review turns up.
+    The rules' tests and the lint pass;
+    the app's side hasn't compiled.
+  - The review goes on a piece at a
+    time. Order proposed by Claude, not
+    yet agreed: the timeline (speed,
+    wait, weight, pace, ties); damage;
+    layers and matchups; pools and
+    prices; statuses; movement and
+    ground; reactions and the
+    commander; the minds.
+  - How questions are asked (owner): a
+    question among other paragraphs
+    gets missed. One at a time, alone
+    at the end; no answer isn't a yes.
+    (Claude took a reply about the info
+    sheet as a yes to a rename, too.)
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

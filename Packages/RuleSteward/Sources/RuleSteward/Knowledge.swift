@@ -69,7 +69,7 @@ public extension Battle {
   internal func intensity(
     at time: Int
   ) -> Int {
-    Rules.intensity(at: time)
+    Rules.rounds(at: time)
       + intensity.skills
   }
 }
