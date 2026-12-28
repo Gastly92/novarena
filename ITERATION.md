@@ -1540,7 +1540,7 @@ starts.
   skills will play with it).
   - Intensity is the rounds' share (92,
     1 more a round) plus what's been
-    added (`Battle.stoked`; from 0.0.87
+    added (`Battle.stoked`; from 0.0.88
     `Battle.intensity.skills`), a number
     the battle keeps. Hits, walls,
     burns and burning ground all read
@@ -1598,7 +1598,7 @@ starts.
     stamina and enter and leave the menu
     with an eye on the bottom edge.
 
-- **0.0.87, intensity reviewed again.**
+- **0.0.88, intensity reviewed again.**
   The second pass over intensity, from
   the top (owner). The rules stand; two
   small things came of it.
