@@ -25,8 +25,9 @@ once. Then repeat the eight-bar phrase.
 Keep the bass and room tails moving
 through the joins. No lead-in, synth
 buildup. On the title only, bring back
-the impact every 30 seconds. Let a hit
-already in progress ring out on entry.
+the impact every 30 seconds. Fade a
+repeating hit already in progress as
+the menu mix comes in.
 
 The owner preferred the original
 orchestral melody and a stronger first
@@ -69,7 +70,9 @@ the swell. At 2.3 s the title lands
 oversized with the original first beat
 and an expanding gold ring. It settles
 by 2.6 s. The playing audio cursor
-drives the title reveal.
+drives the title reveal. The mouse and
+cliff stay in place. The cape ripples
+while motion is enabled.
 
 A tap skips the buildup and opens the
 menu with a short fade to avoid a click.
@@ -83,7 +86,7 @@ Reduce Motion shows the settled title.
 Listening direction approved for this
 review branch. Pending: iPhone
 alignment and interruption checks,
-native tests, rights review
+rights review
 and maintainer approval for release.
 The prior approved direction above
 remains the release reference.
@@ -93,12 +96,14 @@ remains the release reference.
 ### Glide v2 in the app
 
 Tap anywhere. The menu opens at once.
-The mix starts moving on the next beat
-at 128 BPM. Bass arrives first, then
-the plucked chords and the upper keys.
-Allow 12 beats for the handoff. The
-drums and opening hit stay on a single
-shared layer. The opening never loops.
+The 128 BPM mix starts changing on tap.
+Bass comes in first, then the plucked
+chords and upper keys. A brief 8% lift
+peaks at 0.4 s as the camera settles
+on the arena lights. The blend takes
+1.5 s (48,000 frames at 32 kHz).
+The shared drum layer keeps playing.
+The opening never loops.
 
 The eight layers and extra hit use our
 synthesis code in Audio/Vanguard and

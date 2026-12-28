@@ -65,7 +65,10 @@ final class HomeTests: XCTestCase {
 
   @MainActor
   func testShowsTheName() {
-    let app = App.start()
+    let app = App.start(screen: .title)
+    XCTAssertTrue(
+      app.buttons["tap to enter"].appears()
+    )
     let name = app.text("Novarena")
     XCTAssertTrue(name.appears())
   }
@@ -160,7 +163,7 @@ final class HomeTests: XCTestCase {
 
   /// Once it's over, Leave by the outcome
   /// goes back to where the battle was
-  /// opened from: here, the title.
+  /// opened from: here, the main menu.
   @MainActor
   func testLeavesOnceOver() {
     let app = App.start(
@@ -169,9 +172,9 @@ final class HomeTests: XCTestCase {
     )
     let leave = app.buttons["leave-over"]
     leave.tap()
-    XCTAssertTrue(
-      app.text("Novarena").appears()
-    )
+    let fight = app.buttons["Fight"]
+    XCTAssertTrue(fight.appears())
+    XCTAssertTrue(fight.isHittable)
     XCTAssertFalse(leave.exists)
   }
 
