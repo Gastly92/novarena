@@ -115,25 +115,6 @@ struct TitleCue {
     1 + 0.18 * (1 - settle) * (1 - settle)
   }
 
-  // Ease out over the last half second
-  // of the swell. Land on the first beat.
-  private var remaining: Double {
-    let span = Double(TitleIntro.rate) / 2
-    let left = Double(TitleIntro.hit - frame)
-    let unit = min(1, max(0, left / span))
-    return unit * unit
-  }
-
-  // In Spire pixels, the ledge extends
-  // to x = 405 before scaling.
-  var slide: Double {
-    300 * remaining
-  }
-
-  var zoom: Double {
-    1 - 0.3 * remaining
-  }
-
   var ringScale: Double {
     0.14 + 2.4 * settle
   }

@@ -250,28 +250,24 @@ PlaygroundView.swift
   play.frame = 0
 
 # Screen jumps freeze title motion. The
-# sweep and cape shader run only on the
-# live title. TitleBackdropTests renders
-# the sweep and landing separately.
+# cape moves only on the live title.
+# TitleBackdropTests renders it.
 TitleFlare.swift
   -> some View {
-  .float(cue.slide),
-  .float(cue.zoom),
   .float(phase)
   .float2(width, width * 2),
   .frame(width: width, height: width * 2)
-  .image(Image(decorative: "Lookout")),
   .layerEffect(
   .resizable()
   .truncatingRemainder(dividingBy: 6)
   * .pi
   artwork(size)
   effect,
-  height: width * 1.5
+  height: width * 0.013
   let effect = ShaderLibrary.lookout(
   let phase = time
   let width = max(
   maxSampleOffset: CGSize(
   return Image(decorative: "Spire")
   size.width, size.height / 2
-  width: width * 0.5,
+  width: 0,

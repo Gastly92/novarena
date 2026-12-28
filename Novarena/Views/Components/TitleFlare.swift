@@ -95,7 +95,7 @@ struct TitleBackdrop: View {
   }
 
   // Apply motion before cropping, so the
-  // mask stays aligned on every phone.
+  // cape stays aligned on every phone.
   private func artwork(_ size: CGSize)
     -> some View {
     let width = max(
@@ -106,9 +106,6 @@ struct TitleBackdrop: View {
       * .pi
     let effect = ShaderLibrary.lookout(
       .float2(width, width * 2),
-      .image(Image(decorative: "Lookout")),
-      .float(cue.zoom),
-      .float(cue.slide),
       .float(phase)
     )
     return Image(decorative: "Spire")
@@ -117,8 +114,8 @@ struct TitleBackdrop: View {
       .layerEffect(
         effect,
         maxSampleOffset: CGSize(
-          width: width * 0.5,
-          height: width * 1.5
+          width: 0,
+          height: width * 0.013
         )
       )
   }

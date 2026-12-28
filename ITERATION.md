@@ -1631,11 +1631,11 @@ starts.
 
 [way]: #the-way-there-proposed
 
-- **0.0.87, title motion**. Sweep in
-  from offscreen left and zoom to the
-  original framing on the first beat.
-  Keep the cape moving. Check the
-  silhouette and timing on the phone.
+- **0.0.87, title motion**. Keep the
+  mouse and cliff in their final position
+  throughout the reveal. Only the cape
+  moves on the mouse. Check the breeze
+  on the phone.
 
 ## Decisions
 

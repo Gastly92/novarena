@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class TitleBackdropTests: XCTestCase {
-  func testMovingBackdrop() throws {
+  func testCapeDuringReveal() throws {
     let hit = TitleIntro.hit
     let start = hit - TitleIntro.rate / 2
     for frame in [start, hit - 8000, hit] {
