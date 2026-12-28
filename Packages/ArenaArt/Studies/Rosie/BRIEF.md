@@ -38,14 +38,46 @@ ends of her range and from behind.
 - Stokes adds two intensity. Keep the
   rules outcome independent of the idle.
 
+## Idle study
+
+- [x] ROSIE-01. The maintainer approved
+  the illustrated design and comet toss
+  for a 3D study. The 3D pass still
+  needs visual review.
+
+From Packages/ArenaArt, use Blender
+4.3.2, Node, Python 3.10+ and Pillow.
+
+```sh
+work=$(mktemp -d)
+python3 -B Studies/Rosie/build.py "$work/rosie"
+blender "$work/rosie/idle.blend"
+```
+
+Edit sculpt.py and idle.js. The script
+writes source/source.blend, an offline
+pack and the baked idle. The geometry
+uses vertex tint and a blank overlay.
+There are 29,242 vertices and 56,592
+triangles. The loop takes 132 samples
+at 60 Hz. The origin is between the
+boots, with -Y forward and Z up.
+
+Rig 1 uses torso, head, crest, comet,
+two feet, fist and open hand in order.
+The crest pivots at (0, .23, 3.15).
+The comet at (1.42, -.60, 2) inherits
+the open hand transform and adds its
+own toss. The loose curls ride the head.
+
 ## Pending
 
-- [ ] ROSIE-01. Keep the comet toss
-  and swept crest or revise the study
-  before rigging. The toss previews
-  her ranged attack at a small scale.
-- [ ] Check both crops, arena scale
-  and a mirror match on the phone.
-- [ ] Model, texture, pivots, export,
-  runtime bindings and device checks
-  are pending. Keep the token for now.
+Keep the token in battle. Other clip
+slots repeat idle for the offline
+exporter. Do not bundle this pack.
+
+Check scale, mirror match and both
+portrait crops on the phone. Next,
+test the cast at both reach limits,
+then author movement, swipe, reaction
+and fall before native integration.
