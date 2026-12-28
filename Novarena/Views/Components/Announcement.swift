@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a played action is, said over
 /// the arena's top as the view turns to
-/// it (0.0.76's notes): "Ashka targets
+/// it (0.0.76's notes): "Rosie targets
 /// Oswin with Brimstone Comet". Names
 /// from the rules, so a `data-`
 /// identifier.

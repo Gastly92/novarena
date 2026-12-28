@@ -70,7 +70,7 @@ final class FightAutoTests: XCTestCase {
   func testStopsForTheCommander() async {
     let fight = Fight(
       party: [.gerald, .maren],
-      foes: [.oswin, .ashka]
+      foes: [.oswin, .rosie]
     )
     await fight.playOn(
       now: { 0 },

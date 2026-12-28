@@ -8,7 +8,7 @@ final class BattleTests: XCTestCase {
   /// (450, 200) cm, half a metre right of
   /// Gerald, to plan a move; commit it,
   /// then wait (end the turn).
-  /// Ashka's turn plays a step at a time;
+  /// Rosie's turn plays a step at a time;
   /// Next through the rest, to Oswin's
   /// turn.
   @MainActor
@@ -23,12 +23,12 @@ final class BattleTests: XCTestCase {
     // Wait asks which way to face (D4);
     // Wait again ends the turn.
     app.waitTurn()
-    // Ashka's turn, a step at a time:
+    // Rosie's turn, a step at a time:
     // it has begun; next, she moves.
     app.buttons["Next"].tap()
     let step = app.text("data-step")
     XCTAssertTrue(
-      step.label.hasPrefix("Ashka moves")
+      step.label.hasPrefix("Rosie moves")
     )
     toPartysTurn(app)
     XCTAssertTrue(isTurn(of: "Oswin", app))
@@ -68,7 +68,7 @@ final class BattleTests: XCTestCase {
     )
   }
 
-  /// Ashka casts near Isolde: counter it,
+  /// Rosie casts near Isolde: counter it,
   /// and the question goes; on another
   /// try, let it through.
   @MainActor
@@ -107,7 +107,7 @@ final class BattleTests: XCTestCase {
   }
 
   /// With Holy Blade picked and a move
-  /// planned, tap Ashka in the arena (at
+  /// planned, tap Rosie in the arena (at
   /// 867, 333 cm) to plan the strike,
   /// then use it: Gerald walks and hits.
   /// His Hilt of Dawn is still there;
@@ -205,7 +205,7 @@ final class BattleTests: XCTestCase {
   @MainActor
   func testHoldsAPortrait() {
     let app = App.show(.battle)
-    app.portrait("Ashka")
+    app.portrait("Rosie")
       .press(forDuration: 1)
     XCTAssertTrue(
       app.text("data-name-2").appears()

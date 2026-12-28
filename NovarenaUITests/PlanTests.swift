@@ -24,7 +24,7 @@ final class PlanTests: XCTestCase {
   /// A foe picked with the move open: the
   /// move is planned up close at once, so
   /// Walk toward greys. Undo forgets
-  /// the walk, not Ashka: Walk toward
+  /// the walk, not Rosie: Walk toward
   /// can go again, and Undo greys; it
   /// plans the walk again, and greys.
   @MainActor
@@ -46,7 +46,7 @@ final class PlanTests: XCTestCase {
   }
 
   /// Gerald's second turn, Holy Blade
-  /// planned on Ashka out of reach: Get
+  /// planned on Rosie out of reach: Get
   /// in reach walks into reach, so the
   /// skill can be used, and greys.
   @MainActor
@@ -63,7 +63,7 @@ final class PlanTests: XCTestCase {
   }
 
   /// Tapping the picked skill again unpicks
-  /// it, so a tap on Ashka (at 1100, 200
+  /// it, so a tap on Rosie (at 1100, 200
   /// cm, where she starts) with the move
   /// open (Back, then Move) picks her to
   /// walk toward, not to aim at.
@@ -98,7 +98,7 @@ final class PlanTests: XCTestCase {
 
   /// Reading another skill's Info keeps
   /// the plan: back from it, Holy Blade
-  /// still reaches Ashka, and Use is on.
+  /// still reaches Rosie, and Use is on.
   @MainActor
   func testInfoKeepsThePlan() {
     let app = App.show(.battlePlanned)
@@ -120,14 +120,14 @@ final class PlanTests: XCTestCase {
   }
 
   /// With Holy Blade picked and a move
-  /// planned that puts Ashka in reach, tap
+  /// planned that puts Rosie in reach, tap
   /// her portrait in the turn order: the
   /// strike is planned, as a tap on her in
   /// the arena would.
   @MainActor
   func testPicksByPortrait() {
     let app = App.show(.battlePlanned)
-    app.portrait("Ashka").tap()
+    app.portrait("Rosie").tap()
     XCTAssertTrue(
       app.text("reach").appears()
     )

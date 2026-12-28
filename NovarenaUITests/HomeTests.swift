@@ -149,8 +149,8 @@ final class HomeTests: XCTestCase {
 
   /// Choose who fights: three a side at
   /// random, shuffled; all taken off,
-  /// then Ashka and Gerald join the party
-  /// and Gerald and Ashka twice the foes
+  /// then Rosie and Gerald join the party
+  /// and Gerald and Rosie twice the foes
   /// (the first units, in view), so the
   /// turn order (always in view, More
   /// for the rest) has those five.
@@ -196,7 +196,7 @@ final class HomeTests: XCTestCase {
       names.append(seat.label)
     }
     let want = [
-      "Ashka", "Ashka", "Ashka",
+      "Rosie", "Rosie", "Rosie",
       "Gerald", "Gerald",
     ]
     XCTAssertEqual(names.sorted(), want)

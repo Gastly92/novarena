@@ -28,7 +28,7 @@ final class LayerRowTests: XCTestCase {
   }
 
   /// After Gerald's Judgement Thrust,
-  /// Hilt of Dawn would knock Ashka out:
+  /// Hilt of Dawn would knock Rosie out:
   /// her hide goes, all of what's left
   /// blinking.
   func testFinishing() throws {
@@ -37,16 +37,16 @@ final class LayerRowTests: XCTestCase {
       fight.projection(on: 2)
     )
     XCTAssertTrue(strike.knocksOut)
-    let ashka = fight.battle.units[2]
+    let rosie = fight.battle.units[2]
     XCTAssertEqual(
-      ashka.outcome(of: strike),
+      rosie.outcome(of: strike),
       "Knocked out"
     )
-    let rows = ashka.rows(with: strike)
-    let left = ashka.layers[0]
+    let rows = rosie.rows(with: strike)
+    let left = rosie.layers[0]
     let bar = LayerBar(
       index: 0,
-      whole: ashka.unit.layers[0].points,
+      whole: rosie.unit.layers[0].points,
       left: left,
       after: 0
     )

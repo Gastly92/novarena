@@ -18,17 +18,17 @@ extension Fight {
     /// turn.
     case short
     /// Gerald's second turn, with a move
-    /// planned that puts Ashka in Sword
+    /// planned that puts Rosie in Sword
     /// Cut's reach, but not Kestrel-9 (no
-    /// walk round Ashka gets there this
+    /// walk round Rosie gets there this
     /// turn).
     case planned
     /// The same, after Holy Blade and
-    /// Hilt of Dawn on Ashka: the turn
+    /// Hilt of Dawn on Rosie: the turn
     /// still to end.
     case acted
     /// Ten turns in, Gerald's turn: a walk
-    /// up to Ashka (Oswin's rush pushed
+    /// up to Rosie (Oswin's rush pushed
     /// her off), Judgement Thrust used on
     /// her,
     /// then Hilt of Dawn aimed at her,
@@ -41,7 +41,7 @@ extension Fight {
     /// The same, with the foes' zones on,
     /// and Gerald's.
     case zones
-    /// Seventeen turns in: Ashka knocked
+    /// Seventeen turns in: Rosie knocked
     /// out, Oswin exposed (his last
     /// stand, guarding Gerald from
     /// Kestrel-9's lance), his turn.
@@ -49,15 +49,15 @@ extension Fight {
     /// Played to the end.
     case end
     /// Gerald's first turn ended without
-    /// moving: Ashka's turn begun, then her
+    /// moving: Rosie's turn begun, then her
     /// move shown, a step at a time.
     case foes
-    /// The same, a step on: Ashka's
+    /// The same, a step on: Rosie's
     /// Brimstone Comet on Oswin, said
     /// over the arena (0.0.80).
     case striking
     /// Gerald's first turn, the move open,
-    /// Ashka tapped: walk up close (into
+    /// Rosie tapped: walk up close (into
     /// range greyed: no skill of his gets
     /// her in reach this turn).
     case approaching
@@ -70,7 +70,7 @@ extension Fight {
     case commanding
     /// With the commander: Gerald's first
     /// turn ended, then Gerald warded, and
-    /// Ashka's turn begun.
+    /// Rosie's turn begun.
     case warded
     /// Gerald's first turn in the fen, a
     /// move planned toward the bog: its
@@ -78,7 +78,7 @@ extension Fight {
     case fen
     /// The approaching stage with Move off
     /// again and the skills open: each
-    /// previewed against Ashka, the foe
+    /// previewed against Rosie, the foe
     /// walked toward.
     case focused
     /// The focused stage with Holy Blade's
@@ -98,7 +98,7 @@ extension Fight {
     /// aimed at worn Oswin: what it would
     /// mend, and the button to give it.
     case ordering
-    /// Gerald and Maren against Ashka and
+    /// Gerald and Maren against Rosie and
     /// Gorrum (from 0.0.68: Oswin's rush
     /// pushed them apart), six turns in:
     /// Maren's turn,
@@ -106,13 +106,13 @@ extension Fight {
     /// worn and in her reach, every zone
     /// on.
     case healing
-    /// Gerald and Isolde against Ashka and
+    /// Gerald and Isolde against Rosie and
     /// Wren, Isolde near the foes: her
     /// first turn, Chill Touch picked and a
     /// move planned beside Wren, who would
     /// dodge it.
     case dodging
-    /// The same lineup: Ashka's first turn,
+    /// The same lineup: Rosie's first turn,
     /// her Brimstone Comet about to be cast
     /// near Isolde, who can counter it.
     case countering
@@ -138,12 +138,12 @@ extension Fight {
     case picking
     /// Gerald's second turn (as
     /// `planned`, nothing planned), Holy
-    /// Blade planned on Ashka with the
+    /// Blade planned on Rosie with the
     /// picker and the walk undone: Get in
     /// reach walks into reach.
     case reaching
     /// Gerald's first turn, on the
-    /// commands, Ashka tapped: she's the
+    /// commands, Rosie tapped: she's the
     /// unit picked, at the top.
     case tapped
     /// Gerald's first turn, Wait choosing
@@ -271,16 +271,16 @@ extension Fight.Stage {
   private var foes: [Unit] {
     switch self {
     case .dodging, .countering:
-      [.ashka, .wren]
+      [.rosie, .wren]
     case .healing:
-      [.ashka, .gorrum]
+      [.rosie, .gorrum]
     case .crowded, .order:
       [
-        .ashka, .kestrel, .wren, .gorrum,
+        .rosie, .kestrel, .wren, .gorrum,
         .axiom,
       ]
     default:
-      [.ashka, .kestrel]
+      [.rosie, .kestrel]
     }
   }
 

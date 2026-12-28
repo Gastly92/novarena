@@ -8,7 +8,7 @@ final class FightTests: XCTestCase {
     let fight = Fight()
     let names = fight.queue.map(\.unit.name)
     let order = [
-      "Gerald", "Ashka",
+      "Gerald", "Rosie",
       "Kestrel-9", "Oswin",
     ]
     XCTAssertEqual(names, order)
@@ -51,7 +51,7 @@ final class FightTests: XCTestCase {
     let waiting = fight.queueAfter
       .map(\.unit.name)
     let want = [
-      "Ashka", "Kestrel-9", "Oswin",
+      "Rosie", "Kestrel-9", "Oswin",
       "Gerald",
     ]
     XCTAssertEqual(waiting, want)
@@ -59,7 +59,7 @@ final class FightTests: XCTestCase {
 
   /// Committing walks the plan, which then
   /// can't be undone; ending the turn
-  /// brings Ashka's turn, played through
+  /// brings Rosie's turn, played through
   /// to Oswin's.
   func testCommitsThenEnds() {
     let fight = Fight(stage: .moving)
@@ -81,7 +81,7 @@ final class FightTests: XCTestCase {
   }
 
   /// From the planned spot, Holy Blade
-  /// reaches Ashka (1000 at 93%, 930,
+  /// reaches Rosie (1000 at 93%, 930,
   /// off her 4900-point hide to 3970,
   /// shown in percent for a foe)
   /// but not
@@ -133,8 +133,8 @@ final class FightTests: XCTestCase {
       fight.battle.log.count, count
     )
     XCTAssertEqual(fight.chosen, 0)
-    let ashka = fight.battle.units[2]
-    fight.tap(ashka.place)
+    let rosie = fight.battle.units[2]
+    fight.tap(rosie.place)
     XCTAssertNotNil(fight.aimed)
     fight.use()
     XCTAssertNil(fight.aimed)
@@ -149,7 +149,7 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.battle.canUse(2))
     XCTAssertFalse(fight.showsSkills)
     XCTAssertEqual(fight.level, .commands)
-    let hit = "Gerald: Holy Blade → Ashka"
+    let hit = "Gerald: Holy Blade → Rosie"
     XCTAssertTrue(fight.latest.contains(hit))
     XCTAssertEqual(fight.actor?.id, 0)
     XCTAssertFalse(fight.queueAfter.isEmpty)
@@ -212,7 +212,7 @@ final class FightTests: XCTestCase {
   /// A skill the unit on turn hasn't
   /// previews nothing: after Wait, a row
   /// of Gerald's skill list drawn once
-  /// more asked for Ashka's third skill,
+  /// more asked for Rosie's third skill,
   /// out of range, and crashed the app.
   func testPreviewsOnlyOwnSkills() {
     let fight = Fight()

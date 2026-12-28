@@ -104,7 +104,7 @@ final class TurnTests: XCTestCase {
 
   func testImmuneHitsDoNothing() throws {
     var battle = Battle(
-      party: [.ashka],
+      party: [.rosie],
       foes: [
         Fixtures.unit(
           "Torch",
@@ -124,7 +124,7 @@ final class TurnTests: XCTestCase {
     try battle.act(0, on: 0)
     XCTAssertEqual(
       Fixtures.lines(battle).last,
-      "  Ashka is immune"
+      "  Rosie is immune"
     )
     let hide = battle.units[0].layers
     XCTAssertEqual(hide, [4900])
@@ -164,7 +164,7 @@ final class TurnTests: XCTestCase {
   func testQueueIsTheTurnOrder() throws {
     var battle = Battle(
       party: [.gerald, .oswin],
-      foes: [.ashka, .kestrel],
+      foes: [.rosie, .kestrel],
       places: Fixtures.together(4)
     )
     let start = battle.queue

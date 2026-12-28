@@ -87,7 +87,7 @@ final class StatusSaysTests: XCTestCase {
   /// status nothing stops has no such
   /// line.
   func testSkillInfo() {
-    let comet = Unit.ashka.abilities[1]
+    let comet = Unit.rosie.abilities[1]
     XCTAssertEqual(comet.effectLines, [
       """
       Leaves Burning for 2 turns: takes 150 \

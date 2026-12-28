@@ -68,13 +68,13 @@ public extension Unit {
     ],
   )
 
-  /// A fire demon: no armor, but a thick
+  /// A fire spirit: no armor, but a thick
   /// ember hide that grows back and that
   /// fire can't touch; a master of fire,
   /// whose presence heats the battle.
-  static let ashka = Unit(
-    "Ashka",
-    kind: "fire demon",
+  static let rosie = Unit(
+    "Rosie",
+    kind: "fire spirit",
     stats: Stats(speed: 90),
     layers: [
       Layer(
@@ -241,7 +241,7 @@ public extension Unit {
 
   /// Every hand-made unit so far.
   static let all: [Unit] = [
-    .gerald, .ashka, .oswin, .kestrel,
+    .gerald, .rosie, .oswin, .kestrel,
     .maren, .tamsin, .gorrum, .isolde,
     .wren, .axiom,
   ]

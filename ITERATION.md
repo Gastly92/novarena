@@ -1629,6 +1629,12 @@ starts.
   picked the open eyes and small smile.
   Check both crops and effects on device.
 
+- **0.0.87, Rosie**. Ashka is now Rosie,
+  a fire spirit. Keep her content IDs,
+  abilities and stats. Check her name
+  and initial in both lineups and the
+  battle log. Art is still in study.
+
 [way]: #the-way-there-proposed
 
 ## Decisions

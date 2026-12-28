@@ -18,7 +18,7 @@ final class FightReactionTests: XCTestCase {
     )
   }
 
-  /// Ashka's Brimstone Comet, cast near
+  /// Rosie's Brimstone Comet, cast near
   /// Isolde: the party is asked. Countering
   /// it spends Isolde's mana and nothing
   /// lands; letting it through, it lands.

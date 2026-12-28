@@ -7,7 +7,7 @@ import XCTest
 /// leaving.
 @MainActor
 final class FightPickerTests: XCTestCase {
-  /// Gerald's first turn: Oswin, Ashka,
+  /// Gerald's first turn: Oswin, Rosie,
   /// then Kestrel-9, nearest first, and
   /// Gerald himself last (from 0.0.47).
   /// Next and back step through them,
@@ -31,12 +31,12 @@ final class FightPickerTests: XCTestCase {
     XCTAssertEqual(fight.picked?.id, 1)
     fight.step(1)
     XCTAssertEqual(fight.picked?.id, 2)
-    let ashka = fight.battle.units[2]
+    let rosie = fight.battle.units[2]
     XCTAssertNil(fight.panned)
     let glide = try XCTUnwrap(
       fight.motion.shots.last
     )
-    XCTAssertEqual(glide.target, ashka.place)
+    XCTAssertEqual(glide.target, rosie.place)
     XCTAssertTrue(glide.glides)
     XCTAssertFalse(glide.centres)
     XCTAssertEqual(
@@ -54,7 +54,7 @@ final class FightPickerTests: XCTestCase {
   }
 
   /// The order holds while Gerald walks
-  /// this turn, though Ashka is then
+  /// this turn, though Rosie is then
   /// nearer than Oswin.
   func testOrderHolds() {
     let fight = Fight()
@@ -66,7 +66,7 @@ final class FightPickerTests: XCTestCase {
     )
   }
 
-  /// Ashka picked first, then Holy Blade:
+  /// Rosie picked first, then Holy Blade:
   /// it's aimed at her (from 0.0.42, no
   /// Use button came). Oswin picked, whom
   /// it can't hit, and no skill used yet
@@ -85,8 +85,8 @@ final class FightPickerTests: XCTestCase {
   }
 
   /// Maren, after Grace on Gerald,
-  /// picks Ashka: the list names her, and
-  /// her attacks preview against Ashka;
+  /// picks Rosie: the list names her, and
+  /// her attacks preview against Rosie;
   /// Grace, which can't be used on
   /// a foe, against Gerald, named. Each
   /// chosen aims where it previewed
@@ -199,11 +199,11 @@ final class FightPickerTests: XCTestCase {
     XCTAssertFalse(Fight(stage: .end).picks)
   }
 
-  /// With Holy Blade picked, picking Ashka
+  /// With Holy Blade picked, picking Rosie
   /// aims it at her; picking Oswin, whom
   /// it can't hit, drops the plan: by the
   /// arrows, and by a tap (Dot's review:
-  /// a tap left the plan on Ashka).
+  /// a tap left the plan on Rosie).
   func testAims() {
     let fight = Fight(stage: .aiming)
     fight.pick(2)

@@ -10,7 +10,7 @@ import XCTest
 /// 0.0.80).
 @MainActor
 final class FightNumbersTests: XCTestCase {
-  /// Oswin, burning from Ashka's comet,
+  /// Oswin, burning from Rosie's comet,
   /// ends his turn by hand: what the
   /// burn costs shows over him.
   func testTurnEndBurn() {

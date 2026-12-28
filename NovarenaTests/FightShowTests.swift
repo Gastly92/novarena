@@ -7,7 +7,7 @@ import XCTest
 /// the numbers over units (0.0.80).
 @MainActor
 final class FightShowTests: XCTestCase {
-  /// Ashka's comet on Oswin: said over
+  /// Rosie's comet on Oswin: said over
   /// the arena, the view first holding
   /// both; the hit and its number wait
   /// for that; then the view goes back
@@ -15,13 +15,13 @@ final class FightShowTests: XCTestCase {
   func testPlayedActionIsFramed() throws {
     let fight = Fight(stage: .foes)
     XCTAssertNil(fight.announced)
-    let ashka = fight.battle.units[2].place
+    let rosie = fight.battle.units[2].place
     let oswin = fight.battle.units[1].place
     fight.advance()
     XCTAssertEqual(
       fight.announced,
       """
-      Ashka targets Oswin \
+      Rosie targets Oswin \
       with Brimstone Comet
       """
     )
@@ -29,7 +29,7 @@ final class FightShowTests: XCTestCase {
     let framing = try XCTUnwrap(
       shots.first { $0.pair != nil }
     )
-    XCTAssertEqual(framing.target, ashka)
+    XCTAssertEqual(framing.target, rosie)
     XCTAssertEqual(framing.pair, oswin)
     let hit = try XCTUnwrap(
       fight.motion.tracks[1]?.last

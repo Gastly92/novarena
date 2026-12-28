@@ -118,9 +118,9 @@ final class FightSettingsTests: XCTestCase {
     XCTAssertEqual(through.actor?.id, 0)
   }
 
-  /// Ashka's Brimstone Comet near Isolde,
+  /// Rosie's Brimstone Comet near Isolde,
   /// with counterspells set to `answer`,
-  /// Ashka's move just taken.
+  /// Rosie's move just taken.
   private func countering(
     _ answer: Settings.Answer
   ) -> Fight {

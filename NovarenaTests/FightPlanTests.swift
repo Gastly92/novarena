@@ -16,7 +16,7 @@ final class FightPlanTests: XCTestCase {
     let line = Event.uses(
       "Gerald",
       "Holy Blade",
-      target: "Ashka"
+      target: "Rosie"
     )
     let before = ends.battle.log
       .filter { $0 == line }.count
@@ -91,7 +91,7 @@ final class FightPlanTests: XCTestCase {
   func testNothingToMend() {
     let battle = Battle(
       party: [.maren],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     let fight = Fight(
       battle,
@@ -198,7 +198,7 @@ final class FightPlanTests: XCTestCase {
     )
     let battle = Battle(
       party: [.gerald],
-      foes: [.ashka],
+      foes: [.rosie],
       arena: Arena(
         width: 1500,
         height: 800,
@@ -220,12 +220,12 @@ final class FightPlanTests: XCTestCase {
     )
   }
 
-  /// A pillar between Ashka and Oswin, in
+  /// A pillar between Rosie and Oswin, in
   /// her Brimstone Comet's range: out of
   /// sight, so she can't aim it there.
   func testOutOfSight() {
     let battle = Battle(
-      party: [.ashka],
+      party: [.rosie],
       foes: [.oswin],
       arena: .pillars,
       places: [
@@ -244,7 +244,7 @@ final class FightPlanTests: XCTestCase {
     XCTAssertFalse(fight.inReach(1))
   }
 
-  /// After Holy Blade on Ashka, picking
+  /// After Holy Blade on Rosie, picking
   /// Hilt of Dawn aims it at her again;
   /// fought again from the start, a pick
   /// aims at nobody.
