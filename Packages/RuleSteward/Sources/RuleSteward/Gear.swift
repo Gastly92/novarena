@@ -87,7 +87,7 @@ public enum Passive: Sendable, Equatable {
   /// As each of its turns ends, with it
   /// still up, the battle's intensity
   /// rises by this much, for good
-  /// (`Battle.stoked`).
+  /// (`Intensity.skills`).
   case stokes(Int)
 }
 

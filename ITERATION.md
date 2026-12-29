@@ -1540,7 +1540,8 @@ starts.
   skills will play with it).
   - Intensity is the rounds' share (92,
     1 more a round) plus what's been
-    added (`Battle.stoked`), a number
+    added (`Battle.stoked`; from 0.0.88
+    `Battle.intensity.skills`), a number
     the battle keeps. Hits, walls,
     burns and burning ground all read
     the one value; heals still don't.
@@ -1596,6 +1597,65 @@ starts.
   - On phone, check Oswin after spending
     stamina and enter and leave the menu
     with an eye on the bottom edge.
+
+- **0.0.88, intensity reviewed again.**
+  The second pass over intensity, from
+  the top (owner). The rules stand; two
+  small things came of it.
+  - `Battle.stoked` is gone (owner:
+    stoked reads wrong once it can be
+    negative). Intensity is its own
+    small type, `Intensity`: `rounds`
+    (the rounds' share, kept with the
+    tick), `skills` (what skills and
+    passives have added or taken, which
+    may go below 0) and `percent` (the
+    two together, what damage scales
+    by). Owner's pick, over a single
+    word (shift, swing, tide) and over
+    `fromSkills`, which other things
+    could be too. It matches what the
+    battle info says, and the floor has
+    a home. Stoke stays the name of the
+    passive that raises it. No rule
+    changed. The formula for the
+    rounds' share is `Rules.rounds(at:)`
+    (was `Rules.intensity(at:)`).
+  - The battle info shows where the
+    number comes from once a skill has
+    moved it: "98% (rounds 94, skills
+    +4)". Unmoved, it shows "92%" as
+    before. Owner: the right direction;
+    the sheet will be made better
+    looking later anyway.
+  - Noted, left alone: 92% is rarely
+    seen, as only units faster than 100
+    act before tick 100; the minds
+    count what skills have added so
+    far, not stokes to come, which
+    matters only once a big one-off
+    stoke exists.
+  - Still open: nothing lowers
+    intensity. What does needs a floor
+    or a limit, kept in `Intensity`.
+  - To check on the phone: with Ashka
+    up, the battle info's intensity
+    shows the rounds and skills apart
+    after her first turn.
+  - The review goes on a piece at a
+    time. Order proposed by Claude, not
+    yet agreed: the timeline (speed,
+    wait, weight, pace, ties); damage;
+    layers and matchups; pools and
+    prices; statuses; movement and
+    ground; reactions and the
+    commander; the minds.
+  - Lesson (owner): a question inside a
+    long report gets missed, and a
+    reply about something else isn't a
+    yes (Claude took one about the info
+    sheet as approving a rename). How
+    to ask is in `CONTINUITY.md`.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

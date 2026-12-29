@@ -250,11 +250,11 @@ public extension Battle {
     guard more > 0, unit.isUp else {
       return
     }
-    stoked += more
+    intensity.skills += more
     log.append(.stokes(
       unit.unit.name,
       adds: more,
-      now: intensity
+      now: intensity.percent
     ))
   }
 
