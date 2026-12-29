@@ -1631,9 +1631,10 @@ starts.
   - Noted, left alone: 92% is rarely
     seen, as only units faster than 100
     act before tick 100; the minds
-    count the shift so far, not stokes
-    to come, which matters only once a
-    big one-off stoke exists.
+    count what skills have added so
+    far, not stokes to come, which
+    matters only once a big one-off
+    stoke exists.
   - Still open: nothing lowers
     intensity. What does needs a floor
     or a limit, kept in `Intensity`.
@@ -1649,12 +1650,12 @@ starts.
     prices; statuses; movement and
     ground; reactions and the
     commander; the minds.
-  - How questions are asked (owner): a
-    question among other paragraphs
-    gets missed. One at a time, alone
-    at the end; no answer isn't a yes.
-    (Claude took a reply about the info
-    sheet as a yes to a rename, too.)
+  - Lesson (owner): a question inside a
+    long report gets missed, and a
+    reply about something else isn't a
+    yes (Claude took one about the info
+    sheet as approving a rename). How
+    to ask is in `CONTINUITY.md`.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
