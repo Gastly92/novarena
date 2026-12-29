@@ -410,9 +410,9 @@ uploading) runs in CI.
   `LocalizationCheck` checks every screen
   in one launch the same way, and fails
   a screen whose jump fails. A test of
-  the jump itself uses `App.jump`, which
-  fails if the app was launched instead
-  (`JumpTests`). Tests that need launch
+  the jump itself uses `app.jump(to:)`,
+  which fails instead of launching the
+  app (`JumpTests`). Tests that need launch
   arguments or the whole app
   (`HomeTests`) launch fresh with
   `App.start`.
