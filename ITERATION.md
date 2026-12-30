@@ -3103,6 +3103,13 @@ read of the rules after 0.0.57.
     recharges and restores don't grow
     with intensity, so Stoke brings
     that on sooner, for both sides.
+  - Damage scales with intensity, and
+    nothing else does (owner agreed):
+    a hit, a status (burn, a later
+    poison) or the ground, if it takes
+    points off a layer, it scales.
+    Stuns, slows, waits, drains and
+    healing don't.
   - These reviews look at what a piece
     does and what feels off; they
     don't plan a redesign (owner).
