@@ -367,7 +367,7 @@ extension BattleMotion {
 public extension BattleMotion {
   /// Anchor regeneration to the turn,
   /// including any queued camera move.
-  public mutating func regrow(
+  mutating func regrow(
     _ events: ArraySlice<Event>
   ) {
     for event in events {
