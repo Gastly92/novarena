@@ -3148,6 +3148,25 @@ read of the rules after 0.0.57.
     does and what feels off; they
     don't plan a redesign (owner).
 
+- **The review for 0.1.0: damage.**
+  The formula has no bug found. One
+  thing to ask about:
+  - [ ] **DM1, is Wren's reach under
+    armor meant to be this strong?**
+    Shadowstep Cut (free, every turn)
+    lands a layer down, does 150% to
+    flesh and up to 50% more from
+    behind, and a broken body is a
+    knockout whatever armor is left.
+    In round 1, from behind, it takes
+    an unhurt Isolde out in one hit.
+    In pairs (2,970 battles, basic
+    minds, open arena) 67% of the
+    units Wren knocked out still had
+    armor. Wren wins 49% there, so
+    it's about feel, not balance.
+    Nothing decided.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
