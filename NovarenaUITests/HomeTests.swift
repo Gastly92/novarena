@@ -227,8 +227,8 @@ final class HomeTests: XCTestCase {
       names.append(seat.label)
     }
     let want = [
-      "Rosie", "Rosie", "Rosie",
       "Gerald", "Gerald",
+      "Rosie", "Rosie", "Rosie",
     ]
     XCTAssertEqual(names.sorted(), want)
   }
