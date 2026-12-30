@@ -93,7 +93,7 @@ final class FightTests: XCTestCase {
     XCTAssertFalse(fight.inReach(3))
     XCTAssertEqual(
       fight.preview(of: 2),
-      ["Ember Hide −20%, 80% left"]
+      ["Fireheart −20%, 80% left"]
     )
     XCTAssertEqual(
       fight.preview(of: 3), ["Out of reach"]

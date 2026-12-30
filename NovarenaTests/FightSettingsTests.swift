@@ -118,7 +118,7 @@ final class FightSettingsTests: XCTestCase {
     XCTAssertEqual(through.actor?.id, 0)
   }
 
-  /// Rosie's Brimstone Comet near Isolde,
+  /// Rosie's Falling Star near Isolde,
   /// with counterspells set to `answer`,
   /// Rosie's move just taken.
   private func countering(

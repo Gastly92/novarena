@@ -27,8 +27,7 @@ struct BattleInfoView: View {
       )
       LabeledContent(
         "Intensity",
-        value: battle.intensity,
-        format: .percent
+        value: battle.intensity.says
       )
       Text("""
         Every hit does this share of \

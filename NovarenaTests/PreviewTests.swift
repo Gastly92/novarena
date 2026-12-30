@@ -63,7 +63,7 @@ final class PreviewTests: XCTestCase {
     )
     XCTAssertEqual(
       try lines(battle, on: 2),
-      ["Ember Hide −19%, 81% left"]
+      ["Fireheart −19%, 81% left"]
     )
     XCTAssertEqual(
       try lines(battle, on: 3),
@@ -114,11 +114,11 @@ final class PreviewTests: XCTestCase {
     let rosie = battle.units[1]
     XCTAssertEqual(
       rosie.says(0, left: 1),
-      "Ember Hide 1%"
+      "Fireheart 1%"
     )
     XCTAssertEqual(
       rosie.says(0, left: 0),
-      "Ember Hide 0%"
+      "Fireheart 0%"
     )
   }
 

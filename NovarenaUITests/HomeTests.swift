@@ -1,10 +1,11 @@
+import UIKit
 import XCTest
 
 final class HomeTests: XCTestCase {
   @MainActor
   func testReturnsToTitle() {
     let app = App.start(screen: .title)
-    let enter = app.buttons["Tap to enter"]
+    let enter = app.buttons["tap to enter"]
     enter.tap()
     XCTAssertTrue(
       app.buttons["Fight"].appears()
@@ -36,8 +37,38 @@ final class HomeTests: XCTestCase {
   }
 
   @MainActor
+  func testLargeTextMenu() {
+    let size = UIContentSizeCategory
+      .accessibilityMedium
+    let key =
+      "-UIPreferredContentSizeCategoryName"
+    let app = App.start(
+      screen: .home,
+      arguments: [key, size.rawValue]
+    )
+    let back = app.buttons["Return to Title"]
+    let fight = app.buttons["Fight"]
+    XCTAssertTrue(back.appears())
+    XCTAssertEqual(
+      fight.frame.midX,
+      back.frame.midX,
+      accuracy: 1
+    )
+    back.tap()
+    app.buttons["tap to enter"].tap()
+    XCTAssertTrue(fight.appears())
+    fight.tap()
+    XCTAssertTrue(
+      app.buttons["begin"].appears()
+    )
+  }
+
+  @MainActor
   func testShowsTheName() {
-    let app = App.start()
+    let app = App.start(screen: .title)
+    XCTAssertTrue(
+      app.buttons["tap to enter"].appears()
+    )
     let name = app.text("Novarena")
     XCTAssertTrue(name.appears())
   }
@@ -132,7 +163,7 @@ final class HomeTests: XCTestCase {
 
   /// Once it's over, Leave by the outcome
   /// goes back to where the battle was
-  /// opened from: here, the title.
+  /// opened from: here, the main menu.
   @MainActor
   func testLeavesOnceOver() {
     let app = App.start(
@@ -141,9 +172,9 @@ final class HomeTests: XCTestCase {
     )
     let leave = app.buttons["leave-over"]
     leave.tap()
-    XCTAssertTrue(
-      app.text("Novarena").appears()
-    )
+    let fight = app.buttons["Fight"]
+    XCTAssertTrue(fight.appears())
+    XCTAssertTrue(fight.isHittable)
     XCTAssertFalse(leave.exists)
   }
 

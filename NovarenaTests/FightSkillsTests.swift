@@ -77,7 +77,7 @@ final class FightSkillsTests: XCTestCase {
     )
   }
 
-  /// Brimstone Comet planned on Oswin, in
+  /// Falling Star planned on Oswin, in
   /// range behind a pillar: Use is off,
   /// and the foot says why, with Info
   /// open too, while the row says nothing

@@ -53,7 +53,7 @@ extension Fight {
     /// move shown, a step at a time.
     case foes
     /// The same, a step on: Rosie's
-    /// Brimstone Comet on Oswin, said
+    /// Falling Star on Oswin, said
     /// over the arena (0.0.80).
     case striking
     /// Gerald's first turn, the move open,
@@ -113,7 +113,7 @@ extension Fight {
     /// dodge it.
     case dodging
     /// The same lineup: Rosie's first turn,
-    /// her Brimstone Comet about to be cast
+    /// her Falling Star about to be cast
     /// near Isolde, who can counter it.
     case countering
     /// Gerald's first turn among the

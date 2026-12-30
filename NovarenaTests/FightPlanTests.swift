@@ -221,7 +221,7 @@ final class FightPlanTests: XCTestCase {
   }
 
   /// A pillar between Rosie and Oswin, in
-  /// her Brimstone Comet's range: out of
+  /// her Falling Star's range: out of
   /// sight, so she can't aim it there.
   func testOutOfSight() {
     let battle = Battle(

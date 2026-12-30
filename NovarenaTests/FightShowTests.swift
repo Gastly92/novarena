@@ -22,7 +22,7 @@ final class FightShowTests: XCTestCase {
       fight.announced,
       """
       Rosie targets Oswin \
-      with Brimstone Comet
+      with Falling Star
       """
     )
     let shots = fight.motion.shots

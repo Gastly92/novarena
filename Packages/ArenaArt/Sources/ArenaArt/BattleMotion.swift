@@ -13,6 +13,22 @@ public struct BattleMotion: Equatable {
 
   var tracks: [Int: [Beat]]
 
+  var hearts = [Int: Double]()
+
+  /// Anchor regeneration to the turn,
+  /// including any queued camera move.
+  public mutating func regrow(
+    _ events: ArraySlice<Event>
+  ) {
+    for event in events {
+      if case let .regrows(
+        unit, _, gain, _
+      ) = event, gain > 0 {
+        hearts[unit.id] = ready
+      }
+    }
+  }
+
   var shots: [Shot] = []
   /// Numbers over units (`Pop`).
   var pops: [Pop] = []
@@ -192,7 +208,10 @@ public struct BattleMotion: Equatable {
     )
     swing.clip = clip
     swing.radius = other.unit.size.radius
-    swing.pace = clip.speed
+    swing.spirit = old.units[id].unit
+      .contentID == "ashka"
+    swing.pace = swing.spirit
+      ? 1 : clip.speed
     append(swing, for: id)
     frame(Shot(beat: swing, follows: false))
     return swing
@@ -218,10 +237,14 @@ public struct BattleMotion: Equatable {
         seen.insert(unit.id).inserted
       else { continue }
       let hit = unit.id
+      // Her attacks land at frame 61.
+      // Start the 31-frame flinch later.
+      let delay = swing?.spirit == true
+        ? 0.5 / (swing?.pace ?? 1) : 0
       var response = Beat(
         from: old.units[hit].place,
         goal: old.units[id].place,
-        began: time
+        began: time + delay
       )
       response.facing = old.units[hit].facing
       response.clip = battle.units[hit].isUp

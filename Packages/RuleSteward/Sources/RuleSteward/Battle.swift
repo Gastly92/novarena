@@ -47,11 +47,18 @@ public struct Battle: Sendable {
   /// What has happened so far.
   public internal(set) var log: [Event] = []
   /// The time, in ticks (100 a round).
-  public internal(set) var tick = 0
-  /// What skills and passives have added
-  /// to the intensity, on top of the
-  /// rounds (`intensity`).
-  public internal(set) var stoked = 0
+  public internal(set) var tick = 0 {
+    didSet {
+      intensity.rounds =
+        Rules.rounds(at: tick)
+    }
+  }
+
+  /// How hard hits land now: the rounds'
+  /// share, kept with the tick, and what
+  /// skills have added or taken.
+  public internal(set) var intensity =
+    Intensity(rounds: Rules.rounds(at: 0))
   /// The patches of ground that have
   /// changed for a while, and when each
   /// is over.

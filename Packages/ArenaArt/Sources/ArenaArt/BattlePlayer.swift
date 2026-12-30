@@ -86,9 +86,17 @@ extension BattlePlayer {
       )))
     }
     let beats = motion.tracks[piece.id] ?? []
+    let flame = renderer?.spirit == nil
+      ? nil : SpiritFX()
+    if let flame {
+      flame.root.position = piece.foot
+      node.addChild(flame.root)
+    }
     let update = Tick(
       piece: piece,
       beats: beats,
+      flame: flame,
+      pulse: motion.hearts[piece.id],
       buffer: buffer,
       body: body,
       base: base
@@ -160,6 +168,8 @@ public extension BattlePlayer {
 private struct Tick {
   let piece: BattlePlayer.Piece
   let beats: [Beat]
+  let flame: SpiritFX?
+  let pulse: Double?
   let buffer: PortraitBuffer?
   weak var body: SKNode?
   weak var base: SKNode?
@@ -168,7 +178,7 @@ private struct Tick {
     guard let body, let root = body.parent,
       let base else { return }
     let now = CACurrentMediaTime()
-    let pose = Pose(
+    var pose = Pose(
       beats,
       unit: piece.id,
       foot: piece.place,
@@ -176,6 +186,10 @@ private struct Tick {
       now: now,
       facing: piece.facing,
       down: piece.down
+    )
+    flame?.draw(
+      &pose, beats: beats,
+      heart: pulse, now: now
     )
     base.position = CGPoint(
       x: pose.offset.x, y: -pose.offset.y

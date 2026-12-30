@@ -29,11 +29,12 @@ enum Rules {
     range > 0 ? 90 + 20 * moved / range : 100
   }
 
-  /// Damage scales with the battle's
-  /// intensity, in percent: 92 in the first
-  /// round (100 ticks), 1 more each round
-  /// after, uncapped, so fights end.
-  static func intensity(
+  /// The rounds' share of the battle's
+  /// intensity (`Intensity.rounds`), in
+  /// percent: 92 in the first round (100
+  /// ticks), 1 more each round after,
+  /// uncapped, so fights end.
+  static func rounds(
     at tick: Int
   ) -> Int {
     92 + tick / 100

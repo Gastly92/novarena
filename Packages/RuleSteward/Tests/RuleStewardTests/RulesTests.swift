@@ -26,7 +26,7 @@ final class RulesTests: XCTestCase {
   }
 
   func testIntensityRisesEachRound() {
-    let level = Rules.intensity(at:)
+    let level = Rules.rounds(at:)
     XCTAssertEqual(level(0), 92)
     XCTAssertEqual(level(99), 92)
     XCTAssertEqual(level(100), 93)
@@ -35,7 +35,7 @@ final class RulesTests: XCTestCase {
 
   /// Power, scaled by intensity: Gerald
   /// cuts for 1000, Rosie throws a
-  /// Brimstone Comet for 1534 (767 at
+  /// Falling Star for 1534 (767 at
   /// half intensity). A unit's expertise
   /// is in the power (from 0.0.61).
   func testDamageFormula() {

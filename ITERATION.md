@@ -1540,7 +1540,8 @@ starts.
   skills will play with it).
   - Intensity is the rounds' share (92,
     1 more a round) plus what's been
-    added (`Battle.stoked`), a number
+    added (`Battle.stoked`; from 0.0.88
+    `Battle.intensity.skills`), a number
     the battle keeps. Hits, walls,
     burns and burning ground all read
     the one value; heals still don't.
@@ -1597,6 +1598,65 @@ starts.
     stamina and enter and leave the menu
     with an eye on the bottom edge.
 
+- **0.0.88, intensity reviewed again.**
+  The second pass over intensity, from
+  the top (owner). The rules stand; two
+  small things came of it.
+  - `Battle.stoked` is gone (owner:
+    stoked reads wrong once it can be
+    negative). Intensity is its own
+    small type, `Intensity`: `rounds`
+    (the rounds' share, kept with the
+    tick), `skills` (what skills and
+    passives have added or taken, which
+    may go below 0) and `percent` (the
+    two together, what damage scales
+    by). Owner's pick, over a single
+    word (shift, swing, tide) and over
+    `fromSkills`, which other things
+    could be too. It matches what the
+    battle info says, and the floor has
+    a home. Stoke stays the name of the
+    passive that raises it. No rule
+    changed. The formula for the
+    rounds' share is `Rules.rounds(at:)`
+    (was `Rules.intensity(at:)`).
+  - The battle info shows where the
+    number comes from once a skill has
+    moved it: "98% (rounds 94, skills
+    +4)". Unmoved, it shows "92%" as
+    before. Owner: the right direction;
+    the sheet will be made better
+    looking later anyway.
+  - Noted, left alone: 92% is rarely
+    seen, as only units faster than 100
+    act before tick 100; the minds
+    count what skills have added so
+    far, not stokes to come, which
+    matters only once a big one-off
+    stoke exists.
+  - Still open: nothing lowers
+    intensity. What does needs a floor
+    or a limit, kept in `Intensity`.
+  - To check on the phone: with Ashka
+    up, the battle info's intensity
+    shows the rounds and skills apart
+    after her first turn.
+  - The review goes on a piece at a
+    time. Order proposed by Claude, not
+    yet agreed: the timeline (speed,
+    wait, weight, pace, ties); damage;
+    layers and matchups; pools and
+    prices; statuses; movement and
+    ground; reactions and the
+    commander; the minds.
+  - Lesson (owner): a question inside a
+    long report gets missed, and a
+    reply about something else isn't a
+    yes (Claude took one about the info
+    sheet as approving a rename). How
+    to ask is in `CONTINUITY.md`.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects
@@ -1629,15 +1689,49 @@ starts.
   picked the open eyes and small smile.
   Check both crops and effects on device.
 
-- **0.0.87, Rosie**. Ashka is now Rosie,
-  a fire spirit. Keep her content IDs,
-  abilities and stats. Check her name
-  and initial in both lineups and the
-  battle log. Art is still in study.
-
 [way]: #the-way-there-proposed
 
+- **0.0.87, title and menu**. The mouse
+  and cliff stay fixed during the reveal.
+  The cape ripples. On entry the camera
+  zooms to the arena lights in 0.4 s.
+  Accessibility sizes use stacked buttons.
+  Reduce Motion skips the zoom and wave.
+  The menu mix starts on tap and takes
+  1.5 s. It fades the repeat impact and
+  accents the camera landing at 0.4 s.
+  Native iOS CI passed on e4ba227,
+  including Glide, TitleBackdrop and Home.
+  Check the live cape, zoom, hit targets,
+  motion settings and sound on a phone.
+
+- **0.0.89, Rosie**. Ashka becomes a
+  fire spirit with a painted portrait
+  and animated battle model. Preserve
+  the original unit and skill keys.
+  Molten Uppercut and Falling Star
+  keep the old attacks' rules. Drop
+  Rock Slide. Fireheart regrows as
+  before. Try Fire Bob as a free,
+  single-target cast at 350 cm with
+  900 power per the ranged price list.
+  Check on device whether this leaves
+  enough reason to close for a punch.
+
 ## Decisions
+
+- **Rosie’s v12 model is approved.**
+  Keep the illustrated face mapped to
+  the curved head during animation.
+  See the [painted face notes][face].
+  The approved studies cover idle,
+  glide, both casts, the uppercut,
+  Fireheart, hit and seated defeat.
+  Portrait and native effects still
+  need a phone check.
+
+[face]:
+  Packages/ArenaArt/Studies/Rosie/BRIEF.md#painted-face
 
 - **Auto battle is the default**
   (owner's call, from 0.0.55): the

@@ -14,6 +14,7 @@ struct Beat: Equatable {
   var facing: Point?
   var firstFrame = 0
   var radius = 0
+  var spirit = false
   var departure = 0.0
   /// How fast it plays: 2 is twice as
   /// fast (a shove, for example).

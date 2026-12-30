@@ -8,7 +8,7 @@ import XCTest
 final class FightStepsTests: XCTestCase {
   /// After Gerald waits, Rosie's turn plays
   /// a step at a time: it begins, she moves,
-  /// throws a Brimstone Comet, and ends;
+  /// throws a Falling Star, and ends;
   /// skipping plays the rest to Oswin's
   /// turn. On the party's turn there's no
   /// step to take.
@@ -23,7 +23,7 @@ final class FightStepsTests: XCTestCase {
     fight.advance()
     XCTAssertEqual(
       fight.shown.first,
-      "Rosie: Brimstone Comet → Oswin"
+      "Rosie: Falling Star → Oswin"
     )
     // Her turn's end goes with Kestrel-9's
     // start.
