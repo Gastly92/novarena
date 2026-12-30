@@ -21,4 +21,10 @@ public struct Intensity: Sendable {
     self.rounds = rounds
     self.skills = skills
   }
+
+  /// What `power` does by it, before it
+  /// meets a layer.
+  public func scaled(_ power: Int) -> Int {
+    power * percent / 100
+  }
 }

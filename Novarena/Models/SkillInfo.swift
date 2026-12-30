@@ -148,7 +148,9 @@ extension Ability {
   /// passes through, the status it
   /// leaves and its area; "None" if
   /// nothing.
-  var effectLines: [String] {
+  func effectLines(
+    at intensity: Intensity
+  ) -> [String] {
     let plain = [
       aimLine,
       carryLine,
@@ -160,9 +162,13 @@ extension Ability {
       },
     ]
     .compactMap(\.self)
+    let leaves = inflicts?
+      .lines(at: intensity)
+    let gives = grants?
+      .gives(at: intensity)
     let lines = plain
-      + (inflicts?.lines ?? [])
-      + (grants?.gives ?? [])
+      + (leaves ?? [])
+      + (gives ?? [])
       + [
         splash?.line, pushLine, drain?.line,
       ]

@@ -169,7 +169,7 @@ final class SweepSaysTests: XCTestCase {
       reach
       """)
     XCTAssertEqual(
-      slam.effectLines.first, slam.aimLine
+      slam.effects.first, slam.aimLine
     )
     let hammer = RuleSteward.Unit.axiom
       .abilities[0]

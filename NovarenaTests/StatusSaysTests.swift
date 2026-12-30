@@ -64,19 +64,24 @@ final class StatusSaysTests: XCTestCase {
   /// What each effect does, in words.
   func testEffects() {
     XCTAssertEqual(
-      Effect.tax(125).says,
+      Effect.tax(125).says(at: .full),
       "waits 25% longer"
     )
     XCTAssertEqual(
-      Effect.hobble(50).says,
+      Effect.hobble(50).says(at: .full),
       "moves 50% less"
     )
     XCTAssertEqual(
-      Effect.burn(150).says,
-      "takes 150 burn as each turn ends"
+      Effect.burn(150).says(
+        at: Intensity(rounds: 94, skills: 4)
+      ),
+      """
+      takes 147 burn as each turn ends, \
+      before layers
+      """
     )
     XCTAssertEqual(
-      Effect.stun(30).says,
+      Effect.stun(30).says(at: .full),
       "the next turn comes 30 ticks later"
     )
   }
@@ -88,10 +93,10 @@ final class StatusSaysTests: XCTestCase {
   /// line.
   func testSkillInfo() {
     let comet = Unit.ashka.abilities[1]
-    XCTAssertEqual(comet.effectLines, [
+    XCTAssertEqual(comet.effects, [
       """
       Leaves Burning for 2 turns: takes 150 \
-      burn as each turn ends
+      burn as each turn ends, before layers
       """,
       """
       Stopped by ember, energy, metal, and \
@@ -105,7 +110,7 @@ final class StatusSaysTests: XCTestCase {
     let dazed = Status(
       "Dazed", effect: .tax(110), turns: 1
     )
-    XCTAssertEqual(dazed.lines, [
+    XCTAssertEqual(dazed.lines(at: .full), [
       """
       Leaves Dazed for 1 turn: waits 10% \
       longer
@@ -140,7 +145,9 @@ final class StatusSaysTests: XCTestCase {
       action: Action(0, on: 1)
     ))
     XCTAssertEqual(
-      battle.units[1].statuses.map(\.says),
+      battle.units[1].statuses.map {
+        $0.says(at: battle.intensity)
+      },
       [
         """
         Stunned: the next turn comes 30 \

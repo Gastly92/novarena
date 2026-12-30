@@ -23,21 +23,23 @@ final class GroundTests: XCTestCase {
   /// What each kind does.
   func testSays() {
     XCTAssertEqual(
-      Footing.rough(200).says,
+      Footing.rough(200).says(at: .full),
       """
       Slow going: crossing it takes 200% \
       of the usual movement
       """
     )
     XCTAssertEqual(
-      Footing.burning(40).says,
+      Footing.burning(600).says(
+        at: Intensity(rounds: 92)
+      ),
       """
-      Burns whoever ends a turn on it: 40 \
+      Burns whoever ends a turn on it: 552 \
       fire damage, before layers
       """
     )
     XCTAssertEqual(
-      Footing.raised(100).says,
+      Footing.raised(100).says(at: .full),
       """
       Raised 100 cm: climbing on costs 100 \
       more movement, and large units \
@@ -62,7 +64,9 @@ final class GroundTests: XCTestCase {
       """,
     ]
     XCTAssertEqual(
-      Arena.fen.grounds[1].says, lines
+      Arena.fen.grounds[1]
+        .says(at: .full),
+      lines
     )
     let fen = Fight(stage: .fen)
     fen.moving = false

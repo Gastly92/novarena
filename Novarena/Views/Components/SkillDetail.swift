@@ -15,10 +15,18 @@ struct SkillDetail: View {
   /// Its unit's skills, to name those
   /// sharing its bonus uses.
   let all: [Ability]
+  /// The battle's now, for what a burn
+  /// does.
+  let intensity: Intensity
 
-  init(ability: Ability, all: [Ability]) {
+  init(
+    ability: Ability,
+    all: [Ability],
+    intensity: Intensity
+  ) {
     self.ability = ability
     self.all = all
+    self.intensity = intensity
   }
 
   var body: some View {
@@ -38,7 +46,7 @@ struct SkillDetail: View {
         )
         lines(
           "Special effects",
-          ability.effectLines
+          ability.effectLines(at: intensity)
         )
       }
       .fullWidth(.leading)

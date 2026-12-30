@@ -60,7 +60,7 @@ final class SkillInfoTests: XCTestCase {
       "Strong on flesh",
       "Weak on leather, metal, and stone",
     ])
-    XCTAssertEqual(cut.effectLines, ["None"])
+    XCTAssertEqual(cut.effects, ["None"])
     XCTAssertEqual(
       cut.facingLine,
       "The same from every side"
@@ -137,7 +137,7 @@ final class SkillInfoTests: XCTestCase {
     XCTAssertEqual(stab.matchupLines, [
       "Weak on metal and stone",
     ])
-    XCTAssertEqual(stab.effectLines, [
+    XCTAssertEqual(stab.effects, [
       "Carries on through metal",
       "Lands under the outermost layer",
       "Passes through cloth",
@@ -158,7 +158,7 @@ final class SkillInfoTests: XCTestCase {
     XCTAssertEqual(spear.matchupLines, [
       "Strong on ember",
     ])
-    XCTAssertEqual(spear.effectLines, [
+    XCTAssertEqual(spear.effects, [
       """
       Carries on through every layer it \
       breaks
@@ -171,7 +171,7 @@ final class SkillInfoTests: XCTestCase {
       kind: .mend,
       discipline: .blades
     )
-    XCTAssertEqual(mend.effectLines, [
+    XCTAssertEqual(mend.effects, [
       "None",
     ])
     XCTAssertEqual(mend.matchupLines, [

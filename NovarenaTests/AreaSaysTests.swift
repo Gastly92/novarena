@@ -39,7 +39,7 @@ final class AreaSaysTests: XCTestCase {
   /// A skill that knocks back says how
   /// far in its Info.
   func testPushInfo() {
-    XCTAssertEqual(ram.effectLines, [
+    XCTAssertEqual(ram.effects, [
       """
       Pushes its target back 1 m: further \
       if small, less if large
@@ -57,7 +57,7 @@ final class AreaSaysTests: XCTestCase {
       discipline: .unarmed,
       drain: Drain(.stamina, 25)
     )
-    XCTAssertEqual(sap.effectLines, [
+    XCTAssertEqual(sap.effects, [
       """
       Drains up to 25 stamina from its \
       target

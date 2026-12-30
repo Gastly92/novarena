@@ -1657,6 +1657,25 @@ starts.
     sheet as approving a rename). How
     to ask is in `CONTINUITY.md`.
 
+- **0.0.89, burns say what they do now.**
+  From the third review of intensity
+  (owner: 92% and Stoke stay; see
+  [Questions still open][open-0-1]).
+  - Burning said "takes 150 burn" and
+    the vents "600 fire damage", their
+    raw powers. A skill's Info, a unit's
+    row, the battle info and a tap on
+    the ground now show them at the
+    battle's intensity (552 for the
+    vents at 92%), before layers. No
+    rule changed.
+  - It can still land a point or so
+    higher, as intensity may rise
+    before the turn ends.
+  - To check on the phone: the vents'
+    number in the battle info climbs
+    with the rounds.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects
@@ -5738,3 +5757,5 @@ reordered by how each build feels:
 - **More commander powers** from the
   fork's gimmicks: Titan, Finisher, a
   transformation, a change of kind.
+
+[open-0-1]: #questions-still-open

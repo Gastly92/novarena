@@ -62,7 +62,10 @@ struct BattleInfoView: View {
     VStack(alignment: .leading) {
       Text(verbatim: ground.name)
         .testID("data-ground")
-      ForEach(ground.says, id: \.self) {
+      ForEach(
+        ground.says(at: battle.intensity),
+        id: \.self
+      ) {
         Text($0)
           .font(.footnote)
           .foregroundStyle(.secondary)
