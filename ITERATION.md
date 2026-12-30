@@ -1672,9 +1672,24 @@ starts.
   - It can still land a point or so
     higher, as intensity may rise
     before the turn ends.
+  - The battle info says so too: all
+    damage is scaled by intensity,
+    healing isn't, and burn numbers
+    already count it (before: "every
+    hit does this share").
   - To check on the phone: the vents'
     number in the battle info climbs
     with the rounds.
+  - No pull request until every piece
+    of the battle has been reviewed,
+    to save Mac runners (owner). Until
+    then it's on the branch
+    `claude/trusting-mayer-1vrjlv`, not
+    built or snapshot tested. The
+    battle info's picture needs
+    recording again (the
+    `record-snapshots` label).
+  - Reviewed: intensity. Next: damage.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read

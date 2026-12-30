@@ -30,10 +30,10 @@ struct BattleInfoView: View {
         value: battle.intensity.says
       )
       Text("""
-        Every hit does this share of \
-        its damage. It starts low and \
-        rises a little each round, so \
-        fights always end.
+        All damage is scaled by this; \
+        healing isn't. It rises each \
+        round, so fights always end. \
+        Burn numbers already count it.
         """)
         .font(.footnote)
         .foregroundStyle(.secondary)
