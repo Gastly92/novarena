@@ -3168,6 +3168,21 @@ read of the rules after 0.0.57.
     armor. Wren wins 49% there, so
     it's about feel, not balance.
 
+- **The review for 0.1.0: layers and
+  matchups.** No bug found. One thing
+  to ask about:
+  - [ ] **LM1, is pierce meant to be
+    good against nothing?** Every other
+    kind does 150% or more to some
+    material; pierce never passes 100%.
+    Its perk is carrying on through
+    metal, but at 75%, where crush and
+    shock carry on at 100%. Averaged
+    over the ten units' layers: slash
+    85%, pierce 88%, shock 97%, crush
+    100%, burn 101%, radiant 105%,
+    freeze 106%. Nothing decided.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
