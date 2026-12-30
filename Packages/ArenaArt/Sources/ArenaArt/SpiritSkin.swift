@@ -13,7 +13,7 @@ struct SpiritSkin {
     _ pack: UnitPack,
     on device: any MTLDevice
   ) throws -> Self? {
-    guard pack.info.spirit == true else {
+    guard pack.info.spirit == 1 else {
       return nil
     }
     let folder = pack.folder
@@ -25,7 +25,7 @@ struct SpiritSkin {
     guard ids.count == pack.info.vertices,
       ids.allSatisfy({ $0 < 102 })
     else { throw Rig.Problem.invalid }
-    let poses = try (0...6).map { index in
+    let buffers = try (0...6).map { index in
       let data = try Data(
         contentsOf: folder.appending(
           path: "pose\(index).bin"
@@ -40,7 +40,7 @@ struct SpiritSkin {
       groups: try Painter.buffer(
         device, ids
       ),
-      poses: poses
+      poses: buffers
     )
   }
 

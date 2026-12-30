@@ -29,7 +29,9 @@ final class SpiritFX {
     }
     guard let step = beats.first(where: {
       $0.began <= now && now < $0.end
-    }) else { return }
+    }) else {
+      return
+    }
     if pose.clip == .trot {
       glide(&pose, step, beats, now)
     } else if step.spirit {
@@ -40,22 +42,28 @@ final class SpiritFX {
   }
 
   private func glide(
-    _ pose: inout Pose, _ leg: Beat,
-    _ beats: [Beat], _ now: Double
+    _ pose: inout Pose,
+    _ leg: Beat,
+    _ beats: [Beat],
+    _ now: Double
   ) {
     let end = beats.last {
       $0.departure == leg.departure
         && $0.clip == .trot
     }?.end ?? leg.end
     let span = end - leg.departure
-    guard span > 0 else { return }
+    guard span > 0 else {
+      return
+    }
     let part = (now - leg.departure) / span
     pose.frame = min(119, Int(part * 120))
   }
 
   private func dot(
-    _ x: Double, _ y: Double,
-    _ size: Double, _ alpha: Double,
+    _ x: Double,
+    _ y: Double,
+    _ size: Double,
+    _ alpha: Double,
     star: Bool = false
   ) {
     guard size > 0, alpha > 0 else {
@@ -121,8 +129,10 @@ private extension SpiritFX {
       let charge = min(1, time / 40)
       if age < 0 {
         dot(
-          sin(angle) * 14, 22,
-          8 * charge, charge * 0.6
+          sin(angle) * 14,
+          22,
+          8 * charge,
+          charge * 0.6
         )
       }
     default:
@@ -133,8 +143,10 @@ private extension SpiritFX {
   }
 
   func launch(
-    _ x: Double, _ y: Double,
-    _ age: Double, _ range: Double
+    _ x: Double,
+    _ y: Double,
+    _ age: Double,
+    _ range: Double
   ) {
     guard age >= -11, age <= 27 else {
       return
@@ -152,7 +164,8 @@ private extension SpiritFX {
       dot(
         x * step,
         y * step + 37 - part * 17 + arc,
-        5 - lag * 0.65, 1 - lag / 7
+        5 - lag * 0.65,
+        1 - lag / 7
       )
     }
   }
@@ -173,7 +186,8 @@ private extension SpiritFX {
           x * (1 - part * 0.45),
           y * (1 - part * 0.45)
             + 20 + 140 * part,
-          14 - lag * 2, 1 - lag / 6,
+          14 - lag * 2,
+          1 - lag / 6,
           star: index == 0
         )
       }
@@ -185,10 +199,14 @@ private extension SpiritFX {
   }
 
   func burst(
-    _ x: Double, _ y: Double,
-    _ age: Double, _ radius: Double
+    _ x: Double,
+    _ y: Double,
+    _ age: Double,
+    _ radius: Double
   ) {
-    guard age >= 0, age < 24 else { return }
+    guard age >= 0, age < 24 else {
+      return
+    }
     let part = age / 24
     let reach = radius * sqrt(part)
     for index in 0..<9 {
@@ -196,17 +214,23 @@ private extension SpiritFX {
       dot(
         x + reach * sin(angle),
         y + reach * cos(angle) + 9 * part,
-        radius * (1 - part) * 0.46, 1 - part
+        radius * (1 - part) * 0.46,
+        1 - part
       )
     }
     dot(
-      x, y, radius * (1 - part), 0.7,
+      x,
+      y,
+      radius * (1 - part),
+      0.7,
       star: true
     )
   }
 
   func regrow(_ age: Double) {
-    guard age >= 0, age < 1 else { return }
+    guard age >= 0, age < 1 else {
+      return
+    }
     let pulse = abs(sin(age * 2 * .pi))
     dot(0, 26, 12 * pulse, 0.4)
     for side in [-1.0, 0, 1] {
@@ -222,7 +246,8 @@ private extension SpiritFX {
         dot(
           x + size * lobe,
           y + size * arc,
-          1.6 * pulse, 1 - age
+          1.6 * pulse,
+          1 - age
         )
       }
     }

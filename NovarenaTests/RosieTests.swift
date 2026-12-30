@@ -81,13 +81,18 @@ final class RosieTests: XCTestCase {
     )
     let time = cast.began + 61 / 60.0
     var pose = Pose(
-      [cast], unit: 0, foot: cast.from,
-      enemy: false, now: time
+      [cast],
+      unit: 0,
+      foot: cast.from,
+      enemy: false,
+      now: time
     )
     let flame = SpiritFX()
     flame.draw(
-      &pose, beats: [cast],
-      heart: nil, now: time
+      &pose,
+      beats: [cast],
+      heart: nil,
+      now: time
     )
     XCTAssertFalse(
       flame.root.children.isEmpty

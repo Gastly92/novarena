@@ -15,20 +15,6 @@ public struct BattleMotion: Equatable {
 
   var hearts = [Int: Double]()
 
-  /// Anchor regeneration to the turn,
-  /// including any queued camera move.
-  public mutating func regrow(
-    _ events: ArraySlice<Event>
-  ) {
-    for event in events {
-      if case let .regrows(
-        unit, _, gain, _
-      ) = event, gain > 0 {
-        hearts[unit.id] = ready
-      }
-    }
-  }
-
   var shots: [Shot] = []
   /// Numbers over units (`Pop`).
   var pops: [Pop] = []
@@ -374,6 +360,22 @@ extension BattleMotion {
       }
       slide.pace = 2
       append(slide, for: unit.id)
+    }
+  }
+}
+
+extension BattleMotion {
+  /// Anchor regeneration to the turn,
+  /// including any queued camera move.
+  public mutating func regrow(
+    _ events: ArraySlice<Event>
+  ) {
+    for event in events {
+      if case let .regrows(
+        unit, _, gain, _
+      ) = event, gain > 0 {
+        hearts[unit.id] = ready
+      }
     }
   }
 }

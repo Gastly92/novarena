@@ -171,7 +171,7 @@ def install():
         tri.astype('<u2').tofile(f)
     np.concatenate(ids).astype('u1').tofile(folder/'groups.bin')
     spec.update(vertices=int(count),
-        triangles=len(tri),spirit=True,
+        triangles=len(tri),spirit=1,
         skills={'ashka.hellclaw':'swing',
         'ashka.brimstone-comet':'hilt',
         'ashka.fire-bob':'thrust'})

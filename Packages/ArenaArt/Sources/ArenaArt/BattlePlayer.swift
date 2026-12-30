@@ -176,7 +176,9 @@ private struct Tick {
 
   func draw(_ painter: Painter?) {
     guard let body, let root = body.parent,
-      let base else { return }
+      let base else {
+      return
+    }
     let now = CACurrentMediaTime()
     var pose = Pose(
       beats,
@@ -188,8 +190,10 @@ private struct Tick {
       down: piece.down
     )
     flame?.draw(
-      &pose, beats: beats,
-      heart: pulse, now: now
+      &pose,
+      beats: beats,
+      heart: pulse,
+      now: now
     )
     base.position = CGPoint(
       x: pose.offset.x, y: -pose.offset.y
