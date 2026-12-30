@@ -3094,41 +3094,18 @@ read of the rules after 0.0.57.
     What it shortens is a commander's
     restoring: the longest pair battle
     went from 57 rounds to 27.
-  - [ ] **I1, start at 100%?** Most
-    fights are over by round 9, when
-    the rounds reach 100%, so a plain
-    1000 rarely does 1000, and texts
-    that show power (Burning's "takes
-    150 burn", burning ground) promise
-    more than lands. Starting at 100
-    alone changes 18% of winners; with
-    every layer 8% bigger too, 3%, and
-    no unit moves over 1 point in
-    pairs. One on one some matchups
-    flip (Axiom 55% to 33%, Isolde 50%
-    to 61%); regrowth, repairs and
-    heals weren't scaled in the test.
-    Options: that, or stay at 92.
-    Claude recommends it: 100% then
-    means normal, and a skill that
-    calms the battle reads as below
-    normal. Blocks: the damage review's
-    numbers.
-  - [ ] **I2, what is Stoke for?** It
-    heats both sides alike, so it does
-    nothing for Ashka: in pairs 48%
-    without it, 48% at 2 a turn, 47%
-    at 10, 42% at 20. A bigger number
-    doesn't fix it. Options: (a) keep
-    the shared heat, and Ashka's own
-    hits count the skills' share
-    twice (Claude's pick: a reason to
-    keep Ashka up, or to knock Ashka
-    out; not simulated yet); (b) leave
-    it as flavour; (c) heat only
-    Ashka's side, which is an aura and
-    no longer intensity. Blocks: more
-    skills that play with intensity.
+  - [x] **I1, start at 100%?** No: 92%
+    stays (owner).
+  - [x] **I2, what is Stoke for?** The
+    faster damage rises, the faster it
+    outpaces healing (owner). Stays as
+    it is: heals, regrowth, repairs,
+    recharges and restores don't grow
+    with intensity, so Stoke brings
+    that on sooner, for both sides.
+  - These reviews look at what a piece
+    does and what feels off; they
+    don't plan a redesign (owner).
 
 ### Not built yet
 
