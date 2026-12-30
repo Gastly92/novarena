@@ -3171,8 +3171,13 @@ read of the rules after 0.0.57.
 - **The review for 0.1.0: layers and
   matchups.** No bug found. One thing
   to ask about:
-  - [ ] **LM1, is pierce meant to be
-    good against nothing?** Every other
+  - [x] **LM1, is pierce meant to be
+    good against nothing?** Yes: more
+    materials and kinds come with more
+    units, so not every kind needs one
+    it's good against, and what carries
+    on to the next layer sets kinds
+    apart too (owner). Every other
     kind does 150% or more to some
     material; pierce never passes 100%.
     Its perk is carrying on through
@@ -3181,7 +3186,28 @@ read of the rules after 0.0.57.
     over the ten units' layers: slash
     85%, pierce 88%, shock 97%, crush
     100%, burn 101%, radiant 105%,
-    freeze 106%. Nothing decided.
+    freeze 106%.
+
+- **The review for 0.1.0: pools and
+  prices.** No bug found. Two things
+  to ask about:
+  - [ ] **PP1, what is Oswin's stamina
+    for?** Bulwark Rush is free and so
+    is stepping in for an ally, so
+    nothing spends it. All it does is
+    show a bar and give Isolde's drain
+    something to take.
+  - [ ] **PP2, is a heavy skill meant
+    to be a burst, not better over
+    time?** It waits 150% for 140% of
+    the power, plus what its cost adds.
+    Per 100 ticks, on a neutral layer
+    and with the pommel each turn,
+    Gerald does 1500 with the free Holy
+    Blade and 1400 with Judgement
+    Thrust, which costs 40 stamina. The
+    thrust wins on metal: 1133 to 1000.
+    Nothing decided on either.
 
 ### Not built yet
 
