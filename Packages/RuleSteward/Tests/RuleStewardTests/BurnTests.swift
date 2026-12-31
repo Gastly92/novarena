@@ -2,7 +2,8 @@
 import XCTest
 
 /// Burning ground burns whoever ends a
-/// turn on it; the AI keeps off it, and
+/// turn on it (coming onto it:
+/// `FireTests`); the AI keeps off it, and
 /// out of the mud.
 final class BurnTests: XCTestCase {
   private let mud = Fixtures.mud
@@ -22,6 +23,32 @@ final class BurnTests: XCTestCase {
         "  A is burned by the Vents",
         "  A's Hide -46 (954)",
       ]
+    )
+  }
+
+  /// A ward is for attacks: the ground
+  /// and a burn go past it and use none
+  /// of it, and the next hit is soaked.
+  func testPastWards() throws {
+    var fire = Fixtures.field(
+      [vents],
+      party: Fixtures.unit("A"),
+      at: Point(x: 450, y: 400)
+    )
+    fire.units[0].wards = 3
+    fire.grant(.burning, to: 0)
+    try fire.endTurn()
+    XCTAssertEqual(fire.units[0].wards, 3)
+    XCTAssertLessThan(
+      fire.units[0].layers[0], 1000 - 150
+    )
+    let left = fire.units[0].layers
+    fire.strike(
+      0, by: 100, with: Fixtures.poke
+    )
+    XCTAssertEqual(fire.units[0].wards, 2)
+    XCTAssertEqual(
+      fire.units[0].layers, left
     )
   }
 
@@ -76,15 +103,23 @@ final class BurnTests: XCTestCase {
     try fire.act(hot)
   }
 
-  /// With the only spots B is in reach
-  /// from on the vents, A strikes from
-  /// them.
+  /// With no way round the fire, and the
+  /// only spots B is in reach from in it,
+  /// A strikes from there.
   func testStrikesFromTheFire() throws {
     let jab = Fixtures.hit(
       "Jab", power: 10, reach: .melee(50)
     )
+    let band = Ground(
+      x: 400,
+      y: 0,
+      width: 100,
+      height: 800,
+      name: "Vents",
+      footing: .burning(40)
+    )
     var fire = Fixtures.field(
-      [vents],
+      [band],
       party: Fixtures.unit(
         "A", abilities: [jab]
       ),

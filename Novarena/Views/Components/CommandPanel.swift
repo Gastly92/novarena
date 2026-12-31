@@ -169,7 +169,8 @@ extension OrderKind {
       ? Text("""
         Gives back a quarter of an ally's \
         outermost worn or broken layer; \
-        what's left over mends the next
+        what's left over mends the next. A \
+        broken body comes first
         """)
       : Text("""
         Soaks an ally's next 3 hits, once \

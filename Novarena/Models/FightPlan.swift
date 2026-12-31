@@ -6,15 +6,29 @@ import RuleSteward
 extension Fight {
   /// The planned move and what's left
   /// after, in the unit's own measure, or
-  /// how to plan one.
+  /// how to plan one; or that fire on the
+  /// way would knock it out (`falls`).
   var moveStatus: String {
-    Self.moveStatus(
+    if let ghost,
+      battle.falls(walkingTo: ghost) {
+      return Self.falls
+    }
+    return Self.moveStatus(
       actor?.unit.pools.first {
         $0.kind == .movement
       },
       left: moveLeft,
       planned: planned
     )
+  }
+
+  /// What a planned walk the unit on turn
+  /// wouldn't survive says, for the move
+  /// and for a skill planned after it.
+  static var falls: String {
+    String(localized: """
+      Fire on the way would knock it out
+      """)
   }
 
   /// What `moveStatus` says, for a unit

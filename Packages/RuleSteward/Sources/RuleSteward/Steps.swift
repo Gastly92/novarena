@@ -1,6 +1,10 @@
 /// How far the unit on turn is through its
 /// turn.
 struct Progress: Sendable {
+  /// The unit's id: a turn begun stays
+  /// its own, though it comes to lose a
+  /// tie (a burn wears its layers).
+  let actor: Int
   /// Its main action's weight, once it has
   /// taken it.
   var weight: Weight?
@@ -9,6 +13,11 @@ struct Progress: Sendable {
   /// Whether it has chosen which way to
   /// face.
   var faced = false
+
+  /// Whether it has used nothing.
+  var rested: Bool {
+    weight == nil && bonuses.isEmpty
+  }
 }
 
 /// A turn, a step at a time: the unit on
@@ -78,7 +87,10 @@ public extension Battle {
   /// along its path (`path(to:)`), if it
   /// fits there, there's a way, and it has
   /// the movement left, turning it the way
-  /// its last leg walks (`look`).
+  /// its last leg walks (`look`). Burning
+  /// ground on the way burns it
+  /// (`cross`): knocked out, its turn is
+  /// over.
   mutating func move(
     to spot: Point
   ) throws(Mistake) {
@@ -97,7 +109,12 @@ public extension Battle {
     units[mover.id].spend(
       cost, from: .movement
     )
-    units[mover.id].place = spot
+    log.append(.moves(mover.unit.name, spot))
+    cross(mover.id, along: legs)
+    guard units[mover.id].isUp else {
+      fall()
+      return
+    }
     look(
       mover.id,
       from: legs.dropLast().last
@@ -108,7 +125,17 @@ public extension Battle {
       units[mover.id].furthest,
       units[mover.id].moving
     )
-    log.append(.moves(mover.unit.name, spot))
+  }
+
+  /// The unit on turn, knocked out as it
+  /// walks: its turn is over, and the
+  /// battle if that ends it.
+  private mutating func fall() {
+    progress = nil
+    if let side = winner {
+      log.append(.wins(side))
+    }
+    settle()
   }
 
   /// The unit on turn uses `ability` (its
@@ -207,7 +234,9 @@ public extension Battle {
   /// next comes after the usual wait,
   /// scaled by its main action's weight
   /// and by how much of its movement it
-  /// used (`Rules.pace`). Burning ground
+  /// used (`Rules.pace`), or, if it did
+  /// nothing, the shortest wait there is
+  /// (`Rules.rest`). Burning ground
   /// it ends on burns it (`scorch`), its
   /// burns burn, then it stokes the
   /// battle if it does (`stoke`). If
@@ -222,10 +251,12 @@ public extension Battle {
     let range = mover.unit.pools.first {
       $0.kind == .movement
     }?.maximum ?? 0
-    let pace = Rules.pace(
-      moved: units[mover.id].moving,
-      of: range
-    )
+    let moved = units[mover.id].moving
+    let rested = moved == 0
+      && progress?.rested == true
+    let pace = rested
+      ? Rules.rest
+      : Rules.pace(moved: moved, of: range)
     units[mover.id].nextTurn += Rules.wait(
       speed: mover.unit.stats.speed,
       weight: progress?.weight ?? .normal,
@@ -263,13 +294,18 @@ public extension Battle {
   /// actions, another move, a facing and
   /// the end, each if given. It all
   /// happens or, if a step can't be taken,
-  /// none of it.
+  /// none of it; knocked out by fire it
+  /// walks through, it does no more.
   mutating func act(
     _ turn: Turn
   ) throws(Mistake) {
     var after = self
     if let spot = turn.before {
       try after.move(to: spot)
+    }
+    guard after.next == next else {
+      self = after
+      return
     }
     for open in turn.opens {
       try after.use(
@@ -290,6 +326,10 @@ public extension Battle {
     if after.winner == nil {
       if let spot = turn.after {
         try after.move(to: spot)
+      }
+      guard after.next == next else {
+        self = after
+        return
       }
       if let spot = turn.face {
         try after.face(spot)
@@ -354,6 +394,6 @@ extension Battle {
         mover, layer: index, from: was
       ))
     }
-    progress = Progress()
+    progress = Progress(actor: mover.id)
   }
 }

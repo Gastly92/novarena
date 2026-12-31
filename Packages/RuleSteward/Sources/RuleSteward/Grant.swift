@@ -64,10 +64,13 @@ extension Battle {
   }
 
   /// Unit `target` gets `status`, for
-  /// its full turns, the turn it's
-  /// given on counting as one if it's
-  /// the unit's own. A stance ends any
-  /// other stance on it.
+  /// its full turns. A stance counts the
+  /// turn it's taken on, as it helps
+  /// already; an enchantment a unit
+  /// gives itself doesn't, so it lasts
+  /// as it would on an ally (from
+  /// 0.0.90). A stance ends any other
+  /// stance on it.
   mutating func grant(
     _ status: Status,
     to target: Int
@@ -79,7 +82,10 @@ extension Battle {
     }
     units[target].statuses.append(
       Afflicted(
-        status: status, turns: status.turns
+        status: status,
+        turns: status.turns,
+        fresh: status.kind == .enchantment
+          && target == progress?.actor
       )
     )
     log.append(.afflicted(

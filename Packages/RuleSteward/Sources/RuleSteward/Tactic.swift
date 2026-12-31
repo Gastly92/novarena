@@ -224,9 +224,9 @@ public extension Battle {
   ) -> [Action] {
     var after = partway(turn)
     var picks: [Action] = []
-    guard let actor = after.next else {
-      return picks
-    }
+    guard let actor = after.next,
+      actor == next
+    else { return picks }
     let all = after.units[actor].unit
       .abilities
     for index in all.indices

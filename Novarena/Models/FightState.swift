@@ -189,6 +189,39 @@ extension Fight {
     }
   }
 
+  /// After a step by hand: ends the turn
+  /// if nothing's left to do, or, if the
+  /// unit fell walking and a foe is up,
+  /// plays that.
+  func goOn() {
+    if isPlayed {
+      foesGo()
+    } else {
+      endIfDone()
+    }
+  }
+
+  /// Whether the unit on turn can still
+  /// use a skill (`Battle.canUse`).
+  var hasSkillLeft: Bool {
+    actor.map {
+      $0.unit.abilities.indices
+        .contains(where: battle.canUse)
+    } == true
+  }
+
+  /// What tells one turn from the next
+  /// (`turnKey`): whose, when, and
+  /// whether it's the commander's.
+  var turnNow: [Int]? {
+    actor.map {
+      [
+        $0.id, $0.nextTurn,
+        isCommanding ? 1 : 0,
+      ]
+    }
+  }
+
   /// Whether the unit on turn can use
   /// `ability` on someone from where it
   /// stands.

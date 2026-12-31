@@ -23,13 +23,15 @@ final class GrantSaysTests: XCTestCase {
       """,
     ]
     XCTAssertEqual(
-      Status.focused.gives, stance
+      Status.focused.gives(at: .full), stance
     )
     XCTAssertEqual(
-      Unit.tamsin.abilities[2].effectLines,
+      Unit.tamsin.abilities[2].effects,
       stance
     )
-    XCTAssertEqual(Status.shrouded.gives, [
+    let shroud = Status.shrouded
+      .gives(at: .full)
+    XCTAssertEqual(shroud, [
       """
       Gives Shrouded for 2 turns: takes \
       25% less
@@ -76,7 +78,7 @@ final class GrantSaysTests: XCTestCase {
     fight.use()
     XCTAssertEqual(
       fight.battle.units[0].statuses
-        .map(\.says),
+        .map { $0.says(at: .full) },
       ["Focused: hits 25% harder (2 left)"]
     )
     XCTAssertEqual(

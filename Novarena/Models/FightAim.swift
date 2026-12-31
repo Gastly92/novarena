@@ -11,8 +11,8 @@ extension Fight {
   /// ally for an attack, a foe for a heal,
   /// anyone down), except "Nothing to
   /// mend" on an ally a heal can't help;
-  /// "Out of reach" or "Out of sight" (a
-  /// wall between) if it can't reach.
+  /// why if it can't reach, or falls on
+  /// its way (`Fight.falls`).
   func preview(of id: Int) -> [String] {
     preview(of: id, with: chosen)
   }
@@ -38,6 +38,8 @@ extension Fight {
       return [
         String(localized: "Out of sight"),
       ]
+    } catch .falls {
+      return [Self.falls]
     } catch .badTarget
       where unhurt(id, by: skill) {
       return [whyNot(id, by: skill)]

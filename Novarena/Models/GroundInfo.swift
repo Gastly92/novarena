@@ -15,8 +15,11 @@ extension Ground {
 }
 
 extension Footing {
-  /// What it does, for the battle info.
-  var says: String {
+  /// What it does, for the battle info:
+  /// a burn as it burns at `intensity`.
+  func says(
+    at intensity: Intensity
+  ) -> String {
     switch self {
     case let .rough(percent):
       String(localized: """
@@ -25,8 +28,10 @@ extension Footing {
         """)
     case let .burning(power):
       String(localized: """
-        Burns whoever ends a turn on it: \
-        \(power) fire damage, before layers
+        Burns whoever comes onto it or \
+        ends a turn there: \
+        \(intensity.scaled(power)) fire \
+        damage, before layers
         """)
     case let .tower(height):
       String(localized: """
@@ -71,8 +76,11 @@ extension Change {
 extension Ground {
   /// What it does, then how it reacts,
   /// a line each.
-  var says: [String] {
-    [footing.says] + changes.map(\.says)
+  func says(
+    at intensity: Intensity
+  ) -> [String] {
+    [footing.says(at: intensity)]
+      + changes.map(\.says)
   }
 }
 
@@ -99,7 +107,8 @@ extension Fight {
       $0.contains(point)
     }
     .map {
-      let says = $0.says
+      let says = $0
+        .says(at: battle.intensity)
         .joined(separator: ". ")
       return String(
         localized: "\($0.name): \(says)"

@@ -12,15 +12,20 @@ import SwiftUI
 /// identifier.
 struct UnitRow: View {
   let unit: BattleUnit
+  /// The battle's now, for what a burn
+  /// does.
+  let intensity: Intensity
   /// What the picked ability would do, a
   /// line each.
   let preview: [String]
 
   init(
     unit: BattleUnit,
+    intensity: Intensity,
     preview: [String] = []
   ) {
     self.unit = unit
+    self.intensity = intensity
     self.preview = preview
   }
 
@@ -104,7 +109,7 @@ struct UnitRow: View {
       Array(unit.statuses.enumerated()),
       id: \.offset
     ) {
-      Text($0.element.says)
+      Text($0.element.says(at: intensity))
         .font(.caption.bold())
     }
   }

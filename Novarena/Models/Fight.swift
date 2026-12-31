@@ -145,12 +145,7 @@ final class Fight {
   /// each starts with nothing picked and
   /// the camera on the unit on turn.
   private func noteTurn() {
-    let key = actor.map {
-      [
-        $0.id, $0.nextTurn,
-        isCommanding ? 1 : 0,
-      ]
-    }
+    let key = turnNow
     guard key != turnKey else {
       return
     }
@@ -228,11 +223,11 @@ final class Fight {
   /// card goes back to its commands. It
   /// can't be undone after. The turn ends
   /// if that leaves nothing to do
-  /// (`endIfDone`).
+  /// (`goOn`).
   func commit() {
     walk()
     moving = false
-    endIfDone()
+    goOn()
   }
 
   /// Walks the planned move.
@@ -289,18 +284,10 @@ final class Fight {
     endIfDone()
   }
 
-  /// Whether the unit on turn can still
-  /// use a skill (`Battle.canUse`).
-  private var hasSkillLeft: Bool {
-    actor.map {
-      $0.unit.abilities.indices
-        .contains(where: battle.canUse)
-    } == true
-  }
-
   /// Walks the planned move, then uses the
   /// planned skill. Nothing happens if it
-  /// can't reach.
+  /// can't reach, or the unit would fall
+  /// on its way.
   private func carryOut() {
     guard let aimed, canUse else {
       return

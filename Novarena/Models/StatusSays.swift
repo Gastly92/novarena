@@ -5,8 +5,11 @@ import RuleSteward
 // unit's row and in a strike's preview.
 
 extension Effect {
-  /// What it does, in a few words.
-  var says: String {
+  /// What it does, in a few words: a
+  /// burn as it burns at `intensity`.
+  func says(
+    at intensity: Intensity
+  ) -> String {
     switch self {
     case let .tax(percent):
       String(localized: """
@@ -18,7 +21,9 @@ extension Effect {
         """)
     case let .burn(power):
       String(localized: """
-        takes \(power) burn as each turn ends
+        takes \(intensity.scaled(power)) \
+        burn as each turn ends, before \
+        layers
         """)
     case let .stun(ticks):
       String(localized: """
@@ -42,8 +47,10 @@ extension Status {
   /// line each: what it is and does, for
   /// how long, and the materials a hit
   /// must not land on.
-  var lines: [String] {
-    let what = effect.says
+  func lines(
+    at intensity: Intensity
+  ) -> [String] {
+    let what = effect.says(at: intensity)
     let leaves = String(localized: """
       Leaves \(name) for \(lasts): \(what)
       """)
@@ -61,8 +68,10 @@ extension Status {
   /// (0.0.74), a line each: what it is
   /// and does, for how long, and who can
   /// have it.
-  var gives: [String] {
-    let what = effect.says
+  func gives(
+    at intensity: Intensity
+  ) -> [String] {
+    let what = effect.says(at: intensity)
     let first = String(localized: """
       Gives \(name) for \(lasts): \(what)
       """)
@@ -97,9 +106,12 @@ extension Afflicted {
   /// What a unit's row says of it: its
   /// name, what it does and the unit's
   /// own turns left.
-  var says: String {
+  func says(
+    at intensity: Intensity
+  ) -> String {
     let name = status.name
-    let what = status.effect.says
+    let what = status.effect
+      .says(at: intensity)
     return String(localized: """
       \(name): \(what) (\(turns) left)
       """)

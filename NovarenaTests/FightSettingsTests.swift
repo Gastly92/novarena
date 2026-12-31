@@ -200,7 +200,7 @@ final class FightSettingsTests: XCTestCase {
               reach: .melee(10)
             ),
           ],
-          foes: [self.unit("B", speed: 90)]
+          foes: [self.unit("B", speed: 100)]
         ),
         settings: settings
       )

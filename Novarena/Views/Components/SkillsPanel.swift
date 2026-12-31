@@ -36,7 +36,8 @@ struct SkillsPanel: View {
       if let index = fight.skillInfo {
         SkillDetail(
           ability: skill(index),
-          all: actor.unit.abilities
+          all: actor.unit.abilities,
+          intensity: fight.battle.intensity
         )
       } else {
         list

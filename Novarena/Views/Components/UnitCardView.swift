@@ -37,6 +37,7 @@ struct UnitCardView: View {
       }
       UnitRow(
         unit: unit,
+        intensity: fight.battle.intensity,
         preview: fight.preview(of: id)
       )
     }

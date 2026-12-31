@@ -1657,6 +1657,86 @@ starts.
     sheet as approving a rename). How
     to ask is in `CONTINUITY.md`.
 
+- **0.0.90, the battle system reviewed.**
+  From the third review of intensity
+  (owner: 92% and Stoke stay; see
+  [Questions still open][open-0-1]).
+  - Burning said "takes 150 burn" and
+    the vents "600 fire damage", their
+    raw powers. A skill's Info, a unit's
+    row, the battle info and a tap on
+    the ground now show them at the
+    battle's intensity (552 for the
+    vents at 92%), before layers. Only
+    the text changed.
+  - It can still land a point or so
+    higher, as intensity may rise
+    before the turn ends.
+  - The battle info says so too: all
+    damage is scaled by intensity,
+    healing isn't, and burn numbers
+    already count it (before: "every
+    hit does this share").
+  - Wards no longer soak burns or
+    burning ground (ST1 in the open
+    questions).
+  - Burning ground burns whoever comes
+    onto it, walking, crossing or
+    pushed, once each time, and again if
+    a turn ends there (MG1).
+    - Walks go round it if the unit has
+      the movement for it, else through.
+      A tap on the fire itself still
+      walks in.
+    - A unit it knocks out falls where
+      it came onto the fire, and its
+      turn is over: no skill after.
+    - In 228 simulated pairs in the fen
+      the ground burned 141 times (87
+      before); 4 pushes landed on the
+      vents, and all 4 burned.
+    - A plan that walks through fire the
+      unit wouldn't survive says "Fire on
+      the way would knock it out", on
+      the move and the skill, and Use is
+      off (Dot's review: it said "In
+      reach"). The walk itself is still
+      the player's to make.
+    - Ground lit under a unit isn't
+      come onto: it burns at the turn's
+      end only.
+    - A turn begun stays the unit's own:
+      tied with another, a burn on the
+      way could have cost it the rest.
+  - The commander's Restore mends an
+    exposed unit's body first, so it's
+    no longer exposed (RC1). Its text
+    says so, so the commander's pictures
+    need recording again too.
+  - A turn that does nothing (no move, no
+    action, no bonus; turning to face is
+    fine) waits 60% of the usual: Oswin
+    75 ticks. The next quickest, a light
+    action standing still, waits 67%.
+    Standing still to act stays at 90%
+    (TL1).
+  - An enchantment a unit gives itself
+    (Axiom's Shrouded) no longer counts
+    the turn it's given on, so it covers
+    two rounds of the foes' turns. A
+    stance (Focused) still does, as it
+    helps that turn's hits (ST2). Axiom
+    wins 54% of pairs (52% before).
+  - To check on the phone: the vents'
+    number in the battle info climbs
+    with the rounds; in the fen, a push
+    onto the vents burns at once, and a
+    planned walk bends round them.
+  - Every piece of the battle has been
+    reviewed. Next: how this build
+    feels on the phone, then the balance
+    pass, starting with heavy skills.
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects
@@ -3104,6 +3184,236 @@ read of the rules after 0.0.57.
   0.0.62 (D5); effects (a pierce, a
   facing extra, an angle) have no
   price yet.
+
+- **The review for 0.1.0: intensity.**
+  The third pass (from 0.0.88), this
+  time measured: scratch copies of the
+  rules, basic minds, no commander,
+  every pair against every other in the
+  open arena (2,970 battles) unless
+  said. No rule or formula bug found.
+  - It nudges, as meant: without any
+    rise the winner changes in 7% of
+    battles, and the median fight ends
+    in round 7 either way.
+  - Every battle ended without it too.
+    What it shortens is a commander's
+    restoring: the longest pair battle
+    went from 57 rounds to 27.
+  - [x] **I1, start at 100%?** No: 92%
+    stays (owner).
+  - [x] **I2, what is Stoke for?** The
+    faster damage rises, the faster it
+    outpaces healing (owner). Stays as
+    it is: heals, regrowth, repairs,
+    recharges and restores don't grow
+    with intensity, so Stoke brings
+    that on sooner, for both sides.
+  - Damage scales with intensity, and
+    nothing else does (owner agreed):
+    a hit, a status (burn, a later
+    poison) or the ground, if it takes
+    points off a layer, it scales.
+    Stuns, slows, waits, drains and
+    healing don't.
+  - These reviews look at what a piece
+    does and what feels off; they
+    don't plan a redesign (owner).
+
+- **The review for 0.1.0: damage.**
+  The formula has no bug found. One
+  thing to ask about:
+  - [x] **DM1, is Wren's reach under
+    armor meant to be this strong?**
+    Yes: balanced and flavorful
+    (owner). It stays as it is.
+    Shadowstep Cut (free, every turn)
+    lands a layer down, does 150% to
+    flesh and up to 50% more from
+    behind, and a broken body is a
+    knockout whatever armor is left.
+    In round 1, from behind, it takes
+    an unhurt Isolde out in one hit.
+    In pairs (2,970 battles, basic
+    minds, open arena) 67% of the
+    units Wren knocked out still had
+    armor. Wren wins 49% there, so
+    it's about feel, not balance.
+
+- **The review for 0.1.0: layers and
+  matchups.** No bug found. One thing
+  to ask about:
+  - [x] **LM1, is pierce meant to be
+    good against nothing?** Yes: more
+    materials and kinds come with more
+    units, so not every kind needs one
+    it's good against, and what carries
+    on to the next layer sets kinds
+    apart too (owner). Every other
+    kind does 150% or more to some
+    material; pierce never passes 100%.
+    Its perk is carrying on through
+    metal, but at 75%, where crush and
+    shock carry on at 100%. Averaged
+    over the ten units' layers: slash
+    85%, pierce 88%, shock 97%, crush
+    100%, burn 101%, radiant 105%,
+    freeze 106%.
+
+- **The review for 0.1.0: pools and
+  prices.** No bug found. Two things
+  to ask about:
+  - [x] **PP1, what is Oswin's stamina
+    for?** Skills to come: Oswin
+    doesn't have a full list yet
+    (owner). Until then nothing spends
+    it: Bulwark Rush and stepping in
+    for an ally are free.
+  - [x] **PP2, is a heavy skill meant
+    to be a burst, not better over
+    time?** Not settled by design:
+    heavy skills just haven't been
+    balanced yet (owner). For the
+    balance pass: they wait 150% for
+    140% of the power, plus what their
+    cost adds. Per 100 ticks, on a
+    neutral layer and with the pommel
+    each turn, Gerald does 1500 with
+    the free Holy Blade and 1400 with
+    Judgement Thrust (40 stamina); on
+    metal, 1000 and 1133.
+
+- **The review for 0.1.0: statuses.**
+  No bug found. Two things to ask
+  about, both checked by playing them:
+  - [x] **ST1, should a burn use up a
+    ward?** No: wards are for damage
+    from attacks and skills, not damage
+    over time or the ground's (owner).
+    From 0.0.90 a burn and burning
+    ground go past a ward, through the
+    layers, and use none of it.
+  - [x] **ST2, is Shrouded meant to be
+    shorter on Axiom itself?** It lasted
+    2 of its bearer's turns, and on
+    itself the turn it was given on was
+    one, so it covered the foes' turns
+    once, but twice on an ally who had
+    just acted. Decided (owner): it
+    should last the same on Axiom. In
+    0.0.90.
+
+- **The review for 0.1.0: movement and
+  ground.** No bug found. One thing to
+  ask about:
+  - [x] **MG1, should burning ground
+    burn only at a turn's end?** So
+    walking through it was free, and a
+    foe pushed onto it walked off
+    unhurt. In 228 simulated pairs in
+    the fen, 23 pushes landed someone
+    on the vents and 2 of them burned
+    there. Decided (owner): it burns
+    on coming onto it and at a turn's
+    end. In 0.0.90.
+
+- **The review for 0.1.0: reactions and
+  the commander.** The rules work as
+  written; simulated in the open arena,
+  1,485 pairs, basic minds. Three things
+  to ask about:
+  - [x] **RC1, should Restore save an
+    exposed unit?** Oswin exposed (body
+    broken, last stand) got 700 back on
+    his shield, but stayed exposed: a hit
+    of 100 on that shield still knocked
+    him out. So Restore did nothing for
+    him then. Decided (owner): it should
+    repair any layer, so on an exposed
+    unit it mends the body first (275
+    for Oswin). In 0.0.90.
+  - [x] **RC2, is the commander too
+    strong?** With only Restore (the
+    plain orders never ward) the party
+    wins 90% of pairs and 97% one on
+    one. It was 70% and 73% when it was
+    built. Decided (owner): no, it's
+    there so the player wins most
+    fights. Future battles may set the
+    player against an opposing commander
+    (an idea, not to build yet).
+  - [x] **RC3, should walls stop a
+    counterspell?** A spell needs a
+    clear line to its target;
+    countering one needs only 3 m, so
+    Isolde counters through a pillar.
+    Decided (owner): regular walls
+    shouldn't stop it, so it stays.
+    Future magical walls might (an
+    idea, not to build yet).
+  - What each is worth, win rate in
+    pairs without it and with it:
+    Wren's dodge 21% and 51%; Oswin's
+    bodyguard 42% and 44%; Isolde's
+    counterspell 50% and 48% (used 68
+    times in all, as few spells are cast
+    near her with 50 mana to spare).
+  - Dodges mostly meet main attacks;
+    34 of 793 went on a Dagger Throw.
+  - Reactions and wards stop a whole hit,
+    so they're worth more as intensity
+    climbs; Restore's quarter of a layer
+    is worth less. A quarter is about
+    1,180 for Gorrum and 250 for Wren.
+
+- **The review for 0.1.0: the timeline.**
+  Works as written. Simulated: 990 pairs
+  in the open arena, basic minds. One
+  thing to ask about:
+  - [x] **TL1, should passing be quicker
+    than a light attack?** Standing still
+    and doing nothing, Oswin waited 112
+    ticks; Bulwark Rush (light) from the
+    same spot, 84. Decided (owner): yes,
+    doing nothing should always be
+    better than doing something. In
+    0.0.90.
+  - Weight matters more than Speed:
+    Oswin (80, all light) waits 98 on
+    average, Gerald (105, often heavy)
+    125, Gorrum (75, often heavy) 167.
+    Part of the heavy skills' balance
+    pass.
+  - Acting first is no edge: that side
+    won 43%. Ties are 6% of turns, and a
+    unit gets two turns running 3% of
+    the time.
+
+- **The review for 0.1.0: the minds.** No
+  bug found. The last piece. One thing to
+  ask about:
+  - [x] **AI1, should Tactical foes be
+    clearly harder before 0.1.0?** In 918
+    simulated pairs in the open arena a
+    tactical party won 51% against basic
+    foes, and 47% against tactical ones,
+    so the picker's two settings play
+    about the same. Decided (owner):
+    difficulty can be refined later.
+    After the balance pass suits it, as
+    it chooses by numbers that pass will
+    change.
+  - Neither mind steps away after
+    acting, passes on purpose, or weighs
+    how long a skill holds it up: a
+    heavy one it can use is picked 78%
+    of the time (tactical). Weighing
+    damage by the wait instead made no
+    difference (48%), so that alone
+    wouldn't make it harder.
+  - The commander's plain order never
+    wards; it matters once foes have a
+    commander.
 
 ### Not built yet
 
@@ -5729,3 +6039,5 @@ reordered by how each build feels:
 - **More commander powers** from the
   fork's gimmicks: Titan, Finisher, a
   transformation, a change of kind.
+
+[open-0-1]: #questions-still-open

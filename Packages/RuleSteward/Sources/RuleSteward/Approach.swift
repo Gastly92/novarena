@@ -7,7 +7,7 @@ extension Battle {
   /// it reaches by then; round what's in
   /// the way (`detour`) if the straight
   /// way or the spot isn't clear, crosses
-  /// rough ground or ends on burning
+  /// rough ground or comes onto burning
   /// ground, a wall would hide the target
   /// there, or a difference in height
   /// keeps it out of reach, the way there
@@ -63,7 +63,10 @@ extension Battle {
     )
     guard gap > 0, !hidden, !short, affords,
       clear, fits(mover, at: spot),
-      !arena.burns(spot) else {
+      !arena.burns(spot),
+      arena.fires(from: start, to: spot)
+        .isEmpty
+    else {
       return detour(
         action, by: mover, ways: ways
       )
@@ -115,7 +118,9 @@ extension Battle {
   /// from, off burning ground if it can,
   /// then the action; else as far as it
   /// can go and fits, off burning ground,
-  /// without it; else it stays put.
+  /// without it; else it stays put. It
+  /// walks through fire only if its way
+  /// to the target does.
   private func walk(
     _ action: Action,
     by mover: BattleUnit,
@@ -137,12 +142,14 @@ extension Battle {
     let most = min(
       length(of: legs, for: mover), movement
     )
+    let burns = isHot(legs, by: mover)
     let walkable = { (spot: Point) in
       guard fits(mover, at: spot),
         let way = path(for: mover, to: spot)
       else { return false }
       return length(of: way, for: mover)
         <= movement
+        && (burns || !isHot(way, by: mover))
     }
     let spots = stride(
       from: 5, through: most, by: 5

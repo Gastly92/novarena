@@ -31,6 +31,9 @@ public enum Mistake: Error, Equatable {
   /// It isn't the commander's turn, or
   /// there's no commander.
   case notCommanding
+  /// Fire on its way would knock it out
+  /// before it used the ability.
+  case falls
 }
 
 /// A battle between the party and its foes,
@@ -166,11 +169,13 @@ public struct Battle: Sendable {
       && ready.affords(all[ability])
   }
 
-  /// A unit's place in the turn order.
+  /// A unit's place in the turn order:
+  /// first, once its turn has begun.
   private func order(
     _ unit: BattleUnit
   ) -> [Int] {
     [
+      unit.id == progress?.actor ? 0 : 1,
       unit.nextTurn,
       -unit.unit.stats.speed,
       unit.unit.size.radius,
@@ -258,21 +263,27 @@ public struct Battle: Sendable {
   /// it's knocked out, immune or exposed;
   /// a hit that wears a layer of a unit
   /// still up leaves the ability's status,
-  /// if it has one (`afflict`).
+  /// if it has one (`afflict`). A ward
+  /// soaks only attacks: a status's burn
+  /// or the ground's (`soaks` false)
+  /// goes past it, using none of it.
   mutating func strike(
     _ target: Int,
     by amount: Int,
-    with ability: Ability
+    with ability: Ability,
+    soaks: Bool = true
   ) {
     react(
       at: units[target].place,
       to: ability.kind
     )
     let name = units[target].unit.name
-    let warded = units[target].wards > 0
+    let warded = soaks
+      && units[target].wards > 0
     let losses = units[target].take(
       amount * units[target].sheltered / 100,
-      from: ability
+      from: ability,
+      soaks: soaks
     )
     let struck = units[target]
     guard !warded else {

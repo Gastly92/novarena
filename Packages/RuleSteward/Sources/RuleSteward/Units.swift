@@ -185,8 +185,8 @@ public extension Unit {
   )
 
   /// A war mech: an energy shield that
-  /// recharges (unless shock breaks it)
-  /// over metal plating.
+  /// recharges after a turn unhit, even
+  /// once broken, over metal plating.
   static let kestrel = Unit(
     "Kestrel-9",
     kind: "war mech",

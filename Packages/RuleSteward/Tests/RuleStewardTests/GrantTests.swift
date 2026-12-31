@@ -136,6 +136,22 @@ final class GrantTests: XCTestCase {
     )
   }
 
+  /// Given to itself, an enchantment
+  /// lasts its next two turns as well:
+  /// the turn it's given on doesn't count.
+  func testEnchantsItself() throws {
+    var fight = battle([.shrouded])
+    try fight.use(1, on: 0)
+    var left: [Int] = []
+    for _ in 0..<3 {
+      try fight.act(0, on: 2)
+      let turns = fight.units[0].statuses
+        .map(\.turns)
+      left.append(turns.reduce(0, +))
+    }
+    XCTAssertEqual(left, [2, 1, 0])
+  }
+
   /// Its forecast says the status it
   /// gives; the plain mind gives it to
   /// the most worn of its side, once.

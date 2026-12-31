@@ -81,6 +81,16 @@ final class IntensityTests: XCTestCase {
     )
   }
 
+  /// A power scales by the rounds and
+  /// the skills together, rounded down.
+  func testScaled() {
+    let hot = Intensity(
+      rounds: 94, skills: 4
+    )
+    XCTAssertEqual(hot.scaled(150), 147)
+    XCTAssertEqual(hot.scaled(1), 0)
+  }
+
   /// Knocked out by its own burn as its
   /// turn ends, it stokes nothing.
   func testOutStokesNothing() throws {
