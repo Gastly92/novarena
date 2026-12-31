@@ -33,8 +33,9 @@ public enum Order: Sendable, Equatable {
   /// under it.
   case restore(Int)
   /// A ward for the unit: its next three
-  /// hits soaked whole. Once a unit a
-  /// battle.
+  /// hits soaked whole: attacks and
+  /// skills, not burns or the ground.
+  /// Once a unit a battle.
   case ward(Int)
   /// Nothing this turn.
   case pass

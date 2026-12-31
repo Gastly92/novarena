@@ -240,7 +240,8 @@ extension Battle {
   /// Burns unit `id` if it stands on
   /// burning ground: the ground's power,
   /// by the round's intensity, as a burn
-  /// through its ward or layers. Logs the
+  /// through its layers, past any ward
+  /// (that's for attacks). Logs the
   /// win if that ends the battle.
   mutating func scorch(_ id: Int) {
     let place = units[id].place
@@ -262,7 +263,8 @@ extension Battle {
     strike(
       id,
       by: intensity.scaled(power),
-      with: fire
+      with: fire,
+      soaks: false
     )
     if let side = winner {
       log.append(.wins(side))

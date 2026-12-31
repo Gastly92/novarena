@@ -249,7 +249,7 @@ public struct BattleUnit: Sendable,
   }
 
   /// Takes `amount` of `ability`'s damage,
-  /// unless its ward soaks the hit whole.
+  /// unless its ward `soaks` it whole.
   /// It lands on the outermost layer left,
   /// or as many under it as the ability's
   /// depth (skipping materials the ability
@@ -265,9 +265,10 @@ public struct BattleUnit: Sendable,
   /// lost.
   mutating func take(
     _ amount: Int,
-    from ability: Ability
+    from ability: Ability,
+    soaks: Bool = true
   ) -> [(layer: Int, lost: Int)] {
-    if wards > 0 {
+    if soaks, wards > 0 {
       wards -= 1
       return []
     }

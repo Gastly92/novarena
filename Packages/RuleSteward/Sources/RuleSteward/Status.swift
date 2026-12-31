@@ -226,7 +226,8 @@ extension Battle {
   }
 
   /// The end of unit `id`'s turn for its
-  /// statuses: each burn on it burns
+  /// statuses: each burn on it burns,
+  /// past any ward
   /// (which can knock it out, and so end
   /// the battle), then each has one turn
   /// fewer, those run out logged.
@@ -252,7 +253,8 @@ extension Battle {
           fire,
           intensity: intensity.percent
         ),
-        with: fire
+        with: fire,
+        soaks: false
       )
     }
     guard units[id].isUp else {

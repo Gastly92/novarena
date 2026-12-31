@@ -1667,8 +1667,8 @@ starts.
     row, the battle info and a tap on
     the ground now show them at the
     battle's intensity (552 for the
-    vents at 92%), before layers. No
-    rule changed.
+    vents at 92%), before layers. Only
+    the text changed.
   - It can still land a point or so
     higher, as intensity may rise
     before the turn ends.
@@ -1677,6 +1677,9 @@ starts.
     healing isn't, and burn numbers
     already count it (before: "every
     hit does this share").
+  - Wards no longer soak burns or
+    burning ground (ST1 in the open
+    questions).
   - To check on the phone: the vents'
     number in the battle info climbs
     with the rounds.
@@ -3212,11 +3215,13 @@ read of the rules after 0.0.57.
 - **The review for 0.1.0: statuses.**
   No bug found. Two things to ask
   about, both checked by playing them:
-  - [ ] **ST1, should a burn use up a
-    ward?** A ward soaks three hits
-    whole, and a burn's tick (150) or
-    burning ground counts as one, the
-    same as a 1600 blow.
+  - [x] **ST1, should a burn use up a
+    ward?** No: wards are for damage
+    from attacks and skills, not damage
+    over time or the ground's (owner).
+    From 0.0.89 a burn and burning
+    ground go past a ward, through the
+    layers, and use none of it.
   - [ ] **ST2, is Shrouded meant to be
     shorter on Axiom itself?** It lasts
     2 of its bearer's turns, and on
@@ -3224,8 +3229,8 @@ read of the rules after 0.0.57.
     one, so it covers the foes' turns
     once. On an ally that has just
     acted it covers them twice; on one
-    about to act, once.
-    Nothing decided on either.
+    about to act, once. Nothing
+    decided.
 
 ### Not built yet
 

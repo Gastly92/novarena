@@ -258,21 +258,27 @@ public struct Battle: Sendable {
   /// it's knocked out, immune or exposed;
   /// a hit that wears a layer of a unit
   /// still up leaves the ability's status,
-  /// if it has one (`afflict`).
+  /// if it has one (`afflict`). A ward
+  /// soaks only attacks: a status's burn
+  /// or the ground's (`soaks` false)
+  /// goes past it, using none of it.
   mutating func strike(
     _ target: Int,
     by amount: Int,
-    with ability: Ability
+    with ability: Ability,
+    soaks: Bool = true
   ) {
     react(
       at: units[target].place,
       to: ability.kind
     )
     let name = units[target].unit.name
-    let warded = units[target].wards > 0
+    let warded = soaks
+      && units[target].wards > 0
     let losses = units[target].take(
       amount * units[target].sheltered / 100,
-      from: ability
+      from: ability,
+      soaks: soaks
     )
     let struck = units[target]
     guard !warded else {

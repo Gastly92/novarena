@@ -25,6 +25,32 @@ final class BurnTests: XCTestCase {
     )
   }
 
+  /// A ward is for attacks: the ground
+  /// and a burn go past it and use none
+  /// of it, and the next hit is soaked.
+  func testPastWards() throws {
+    var fire = Fixtures.field(
+      [vents],
+      party: Fixtures.unit("A"),
+      at: Point(x: 450, y: 400)
+    )
+    fire.units[0].wards = 3
+    fire.grant(.burning, to: 0)
+    try fire.endTurn()
+    XCTAssertEqual(fire.units[0].wards, 3)
+    XCTAssertLessThan(
+      fire.units[0].layers[0], 1000 - 150
+    )
+    let left = fire.units[0].layers
+    fire.strike(
+      0, by: 100, with: Fixtures.poke
+    )
+    XCTAssertEqual(fire.units[0].wards, 2)
+    XCTAssertEqual(
+      fire.units[0].layers, left
+    )
+  }
+
   /// Burned out with nobody else up: the
   /// foes win.
   func testBurnedOut() throws {
