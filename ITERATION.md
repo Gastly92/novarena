@@ -3323,6 +3323,29 @@ read of the rules after 0.0.57.
     is worth less. A quarter is about
     1,180 for Gorrum and 250 for Wren.
 
+- **The review for 0.1.0: the timeline.**
+  Works as written. Simulated: 990 pairs
+  in the open arena, basic minds. One
+  thing to ask about:
+  - [ ] **TL1, should passing be quicker
+    than a light attack?** Standing still
+    and doing nothing, Oswin waits 112
+    ticks; Bulwark Rush (light) from the
+    same spot, 84. So a turn with no
+    action costs more time than one with
+    a light one. Recommended: a turn with
+    no main action waits as a light one.
+  - Weight matters more than Speed:
+    Oswin (80, all light) waits 98 on
+    average, Gerald (105, often heavy)
+    125, Gorrum (75, often heavy) 167.
+    Part of the heavy skills' balance
+    pass.
+  - Acting first is no edge: that side
+    won 43%. Ties are 6% of turns, and a
+    unit gets two turns running 3% of
+    the time.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
