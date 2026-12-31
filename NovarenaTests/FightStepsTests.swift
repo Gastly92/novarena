@@ -6,9 +6,9 @@ import XCTest
 /// planning at an edge.
 @MainActor
 final class FightStepsTests: XCTestCase {
-  /// After Gerald waits, Ashka's turn plays
+  /// After Gerald waits, Rosie's turn plays
   /// a step at a time: it begins, she moves,
-  /// throws a Brimstone Comet, and ends;
+  /// throws a Falling Star, and ends;
   /// skipping plays the rest to Oswin's
   /// turn. On the party's turn there's no
   /// step to take.
@@ -17,13 +17,13 @@ final class FightStepsTests: XCTestCase {
     XCTAssertTrue(fight.isPlayed)
     XCTAssertEqual(
       fight.shown,
-      ["Ashka moves to (867, 333)"]
+      ["Rosie moves to (867, 333)"]
     )
     XCTAssertTrue(fight.queueAfter.isEmpty)
     fight.advance()
     XCTAssertEqual(
       fight.shown.first,
-      "Ashka: Brimstone Comet → Oswin"
+      "Rosie: Falling Star → Oswin"
     )
     // Her turn's end goes with Kestrel-9's
     // start.
@@ -51,7 +51,7 @@ final class FightStepsTests: XCTestCase {
     fight.endTurn()
     let shown = fight.shown
     XCTAssertEqual(
-      shown, ["Ashka's turn begins"]
+      shown, ["Rosie's turn begins"]
     )
   }
 
@@ -68,7 +68,7 @@ final class FightStepsTests: XCTestCase {
   /// The log gives what's left of an
   /// ally's layer in percent once it's
   /// hit (from 0.0.47): Oswin's Tower
-  /// Shield, worn by Ashka's comet, and
+  /// Shield, worn by Rosie's comet, and
   /// Gerald's Plate after Kestrel-9's
   /// lance; a foe's stays as logged.
   func testLogsWhatAlliesHaveLeft() {
@@ -84,7 +84,7 @@ final class FightStepsTests: XCTestCase {
         && $0.hasSuffix("% left")
     })
     XCTAssertFalse(lines.contains {
-      $0.hasPrefix("Ashka's")
+      $0.hasPrefix("Rosie's")
         && $0.hasSuffix("% left")
     })
   }

@@ -139,9 +139,9 @@ final class ArenaTouchTests: XCTestCase {
   /// another unit stands pans.
   func testPicksWhereItStands() {
     let fight = Fight()
-    let ashka = fight.battle.units[2]
+    let rosie = fight.battle.units[2]
     let foot = location(
-      of: ashka.place, in: fight
+      of: rosie.place, in: fight
     )
     let above = CGPoint(
       x: foot.x, y: foot.y - 20
@@ -238,9 +238,9 @@ final class ArenaTouchTests: XCTestCase {
   /// card. A drag lifted does neither.
   func testTapsAndHolds() {
     let fight = Fight()
-    let ashka = fight.battle.units[2]
+    let rosie = fight.battle.units[2]
     let there = location(
-      of: ashka.place, in: fight
+      of: rosie.place, in: fight
     )
     let tap = ArenaTouch(
       at: there,

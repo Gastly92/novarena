@@ -70,7 +70,7 @@ public struct Material: Hashable, Sendable {
   public static let flesh = Self("flesh")
   /// Force fields.
   public static let energy = Self("energy")
-  /// A fire demon's hide.
+  /// A fire spirit's hide.
   public static let ember = Self("ember")
   /// Padded armor: soaks blows, but burns.
   public static let cloth = Self("cloth")

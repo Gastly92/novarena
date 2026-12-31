@@ -55,7 +55,7 @@ extension Fight.Stage {
 extension Fight.Stage {
   /// The stage and unit card screen
   /// `screen` shows: the strike planned
-  /// on Ashka, Oswin exposed, Ashka
+  /// on Rosie, Oswin exposed, Rosie
   /// knocked out, Gerald warded, Gerald
   /// shocked, or Kestrel-9 with
   /// only its outer layer shown (the
@@ -105,7 +105,7 @@ extension Fight {
 extension Fight.Stage {
   /// The picker's stages: the skills
   /// open and the nearest unit picked; or
-  /// Holy Blade planned on Ashka with the
+  /// Holy Blade planned on Rosie with the
   /// picker, then the walk undone: out of
   /// reach, Get in reach on.
   @MainActor
@@ -121,13 +121,13 @@ extension Fight.Stage {
   }
 }
 
-/// The stages with a strike on Ashka.
+/// The stages with a strike on Rosie.
 extension Fight.Stage {
   /// Holy Blade, then Hilt of Dawn, used
-  /// on Ashka from the planned spot
+  /// on Rosie from the planned spot
   /// (acted); or Judgement Thrust used on
   /// her from a spot beside her, then
-  /// Hilt of Dawn aimed, Ashka picked
+  /// Hilt of Dawn aimed, Rosie picked
   /// (finishing).
   @MainActor
   func blade(_ fight: Fight) {

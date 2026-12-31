@@ -17,6 +17,10 @@ agent can tell what remains.
 ## Source
 
 - Editable model, paint and motion paths
+- Face atlas, cell bounds, landmarks
+  and blink or gaze controls
+- Textured profile, gaze and chin
+  checks from the [face guide][face]
 - Rig version, joint map and pivots
 - Foot origin, forward axis and bounds
 - Grip, tip and effect attachment points
@@ -60,3 +64,5 @@ hit lands. Prove an ordinary hit as a
 control. Then test his push and the
 passive's actual trigger separately.
 Oswin has no approved model here.
+
+[face]: README.md#illustrated-faces

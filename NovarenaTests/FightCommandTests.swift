@@ -52,7 +52,7 @@ final class FightCommandTests: XCTestCase {
     )
   }
 
-  /// Warding Gerald hands over to Ashka,
+  /// Warding Gerald hands over to Rosie,
   /// whose turn begins; he can't be warded
   /// again. The commander's seat comes
   /// after the units already ahead of it.
@@ -84,7 +84,7 @@ final class FightCommandTests: XCTestCase {
     XCTAssertNil(Fight().battle.commander)
     let real = Fight(
       party: [.gerald],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     real.restart()
     XCTAssertNotNil(real.battle.commander)

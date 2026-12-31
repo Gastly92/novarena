@@ -1,0 +1,15 @@
+{
+  "unit": "ashka",
+  "rig": 1,
+  "skills": {
+    "ashka.hellclaw": "swing",
+    "ashka.brimstone-comet": "hilt",
+    "ashka.fire-bob": "thrust"
+  },
+  "passives": {
+    "stokes": "shared"
+  },
+  "vertices": 64176,
+  "triangles": 125904,
+  "spirit": 1
+}

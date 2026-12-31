@@ -29,9 +29,9 @@ final class PriceTests: XCTestCase {
   /// with a status for 50 charge, 1060.
   func testListPower() {
     let powers = [
-      Unit.ashka.abilities[0],
+      Unit.rosie.abilities[0],
       Unit.oswin.abilities[0],
-      Unit.ashka.abilities[1],
+      Unit.rosie.abilities[1],
       Unit.maren.abilities[2],
       Unit.kestrel.abilities[1],
     ].map(\.listPower)

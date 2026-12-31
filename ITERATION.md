@@ -1705,7 +1705,33 @@ starts.
   Check the live cape, zoom, hit targets,
   motion settings and sound on a phone.
 
+- **0.0.89, Rosie**. Ashka becomes a
+  fire spirit with a painted portrait
+  and animated battle model. Preserve
+  the original unit and skill keys.
+  Molten Uppercut and Falling Star
+  keep the old attacks' rules. Drop
+  Rock Slide. Fireheart regrows as
+  before. Try Fire Bob as a free,
+  single-target cast at 350 cm with
+  900 power per the ranged price list.
+  Check on device whether this leaves
+  enough reason to close for a punch.
+
 ## Decisions
+
+- **Rosie’s v12 model is approved.**
+  Keep the illustrated face mapped to
+  the curved head during animation.
+  See the [painted face notes][face].
+  The approved studies cover idle,
+  glide, both casts, the uppercut,
+  Fireheart, hit and seated defeat.
+  Portrait and native effects still
+  need a phone check.
+
+[face]:
+  Packages/ArenaArt/Studies/Rosie/BRIEF.md#painted-face
 
 - **Auto battle is the default**
   (owner's call, from 0.0.55): the

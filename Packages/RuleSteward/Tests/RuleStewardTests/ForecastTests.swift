@@ -2,20 +2,20 @@
 import XCTest
 
 final class ForecastTests: XCTestCase {
-  /// Gerald (0) and Oswin (1) against Ashka
+  /// Gerald (0) and Oswin (1) against Rosie
   /// (2) and Kestrel-9 (3), all in reach;
   /// Gerald's turn.
   private func sample() -> Battle {
     Battle(
       party: [.gerald, .oswin],
-      foes: [.ashka, .kestrel],
+      foes: [.rosie, .kestrel],
       places: Fixtures.together(4)
     )
   }
 
   /// It says exactly what acting does, and
   /// leaves the battle as it was: Holy
-  /// Blade, 1000, at 92% 920, off Ashka's
+  /// Blade, 1000, at 92% 920, off Rosie's
   /// 4900-point hide.
   func testMatchesTheAction() throws {
     let battle = sample()

@@ -68,17 +68,15 @@ public extension Unit {
     ],
   )
 
-  /// A fire demon: no armor, but a thick
-  /// ember hide that grows back and that
-  /// fire can't touch; a master of fire,
-  /// whose presence heats the battle.
-  static let ashka = Unit(
-    "Ashka",
-    kind: "fire demon",
+  /// A fire spirit whose Fireheart
+  /// regrows and shrugs off fire.
+  static let rosie = Unit(
+    "Rosie",
+    kind: "fire spirit",
     stats: Stats(speed: 90),
     layers: [
       Layer(
-        "Ember Hide",
+        "Fireheart",
         material: .ember,
         points: 4900,
         regrows: 250,
@@ -87,14 +85,14 @@ public extension Unit {
     ],
     abilities: [
       Ability(
-        "Hellclaw",
+        "Molten Uppercut",
         power: 1000,
         kind: .slash,
         discipline: .unarmed,
         contentID: "ashka.hellclaw"
       ),
       Ability(
-        "Brimstone Comet",
+        "Falling Star",
         power: 1534,
         kind: .burn,
         discipline: .fire,
@@ -107,6 +105,15 @@ public extension Unit {
         splash: Splash(
           radius: 100, percent: 50
         )
+      ),
+      Ability(
+        "Fire Bob",
+        power: 900,
+        kind: .burn,
+        discipline: .fire,
+        contentID: "ashka.fire-bob",
+        reach: .ranged(350),
+        measure: .cast
       ),
     ],
     contentID: "ashka",
@@ -241,7 +248,7 @@ public extension Unit {
 
   /// Every hand-made unit so far.
   static let all: [Unit] = [
-    .gerald, .ashka, .oswin, .kestrel,
+    .gerald, .rosie, .oswin, .kestrel,
     .maren, .tamsin, .gorrum, .isolde,
     .wren, .axiom,
   ]

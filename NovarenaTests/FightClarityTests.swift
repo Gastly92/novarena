@@ -25,7 +25,7 @@ final class FightClarityTests: XCTestCase {
   }
 
   /// With the plan already further from
-  /// Ashka than the edge of Holy Blade's
+  /// Rosie than the edge of Holy Blade's
   /// reach, backing away would bring it
   /// closer: it can't, and does nothing.
   func testBackAwayNeverCloser() {
@@ -47,7 +47,7 @@ final class FightClarityTests: XCTestCase {
     let planned = Fight(stage: .planned)
     XCTAssertEqual(
       planned.useTitle,
-      "Use Holy Blade on Ashka"
+      "Use Holy Blade on Rosie"
     )
     let battle = Battle(
       party: [.maren],
@@ -87,7 +87,7 @@ final class FightClarityTests: XCTestCase {
     XCTAssertEqual(
       acted.focusSays,
       """
-      Previews against Ashka, your last \
+      Previews against Rosie, your last \
       target
       """
     )
@@ -96,7 +96,7 @@ final class FightClarityTests: XCTestCase {
     XCTAssertEqual(
       walking.focusSays,
       """
-      Previews against Ashka, the unit \
+      Previews against Rosie, the unit \
       picked
       """
     )

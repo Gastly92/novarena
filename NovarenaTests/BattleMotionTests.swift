@@ -201,7 +201,7 @@ extension BattleMotionTests {
 
   func testWardedBodyguard() throws {
     var battle = Battle(
-      party: [.ashka, .oswin],
+      party: [.rosie, .oswin],
       foes: [.gerald],
       places: [
         Point(x: 500, y: 400),
@@ -211,7 +211,7 @@ extension BattleMotionTests {
       commander: .party
     )
     // Gerald waits for the commander, then
-    // Ashka and Oswin wait for Gerald.
+    // Rosie and Oswin wait for Gerald.
     try battle.act(Turn())
     try battle.command(.ward(1))
     try battle.act(Turn())
