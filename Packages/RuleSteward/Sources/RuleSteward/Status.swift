@@ -137,6 +137,10 @@ public struct Afflicted: Sendable,
   public let status: Status
   /// The unit's own turns left.
   public internal(set) var turns: Int
+  /// Whether the unit gave it to itself
+  /// this turn, which then doesn't count
+  /// (`grant`).
+  var fresh = false
 }
 
 extension BattleUnit {
@@ -172,7 +176,10 @@ extension BattleUnit {
   /// those that ran out, now gone.
   mutating func wearOff() -> [Status] {
     for index in statuses.indices {
-      statuses[index].turns -= 1
+      if !statuses[index].fresh {
+        statuses[index].turns -= 1
+      }
+      statuses[index].fresh = false
     }
     let gone = statuses
       .filter { $0.turns <= 0 }

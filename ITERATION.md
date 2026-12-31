@@ -1713,6 +1713,13 @@ starts.
     action standing still, waits 67%.
     Standing still to act stays at 90%
     (TL1).
+  - An enchantment a unit gives itself
+    (Axiom's Shrouded) no longer counts
+    the turn it's given on, so it covers
+    two rounds of the foes' turns. A
+    stance (Focused) still does, as it
+    helps that turn's hits (ST2). Axiom
+    wins 54% of pairs (52% before).
   - To check on the phone: the vents'
     number in the battle info climbs
     with the rounds; in the fen, a push
@@ -3259,15 +3266,15 @@ read of the rules after 0.0.57.
     From 0.0.89 a burn and burning
     ground go past a ward, through the
     layers, and use none of it.
-  - [ ] **ST2, is Shrouded meant to be
-    shorter on Axiom itself?** It lasts
+  - [x] **ST2, is Shrouded meant to be
+    shorter on Axiom itself?** It lasted
     2 of its bearer's turns, and on
-    itself the turn it's given on is
-    one, so it covers the foes' turns
-    once. On an ally that has just
-    acted it covers them twice; on one
-    about to act, once. Nothing
-    decided.
+    itself the turn it was given on was
+    one, so it covered the foes' turns
+    once, but twice on an ally who had
+    just acted. Decided (owner): it
+    should last the same on Axiom. In
+    0.0.89.
 
 - **The review for 0.1.0: movement and
   ground.** No bug found. One thing to
