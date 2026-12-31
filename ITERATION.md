@@ -3271,6 +3271,48 @@ read of the rules after 0.0.57.
     on coming onto it and at a turn's
     end. In 0.0.89.
 
+- **The review for 0.1.0: reactions and
+  the commander.** The rules work as
+  written; simulated in the open arena,
+  1,485 pairs, basic minds. Three things
+  to ask about:
+  - [ ] **RC1, should Restore save an
+    exposed unit?** Oswin exposed (body
+    broken, last stand) gets 700 back on
+    his shield, but stays exposed: a hit
+    of 100 on that shield still knocks
+    him out. So Restore does nothing for
+    him then. Recommended: on an exposed
+    unit it mends the body first.
+  - [ ] **RC2, is the commander too
+    strong?** With only Restore (the
+    plain orders never ward) the party
+    wins 90% of pairs and 97% one on
+    one. It was 70% and 73% when it was
+    built. Recommended: leave it for the
+    balance pass, with the heavy skills.
+  - [ ] **RC3, should walls stop a
+    counterspell?** A spell needs a
+    clear line to its target;
+    countering one needs only 3 m, so
+    Isolde counters through a pillar.
+    Recommended: it needs a clear line
+    to the caster.
+  - What each is worth, win rate in
+    pairs without it and with it:
+    Wren's dodge 21% and 51%; Oswin's
+    bodyguard 42% and 44%; Isolde's
+    counterspell 50% and 48% (used 68
+    times in all, as few spells are cast
+    near her with 50 mana to spare).
+  - Dodges mostly meet main attacks;
+    34 of 793 went on a Dagger Throw.
+  - Reactions and wards stop a whole hit,
+    so they're worth more as intensity
+    climbs; Restore's quarter of a layer
+    is worth less. A quarter is about
+    1,180 for Gorrum and 250 for Wren.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
