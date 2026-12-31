@@ -3,6 +3,7 @@ import RuleSteward
 
 /// Committed motion in world coordinates.
 /// Camera changes keep the same clock.
+// swiftlint:disable type_body_length
 public struct BattleMotion: Equatable {
   /// Only affects newly queued motion.
   public var fast = false
@@ -255,8 +256,12 @@ public struct BattleMotion: Equatable {
     }
   }
 
-  private static func used(_ event: Event) -> Bool {
-    if case .uses = event { return true }
+  private static func used(
+    _ event: Event
+  ) -> Bool {
+    if case .uses = event {
+      return true
+    }
     return false
   }
 
@@ -299,6 +304,7 @@ public struct BattleMotion: Equatable {
     tracks[id, default: []].append(beat)
   }
 }
+// swiftlint:enable type_body_length
 
 extension BattleMotion {
   /// Ease to a target picked, with the
