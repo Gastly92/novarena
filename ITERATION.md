@@ -3308,13 +3308,15 @@ read of the rules after 0.0.57.
     fights. Future battles may set the
     player against an opposing commander
     (an idea, not to build yet).
-  - [ ] **RC3, should walls stop a
+  - [x] **RC3, should walls stop a
     counterspell?** A spell needs a
     clear line to its target;
     countering one needs only 3 m, so
     Isolde counters through a pillar.
-    Recommended: it needs a clear line
-    to the caster.
+    Decided (owner): regular walls
+    shouldn't stop it, so it stays.
+    Future magical walls might (an
+    idea, not to build yet).
   - What each is worth, win rate in
     pairs without it and with it:
     Wren's dodge 21% and 51%; Oswin's
