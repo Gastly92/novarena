@@ -1732,6 +1732,14 @@ starts.
     with the rounds; in the fen, a push
     onto the vents burns at once, and a
     planned walk bends round them.
+  - Shipped to TestFlight (#156, build
+    90). Not yet said how it felt.
+  - Known: both minds walk into fire
+    that knocks them out when it's the
+    only way to a target, and never land
+    the hit (a test in a scratch copy).
+    Rare, as walks go round fire. To fix
+    when difficulty is refined (AI1).
   - Every piece of the battle has been
     reviewed. Next: how this build
     feels on the phone, then the balance
