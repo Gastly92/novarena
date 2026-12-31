@@ -3200,17 +3200,19 @@ read of the rules after 0.0.57.
     (owner). Until then nothing spends
     it: Bulwark Rush and stepping in
     for an ally are free.
-  - [ ] **PP2, is a heavy skill meant
+  - [x] **PP2, is a heavy skill meant
     to be a burst, not better over
-    time?** It waits 150% for 140% of
-    the power, plus what its cost adds.
-    Per 100 ticks, on a neutral layer
-    and with the pommel each turn,
-    Gerald does 1500 with the free Holy
-    Blade and 1400 with Judgement
-    Thrust, which costs 40 stamina. The
-    thrust wins on metal: 1133 to 1000.
-    Nothing decided.
+    time?** Not settled by design:
+    heavy skills just haven't been
+    balanced yet (owner). For the
+    balance pass: they wait 150% for
+    140% of the power, plus what their
+    cost adds. Per 100 ticks, on a
+    neutral layer and with the pommel
+    each turn, Gerald does 1500 with
+    the free Holy Blade and 1400 with
+    Judgement Thrust (40 stamina); on
+    metal, 1000 and 1133.
 
 - **The review for 0.1.0: statuses.**
   No bug found. Two things to ask
