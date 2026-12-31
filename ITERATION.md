@@ -1701,6 +1701,11 @@ starts.
     - A turn begun stays the unit's own:
       tied with another, a burn on the
       way could have cost it the rest.
+  - The commander's Restore mends an
+    exposed unit's body first, so it's
+    no longer exposed (RC1). Its text
+    says so, so the commander's pictures
+    need recording again too.
   - To check on the phone: the vents'
     number in the battle info climbs
     with the rounds; in the fen, a push
@@ -3276,14 +3281,16 @@ read of the rules after 0.0.57.
   written; simulated in the open arena,
   1,485 pairs, basic minds. Three things
   to ask about:
-  - [ ] **RC1, should Restore save an
+  - [x] **RC1, should Restore save an
     exposed unit?** Oswin exposed (body
-    broken, last stand) gets 700 back on
-    his shield, but stays exposed: a hit
-    of 100 on that shield still knocks
-    him out. So Restore does nothing for
-    him then. Recommended: on an exposed
-    unit it mends the body first.
+    broken, last stand) got 700 back on
+    his shield, but stayed exposed: a hit
+    of 100 on that shield still knocked
+    him out. So Restore did nothing for
+    him then. Decided (owner): it should
+    repair any layer, so on an exposed
+    unit it mends the body first (275
+    for Oswin). In 0.0.89.
   - [ ] **RC2, is the commander too
     strong?** With only Restore (the
     plain orders never ward) the party

@@ -30,7 +30,8 @@ public enum Order: Sendable, Equatable {
   /// outermost layer that isn't whole, a
   /// broken one too, up to whole, and
   /// what's left over to the layers
-  /// under it.
+  /// under it. An exposed unit's body
+  /// comes first.
   case restore(Int)
   /// A ward for the unit: its next three
   /// hits soaked whole: attacks and
@@ -162,20 +163,26 @@ extension Battle {
   /// broken and the next whole, there was
   /// nothing to restore; before, from
   /// 0.0.46, a broken layer was passed
-  /// over); none if every layer is whole.
+  /// over), or its body if it's exposed
+  /// (from 0.0.89: a shield given back
+  /// left it to fall to the next hit);
+  /// none if every layer is whole.
   private func restorable(
     _ id: Int
   ) -> Int? {
     let left = units[id].layers
     let full = units[id].unit.layers
       .map(\.points)
+    guard !units[id].isExposed else {
+      return left.indices.last
+    }
     return left.indices.first {
       left[$0] < full[$0]
     }
   }
 
   /// Gives back a quarter of unit `id`'s
-  /// outermost layer that isn't whole,
+  /// layer to restore (`restorable`),
   /// up to whole; what's left over goes
   /// on to the next layer in, and so on
   /// (0.0.76's notes: a nearly whole

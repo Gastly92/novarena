@@ -136,6 +136,45 @@ final class CommanderTests: XCTestCase {
     )
   }
 
+  /// On a last stand, a restore mends the
+  /// body, not the broken layers over it:
+  /// no longer exposed, the unit stands a
+  /// hit that wears it.
+  func testRestoresTheBody() throws {
+    let armor = Layer(
+      "Plate", material: .metal, points: 800
+    )
+    let hide = Layer(
+      "Hide", material: .flesh, points: 1000
+    )
+    var fight = Battle(
+      party: [
+        Fixtures.unit(
+          "A",
+          layers: [armor, hide],
+          passives: [.lastStand]
+        ),
+      ],
+      foes: [Fixtures.unit("B")],
+      places: Fixtures.together(2),
+      commander: .party
+    )
+    fight.units[0].layers = [0, 0]
+    XCTAssertTrue(fight.units[0].isExposed)
+    try fight.command(.restore(0))
+    XCTAssertEqual(
+      fight.units[0].layers, [0, 250]
+    )
+    XCTAssertFalse(fight.units[0].isExposed)
+    // More worn, A loses the tie: B hits.
+    XCTAssertEqual(fight.next, 1)
+    try fight.act(0, on: 0)
+    XCTAssertLessThan(
+      fight.units[0].layers[1], 250
+    )
+    XCTAssertTrue(fight.units[0].isUp)
+  }
+
   /// What a restore doesn't use on the
   /// outer layer goes to the next worn
   /// one in (0.0.76's notes): of Shell's
