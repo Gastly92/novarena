@@ -96,12 +96,24 @@ public extension Battle {
   }
 
   /// What `act(turn)` would do, without
-  /// doing it.
+  /// doing it. A unit that falls on its
+  /// way uses nothing, so there's none
+  /// for its action (`Mistake.falls`), or
+  /// why it couldn't be used at all
+  /// (Dot's review).
   func forecast(
     _ turn: Turn
   ) throws(Mistake) -> Forecast {
     var after = self
     try after.act(turn)
+    if let action = turn.action,
+      let spot = turn.before,
+      falls(walkingTo: spot) {
+      _ = try check(
+        action, by: ready(), at: spot
+      )
+      throw .falls
+    }
     return forecast(turn, after: after)
   }
 

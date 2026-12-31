@@ -1695,6 +1695,13 @@ starts.
       the ground burned 141 times (87
       before); 4 pushes landed on the
       vents, and all 4 burned.
+    - A plan that walks through fire the
+      unit wouldn't survive says "Fire on
+      the way would knock it out", on
+      the move and the skill, and Use is
+      off (Dot's review: it said "In
+      reach"). The walk itself is still
+      the player's to make.
     - Ground lit under a unit isn't
       come onto: it burns at the turn's
       end only.

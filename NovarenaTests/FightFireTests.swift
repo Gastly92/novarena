@@ -116,30 +116,55 @@ final class FightFireTests: XCTestCase {
     checkFell(ended)
   }
 
-  /// With a skill planned from past the
-  /// fire, it falls before it's used.
-  func testFallsBeforeItsSkill() {
-    for ends in [false, true] {
-      let fight = fight()
-      fight.place(past)
-      fight.choose(0)
-      fight.target(2)
-      XCTAssertEqual(
-        fight.aimed, Action(0, on: 2)
-      )
-      XCTAssertEqual(fight.ghost, past)
-      if ends {
-        fight.endTurn()
-      } else {
-        fight.use()
+  /// A skill planned from past the fire
+  /// (Dot's review): it wouldn't be used,
+  /// so the plan says why, on the skill
+  /// and on the move, and Use does
+  /// nothing. An ally still can't be
+  /// aimed at.
+  func testWarnsOfTheFire() {
+    let fight = fight()
+    let says = """
+      Fire on the way would knock it out
+      """
+    fight.place(past)
+    XCTAssertEqual(fight.moveStatus, says)
+    fight.choose(0)
+    XCTAssertFalse(fight.canAim(at: 1))
+    XCTAssertTrue(fight.canAim(at: 2))
+    fight.target(1)
+    XCTAssertNil(fight.aimed)
+    fight.target(2)
+    XCTAssertFalse(fight.inReach(2))
+    XCTAssertFalse(fight.canUse)
+    XCTAssertEqual(fight.reachSays, says)
+    XCTAssertEqual(
+      fight.preview(of: 2), [says]
+    )
+    XCTAssertNil(fight.projection(on: 2))
+    XCTAssertFalse(
+      fight.queueAfter.contains {
+        $0.id == 0
       }
-      checkFell(fight)
-      XCTAssertFalse(fight.showsSkills)
-      XCTAssertEqual(
-        fight.battle.units[2].layers,
-        [1000]
-      )
-    }
+    )
+    fight.use()
+    XCTAssertEqual(fight.actor?.id, 0)
+    XCTAssertEqual(fight.ghost, past)
+  }
+
+  /// Ending the turn with that plan walks
+  /// it, and the skill isn't used.
+  func testFallsBeforeItsSkill() {
+    let fight = fight()
+    fight.place(past)
+    fight.choose(0)
+    fight.target(2)
+    fight.endTurn()
+    checkFell(fight)
+    XCTAssertFalse(fight.showsSkills)
+    XCTAssertEqual(
+      fight.battle.units[2].layers, [1000]
+    )
   }
 
   /// A foe's turn, played a step at a

@@ -31,6 +31,9 @@ public enum Mistake: Error, Equatable {
   /// It isn't the commander's turn, or
   /// there's no commander.
   case notCommanding
+  /// Fire on its way would knock it out
+  /// before it used the ability.
+  case falls
 }
 
 /// A battle between the party and its foes,

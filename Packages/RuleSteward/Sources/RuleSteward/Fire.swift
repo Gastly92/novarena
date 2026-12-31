@@ -58,6 +58,18 @@ extension Arena {
   }
 }
 
+public extension Battle {
+  /// Whether fire on the way would knock
+  /// the unit on turn out, walking to
+  /// `spot`: its turn ends there, before
+  /// it does anything more.
+  func falls(walkingTo spot: Point) -> Bool {
+    var after = self
+    try? after.move(to: spot)
+    return after.next != next
+  }
+}
+
 extension Battle {
   /// Unit `id` goes along `legs`, each
   /// burning patch it comes onto burning

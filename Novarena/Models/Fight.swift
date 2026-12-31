@@ -230,18 +230,12 @@ final class Fight {
     goOn()
   }
 
-  /// Walks the planned move, and whether
-  /// the unit is still up after (fire on
-  /// the way can knock it out, which ends
-  /// its turn).
-  @discardableResult
-  private func walk() -> Bool {
-    let mover = actor?.id
+  /// Walks the planned move.
+  private func walk() {
     if let ghost {
       take(.move(ghost))
     }
     ghost = nil
-    return actor?.id == mover
   }
 
   /// Plans the picked skill on `target`,
@@ -280,48 +274,42 @@ final class Fight {
   /// the skills close if none can be used
   /// any more (from 0.0.45: they stayed,
   /// all greyed out); then the turn ends
-  /// if nothing's left to do (`goOn`).
-  /// A unit that fell on the way leaves
-  /// them closed.
+  /// if nothing's left to do
+  /// (`endIfDone`).
   func use() {
-    let stands = carryOut()
-    if !stands || !hasSkillLeft {
+    carryOut()
+    if !hasSkillLeft {
       showsSkills = false
     }
-    goOn()
+    endIfDone()
   }
 
   /// Walks the planned move, then uses the
   /// planned skill. Nothing happens if it
-  /// can't reach. Whether the unit is
-  /// still up after the walk; if not, it
-  /// uses nothing.
-  private func carryOut() -> Bool {
+  /// can't reach, or the unit would fall
+  /// on its way.
+  private func carryOut() {
     guard let aimed, canUse else {
-      return true
+      return
     }
-    let stands = walk()
-    if stands {
-      take(.use(aimed))
-      lastTarget = aimed.target
-    }
+    walk()
+    take(.use(aimed))
+    lastTarget = aimed.target
     self.aimed = nil
     aimMoved = false
     chosen = nil
-    return stands
   }
 
   /// Carries out the plan (the planned
   /// skill too, if it reaches) and ends
   /// the turn; then the foes act.
   func endTurn() {
-    if carryOut() {
-      let before = battle
-      try? battle.act(Turn(
-        before: ghost, face: faced
-      ))
-      settle(from: before)
-    }
+    carryOut()
+    let before = battle
+    try? battle.act(Turn(
+      before: ghost, face: faced
+    ))
+    settle(from: before)
     facing = false
     faced = nil
     ghost = nil
