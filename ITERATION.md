@@ -3234,6 +3234,18 @@ read of the rules after 0.0.57.
     about to act, once. Nothing
     decided.
 
+- **The review for 0.1.0: movement and
+  ground.** No bug found. One thing to
+  ask about:
+  - [ ] **MG1, should burning ground
+    burn only at a turn's end?** So
+    walking through it is free, and a
+    foe pushed onto it walks off
+    unhurt. In 228 simulated pairs in
+    the fen, 23 pushes landed someone
+    on the vents and 2 of them burned
+    there. Nothing decided.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
