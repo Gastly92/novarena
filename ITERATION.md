@@ -3191,12 +3191,12 @@ read of the rules after 0.0.57.
 - **The review for 0.1.0: pools and
   prices.** No bug found. Two things
   to ask about:
-  - [ ] **PP1, what is Oswin's stamina
-    for?** Bulwark Rush is free and so
-    is stepping in for an ally, so
-    nothing spends it. All it does is
-    show a bar and give Isolde's drain
-    something to take.
+  - [x] **PP1, what is Oswin's stamina
+    for?** Skills to come: Oswin
+    doesn't have a full list yet
+    (owner). Until then nothing spends
+    it: Bulwark Rush and stepping in
+    for an ally are free.
   - [ ] **PP2, is a heavy skill meant
     to be a burst, not better over
     time?** It waits 150% for 140% of
@@ -3207,6 +3207,24 @@ read of the rules after 0.0.57.
     Blade and 1400 with Judgement
     Thrust, which costs 40 stamina. The
     thrust wins on metal: 1133 to 1000.
+    Nothing decided.
+
+- **The review for 0.1.0: statuses.**
+  No bug found. Two things to ask
+  about, both checked by playing them:
+  - [ ] **ST1, should a burn use up a
+    ward?** A ward soaks three hits
+    whole, and a burn's tick (150) or
+    burning ground counts as one, the
+    same as a 1600 blow.
+  - [ ] **ST2, is Shrouded meant to be
+    shorter on Axiom itself?** It lasts
+    2 of its bearer's turns, and on
+    itself the turn it's given on is
+    one, so it covers the foes' turns
+    once. On an ally that has just
+    acted it covers them twice; on one
+    about to act, once.
     Nothing decided on either.
 
 ### Not built yet
