@@ -3355,6 +3355,30 @@ read of the rules after 0.0.57.
     unit gets two turns running 3% of
     the time.
 
+- **The review for 0.1.0: the minds.** No
+  bug found. The last piece. One thing to
+  ask about:
+  - [ ] **AI1, should Tactical foes be
+    clearly harder before 0.1.0?** In 918
+    simulated pairs in the open arena a
+    tactical party won 51% against basic
+    foes, and 47% against tactical ones,
+    so the picker's two settings play
+    about the same. Recommended: after
+    the balance pass, as it chooses by
+    numbers that pass will change.
+  - Neither mind steps away after
+    acting, passes on purpose, or weighs
+    how long a skill holds it up: a
+    heavy one it can use is picked 78%
+    of the time (tactical). Weighing
+    damage by the wait instead made no
+    difference (48%), so that alone
+    wouldn't make it harder.
+  - The commander's plain order never
+    wards; it matters once foes have a
+    commander.
+
 ### Not built yet
 
 Battle pieces from `brainstorm-2.md`
