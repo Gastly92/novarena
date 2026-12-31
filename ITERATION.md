@@ -3291,13 +3291,16 @@ read of the rules after 0.0.57.
     repair any layer, so on an exposed
     unit it mends the body first (275
     for Oswin). In 0.0.89.
-  - [ ] **RC2, is the commander too
+  - [x] **RC2, is the commander too
     strong?** With only Restore (the
     plain orders never ward) the party
     wins 90% of pairs and 97% one on
     one. It was 70% and 73% when it was
-    built. Recommended: leave it for the
-    balance pass, with the heavy skills.
+    built. Decided (owner): no, it's
+    there so the player wins most
+    fights. Future battles may set the
+    player against an opposing commander
+    (an idea, not to build yet).
   - [ ] **RC3, should walls stop a
     counterspell?** A spell needs a
     clear line to its target;
