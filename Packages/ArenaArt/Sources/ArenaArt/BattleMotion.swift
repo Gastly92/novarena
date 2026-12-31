@@ -1,9 +1,9 @@
 import QuartzCore
 import RuleSteward
 
+// swiftlint:disable type_body_length
 /// Committed motion in world coordinates.
 /// Camera changes keep the same clock.
-// swiftlint:disable type_body_length
 public struct BattleMotion: Equatable {
   /// Only affects newly queued motion.
   public var fast = false
