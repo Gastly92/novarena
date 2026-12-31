@@ -18,7 +18,7 @@ final class FightReactionTests: XCTestCase {
     )
   }
 
-  /// Ashka's Brimstone Comet, cast near
+  /// Rosie's Falling Star, cast near
   /// Isolde: the party is asked. Countering
   /// it spends Isolde's mana and nothing
   /// lands; letting it through, it lands.
@@ -27,7 +27,7 @@ final class FightReactionTests: XCTestCase {
     let ask = try XCTUnwrap(fight.question)
     XCTAssertEqual(ask.reactor.id, 1)
     XCTAssertEqual(
-      ask.spell, "Brimstone Comet"
+      ask.spell, "Falling Star"
     )
     fight.advance()
     XCTAssertTrue(

@@ -1657,7 +1657,7 @@ starts.
     sheet as approving a rename). How
     to ask is in `CONTINUITY.md`.
 
-- **0.0.89, burns say what they do now.**
+- **0.0.90, the battle system reviewed.**
   From the third review of intensity
   (owner: 92% and Stoke stay; see
   [Questions still open][open-0-1]).
@@ -1725,16 +1725,10 @@ starts.
     with the rounds; in the fen, a push
     onto the vents burns at once, and a
     planned walk bends round them.
-  - No pull request until every piece
-    of the battle has been reviewed,
-    to save Mac runners (owner). Until
-    then it's on the branch
-    `claude/trusting-mayer-1vrjlv`, not
-    built or snapshot tested. The
-    battle info's picture needs
-    recording again (the
-    `record-snapshots` label).
-  - Reviewed: intensity. Next: damage.
+  - Every piece of the battle has been
+    reviewed. Next: how this build
+    feels on the phone, then the balance
+    pass, starting with heavy skills.
 
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
@@ -1784,7 +1778,33 @@ starts.
   Check the live cape, zoom, hit targets,
   motion settings and sound on a phone.
 
+- **0.0.89, Rosie**. Ashka becomes a
+  fire spirit with a painted portrait
+  and animated battle model. Preserve
+  the original unit and skill keys.
+  Molten Uppercut and Falling Star
+  keep the old attacks' rules. Drop
+  Rock Slide. Fireheart regrows as
+  before. Try Fire Bob as a free,
+  single-target cast at 350 cm with
+  900 power per the ranged price list.
+  Check on device whether this leaves
+  enough reason to close for a punch.
+
 ## Decisions
+
+- **Rosie’s v12 model is approved.**
+  Keep the illustrated face mapped to
+  the curved head during animation.
+  See the [painted face notes][face].
+  The approved studies cover idle,
+  glide, both casts, the uppercut,
+  Fireheart, hit and seated defeat.
+  Portrait and native effects still
+  need a phone check.
+
+[face]:
+  Packages/ArenaArt/Studies/Rosie/BRIEF.md#painted-face
 
 - **Auto battle is the default**
   (owner's call, from 0.0.55): the
@@ -3263,7 +3283,7 @@ read of the rules after 0.0.57.
     ward?** No: wards are for damage
     from attacks and skills, not damage
     over time or the ground's (owner).
-    From 0.0.89 a burn and burning
+    From 0.0.90 a burn and burning
     ground go past a ward, through the
     layers, and use none of it.
   - [x] **ST2, is Shrouded meant to be
@@ -3274,7 +3294,7 @@ read of the rules after 0.0.57.
     once, but twice on an ally who had
     just acted. Decided (owner): it
     should last the same on Axiom. In
-    0.0.89.
+    0.0.90.
 
 - **The review for 0.1.0: movement and
   ground.** No bug found. One thing to
@@ -3288,7 +3308,7 @@ read of the rules after 0.0.57.
     on the vents and 2 of them burned
     there. Decided (owner): it burns
     on coming onto it and at a turn's
-    end. In 0.0.89.
+    end. In 0.0.90.
 
 - **The review for 0.1.0: reactions and
   the commander.** The rules work as
@@ -3304,7 +3324,7 @@ read of the rules after 0.0.57.
     him then. Decided (owner): it should
     repair any layer, so on an exposed
     unit it mends the body first (275
-    for Oswin). In 0.0.89.
+    for Oswin). In 0.0.90.
   - [x] **RC2, is the commander too
     strong?** With only Restore (the
     plain orders never ward) the party
@@ -3350,7 +3370,7 @@ read of the rules after 0.0.57.
     same spot, 84. Decided (owner): yes,
     doing nothing should always be
     better than doing something. In
-    0.0.89.
+    0.0.90.
   - Weight matters more than Speed:
     Oswin (80, all light) waits 98 on
     average, Gerald (105, often heavy)

@@ -13,11 +13,15 @@ struct Painter {
   let light: Pipeline
   let model: Rig
   let offset: Int
+  let spirit: SpiritSkin?
 
   init(
     _ device: any MTLDevice, _ pack: UnitPack
   ) throws {
     model = pack.model
+    spirit = try SpiritSkin.load(
+      pack, on: device
+    )
     offset = pack.offset
     guard let result =
       device.makeCommandQueue()
@@ -28,7 +32,8 @@ struct Painter {
     solid = try Pipeline(
       device,
       library,
-      vertex: "knight",
+      vertex: spirit == nil
+        ? "knight" : "spirit",
       fragment: "ink",
       glow: false
     )
@@ -52,7 +57,7 @@ struct Painter {
     )
   }
 
-  private static func buffer(
+  static func buffer(
     _ device: any MTLDevice, _ data: Data
   ) throws -> any MTLBuffer {
     try data.withUnsafeBytes { raw in
@@ -136,14 +141,18 @@ struct Painter {
     encoder.setVertexBuffer(
       mesh, offset: 4, index: 0
     )
-    let pose = model.sample(
-      actor.frame, actor.clip
-    )
-    pose.withUnsafeBufferPointer {
-      if let start = $0.baseAddress {
-        encoder.setVertexBytes(
-          start, length: 512, index: 1
-        )
+    if let spirit {
+      spirit.bind(actor, encoder)
+    } else {
+      let pose = model.sample(
+        actor.frame, actor.clip
+      )
+      pose.withUnsafeBufferPointer {
+        if let start = $0.baseAddress {
+          encoder.setVertexBytes(
+            start, length: 512, index: 1
+          )
+        }
       }
     }
     send(actor.camera, encoder, index: 2)

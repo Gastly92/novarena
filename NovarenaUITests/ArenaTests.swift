@@ -52,7 +52,7 @@ final class ArenaTests: XCTestCase {
       opened,
       accuracy: 1
     )
-    app.portrait("Ashka").tap()
+    app.portrait("Rosie").tap()
     XCTAssertTrue(
       app.buttons["data-picked"].appears()
     )

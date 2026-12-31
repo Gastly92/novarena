@@ -1,6 +1,6 @@
 /// Burning ground: it burns whoever comes
 /// onto it, walking or pushed, and whoever
-/// ends a turn on it (from 0.0.89; before,
+/// ends a turn on it (from 0.0.90; before,
 /// only the end, so a push onto the vents
 /// did nothing: the foe walked off).
 extension Ground {

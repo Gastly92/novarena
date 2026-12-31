@@ -19,7 +19,7 @@ enum Rules {
   /// of the usual wait, always sooner
   /// than any other turn (the quickest, a
   /// light action standing still, waits
-  /// 67%). Owner's call, 0.0.89.
+  /// 67%). Owner's call, 0.0.90.
   static let rest = 60
 
   /// How moving stretches the wait, in

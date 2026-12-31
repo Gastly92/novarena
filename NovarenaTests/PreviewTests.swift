@@ -52,18 +52,18 @@ final class PreviewTests: XCTestCase {
   }
 
   /// Gerald's Holy Blade, 1000 at 92%,
-  /// 920: off Ashka's hide (4900 to 3980,
+  /// 920: off Rosie's hide (4900 to 3980,
   /// 81%), or off Kestrel-9's energy
   /// shield (1500 to 580, 38%). Foes'
   /// layers show in percent.
   func testLayers() throws {
     let battle = together(
       party: [.gerald, .oswin],
-      foes: [.ashka, .kestrel]
+      foes: [.rosie, .kestrel]
     )
     XCTAssertEqual(
       try lines(battle, on: 2),
-      ["Ember Hide −19%, 81% left"]
+      ["Fireheart −19%, 81% left"]
     )
     XCTAssertEqual(
       try lines(battle, on: 3),
@@ -75,7 +75,7 @@ final class PreviewTests: XCTestCase {
   func testBodyguardTakesIt() throws {
     let battle = together(
       party: [.gerald],
-      foes: [.ashka, .oswin]
+      foes: [.rosie, .oswin]
     )
     XCTAssertEqual(
       try lines(battle, on: 1),
@@ -92,7 +92,7 @@ final class PreviewTests: XCTestCase {
   func testExactForTheParty() {
     let battle = Battle(
       party: [.gerald],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     let gerald = battle.units[0]
     XCTAssertEqual(
@@ -111,14 +111,14 @@ final class PreviewTests: XCTestCase {
       ),
       "Body +200: 300 → 500 of 2,310"
     )
-    let ashka = battle.units[1]
+    let rosie = battle.units[1]
     XCTAssertEqual(
-      ashka.says(0, left: 1),
-      "Ember Hide 1%"
+      rosie.says(0, left: 1),
+      "Fireheart 1%"
     )
     XCTAssertEqual(
-      ashka.says(0, left: 0),
-      "Ember Hide 0%"
+      rosie.says(0, left: 0),
+      "Fireheart 0%"
     )
   }
 
@@ -135,7 +135,7 @@ final class PreviewTests: XCTestCase {
           "Caster", abilities: [flame]
         ),
       ],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     XCTAssertEqual(
       try lines(battle, on: 1), ["Immune"]
@@ -169,7 +169,7 @@ final class PreviewTests: XCTestCase {
         ),
       ],
       foes: [
-        .ashka,
+        .rosie,
         Self.unit("Rat", layers: [skin]),
       ]
     )
@@ -185,7 +185,7 @@ final class PreviewTests: XCTestCase {
       try lines(battle, on: 2),
       [
         "Skin −10%, 90% left",
-        "The blast catches Ashka",
+        "The blast catches Rosie",
         "Immune",
       ]
     )
@@ -255,7 +255,7 @@ final class PreviewTests: XCTestCase {
   func testNoAction() throws {
     let battle = Battle(
       party: [.gerald],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     let lines = try battle.forecast(Turn())
       .lines(for: 1, in: battle)
@@ -283,7 +283,7 @@ final class PreviewTests: XCTestCase {
     XCTAssertEqual(
       aiming.queueAfter.map(\.unit.name),
       [
-        "Ashka", "Kestrel-9",
+        "Rosie", "Kestrel-9",
         "Oswin", "Gerald",
       ]
     )

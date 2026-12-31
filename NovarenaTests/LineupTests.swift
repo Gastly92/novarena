@@ -71,7 +71,7 @@ final class LineupTests: XCTestCase {
     let fight = lineup.fight()
     XCTAssertEqual(
       fight.units(.foes).map(\.unit.name),
-      ["Ashka", "Ashka"]
+      ["Rosie", "Rosie"]
     )
     XCTAssertEqual(fight.mind, .tactical)
     lineup.mind = .basic

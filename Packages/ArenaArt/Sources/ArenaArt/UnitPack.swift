@@ -31,6 +31,7 @@ struct UnitPack: Sendable {
     let triangles: Int
     let skills: [String: Move]
     let paladin: Weapon?
+    let spirit: Int?
   }
 
   let folder: URL

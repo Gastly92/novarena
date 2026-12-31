@@ -11,6 +11,7 @@ struct Surface {
   float3 restPoint;
   float2 tex;
   float4 tint;
+  float3 ember;
 };
 float3 yawPoint(float3 p, float4 r) {
   return float3(p.x*r.x-p.y*r.y,p.x*r.y+p.y*r.x,p.z);
@@ -25,6 +26,7 @@ vertex Surface knight(uint i [[vertex_id]], device const uchar *bytes [[buffer(0
   device const uchar *p=bytes+i*18;
   device const short *q=reinterpret_cast<device const short *>(p);
   Surface o;
+  o.ember=float3(0);
   o.restPoint=float3(q[0],q[1],q[2])/6000.0;
   float4x4 bone=bones[p[13]];
   float3 pos=(bone*float4(o.restPoint,1.0)).xyz;
@@ -37,8 +39,66 @@ vertex Surface knight(uint i [[vertex_id]], device const uchar *bytes [[buffer(0
   o.tex=float2(uv[0],uv[1])/65535.0;
   return o;
 }
+// Ring matrices are indexed independently of the eight base bones.
+// Read expression controls once per vertex from the same frame.
+vertex Surface spirit(uint i [[vertex_id]], device const uchar *bytes [[buffer(0)]],
+                      device const half4x4 *poses [[buffer(1)]], constant Camera &camera [[buffer(2)]],
+                      device const uchar *groups [[buffer(3)]], constant float &frame [[buffer(4)]]) {
+  device const uchar *p=bytes+i*18;
+  device const short *q=reinterpret_cast<device const short *>(p);
+  device const char *n=reinterpret_cast<device const char *>(p+6);
+  device const ushort *uv=reinterpret_cast<device const ushort *>(p+14);
+  Surface o;
+  o.restPoint=float3(q[0],q[1],q[2])/6000.f;
+  float4x4 bone=float4x4(poses[groups[i]]);
+  float4 controls=float4(poses[102][0]);
+  int clip=int(controls.w);
+  // The studies attack toward +X. Turn into the arena's -Y forward axis.
+  float aim=(clip==2||clip==4||clip==5) ?
+      smoothstep(0.f,16.f,frame)*(1.f-smoothstep(98.f,131.f,frame)) : 0.f;
+  float a=-1.57079633f*aim;
+  float2 dir=camera.direction.xy;
+  float4 heading=float4(dir*cos(a)+float2(-dir.y,dir.x)*sin(a),camera.direction.zw);
+  float3 pos=(bone*float4(o.restPoint,1)).xyz;
+  o.position=projectPoint(yawPoint(pos,heading),camera);
+  float3 normal=float3(n[0],n[1],n[2])/127.f;
+  o.n=yawPoint((bone*float4(normal,0)).xyz,heading);
+  o.tint=float4(p[9],p[10],p[11],p[12])/255.f;
+  o.tex=float2(uv[0],uv[1])/65535.f;
+  o.ember=float3(0);
+  if (p[13]==1 && p[12]>0) {
+    if (controls.x>.5f) o.tex.x+=.5f;
+    else {
+      float2 d=float2(min(abs(o.tex.x-.136f),abs(o.tex.x-.35f)),o.tex.y-.466f)/float2(.045f,.078f);
+      float eye=exp(-dot(d,d)*dot(d,d));
+      float gaze=controls.z>=2.f ? saturate(controls.z-2.f) : controls.z;
+      o.tex+=eye*float2(.012f*gaze-.008f*controls.y,.026f*controls.y);
+    }
+  }
+  if (p[13]==3) o.ember=float3(1.f,float2(poses[102][1].xy));
+  else if (p[13]==2 || (i>=42230 && i<50862)) {
+    float fade=clip==6 ? smoothstep(44.f,99.f,frame) : 0.f;
+    o.tint.rgb=o.tint.rgb*(1.20f-.43f*fade)+float3(.14f,.055f,0);
+  }
+  return o;
+}
+
+float3 wisp(float3 rest,float2 mood) {
+  float3 d=rest-float3(1.48454f,-.60f,2.658f);
+  float x=d.x+.054f+.012f*mood.y;
+  float y=d.z-.012f*mood.y;
+  float hot=exp(-49.f*dot(d.xz,d.xz));
+  float3 flame=float3(1,.35f+.49f*hot,.06f+.18f*hot);
+  if(d.y>-.055f) return flame;
+  float2 eye=float2(abs(x)-.059f,y-.01f)/float2(.024f,.026f-.020f*saturate(mood.x));
+  float smile=abs(y+.046f-5.f*x*x-.075f*x);
+  float ink=max(1.f-smoothstep(.65f,1.08f,length(eye)),
+    (1.f-smoothstep(.005f,.011f,smile))*(1.f-smoothstep(.035f,.052f,abs(x))));
+  return mix(flame,float3(.22f,.045f,.055f),ink);
+}
 fragment float4 ink(Surface in [[stage_in]], texture2d<float> atlas [[texture(0)]]) {
   constexpr sampler paint(coord::normalized,address::clamp_to_edge,filter::linear);
+  if(in.ember.x>.5f) return float4(wisp(in.restPoint,in.ember.yz),1);
   float3 n=normalize(in.n);
   float light=dot(n,normalize(float3(-.52,-.7,1.)));
   float rim=max(0.f,dot(n,normalize(float3(.55,.75,.72))));

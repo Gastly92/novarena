@@ -1,6 +1,7 @@
 import QuartzCore
 import RuleSteward
 
+// swiftlint:disable type_body_length
 /// Committed motion in world coordinates.
 /// Camera changes keep the same clock.
 public struct BattleMotion: Equatable {
@@ -12,6 +13,9 @@ public struct BattleMotion: Equatable {
   }
 
   var tracks: [Int: [Beat]]
+
+  static let heartDuration = 1.0
+  var hearts = [Int: Double]()
 
   var shots: [Shot] = []
   /// Numbers over units (`Pop`).
@@ -59,12 +63,18 @@ public struct BattleMotion: Equatable {
   }
 
   /// When everything queued has played:
-  /// the last walk, swing or camera move.
+  /// the last walk, swing, pan or pulse.
   public var settles: Double {
     let beats = tracks.values
       .compactMap { $0.last?.end }
-    return (beats + [shots.last?.end ?? 0])
-      .max() ?? 0
+    let pulse = hearts.values.max().map {
+      $0 + Self.heartDuration
+    }
+    return max(
+      beats.max() ?? 0,
+      shots.last?.end ?? 0,
+      pulse ?? 0
+    )
   }
 
   /// Walk the unit on turn from where it
@@ -192,7 +202,10 @@ public struct BattleMotion: Equatable {
     )
     swing.clip = clip
     swing.radius = other.unit.size.radius
-    swing.pace = clip.speed
+    swing.spirit = old.units[id].unit
+      .contentID == "ashka"
+    swing.pace = swing.spirit
+      ? 1 : clip.speed
     append(swing, for: id)
     frame(Shot(beat: swing, follows: false))
     return swing
@@ -218,10 +231,14 @@ public struct BattleMotion: Equatable {
         seen.insert(unit.id).inserted
       else { continue }
       let hit = unit.id
+      // Her attacks land at frame 61.
+      // Start the 31-frame flinch later.
+      let delay = swing?.spirit == true
+        ? 0.5 / (swing?.pace ?? 1) : 0
       var response = Beat(
         from: old.units[hit].place,
         goal: old.units[id].place,
-        began: time
+        began: time + delay
       )
       response.facing = old.units[hit].facing
       response.clip = battle.units[hit].isUp
@@ -287,6 +304,7 @@ public struct BattleMotion: Equatable {
     tracks[id, default: []].append(beat)
   }
 }
+// swiftlint:enable type_body_length
 
 extension BattleMotion {
   /// Ease to a target picked, with the
@@ -313,9 +331,10 @@ extension BattleMotion {
     ))
   }
 
-  /// Drop the pending pan into a turn
+  /// Drop the pulse and pan into a turn
   /// the player just skipped.
   public mutating func skipFocus() {
+    hearts.removeAll()
     if shots.last?.beat == nil,
       !shots.isEmpty {
       shots.removeLast()
@@ -351,6 +370,28 @@ extension BattleMotion {
       }
       slide.pace = 2
       append(slide, for: unit.id)
+    }
+  }
+}
+
+public extension BattleMotion {
+  /// Anchor regeneration to the turn,
+  /// including any queued camera move.
+  mutating func regrow(
+    _ events: ArraySlice<Event>,
+    in battle: Battle
+  ) {
+    let rosie = RuleSteward.Unit.rosie
+    let units = battle.units
+    for event in events {
+      guard case let .regrows(
+        unit, _, gain, _
+      ) = event, gain > 0,
+        units.indices.contains(unit.id),
+        units[unit.id].unit.contentID
+          == rosie.contentID
+      else { continue }
+      hearts[unit.id] = ready
     }
   }
 }

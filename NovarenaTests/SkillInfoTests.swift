@@ -35,7 +35,7 @@ final class SkillInfoTests: XCTestCase {
     XCTAssertEqual(
       cut.reachLabel, "Melee, 1 step"
     )
-    let fireball = Unit.ashka.abilities[1]
+    let fireball = Unit.rosie.abilities[1]
     XCTAssertEqual(
       fireball.reachLabel, "Range 10 steps"
     )

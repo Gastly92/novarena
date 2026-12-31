@@ -14,7 +14,7 @@ app uses Swift, Metal and SpriteKit.
 **Parallel work.** One agent per key,
 one branch and PR per unit. The app
 discovers [native packs](#native-integration)
-by folder. Gerald is the first. Further
+by folder. Gerald and Rosie use them.
 [package ideas][packs] are a roadmap.
 
 ## First ten minutes
@@ -178,6 +178,62 @@ color visible. The shader draws an opaque
 surface. See `Gerald.metal` for lighting.
 The preview shows vertex colors and
 motion, without Metal paint or effects.
+
+#### Illustrated faces
+
+For a face like Gerald’s or Rosie’s, use
+the approved 2D art to place the eyes,
+brows, freckles and smile. Paint them on
+a texture mapped to the curved 3D head.
+The mesh defines the cheeks, jaw and
+profile. The paint turns with the head.
+
+Fade the paint into the base tint at the
+temples and chin. Check the textured
+render from the front, both profiles and
+above at battle scale. Watch a head turn
+for stretched eyes or a visible seam.
+Blender’s tint preview omits the paint.
+
+1. Start with the approved illustration.
+   Match its height, eye line, cheek
+   width and jaw before adding detail.
+   Borrow the rig conventions only.
+   Put the chin over the collar. Recess
+   the neck and test a deep head bow.
+2. Make a face-only painting. Remove
+   hair, collar and background. Leave
+   those silhouettes to geometry. Keep
+   one set of features. Separate eyeballs
+   under a painted eye can show through
+   as the head turns.
+3. Map in head-local rest coordinates.
+   Project the front cap onto the atlas
+   once. Parent every painted vertex to
+   the head. Check the V flip at export
+   with an asymmetric mark. Never project
+   again from the camera each frame.
+4. Fade with vertex alpha, then compare
+   cheek and arm under identical light.
+   A dark jaw seam usually means the
+   paint reaches too far round the chin
+   or the base skin has a different tint.
+5. For two expression cells, align chin,
+   freckles and mouth pixel for pixel.
+   Switch cells only on the face. Mask
+   gaze changes to the iris, keeping
+   lashes, brows and smile anchored.
+   A blink that moves the jaw indicates
+   mismatched crops or weights.
+6. Scrub the textured render both ways
+   through a blink, extreme turn, cast
+   and slump. Check the far eye, hair
+   roots and cuff clearance at portrait
+   and arena sizes. Save the cell order,
+   mapping formula and known good frames
+   in the brief. See [Rosie][face].
+
+[face]: Studies/Rosie/BRIEF.md#painted-face
 
 ### Animate
 

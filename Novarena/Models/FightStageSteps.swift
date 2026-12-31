@@ -54,7 +54,7 @@ extension Fight.Stage {
   }
 
   /// The foes' stages: Gerald's turn
-  /// ended, Ashka's move shown; striking,
+  /// ended, Rosie's move shown; striking,
   /// her comet after it.
   @MainActor
   func foes(_ fight: Fight) {

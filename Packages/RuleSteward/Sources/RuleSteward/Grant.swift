@@ -69,7 +69,7 @@ extension Battle {
   /// already; an enchantment a unit
   /// gives itself doesn't, so it lasts
   /// as it would on an ally (from
-  /// 0.0.89). A stance ends any other
+  /// 0.0.90). A stance ends any other
   /// stance on it.
   mutating func grant(
     _ status: Status,

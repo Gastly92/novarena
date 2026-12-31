@@ -52,7 +52,7 @@ final class IntensityTests: XCTestCase {
     )
     XCTAssertEqual(stoker.stokes, 2)
     XCTAssertEqual(Unit.gerald.stokes, 0)
-    XCTAssertEqual(Unit.ashka.stokes, 2)
+    XCTAssertEqual(Unit.rosie.stokes, 2)
     var battle = duel(stoker)
     try battle.act(0, on: 1)
     XCTAssertEqual(

@@ -50,7 +50,7 @@ final class FightSkillsTests: XCTestCase {
     )
   }
 
-  /// With Holy Blade planned on Ashka in
+  /// With Holy Blade planned on Rosie in
   /// reach, its row says what the plan
   /// does, the others nothing; out of
   /// reach, nothing (the foot says how
@@ -77,14 +77,14 @@ final class FightSkillsTests: XCTestCase {
     )
   }
 
-  /// Brimstone Comet planned on Oswin, in
+  /// Falling Star planned on Oswin, in
   /// range behind a pillar: Use is off,
   /// and the foot says why, with Info
   /// open too, while the row says nothing
   /// (Dot, on 0.0.54).
   func testBlockedPlanSaysWhy() {
     let battle = Battle(
-      party: [.ashka],
+      party: [.rosie],
       foes: [.oswin],
       arena: .pillars,
       places: [

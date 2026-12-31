@@ -52,7 +52,7 @@ final class MovementTests: XCTestCase {
   func testDeployment() {
     let battle = Battle(
       party: [.gerald, .oswin],
-      foes: [.ashka]
+      foes: [.rosie]
     )
     XCTAssertEqual(
       battle.units.map(\.place),

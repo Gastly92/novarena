@@ -164,7 +164,7 @@ extension Battle {
   /// nothing to restore; before, from
   /// 0.0.46, a broken layer was passed
   /// over), or its body if it's exposed
-  /// (from 0.0.89: a shield given back
+  /// (from 0.0.90: a shield given back
   /// left it to fall to the next hit);
   /// none if every layer is whole.
   private func restorable(

@@ -54,7 +54,7 @@ extension Fight {
   }
 
   /// The Use button's words for the planned
-  /// skill: "Use Pillar of Light on Ashka",
+  /// skill: "Use Pillar of Light on Rosie",
   /// or on the unit itself, "Use Mend Wounds
   /// on self", or with no target, "Use
   /// Seismic Slam"; none without a plan.

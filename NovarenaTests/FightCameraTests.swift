@@ -94,7 +94,7 @@ final class FightCameraTests: XCTestCase {
     let far = oswin.size.radius
     let battle = Battle(
       party: [gerald, oswin],
-      foes: [.ashka],
+      foes: [.rosie],
       places: [
         Point(x: 400, y: 200),
         Point(x: 400 + near + far, y: 200),
@@ -141,8 +141,8 @@ final class FightCameraTests: XCTestCase {
   /// its card, on nothing does nothing.
   func testInspect() {
     let fight = Fight()
-    let ashka = fight.battle.units[2]
-    fight.tap(ashka.place)
+    let rosie = fight.battle.units[2]
+    fight.tap(rosie.place)
     XCTAssertEqual(fight.inspected, 2)
     XCTAssertFalse(fight.showsCard)
     fight.inspect(at: Point(x: 750, y: 790))
