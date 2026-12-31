@@ -13,6 +13,7 @@ public struct BattleMotion: Equatable {
 
   var tracks: [Int: [Beat]]
 
+  static let heartDuration = 1.0
   var hearts = [Int: Double]()
 
   var shots: [Shot] = []
@@ -61,12 +62,17 @@ public struct BattleMotion: Equatable {
   }
 
   /// When everything queued has played:
-  /// the last walk, swing or camera move.
+  /// the last walk, swing, pan or pulse.
   public var settles: Double {
     let beats = tracks.values
       .compactMap { $0.last?.end }
-    return (beats + [shots.last?.end ?? 0])
-      .max() ?? 0
+    let pulse = hearts.values.max().map {
+      $0 + Self.heartDuration
+    }
+    return max(
+      beats.max() ?? 0, shots.last?.end ?? 0,
+      pulse ?? 0
+    )
   }
 
   /// Walk the unit on turn from where it
@@ -322,9 +328,10 @@ extension BattleMotion {
     ))
   }
 
-  /// Drop the pending pan into a turn
+  /// Drop the pulse and pan into a turn
   /// the player just skipped.
   public mutating func skipFocus() {
+    hearts.removeAll()
     if shots.last?.beat == nil,
       !shots.isEmpty {
       shots.removeLast()
@@ -368,14 +375,20 @@ public extension BattleMotion {
   /// Anchor regeneration to the turn,
   /// including any queued camera move.
   mutating func regrow(
-    _ events: ArraySlice<Event>
+    _ events: ArraySlice<Event>,
+    in battle: Battle
   ) {
+    let rosie = RuleSteward.Unit.rosie
+    let units = battle.units
     for event in events {
-      if case let .regrows(
+      guard case let .regrows(
         unit, _, gain, _
-      ) = event, gain > 0 {
-        hearts[unit.id] = ready
-      }
+      ) = event, gain > 0,
+        units.indices.contains(unit.id),
+        units[unit.id].unit.contentID
+          == rosie.contentID
+      else { continue }
+      hearts[unit.id] = ready
     }
   }
 }

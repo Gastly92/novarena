@@ -35,7 +35,7 @@ final class RosieTests: XCTestCase {
     }
   }
 
-  func testCastAndRegrowth() throws {
+  func testCastImpact() throws {
     let fight = Fight(stage: .foes)
     fight.advance()
     let tracks = fight.motion.tracks
@@ -50,14 +50,42 @@ final class RosieTests: XCTestCase {
       cast.began + 61 / 60.0 / cast.pace,
       accuracy: 0.0001
     )
+  }
+
+  func testFireheartBeforeCast() throws {
     var battle = Battle(
       party: [.gerald, .oswin],
       foes: [.rosie, .kestrel]
     )
     battle.playPlainly()
+    let fight = Fight(stage: .foes)
+    fight.motion.fast = true
+    let events = battle.log[...]
+    fight.motion.regrow(events, in: battle)
+    let start = try XCTUnwrap(
+      fight.motion.hearts[2]
+    )
+    var skipped = fight.motion
+    skipped.skipFocus()
+    XCTAssertLessThanOrEqual(
+      skipped.settles, start
+    )
+    fight.advance()
+    let cast = try XCTUnwrap(
+      fight.motion.tracks[2]?.first {
+        $0.clip == .hilt
+      }
+    )
+    XCTAssertGreaterThanOrEqual(
+      cast.began, start + 1
+    )
+    let other = Battle(
+      party: [.gerald, .oswin],
+      foes: [.maren, .kestrel]
+    )
     var motion = BattleMotion()
-    motion.regrow(battle.log[...])
-    XCTAssertNotNil(motion.hearts[2])
+    motion.regrow(events, in: other)
+    XCTAssertEqual(motion.settles, 0)
   }
 
   func testFireBob() throws {

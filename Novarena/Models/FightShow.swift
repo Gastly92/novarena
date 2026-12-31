@@ -60,7 +60,7 @@ extension Fight {
   /// (`pops`).
   func number(from mark: Int) {
     let events = battle.log.dropFirst(mark)
-    motion.regrow(events)
+    motion.regrow(events, in: battle)
     for pop in pops(events) {
       motion.pop(pop.amount, over: pop.id)
     }

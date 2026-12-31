@@ -228,7 +228,9 @@ private extension SpiritFX {
   }
 
   func regrow(_ age: Double) {
-    guard age >= 0, age < 1 else {
+    guard age >= 0,
+      age < BattleMotion.heartDuration
+    else {
       return
     }
     let pulse = abs(sin(age * 2 * .pi))
