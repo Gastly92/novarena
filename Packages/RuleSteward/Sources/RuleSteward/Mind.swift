@@ -113,7 +113,8 @@ extension Battle {
   /// compare in order: whether it knocks
   /// out (less its own knockout, by the
   /// ground it ends on or a counter),
-  /// how much it does, how few known
+  /// how much it does (less the fire it
+  /// walks through), how few known
   /// dangers it ends in, how worn its
   /// target is. None if it acts on nobody.
   private func score(
@@ -138,11 +139,12 @@ extension Battle {
         of: forecast, after: after, by: mover
       )
     let end = turn.before ?? mover.place
+    let burned = toll(of: end, to: mover)
     let fell = after.units[mover.id].isUp
       ? 0 : 1
     return [
       hits.count { $0.knocksOut } - fell,
-      done,
+      done - burned,
       -threats(at: end, to: mover),
       -units[action.target].percent,
     ]

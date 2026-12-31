@@ -36,14 +36,43 @@ extension Effect {
   }
 }
 
+extension Ground {
+  /// Its power if it burns; else 0.
+  var power: Int {
+    if case let .burning(power) = footing {
+      return power
+    }
+    return 0
+  }
+}
+
 extension Arena {
   /// The power of the burning ground at
   /// `point`; 0 on any other.
   func heat(at point: Point) -> Int {
-    guard case let .burning(power) =
-      ground(at: point)?.footing
-    else { return 0 }
-    return power
+    ground(at: point)?.power ?? 0
+  }
+}
+
+extension Battle {
+  /// What the fire `mover` comes onto
+  /// walking to `spot` would do to it on
+  /// its turn, before layers.
+  func toll(
+    of spot: Point,
+    to mover: BattleUnit
+  ) -> Int {
+    let legs = path(for: mover, to: spot)
+    let powers = [legs].compactMap(\.self)
+      .flatMap {
+        arena.fires(
+          from: mover.place, along: $0
+        )
+      }
+      .map(\.ground.power)
+    return powers.reduce(0, +) * intensity(
+      at: max(tick, mover.nextTurn)
+    ) / 100
   }
 }
 
@@ -64,9 +93,10 @@ extension Battle {
   /// point it drains of what the foe
   /// holds in that pool, and the heat of
   /// the ground each unit up now stands
-  /// on: a foe's more than before counts
-  /// for (pushed onto the vents, the
-  /// reeds lit under it), an ally's
+  /// on: a foe's more than before, where
+  /// it stood (the reeds lit under it),
+  /// counts for (pushed onto fire, it has
+  /// burned already, as damage), an ally's
   /// against, and all of `mover`'s own
   /// against, even if it knocked it out
   /// (`score` counts that too). Burns
@@ -108,10 +138,10 @@ extension Battle {
       ) * intensity / 100
       if unit.id == mover.id {
         worth -= now
-      } else if unit.side == mover.side {
-        worth -= more
-      } else {
-        worth += more
+      } else if unit.place
+        == units[unit.id].place {
+        worth += unit.side == mover.side
+          ? -more : more
       }
     }
     return worth

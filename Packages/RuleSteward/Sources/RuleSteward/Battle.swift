@@ -166,11 +166,13 @@ public struct Battle: Sendable {
       && ready.affords(all[ability])
   }
 
-  /// A unit's place in the turn order.
+  /// A unit's place in the turn order:
+  /// first, once its turn has begun.
   private func order(
     _ unit: BattleUnit
   ) -> [Int] {
     [
+      unit.id == progress?.actor ? 0 : 1,
       unit.nextTurn,
       -unit.unit.stats.speed,
       unit.unit.size.radius,

@@ -161,6 +161,9 @@ extension Battle {
     if let spot = turn.before {
       try? mid.move(to: spot)
     }
+    guard mid.next == next else {
+      return mid
+    }
     for open in turn.opens {
       try? mid.use(
         open.ability, on: open.target

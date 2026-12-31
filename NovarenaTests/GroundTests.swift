@@ -34,8 +34,9 @@ final class GroundTests: XCTestCase {
         at: Intensity(rounds: 92)
       ),
       """
-      Burns whoever ends a turn on it: 552 \
-      fire damage, before layers
+      Burns whoever comes onto it or ends a \
+      turn there: 552 fire damage, before \
+      layers
       """
     )
     XCTAssertEqual(

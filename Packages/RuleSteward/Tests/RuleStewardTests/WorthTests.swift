@@ -224,9 +224,10 @@ final class WorthTests: XCTestCase {
     XCTAssertEqual(turn.action?.ability, 1)
   }
 
-  /// Heat counts for a foe newly on it,
-  /// against an ally newly on it, and
-  /// against the mover wherever it ends.
+  /// Heat lit under a foe counts for,
+  /// under an ally or the mover against;
+  /// a foe pushed onto it has burned
+  /// already, so it adds nothing.
   func testHeat() throws {
     let battle = Battle(
       party: [
@@ -243,17 +244,33 @@ final class WorthTests: XCTestCase {
     )
     let turn = Turn(action: Action(0, on: 2))
     let forecast = try battle.forecast(turn)
-    let fire = Point(x: 550, y: 400)
-    let worths = (0...2).map { id in
-      var after = battle
-      after.units[id].place = fire
-      return battle.worth(
+    let worth = { (after: Battle) in
+      battle.worth(
         of: forecast,
         after: after,
         by: battle.units[0]
       )
     }
+    let worths = battle.units.map { unit in
+      var after = battle
+      after.arena.grounds = [
+        Ground(
+          x: unit.place.x - 50,
+          y: unit.place.y - 50,
+          width: 100,
+          height: 100,
+          name: "Vents",
+          footing: .burning(600)
+        ),
+      ]
+      return worth(after)
+    }
     // 600, at round 2's 93%.
     XCTAssertEqual(worths, [-558, -558, 558])
+    var pushed = battle
+    pushed.units[2].place = Point(
+      x: 550, y: 400
+    )
+    XCTAssertEqual(worth(pushed), 0)
   }
 }

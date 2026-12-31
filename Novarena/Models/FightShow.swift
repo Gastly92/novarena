@@ -15,12 +15,18 @@ extension Fight {
   /// turn's end, on to the next unit.
   /// What it cost or mended goes over
   /// each unit before the view moves on.
+  /// A unit that fell walking takes no
+  /// more steps.
   func stage(
     _ step: Step,
     from before: Battle,
     played: Bool
   ) {
     var returns = step == .end
+    if fell(from: before) {
+      steps = []
+      returns = true
+    }
     switch step {
     case .begin, .end:
       break
@@ -43,6 +49,16 @@ extension Fight {
     if returns {
       motion.focus(centre)
     }
+  }
+
+  /// Whether the unit on turn in `before`
+  /// is out by now (fire it walked into).
+  private func fell(
+    from before: Battle
+  ) -> Bool {
+    before.next.map {
+      !battle.units[$0].isUp
+    } == true
   }
 
   /// Shows a turn ended by hand, from

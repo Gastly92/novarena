@@ -68,7 +68,8 @@ extension Battle {
 
   /// Knocks unit `target` back from unit
   /// `actor` by `ability`'s push, if it
-  /// has one, logged if it moves. Only
+  /// has one, logged if it moves, burning
+  /// ground on the way burning it. Only
   /// if the hit wore a layer (its layers
   /// were `before`; not through a ward,
   /// nor if immune) and left it up.
@@ -90,9 +91,9 @@ extension Battle {
     guard spot != units[target].place else {
       return
     }
-    units[target].place = spot
     log.append(.shoved(
       units[target].unit.name, spot
     ))
+    cross(target, along: [spot])
   }
 }

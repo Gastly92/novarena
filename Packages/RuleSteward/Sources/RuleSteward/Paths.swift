@@ -60,6 +60,65 @@ public extension Battle {
 
 extension Battle {
   /// The legs of `mover`'s walk to `spot`:
+  /// the shortest (`way`), or, if that
+  /// comes onto burning ground on the way
+  /// (not where it ends), the shortest
+  /// round it, if there is one it has the
+  /// movement for (walking up to a unit,
+  /// `through` it, any). None if there's
+  /// no way.
+  func path(
+    for mover: BattleUnit,
+    to spot: Point,
+    through target: Int? = nil,
+    round: Bool = false
+  ) -> [Point]? {
+    guard let short = way(
+      for: mover,
+      to: spot,
+      through: target,
+      round: round
+    ) else { return nil }
+    guard isHot(short, by: mover),
+      let cool = way(
+        for: mover,
+        to: spot,
+        through: target,
+        round: round,
+        dodging: arena.grounds.filter {
+          $0.power > 0 && !$0.contains(spot)
+            && !$0.contains(mover.place)
+        }
+      ),
+      !isHot(cool, by: mover)
+    else { return short }
+    let affords = length(
+      of: cool, for: mover
+    ) <= moveLeft
+    return target != nil || affords
+      ? cool : short
+  }
+
+  /// Whether `mover` walking `legs` comes
+  /// onto burning ground, but for where
+  /// they end.
+  func isHot(
+    _ legs: [Point],
+    by mover: BattleUnit
+  ) -> Bool {
+    arena.fires(
+      from: mover.place, along: legs
+    )
+    .map(\.ground)
+    .contains { fire in
+      !legs.suffix(1).contains(
+        where: fire.contains
+      )
+    }
+  }
+
+  /// The legs of `mover`'s shortest walk
+  /// to `spot`, round `fires`:
   /// straight if clear (`isClear`) and
   /// not across rough ground, else along
   /// the hidden grid (`Grid`), then
@@ -72,18 +131,20 @@ extension Battle {
   /// doesn't count as in the way; allies
   /// do only if `round`. None if there's
   /// no way.
-  func path(
+  private func way(
     for mover: BattleUnit,
     to spot: Point,
-    through target: Int? = nil,
-    round: Bool = false
+    through target: Int?,
+    round: Bool,
+    dodging fires: [Ground] = []
   ) -> [Point]? {
     let start = mover.place
     let way = Obstacles(
       in: self,
       for: mover,
       besides: target,
-      round: round
+      round: round,
+      dodging: fires
     )
     let clear = way.isClear(
       from: start, to: spot
@@ -261,133 +322,5 @@ extension Battle {
   ) -> Bool {
     Obstacles(in: self, for: mover)
       .isClear(from: start, to: end)
-  }
-}
-
-/// What stands in a unit's way: the
-/// arena, its walls, and everyone else up,
-/// each as its middle and how far apart
-/// the two middles must stay. Foes block
-/// the way; allies only where it stops,
-/// as it walks through them (from 0.0.46,
-/// owner's call: allies blocked each
-/// other's walks).
-struct Obstacles {
-  private let arena: Arena
-  private let radius: Int
-  /// Whether the unit can climb onto
-  /// raised ground.
-  private let climbs: Bool
-  private let barriers: [Wall]
-  /// Foes up, which block the way (and
-  /// allies, walking round them).
-  private let blocking: [(Point, Int)]
-  /// Allies up, walked through but not
-  /// stopped on.
-  private let allies: [(Point, Int)]
-
-  /// What's in `mover`'s way in `battle`,
-  /// but for unit `target`: allies too,
-  /// if it walks `round` them.
-  init(
-    in battle: Battle,
-    for mover: BattleUnit,
-    besides target: Int? = nil,
-    round: Bool = false
-  ) {
-    arena = battle.arena
-    let size = mover.unit.size
-    radius = size.radius
-    climbs = size.climbs
-    barriers = arena.barriers(for: size)
-    let others = battle.units.filter {
-      $0.id != mover.id && $0.isUp
-        && $0.id != target
-    }
-    let circle = { (other: BattleUnit) in
-      (
-        other.place,
-        size.radius + other.unit.size.radius
-      )
-    }
-    let blocks = { (other: BattleUnit) in
-      round || other.side != mover.side
-    }
-    blocking = others.filter(blocks)
-      .map(circle)
-    allies = others.filter { !blocks($0) }
-      .map(circle)
-  }
-
-  /// Whether the unit can stop at `spot`:
-  /// it passes there, clear of allies too.
-  func fits(_ spot: Point) -> Bool {
-    passes(spot) && !Self.near(spot, allies)
-  }
-
-  /// Whether the unit can walk over
-  /// `spot`: inside the arena, clear of
-  /// its walls and foes, and off raised
-  /// ground if it can't climb.
-  private func passes(
-    _ spot: Point
-  ) -> Bool {
-    arena.encloses(spot, radius: radius)
-      && !barriers.contains {
-        $0.overlaps(spot, radius: radius)
-      }
-      && (climbs
-        || arena.rise(at: spot) == 0)
-      && !Self.near(spot, blocking)
-  }
-
-  /// Whether `spot` is too near any of
-  /// `circles`.
-  private static func near(
-    _ spot: Point,
-    _ circles: [(Point, Int)]
-  ) -> Bool {
-    circles.contains {
-      $0.0.squared(to: spot) < $0.1 * $0.1
-    }
-  }
-
-  /// What walking over `spot` costs the
-  /// unit (`Arena.pace`, and its height to
-  /// climb); none where it can't pass.
-  func pace(_ spot: Point) -> Footstep? {
-    guard passes(spot) else {
-      return nil
-    }
-    return Footstep(
-      pace: arena.pace(at: spot),
-      rise: arena.rise(at: spot)
-    )
-  }
-
-  /// Whether the unit could walk straight
-  /// from `start` to `end`: clear of the
-  /// walls, and of foes up but by 2 cm, so
-  /// a walk hugging a unit goes straight.
-  /// The arena's outer walls need no
-  /// check: a straight walk between two
-  /// spots inside stays inside.
-  func isClear(
-    from start: Point,
-    to end: Point
-  ) -> Bool {
-    let walled = barriers.contains {
-      $0.blocks(
-        from: start, to: end, radius: radius
-      )
-    }
-    return !walled && !blocking.contains {
-      Geometry.isNear(
-        $0.0,
-        from: start,
-        to: end,
-        within: $0.1 - 2
-      )
-    }
   }
 }

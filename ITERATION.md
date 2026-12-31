@@ -1680,9 +1680,32 @@ starts.
   - Wards no longer soak burns or
     burning ground (ST1 in the open
     questions).
+  - Burning ground burns whoever comes
+    onto it, walking, crossing or
+    pushed, once each time, and again if
+    a turn ends there (MG1).
+    - Walks go round it if the unit has
+      the movement for it, else through.
+      A tap on the fire itself still
+      walks in.
+    - A unit it knocks out falls where
+      it came onto the fire, and its
+      turn is over: no skill after.
+    - In 228 simulated pairs in the fen
+      the ground burned 141 times (87
+      before); 4 pushes landed on the
+      vents, and all 4 burned.
+    - Ground lit under a unit isn't
+      come onto: it burns at the turn's
+      end only.
+    - A turn begun stays the unit's own:
+      tied with another, a burn on the
+      way could have cost it the rest.
   - To check on the phone: the vents'
     number in the battle info climbs
-    with the rounds.
+    with the rounds; in the fen, a push
+    onto the vents burns at once, and a
+    planned walk bends round them.
   - No pull request until every piece
     of the battle has been reviewed,
     to save Mac runners (owner). Until
@@ -3237,14 +3260,16 @@ read of the rules after 0.0.57.
 - **The review for 0.1.0: movement and
   ground.** No bug found. One thing to
   ask about:
-  - [ ] **MG1, should burning ground
+  - [x] **MG1, should burning ground
     burn only at a turn's end?** So
-    walking through it is free, and a
-    foe pushed onto it walks off
+    walking through it was free, and a
+    foe pushed onto it walked off
     unhurt. In 228 simulated pairs in
     the fen, 23 pushes landed someone
     on the vents and 2 of them burned
-    there. Nothing decided.
+    there. Decided (owner): it burns
+    on coming onto it and at a turn's
+    end. In 0.0.89.
 
 ### Not built yet
 

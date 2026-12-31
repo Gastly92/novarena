@@ -28,7 +28,8 @@ extension Footing {
         """)
     case let .burning(power):
       String(localized: """
-        Burns whoever ends a turn on it: \
+        Burns whoever comes onto it or \
+        ends a turn there: \
         \(intensity.scaled(power)) fire \
         damage, before layers
         """)

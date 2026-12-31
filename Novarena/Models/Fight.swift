@@ -145,12 +145,7 @@ final class Fight {
   /// each starts with nothing picked and
   /// the camera on the unit on turn.
   private func noteTurn() {
-    let key = actor.map {
-      [
-        $0.id, $0.nextTurn,
-        isCommanding ? 1 : 0,
-      ]
-    }
+    let key = turnNow
     guard key != turnKey else {
       return
     }
@@ -228,19 +223,25 @@ final class Fight {
   /// card goes back to its commands. It
   /// can't be undone after. The turn ends
   /// if that leaves nothing to do
-  /// (`endIfDone`).
+  /// (`goOn`).
   func commit() {
     walk()
     moving = false
-    endIfDone()
+    goOn()
   }
 
-  /// Walks the planned move.
-  private func walk() {
+  /// Walks the planned move, and whether
+  /// the unit is still up after (fire on
+  /// the way can knock it out, which ends
+  /// its turn).
+  @discardableResult
+  private func walk() -> Bool {
+    let mover = actor?.id
     if let ghost {
       take(.move(ghost))
     }
     ghost = nil
+    return actor?.id == mover
   }
 
   /// Plans the picked skill on `target`,
@@ -279,50 +280,48 @@ final class Fight {
   /// the skills close if none can be used
   /// any more (from 0.0.45: they stayed,
   /// all greyed out); then the turn ends
-  /// if nothing's left to do
-  /// (`endIfDone`).
+  /// if nothing's left to do (`goOn`).
+  /// A unit that fell on the way leaves
+  /// them closed.
   func use() {
-    carryOut()
-    if !hasSkillLeft {
+    let stands = carryOut()
+    if !stands || !hasSkillLeft {
       showsSkills = false
     }
-    endIfDone()
-  }
-
-  /// Whether the unit on turn can still
-  /// use a skill (`Battle.canUse`).
-  private var hasSkillLeft: Bool {
-    actor.map {
-      $0.unit.abilities.indices
-        .contains(where: battle.canUse)
-    } == true
+    goOn()
   }
 
   /// Walks the planned move, then uses the
   /// planned skill. Nothing happens if it
-  /// can't reach.
-  private func carryOut() {
+  /// can't reach. Whether the unit is
+  /// still up after the walk; if not, it
+  /// uses nothing.
+  private func carryOut() -> Bool {
     guard let aimed, canUse else {
-      return
+      return true
     }
-    walk()
-    take(.use(aimed))
-    lastTarget = aimed.target
+    let stands = walk()
+    if stands {
+      take(.use(aimed))
+      lastTarget = aimed.target
+    }
     self.aimed = nil
     aimMoved = false
     chosen = nil
+    return stands
   }
 
   /// Carries out the plan (the planned
   /// skill too, if it reaches) and ends
   /// the turn; then the foes act.
   func endTurn() {
-    carryOut()
-    let before = battle
-    try? battle.act(Turn(
-      before: ghost, face: faced
-    ))
-    settle(from: before)
+    if carryOut() {
+      let before = battle
+      try? battle.act(Turn(
+        before: ghost, face: faced
+      ))
+      settle(from: before)
+    }
     facing = false
     faced = nil
     ghost = nil

@@ -6,8 +6,10 @@ public enum Footing: Sendable, Equatable {
   /// usual movement.
   case rough(Int)
   /// Burning (vents, embers): a unit
-  /// ending its turn on it takes a burn
-  /// of this power, before layers.
+  /// that comes onto it (walking,
+  /// crossing it or pushed) takes a burn
+  /// of this power, before layers, and
+  /// again if it ends its turn on it.
   case burning(Int)
   /// Raised this many centimetres (a
   /// platform, a rampart): climbing on
@@ -136,7 +138,8 @@ public struct Ground: Sendable, Equatable {
 public extension Change {
   /// Reeds catching fire from a burn:
   /// they burn for three rounds (300 to
-  /// whoever ends a turn in them), then
+  /// whoever comes into them or ends a
+  /// turn there), then
   /// they're ash.
   static let alight = Self(
     on: .burn,
@@ -155,7 +158,8 @@ public extension Arena {
   /// landing on someone in them sets
   /// them alight) and fire vents above
   /// and below it (a burn of 600 to
-  /// whoever ends a turn on them),
+  /// whoever comes onto them or ends a
+  /// turn there),
   /// mirrored both ways.
   static let fen = Self(
     width: 1500,
@@ -232,42 +236,6 @@ extension Arena {
       $0 + $1.span(from: start, to: end)
         * ($1.pace - 100) / 100
         + $1.climb(from: start, to: end)
-    }
-  }
-}
-
-extension Battle {
-  /// Burns unit `id` if it stands on
-  /// burning ground: the ground's power,
-  /// by the round's intensity, as a burn
-  /// through its layers, past any ward
-  /// (that's for attacks). Logs the
-  /// win if that ends the battle.
-  mutating func scorch(_ id: Int) {
-    let place = units[id].place
-    guard let ground = arena.ground(
-      at: place
-    ), case let .burning(power) =
-      ground.footing
-    else { return }
-    log.append(.burns(
-      units[id].unit.name,
-      ground: ground.name
-    ))
-    let fire = Ability(
-      ground.name,
-      power: power,
-      kind: .burn,
-      discipline: .fire
-    )
-    strike(
-      id,
-      by: intensity.scaled(power),
-      with: fire,
-      soaks: false
-    )
-    if let side = winner {
-      log.append(.wins(side))
     }
   }
 }
