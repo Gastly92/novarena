@@ -3358,15 +3358,17 @@ read of the rules after 0.0.57.
 - **The review for 0.1.0: the minds.** No
   bug found. The last piece. One thing to
   ask about:
-  - [ ] **AI1, should Tactical foes be
+  - [x] **AI1, should Tactical foes be
     clearly harder before 0.1.0?** In 918
     simulated pairs in the open arena a
     tactical party won 51% against basic
     foes, and 47% against tactical ones,
     so the picker's two settings play
-    about the same. Recommended: after
-    the balance pass, as it chooses by
-    numbers that pass will change.
+    about the same. Decided (owner):
+    difficulty can be refined later.
+    After the balance pass suits it, as
+    it chooses by numbers that pass will
+    change.
   - Neither mind steps away after
     acting, passes on purpose, or weighs
     how long a skill holds it up: a
