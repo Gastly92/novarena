@@ -70,7 +70,8 @@ public struct BattleMotion: Equatable {
       $0 + Self.heartDuration
     }
     return max(
-      beats.max() ?? 0, shots.last?.end ?? 0,
+      beats.max() ?? 0,
+      shots.last?.end ?? 0,
       pulse ?? 0
     )
   }
