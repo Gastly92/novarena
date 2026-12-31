@@ -255,12 +255,8 @@ public struct BattleMotion: Equatable {
     }
   }
 
-  private static func used(
-    _ event: Event
-  ) -> Bool {
-    if case .uses = event {
-      return true
-    }
+  private static func used(_ event: Event) -> Bool {
+    if case .uses = event { return true }
     return false
   }
 
