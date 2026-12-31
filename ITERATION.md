@@ -1706,6 +1706,13 @@ starts.
     no longer exposed (RC1). Its text
     says so, so the commander's pictures
     need recording again too.
+  - A turn that does nothing (no move, no
+    action, no bonus; turning to face is
+    fine) waits 60% of the usual: Oswin
+    75 ticks. The next quickest, a light
+    action standing still, waits 67%.
+    Standing still to act stays at 90%
+    (TL1).
   - To check on the phone: the vents'
     number in the battle info climbs
     with the rounds; in the fen, a push
@@ -3327,14 +3334,14 @@ read of the rules after 0.0.57.
   Works as written. Simulated: 990 pairs
   in the open arena, basic minds. One
   thing to ask about:
-  - [ ] **TL1, should passing be quicker
+  - [x] **TL1, should passing be quicker
     than a light attack?** Standing still
-    and doing nothing, Oswin waits 112
+    and doing nothing, Oswin waited 112
     ticks; Bulwark Rush (light) from the
-    same spot, 84. So a turn with no
-    action costs more time than one with
-    a light one. Recommended: a turn with
-    no main action waits as a light one.
+    same spot, 84. Decided (owner): yes,
+    doing nothing should always be
+    better than doing something. In
+    0.0.89.
   - Weight matters more than Speed:
     Oswin (80, all light) waits 98 on
     average, Gerald (105, often heavy)

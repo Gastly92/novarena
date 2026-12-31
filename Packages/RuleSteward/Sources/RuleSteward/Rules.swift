@@ -14,6 +14,14 @@ enum Rules {
       / (speed * 10_000)
   }
 
+  /// The pace of a turn that did nothing
+  /// (no move, no action, no bonus): 60%
+  /// of the usual wait, always sooner
+  /// than any other turn (the quickest, a
+  /// light action standing still, waits
+  /// 67%). Owner's call, 0.0.89.
+  static let rest = 60
+
   /// How moving stretches the wait, in
   /// percent: 90 for not moving at all, 1
   /// more for each twentieth of its

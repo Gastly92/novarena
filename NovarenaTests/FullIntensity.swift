@@ -1,3 +1,4 @@
+@testable import Novarena
 import RuleSteward
 
 extension Intensity {

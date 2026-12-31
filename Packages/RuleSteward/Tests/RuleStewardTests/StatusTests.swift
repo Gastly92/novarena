@@ -107,7 +107,7 @@ final class StatusTests: XCTestCase {
   func testTaxAndWearingOff() throws {
     var battle = battle(.shocked)
     try battle.act(0, on: 1)
-    try battle.act(Turn())
+    try battle.act(0, on: 0)
     XCTAssertEqual(
       battle.units[1].nextTurn, 212
     )
@@ -120,9 +120,9 @@ final class StatusTests: XCTestCase {
       battle.units[1].statuses.map(\.turns),
       [2]
     )
-    try battle.act(Turn())
+    try battle.act(0, on: 0)
     try battle.act(1, on: 1)
-    try battle.act(Turn())
+    try battle.act(0, on: 0)
     XCTAssertTrue(
       battle.units[1].statuses.isEmpty
     )

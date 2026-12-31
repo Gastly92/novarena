@@ -182,8 +182,8 @@ final class MovementTests: XCTestCase {
 
   /// Moving stretches the wait: 200 of 300
   /// cm, 103% (A's next turn at 100 + 103);
-  /// resting, 90% (+ 90). B, slow, waits
-  /// in between.
+  /// doing nothing, 60% (+ 60). B, slow,
+  /// waits in between.
   func testMovingSetsThePace() throws {
     var battle = duel()
     try battle.act(Turn(
@@ -195,7 +195,7 @@ final class MovementTests: XCTestCase {
     try battle.act(Turn())
     try battle.act(Turn())
     XCTAssertEqual(
-      battle.units[0].nextTurn, 293
+      battle.units[0].nextTurn, 263
     )
     let forecast = try battle.forecast(
       Turn()

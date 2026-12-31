@@ -13,6 +13,11 @@ struct Progress: Sendable {
   /// Whether it has chosen which way to
   /// face.
   var faced = false
+
+  /// Whether it has used nothing.
+  var rested: Bool {
+    weight == nil && bonuses.isEmpty
+  }
 }
 
 /// A turn, a step at a time: the unit on
@@ -229,7 +234,9 @@ public extension Battle {
   /// next comes after the usual wait,
   /// scaled by its main action's weight
   /// and by how much of its movement it
-  /// used (`Rules.pace`). Burning ground
+  /// used (`Rules.pace`), or, if it did
+  /// nothing, the shortest wait there is
+  /// (`Rules.rest`). Burning ground
   /// it ends on burns it (`scorch`), its
   /// burns burn, then it stokes the
   /// battle if it does (`stoke`). If
@@ -244,10 +251,12 @@ public extension Battle {
     let range = mover.unit.pools.first {
       $0.kind == .movement
     }?.maximum ?? 0
-    let pace = Rules.pace(
-      moved: units[mover.id].moving,
-      of: range
-    )
+    let moved = units[mover.id].moving
+    let rested = moved == 0
+      && progress?.rested == true
+    let pace = rested
+      ? Rules.rest
+      : Rules.pace(moved: moved, of: range)
     units[mover.id].nextTurn += Rules.wait(
       speed: mover.unit.stats.speed,
       weight: progress?.weight ?? .normal,

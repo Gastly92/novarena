@@ -186,7 +186,8 @@ final class PoolTests: XCTestCase {
   }
 
   /// No movement pool, no moving, and no
-  /// quicker turn for staying put.
+  /// quicker turn for staying put to act;
+  /// doing nothing is quicker all the same.
   func testImmobile() throws {
     var fight = battle(pools: [])
     XCTAssertEqual(fight.moveLeft, 0)
@@ -195,11 +196,15 @@ final class PoolTests: XCTestCase {
         to: Point(x: 101, y: 400)
       )
     }
-    // Resting gains it nothing: the usual
-    // wait, 100 more.
+    var acts = fight
+    try acts.act(0, on: 1)
+    XCTAssertEqual(
+      acts.units[0].nextTurn, 200
+    )
     try fight.endTurn()
-    let next = fight.units[0].nextTurn
-    XCTAssertEqual(next, 200)
+    XCTAssertEqual(
+      fight.units[0].nextTurn, 160
+    )
   }
 
   /// Height counts in distance: a flier
