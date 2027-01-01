@@ -3537,6 +3537,282 @@ traits and weather fit in without
 changing what's above, so they can
 follow 0.1.0.
 
+### The audit after 0.0.90
+
+A read of `Packages/RuleSteward` at
+0.0.90 against `brainstorm-2.md` and the
+lists above (Claude). Read only: no
+tests or simulator were run for it.
+
+What's in place and needs no more
+before 0.1.0: the timeline, the damage
+formula, intensity and Stoke, layers
+and the matchup table, knockback,
+splash, skills all round their user,
+drains, stances and enchantments, the
+commander, previews and both minds.
+
+What's missing, where adding it later
+would change the rules' shapes, not
+only their data:
+
+- **A1, no hexes.** `Status.Kind` is a
+  condition, an enchantment or a
+  stance. A status reaches a foe only
+  through a hit that wears a layer
+  (`inflicts`); `grants` is for the
+  user's own side. So a curse with no
+  damage can't be written. Nothing
+  takes a status off, and no skill
+  reads what its target has on it.
+- **A2, a closed list of effects.**
+  `Effect` is tax, hobble, burn, stun,
+  might and shelter. Damage over time
+  is burn alone, so poison is a new
+  case. No haste, no lock on a pool,
+  no mending over time.
+- **A3, no aiming at the ground.** An
+  `Action` names a unit or a wall by
+  id. Cones, lines, a blast at a spot,
+  walls and ground laid mid-fight,
+  teleports and charged spells all
+  wait on a spot as a target.
+- **A4, only turns sit on the
+  timeline.** No charged skills, no
+  delay or quicken, no cooldowns.
+  Only a stun moves a turn.
+- **A5, what a spell is.** Dodge and
+  counterspell go by
+  `measure == .cast`, which is how a
+  screen says a reach. So Arc Lance
+  (an arc) can be dodged and can't be
+  countered. Their costs and the
+  counter's range are constants on
+  `Battle`, not the reaction's own.
+- **A6, moving others.** Knockback
+  only: no pull, swap or teleport.
+- **A7, pools.** Mana and charge
+  refill alike (stamina rests); ammo
+  (a refill of 0) would work but no
+  unit or test has it; nothing locks
+  a pool.
+- **A8, balance.** The price list has
+  no price for a push, a drain, a
+  splash, depth, an angle or a
+  pierce; heavy skills aren't
+  balanced (PP2); Oswin has one skill
+  (PP1); the balance check is off CI.
+
+Smaller things found in the code:
+
+- **B1, stuns could lock.** `afflict`
+  won't stun a unit that has the same
+  status, not any stun. A second stun
+  skill would stack its delay on the
+  first, against "no locks".
+- **B2, nothing caps stacking.** Taxes,
+  might and shelter from different
+  statuses multiply without limit.
+- **B3, a reaction doesn't count as
+  spending.** A dodge or counterspell
+  pays with `spend`, which doesn't
+  mark the pool spent, so stamina
+  would still rest after a dodge.
+  Nothing shows it today: Wren's
+  stamina has no rest. Meant or not
+  is the owner's to say.
+
+### The plan to 0.1.0 (proposed)
+
+From the audit. Proposed, not agreed:
+the owner picks what's in, and how
+each build feels can reorder it. One
+pull request a step unless said, each
+with its rule tests (every line and
+region run), the sample battle's log
+checked, the minds and the forecast
+taught the new piece in the same pull
+request, a price for it in
+`Price.swift`, and a phone trial.
+
+1. **Hexes (A1, B1).** A fourth kind,
+   `hex`: magic laid on a foe.
+   - An ability can lay a status on a
+     foe with no damage (a field
+     beside `grants`, or `grants`
+     taking either side by the
+     status's kind). It lands unless
+     the outermost layer left is one
+     the status is `stoppedBy`; a
+     ward soaks it as it does a hit.
+   - Different hexes stack; the same
+     one starts afresh, as conditions
+     do.
+   - The stun guard goes by effect:
+     no stun lands on a unit that has
+     any stun.
+   - Touches `Status.swift`,
+     `Grant.swift`, `Battle.isTarget`,
+     `Steps.use`, `Worth.swift`,
+     `Forecast.swift`; in the app,
+     `StatusSays` and the target
+     picker.
+   - One hex on one unit to try it: a
+     quarter more taken
+     (`shelter(125)`) or weaker hits
+     (`might(75)`), for a few turns.
+2. **Taking statuses off and reading
+   them (A1).** Two small fields on
+   an ability:
+   - `strips`: a kind it removes from
+     its target (an enchantment off a
+     foe is a dispel; a hex or a
+     condition off an ally is a
+     cleanse), one or all of them.
+   - A percent more against a target
+     with a status of some kind
+     ("more to hexed foes").
+   - One of each on a unit; Grace
+     could cleanse.
+3. **Effects open up (A2, B2).**
+   - `burn(Int)` becomes damage over
+     time of any kind, still scaled
+     by intensity and past a ward, so
+     poison is data.
+   - A tax under 100 is haste: keep
+     one case, test both ways, and
+     name it for both.
+   - A lock: the pool of one kind
+     can't be paid from while it
+     lasts (silence, an EMP's
+     after-effect).
+   - Mending over time, not scaled by
+     intensity, as heals aren't.
+   - Decide a cap, if any, on what
+     stacks.
+4. **What a spell is, and reactions
+   as data (A5, B3).**
+   - A flag on the ability says it's
+     a spell; dodge and counterspell
+     read that, not the measure.
+     Decide which Arc Lance is.
+   - A reaction carries its own cost,
+     pool and range, so a second
+     dodger can differ from Wren.
+   - Settle B3 either way, with a
+     test that says so.
+5. **Aiming at a spot (A3).** The
+   largest step; two pull requests.
+   - 5a: a target is a unit, a wall
+     or a spot. `Action`, `check`,
+     `use`, the forecast, both minds
+     and the app's aiming take all
+     three. First use: a blast at a
+     spot, catching every foe within
+     its radius (the splash rule,
+     without a unit in the middle).
+   - 5b: a cone and a line from the
+     user toward a spot.
+   - Ground reacts to a blast that
+     lands on it with nobody there
+     (fire on empty reeds).
+6. **Moving others (A6).** After 5a.
+   - A pull: a push toward the user,
+     by the same size rule, stopping
+     at its edge.
+   - A swap of two places, if both
+     fit.
+   - A teleport: the user to a spot
+     it sees, past walkers and rough
+     ground.
+7. **The timeline (A4).** Two pull
+   requests.
+   - 7a: delay and quicken, a fixed
+     count of ticks on a target's
+     next turn. No locks: a unit
+     can't be delayed again until it
+     has acted, as with a stun.
+     Haste and slow come from step 3.
+   - 7b: a charged skill. It takes
+     the turn's action, then lands a
+     fixed count of ticks later at
+     its spot (5a), shown in the turn
+     order and on the arena. Foes can
+     walk out; delaying the caster
+     delays it; the caster knocked
+     out, it never lands.
+   - Cooldowns only if the owner
+     wants them beside pools: a count
+     of the unit's own turns.
+8. **Pools that differ (A7).**
+   - An ammo pool on one skill (a
+     refill of 0), with tests and the
+     minds counting shots left.
+   - Charge in bursts: decide what
+     that means (a refill only on a
+     turn that spent none, or a
+     recharge action), or drop it.
+   - The lock comes from step 3.
+9. **Ground and walls made
+   mid-fight.** After 5a. A skill
+   lays a patch or raises a wall at
+   a spot for a count of ticks (the
+   arena's ground already changes
+   for a while, and walls keep their
+   ids). Frost on water fits here.
+   This one could follow 0.1.0
+   instead: it changes no shape once
+   5a is in.
+10. **The balance pass (A8).** Last,
+    once the pieces hold still.
+    - Prices for a push, a pull, a
+      drain, a splash, depth, an
+      angle, a pierce, a hex and a
+      charge time.
+    - Heavy skills (PP2): worth
+      their wait over time, not only
+      as a burst.
+    - Fuller skill lists, Oswin's
+      first (PP1), so every new
+      piece is on two units or more.
+    - `BalanceTests` back in CI, as
+      agreed in 0.0.32.
+    - Then the tactical mind, made
+      clearly harder (AI1).
+
+Order: 1 to 4 are small and stand
+alone; 5a opens 6, 7b and 9; 10
+closes. Then 0.1.0.
+
+Still after 0.1.0, as nothing above
+leans on them: items and pickups,
+weather and arena traits, stealth,
+reviving the fallen, rarer passives
+(a damage cap, rebirth, absorb), the
+commander's bigger actions and a
+foes' commander, how a shot travels
+and a minimum range. Two are
+borderline, as both are fixed in
+code today: placing the party before
+a fight (`Arena.deploy`) and a win
+condition other than the last side
+standing (`Battle.winner`), which
+the games in `brainstorm-3.md` need.
+
+For the owner to decide:
+
+- Which steps are in 0.1.0, and
+  whether 9 waits.
+- What stops a hex: a ward and
+  `stoppedBy`, as proposed, or
+  something of its own.
+- Whether anything caps stacked
+  statuses (B2).
+- Whether a reaction should count as
+  spending its pool (B3).
+- Arc Lance: a spell or not.
+- Cooldowns: wanted, or pools alone.
+
 ## Next: the turn, from 0.0.32
 
 Proposed order; the owner picks.
