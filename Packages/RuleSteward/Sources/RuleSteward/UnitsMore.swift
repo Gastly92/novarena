@@ -10,8 +10,10 @@ public extension Unit {
   /// sears demons, and a prayer each turn
   /// that mends an ally (or herself): flesh
   /// fully, armor by half, machines not at
-  /// all. Pillar of Light and prayer share
-  /// her mana.
+  /// all; or, in its place, lays a hex on
+  /// a foe, who then takes a quarter more
+  /// (0.0.91). Pillar of Light and prayer
+  /// share her mana.
   static let maren = Unit(
     "Maren",
     kind: "war cleric",
@@ -56,6 +58,18 @@ public extension Unit {
         bonus: Bonus("prayer"),
         reach: .ranged(400),
         measure: .cast
+      ),
+      Ability(
+        "Condemn",
+        power: 0,
+        kind: .hex,
+        discipline: .faith,
+        contentID: "maren.condemn",
+        costs: [.mana: 30],
+        bonus: Bonus("prayer"),
+        reach: .ranged(400),
+        measure: .cast,
+        grants: .condemned
       ),
     ],
     contentID: "maren",

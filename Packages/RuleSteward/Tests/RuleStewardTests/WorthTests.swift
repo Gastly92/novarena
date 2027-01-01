@@ -62,6 +62,7 @@ final class WorthTests: XCTestCase {
     let worths = [
       Status.burning, .shocked, .chilled,
       .stunned, .focused, .shrouded,
+      .condemned,
     ]
     .map {
       $0.effect.worth(
@@ -69,7 +70,7 @@ final class WorthTests: XCTestCase {
       )
     }
     XCTAssertEqual(
-      worths, [300, 200, 100, 150, 0, 0]
+      worths, [300, 200, 100, 150, 0, 0, 200]
     )
     XCTAssertEqual(
       Effect.burn(150)
@@ -85,6 +86,25 @@ final class WorthTests: XCTestCase {
       poke("Poke"),
       poke("Brand", inflicts: .burning),
     ])
+    let turn = try XCTUnwrap(
+      battle.tacticalChoice
+    )
+    XCTAssertEqual(turn.action?.ability, 1)
+  }
+
+  /// Of a poke and a hex as the main
+  /// action, the hex: it's worth more
+  /// than the poke wears off.
+  func testPrefersHex() throws {
+    let hex = Ability(
+      "Condemn",
+      power: 0,
+      kind: .hex,
+      discipline: .unarmed,
+      reach: Fixtures.far,
+      grants: .condemned
+    )
+    let battle = duel([poke("Poke"), hex])
     let turn = try XCTUnwrap(
       battle.tacticalChoice
     )

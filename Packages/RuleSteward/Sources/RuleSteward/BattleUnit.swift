@@ -62,6 +62,13 @@ public struct BattleUnit: Sendable,
   /// The round it last reacted (a
   /// bodyguard's step in included).
   var reacted: Int?
+  /// Whether its next turn was pushed
+  /// back since it last acted: set as a
+  /// stun's delay lands, cleared only as
+  /// its own turn ends. While it's set
+  /// no stun's delay lands (`afflict`),
+  /// so it's never locked out.
+  public internal(set) var delayed = false
 
   /// The statuses on it, in the order
   /// they landed.

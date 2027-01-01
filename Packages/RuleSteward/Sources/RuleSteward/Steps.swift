@@ -262,6 +262,7 @@ public extension Battle {
       weight: progress?.weight ?? .normal,
       pace: pace
     ) * units[mover.id].taxed / 100
+    units[mover.id].delayed = false
     progress = nil
     scorch(mover.id)
     if winner == nil,

@@ -78,6 +78,10 @@ public enum Event: Sendable, Equatable {
   case stops(
     Struck, layer: String, Status
   )
+  /// A stun is held off: the unit's turn
+  /// was pushed back since it last
+  /// acted (no locks).
+  case holdsOff(String, Status)
   /// A hit knocks a unit back to a spot.
   case shoved(String, Point)
   /// A hit drained a unit's pool: how
@@ -193,6 +197,11 @@ extension Event: CustomStringConvertible {
       """
         \(unit.name)'s \(layer) stops \
       \(status.name)
+      """
+    case let .holdsOff(name, status):
+      """
+        \(name) can't be \(status.name) \
+      again yet
       """
     case let .shoved(name, spot):
       "  \(name) is pushed to \(spot)"

@@ -9,7 +9,9 @@ extension Effect {
   /// percent a turn (Shocked, 200); a
   /// hobble 1 a percent a turn (Chilled,
   /// 100); a stun 5 a tick (Stunned,
-  /// 150).
+  /// 150); a shelter over 100 (a hex: it
+  /// takes more) 4 a percent a turn
+  /// (Condemned, 200).
   /// Nothing for one that helps. A burn
   /// counts by the battle's `intensity`,
   /// in percent, as it burns by it.
@@ -30,7 +32,10 @@ extension Effect {
     case let .stun(ticks):
       ticks * 5
 
-    case .might, .shelter:
+    case let .shelter(percent):
+      max(0, percent - 100) * 4 * turns
+
+    case .might:
       0
     }
   }
