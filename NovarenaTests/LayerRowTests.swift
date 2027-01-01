@@ -78,7 +78,7 @@ final class LayerRowTests: XCTestCase {
   }
 
   /// Maren's Grace on Gerald's plate:
-  /// 101 to 476, the mended part
+  /// 101 to 453, the mended part
   /// blinking green; his body untouched.
   func testHeal() throws {
     let fight = Fight(stage: .healing)
@@ -92,7 +92,7 @@ final class LayerRowTests: XCTestCase {
         index: 0,
         whole: 2700,
         left: 101,
-        after: 476
+        after: 453
       ),
       LayerBar(
         index: 1,
@@ -105,12 +105,12 @@ final class LayerRowTests: XCTestCase {
       index: 0,
       whole: 2700,
       left: 101,
-      after: 476
+      after: 453
     )
     XCTAssertTrue(plate.mends)
     XCTAssertFalse(plate.breaks)
     XCTAssertEqual(
-      plate.change, 375.0 / 2700
+      plate.change, 352.0 / 2700
     )
   }
 

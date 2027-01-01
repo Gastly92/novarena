@@ -39,6 +39,31 @@ extension Effect {
       0
     }
   }
+
+  /// What taking it off a unit with
+  /// `turns` of it left is worth
+  /// (0.0.92), to a foe's loss or an
+  /// ally's gain: what it's worth to
+  /// leave (`worth`); a might or a
+  /// shelter 4 a percent a turn either
+  /// way (Shrouded, 100 a turn); a stun
+  /// nothing, its wait already served.
+  func relief(
+    for turns: Int,
+    at intensity: Int
+  ) -> Int {
+    switch self {
+    case .stun:
+      0
+
+    case let .might(percent),
+      let .shelter(percent):
+      abs(percent - 100) * 4 * turns
+
+    case .burn, .tax, .hobble:
+      worth(for: turns, at: intensity)
+    }
+  }
 }
 
 extension Ground {
@@ -94,6 +119,9 @@ extension Battle {
   /// What `forecast`, of a turn by
   /// `mover` that left the battle as
   /// `after`, is worth besides damage:
+  /// each status it takes off (a foe's
+  /// that helps it, an ally's that
+  /// harms: `relief`),
   /// each status it leaves on a foe, 5 a
   /// point it drains of what the foe
   /// holds in that pool, and the heat of
@@ -119,6 +147,11 @@ extension Battle {
     for hit in forecast.hits
     where units.indices.contains(hit.hit) {
       let foe = units[hit.hit]
+      worth += relief(
+        of: hit.strips,
+        on: foe,
+        at: intensity
+      )
       guard foe.side != mover.side else {
         continue
       }

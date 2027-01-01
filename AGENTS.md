@@ -63,11 +63,16 @@ uploading) runs in CI.
   (`ITERATION.md`: how it works, each
   build and how it felt, decisions, and
   the next pull requests). One pull
-  request at a time; after one that
-  changes the game merges, send it to
-  TestFlight and ask how it felt, and let
-  that choose the next. Record decisions
-  and feedback in `ITERATION.md`.
+  request at a time. Through the plan
+  to 0.1.0 there (owner's call, after
+  0.0.91), one follows the last as it
+  merges, and TestFlight and feedback
+  wait for the owner to ask; otherwise,
+  after one that changes the game
+  merges, send it to TestFlight and ask
+  how it felt, and let that choose the
+  next. Record decisions and feedback
+  in `ITERATION.md`.
 - For animation work start with the
   [unit guide][art-guide] and run its
   round-trip tests before changing art.

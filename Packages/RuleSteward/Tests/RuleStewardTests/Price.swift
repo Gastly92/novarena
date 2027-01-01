@@ -19,7 +19,10 @@ extension Ability {
   /// for a light wait (80%) and more for
   /// a heavy one (140%), 90% from afar,
   /// half as a bonus action, 90% if it
-  /// leaves a status, 60% aimed around
+  /// leaves a status, 90% if it takes
+  /// statuses off, 95% if it does more
+  /// against a status (it needs one
+  /// there), 60% aimed around
   /// (it lands on everyone caught); then
   /// 5 more
   /// a point of stamina or charge it
@@ -47,6 +50,12 @@ extension Ability {
     }
     if inflicts != nil {
       power = power * 90 / 100
+    }
+    if strips != nil {
+      power = power * 90 / 100
+    }
+    if preys != nil {
+      power = power * 95 / 100
     }
     if aim == .around {
       power = power * 60 / 100

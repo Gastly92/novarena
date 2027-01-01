@@ -236,7 +236,8 @@ public struct Battle: Sendable {
   /// Whether `chosen` by `mover` can be
   /// used on `target` (up): an attack on
   /// a foe, a heal on an ally (or itself)
-  /// with something it can mend.
+  /// with something it can mend or
+  /// take off.
   func isTarget(
     _ target: BattleUnit,
     of chosen: Ability,
@@ -253,8 +254,14 @@ public struct Battle: Sendable {
     guard chosen.kind.heals else {
       return target.side != mover.side
     }
-    return target.side == mover.side
-      && target.mendable(chosen.kind) != nil
+    guard target.side == mover.side else {
+      return false
+    }
+    let off = strippable(
+      chosen, from: target
+    )
+    return !off.isEmpty
+      || target.mendable(chosen.kind) != nil
   }
 
   /// Unit `target` takes `amount` of
@@ -322,8 +329,10 @@ public struct Battle: Sendable {
 }
 
 extension Battle {
-  /// Mends `target` with `ability`.
-  /// Heals don't grow with intensity.
+  /// Mends `target` with `ability`,
+  /// then takes off what it strips (a
+  /// cleanse, 0.0.92). Heals don't grow
+  /// with intensity.
   mutating func heal(
     _ target: Int,
     with ability: Ability
@@ -346,5 +355,6 @@ extension Battle {
         now: healed.layers[layer]
       ))
     }
+    strip(target, with: ability)
   }
 }

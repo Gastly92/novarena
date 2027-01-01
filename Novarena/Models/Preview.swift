@@ -86,7 +86,8 @@ extension Forecast {
   /// it's left, and the skill's status,
   /// said only when the layer it lands
   /// on is seen (a status a skill gives
-  /// lands on none: always said).
+  /// lands on none: always said); last,
+  /// each status it takes off.
   private static func worn(
     _ strike: Strike,
     _ struck: BattleUnit
@@ -123,7 +124,7 @@ extension Forecast {
     }
     lines += [strike.drains?.takes]
       .compactMap(\.self)
-    return lines
+    return lines + strike.stripLines
   }
 
   /// What `strike` leaves `struck`, if

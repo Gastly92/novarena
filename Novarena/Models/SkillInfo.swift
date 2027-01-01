@@ -146,8 +146,9 @@ extension Ability {
   /// what it carries on through once
   /// broken, where it lands, what it
   /// passes through, the status it
-  /// leaves and its area; "None" if
-  /// nothing.
+  /// leaves, its area, what it takes
+  /// off and what it preys on; "None"
+  /// if nothing.
   func effectLines(
     at intensity: Intensity
   ) -> [String] {
@@ -171,6 +172,7 @@ extension Ability {
       + (gives ?? [])
       + [
         splash?.line, pushLine, drain?.line,
+        stripLine, preyLine,
       ]
       .compactMap(\.self)
     return lines.isEmpty

@@ -35,12 +35,13 @@ public extension Unit {
       ),
       Ability(
         "Judgement Thrust",
-        power: 1600,
+        power: 1530,
         kind: .pierce,
         discipline: .blades,
         contentID: "gerald.judgement-thrust",
         costs: [.stamina: 40],
-        weight: .heavy
+        weight: .heavy,
+        preys: Prey(on: .hex, percent: 25)
       ),
       Ability(
         "Hilt of Dawn",

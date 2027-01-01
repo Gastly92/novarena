@@ -41,6 +41,7 @@ final class ForecastTests: XCTestCase {
           dodged: false,
           countered: false,
           warded: nil,
+          strips: [],
           inflicts: nil,
           stopped: nil,
           stopper: nil,

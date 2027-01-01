@@ -82,6 +82,15 @@ public enum Event: Sendable, Equatable {
   /// was pushed back since it last
   /// acted (no locks).
   case holdsOff(String, Status)
+  /// A skill takes a status off a unit
+  /// (0.0.92).
+  case strips(String, Status)
+  /// A hit does more to a unit with a
+  /// status it preys on, by name: how
+  /// much more, in percent (0.0.92).
+  case preys(
+    String, status: String, extra: Int
+  )
   /// A hit knocks a unit back to a spot.
   case shoved(String, Point)
   /// A hit drained a unit's pool: how
@@ -203,6 +212,10 @@ extension Event: CustomStringConvertible {
         \(name) can't be \(status.name) \
       again yet
       """
+    case let .strips(name, status):
+      "  \(name) loses \(status.name)"
+    case let .preys(name, status, extra):
+      "  \(name) is \(status): +\(extra)%"
     case let .shoved(name, spot):
       "  \(name) is pushed to \(spot)"
     case let .drained(name, lost, pool):

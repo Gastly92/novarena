@@ -1820,6 +1820,103 @@ starts.
     laying it on a unit of yours, and
     on one the commander has warded.
 
+- **0.0.92, taking statuses off** (PR
+  2 of [the plan][plan]).
+  - The owner's call after 0.0.91:
+    build the plan's pull requests one
+    after another, and give feedback
+    on the whole at the end, not a
+    TestFlight build and notes between
+    each. So "how it felt" is open for
+    0.0.91 onward.
+  - A skill can take statuses off its
+    target (`Ability.strips`,
+    `Strip.swift`): the newest one, or
+    all. A heal cleanses an ally of
+    hexes and conditions; a hit
+    dispels a foe's enchantments and
+    stances, if it wears a layer and
+    leaves the foe up (not through a
+    ward, nor if immune, as a drain).
+    A heal with a cleanse can go on an
+    ally with nothing to mend.
+  - Cleansing Stunned takes the status
+    off, not the wait already served,
+    and the unit still can't be
+    stunned again before it acts
+    (B1's mark stays).
+  - A skill can do more against a
+    target with a status of one kind
+    (`Ability.preys`, `Prey`); the log
+    says "B is Condemned: +25%".
+  - On units (U1, as suggested):
+    Maren's Grace also takes the
+    newest hex or condition off;
+    Isolde's Ice Shard takes the
+    newest enchantment or stance off
+    a foe it wears; Gerald's Judgement
+    Thrust does a quarter more to a
+    hexed foe (with Condemned's own
+    quarter, 56% more).
+  - Prices: a strip is 90% of the
+    power, a prey 95% (it needs a hex
+    there first). So Grace is 705
+    (750), Ice Shard 405 (450) and
+    Judgement Thrust 1530 (1600). The
+    sample battle's log changes only
+    in what the thrust takes: the same
+    turns, the same end.
+  - The minds: both count a prey in
+    what a hit would do. A bonus
+    strip goes where it's worth most:
+    what it wears or mends, and what
+    it takes off (`Effect.relief`: a
+    might or a shelter 4 a percent a
+    turn left, a burn, tax or hobble
+    as much as leaving it is worth, a
+    stun nothing). A dispel counts
+    only on a foe the hit would wear
+    and leave up: not through a ward,
+    nor on an immune layer (Dot's
+    review). A bonus skill that
+    would do nothing for anyone isn't
+    used. The tactical mind weighs a
+    main action's strip the same way.
+  - The screens: a skill's Info
+    ("Takes the newest hex or
+    condition off its target", "Takes
+    the newest enchantment or stance
+    off a foe it wears down", "25%
+    more against a hexed foe"), and
+    the preview's last lines ("Takes
+    off Shrouded").
+  - Simulated, plain minds, open
+    arena, no commander: in pairs and
+    threes every unit is within 2
+    points of 0.0.91 (Gerald 41% and
+    37%, Maren 56% and 54%, Isolde 46%
+    and 49%). One on one, Maren falls
+    to 38% (50%) and Rosie rises to
+    55% (44%): Maren now loses to
+    Rosie both ways round. Why wasn't
+    looked into (a smaller Grace, or
+    mana spent cleansing Burning);
+    it's inside the 33-66% band, and
+    the balance pass is PR 12 to 15.
+    The rest one on one as before.
+  - Not in this build: the preview
+    doesn't say a prey's share of the
+    damage (the numbers include it);
+    "Nothing to mend" is still what an
+    ally with nothing to mend or take
+    off says.
+  - To check at the end: Ice Shard on
+    Axiom under its Nano Shroud, and
+    on Tamsin in her Hunter's Focus;
+    Grace on a burning ally at full
+    health; Condemn, then Judgement
+    Thrust on the same foe.
+
 [plan]: #the-plan-to-010-proposed
 
 - **0.0.73, Gerald's attacks**.
@@ -3723,10 +3820,12 @@ it is only that).
 #### Every pull request
 
 - One at a time, in order. The next
-  starts once the last is merged, on
-  TestFlight, and the owner has said
-  how it felt (under Builds). That
-  can reorder or drop what follows:
+  starts once the last is merged.
+  Owner's call, after 0.0.91: no
+  TestFlight build and notes between
+  them; feedback on the whole comes
+  at the end (under Builds), and can
+  still reorder or drop what's left:
   update this list in the same pull
   request as the change it causes.
 - It bumps `MARKETING_VERSION` by one
@@ -3820,8 +3919,11 @@ it is only that).
     damage, shows on its card, wears
     off on time, and is stopped as
     H1 says.
-- [ ] **PR 2, taking statuses off
+- [x] **PR 2, taking statuses off
   and reading them** (A1). Needs U1.
+  Built in 0.0.92; the skill that
+  does more to a hexed foe is
+  Gerald's Judgement Thrust.
   - Rules: `Ability.strips`, a
     status kind and how many (one,
     the newest, or all). On a foe it
@@ -4111,13 +4213,18 @@ up.
   says which. Recommended: all but
   PR 11 (G1).
   - Owner: all 16.
-- [ ] **U1, who gets each new
+- [x] **U1, who gets each new
   skill?** Asked again in each pull
   request that names it, before its
   unit changes. The "Try it on"
   lines are suggestions.
   - PR 1 (owner): Maren, as
     suggested.
+  - Owner, after 0.0.91: as suggested
+    for every pull request left; the
+    builder picks names and prices,
+    and the owner changes what they
+    dislike at the end.
 - [x] **H1, what stops a hex?**
   Holds up PR 1. Recommended: a
   ward soaks it (using one of its
@@ -4126,12 +4233,14 @@ up.
   layer left, as a condition's.
   - Owner: as recommended. In
     0.0.91.
-- [ ] **S1, does anything cap
+- [x] **S1, does anything cap
   stacked statuses?** (B2.) Holds
   up PR 3. Recommended: no cap yet;
   the same status never stacks, and
   the balance pass looks again.
-- [ ] **L1, can movement be
+  - Owner: as recommended, no cap
+    yet.
+- [x] **L1, can movement be
   locked?** Holds up only that part
   of PR 3. A lock on movement is a
   root: the unit can't walk, but
@@ -4139,37 +4248,44 @@ up.
   yes, by the same shared check, so
   no pool is a special case; no
   unit gets a root in PR 3.
-- [ ] **R1, does a reaction count
+  - Owner: as recommended: yes, and
+    no unit gets a root in PR 3.
+- [x] **R1, does a reaction count
   as spending its pool?** (B3.)
   Holds up PR 4. Recommended: yes,
   a dodge is effort, so stamina
   doesn't rest after one.
-- [ ] **R2, is Arc Lance a spell?**
+  - Owner: as recommended, yes.
+- [x] **R2, is Arc Lance a spell?**
   Holds up PR 4. Recommended: no (a
   machine's arc), so it stays
   dodgeable and can't be countered,
   as now.
-- [ ] **C1, cooldowns beside
+  - Owner: as recommended, no.
+- [x] **C1, cooldowns beside
   pools?** Holds up only that part
   of PR 9. Recommended: no; pools
   and weight already pace skills.
-- [ ] **P1, what is charge in
+  - Owner: as recommended, no.
+- [x] **P1, what is charge in
   bursts?** Holds up only that part
   of PR 10. Recommended: drop it;
   charge differs enough once it can
   be locked and drained.
+  - Owner: as recommended, drop it.
 - [x] **G1, does PR 11 wait until
   after 0.1.0?** Recommended: yes;
   it changes no shape once PR 5 is
   in.
   - Owner: no; it's in 0.1.0 (O1).
-- [ ] **W1, placing the party and
+- [x] **W1, placing the party and
   other ways to win: before 0.1.0?**
   Both are fixed in code today
   (`Arena.deploy`, `Battle.winner`)
   and the games in `brainstorm-3.md`
   need them. Recommended: after;
   neither has a pull request above.
+  - Owner: as recommended, after.
 
 Still after 0.1.0, as nothing above
 leans on them: items and pickups,

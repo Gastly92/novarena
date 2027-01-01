@@ -201,6 +201,7 @@ public extension Battle {
       )
       return gains.map(\.gained).reduce(0, +)
     }
+    let prey = prey(of: ability, on: target)
     let amount = damage(
       ability,
       by: mover,
@@ -208,6 +209,7 @@ public extension Battle {
         || spot != mover.place,
       at: max(tick, mover.nextTurn)
     ) * angled / 100
+      * (100 + (prey?.extra ?? 0)) / 100
     let losses = struck.take(
       amount * target.sheltered / 100,
       from: ability
@@ -248,7 +250,9 @@ public extension Battle {
   /// ability at `index`, where it stands,
   /// that it would hurt (or heal) most, if
   /// it can use it; never a foe its hex
-  /// would be wasted on (`wastes`).
+  /// would be wasted on (`wastes`), nor
+  /// one it would do nothing for (a
+  /// stun taken off too late to help).
   private func plainTarget(
     _ index: Int,
     by actor: Int
@@ -273,6 +277,9 @@ public extension Battle {
             by: mover,
             to: $0
           )
+          && gain(
+            ability, by: mover, on: $0
+          ) > 0
       }
       .max {
         gain(ability, by: mover, on: $0)
@@ -282,7 +289,13 @@ public extension Battle {
   }
 
   /// `estimate` for `mover` where it
-  /// stands.
+  /// stands, and what its strip takes
+  /// off is worth (`relief`): a heal's
+  /// always; a hit's only if it wears
+  /// a layer and leaves the unit up,
+  /// as only then it dispels (not
+  /// through a ward, nor if immune;
+  /// Dot's review).
   private func gain(
     _ ability: Ability,
     by mover: BattleUnit,
@@ -291,11 +304,21 @@ public extension Battle {
     guard ability.grants == nil else {
       return 101 - target.percent
     }
-    return estimate(
+    let amount = estimate(
       ability,
       by: mover,
       on: target,
       from: mover.place
+    )
+    let lands = ability.kind.heals
+      || (1..<100_000).contains(amount)
+    guard lands else {
+      return amount
+    }
+    return amount + relief(
+      of: strippable(ability, from: target),
+      on: target,
+      at: intensity.percent
     )
   }
 }
