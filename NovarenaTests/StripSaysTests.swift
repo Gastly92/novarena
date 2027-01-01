@@ -25,8 +25,8 @@ final class StripSaysTests: XCTestCase {
   /// One against one, in reach of each
   /// other.
   private func duel(
-    _ party: Unit,
-    _ foe: Unit
+    _ party: RuleSteward.Unit,
+    _ foe: RuleSteward.Unit
   ) -> Battle {
     Battle(
       party: [party],
