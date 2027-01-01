@@ -46,12 +46,17 @@ extension Battle {
   }
 
   /// Whether `ability` by `mover` would
-  /// lay a hex on `target` for nothing:
-  /// it has it already, or its
-  /// outermost layer left (seen by all)
-  /// stops it; or paying for it would
-  /// leave `mover` short of its dearest
-  /// skill (`strains`). The plain mind
+  /// give or lay its status on `target`
+  /// for nothing: it's a hex or shares
+  /// its bonus (`choice`), and paying
+  /// for it would leave `mover` short
+  /// of its dearest other skill
+  /// (`strains`); or it mends and
+  /// `target` has nothing to mend, or
+  /// has it already; or, a hex,
+  /// `target` has it already, or its
+  /// outermost layer left (seen by
+  /// all) stops it. The plain mind
   /// doesn't spend on that; a ward it
   /// does, to use it up.
   func wastes(
@@ -59,11 +64,21 @@ extension Battle {
     on target: BattleUnit,
     by mover: BattleUnit
   ) -> Bool {
-    guard let hex = ability.grants,
-      hex.kind == .hex
-    else { return false }
-    guard !strains(ability, mover) else {
+    guard let hex = ability.grants else {
+      return false
+    }
+    let whole = target.has(hex)
+      || target.mendable(.mend) == nil
+    let idle = whole && hex.effects
+      .contains(where: \.isMend)
+    let short = strains(ability, mover)
+      && (hex.kind == .hex
+        || choice(ability, mover))
+    guard !short, !idle else {
       return true
+    }
+    guard hex.kind == .hex else {
+      return false
     }
     let outer = zip(
       target.layers, target.unit.layers
@@ -75,13 +90,34 @@ extension Battle {
     return target.has(hex) || stops == true
   }
 
+  /// Whether `ability` is one of
+  /// several of `mover`'s skills that
+  /// share a bonus (Maren's prayers,
+  /// one a turn): the mind keeps the
+  /// same reserve for each as for a
+  /// hex (0.0.93). A status with a
+  /// bonus of its own is given
+  /// whenever it can be paid for, as
+  /// before.
+  private func choice(
+    _ ability: Ability,
+    _ mover: BattleUnit
+  ) -> Bool {
+    mover.unit.abilities.contains {
+      $0.name != ability.name
+        && $0.bonus != nil
+        && $0.bonus?.group
+        == ability.bonus?.group
+    }
+  }
+
   /// Whether paying for `ability` would
   /// leave `mover` with less in a pool
-  /// than its dearest skill takes from
-  /// it: a hex isn't worth the spell it
-  /// would cost later (0.0.91: laying
-  /// Condemn each turn, Maren had no
-  /// mana for Pillar of Light or
+  /// than its dearest other skill takes
+  /// from it: a status isn't worth the
+  /// spell it would cost later (0.0.91:
+  /// laying Condemn each turn, Maren had
+  /// no mana for Pillar of Light or
   /// Grace).
   private func strains(
     _ ability: Ability,
@@ -89,6 +125,7 @@ extension Battle {
   ) -> Bool {
     ability.costs.contains { kind, cost in
       let dearest = mover.unit.abilities
+        .filter { $0.name != ability.name }
         .reduce(0) {
           max($0, $1.costs[kind] ?? 0)
         }

@@ -59,21 +59,20 @@ final class WorthTests: XCTestCase {
   /// What each status is worth on a foe;
   /// one that helps, nothing.
   func testStatuses() {
+    let foe = duel([]).units[1]
     let worths = [
       Status.burning, .shocked, .chilled,
       .stunned, .focused, .shrouded,
       .condemned,
     ]
     .map {
-      $0.effect.worth(
-        for: $0.turns, at: 100
-      )
+      $0.worth(at: 100, on: foe)
     }
     XCTAssertEqual(
       worths, [300, 200, 100, 150, 0, 0, 200]
     )
     XCTAssertEqual(
-      Effect.burn(150)
+      Effect.harm(150, .burn)
         .worth(for: 2, at: 110),
       330
     )

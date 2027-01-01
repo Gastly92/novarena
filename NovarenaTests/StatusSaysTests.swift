@@ -72,7 +72,7 @@ final class StatusSaysTests: XCTestCase {
       "moves 50% less"
     )
     XCTAssertEqual(
-      Effect.burn(150).says(
+      Effect.harm(150, .burn).says(
         at: Intensity(rounds: 94, skills: 4)
       ),
       """
@@ -144,9 +144,12 @@ final class StatusSaysTests: XCTestCase {
     try battle.act(Turn(
       action: Action(0, on: 1)
     ))
+    let struck = battle.units[1]
     XCTAssertEqual(
-      battle.units[1].statuses.map {
-        $0.says(at: battle.intensity)
+      struck.statuses.map {
+        $0.says(
+          at: battle.intensity, on: struck
+        )
       },
       [
         """

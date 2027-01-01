@@ -6,24 +6,30 @@ import RuleSteward
 
 extension Effect {
   /// What it does, in a few words: a
-  /// burn as it burns at `intensity`.
+  /// harm as it lands at `intensity`.
   func says(
     at intensity: Intensity
   ) -> String {
     switch self {
     case let .tax(percent):
-      String(localized: """
-        waits \(percent - 100)% longer
-        """)
+      Self.waits(percent)
     case let .hobble(percent):
       String(localized: """
         moves \(100 - percent)% less
         """)
-    case let .burn(power):
+    case let .harm(power, kind):
       String(localized: """
         takes \(intensity.scaled(power)) \
-        burn as each turn ends, before \
-        layers
+        \(kind.name) as each turn ends, \
+        before layers
+        """)
+    case let .mend(power):
+      String(localized: """
+        mends \(power) as each turn ends
+        """)
+    case let .lock(pool):
+      String(localized: """
+        can't spend \(pool.name)
         """)
     case let .stun(ticks):
       String(localized: """
@@ -37,6 +43,21 @@ extension Effect {
     case let .shelter(percent):
       Self.takes(percent)
     }
+  }
+
+  /// What a tax of `percent` says:
+  /// longer over 100, less under (a
+  /// haste, 0.0.93).
+  private static func waits(
+    _ percent: Int
+  ) -> String {
+    percent > 100
+      ? String(localized: """
+        waits \(percent - 100)% longer
+        """)
+      : String(localized: """
+        waits \(100 - percent)% less
+        """)
   }
 
   /// What a shelter of `percent` says:
@@ -55,6 +76,28 @@ extension Effect {
 }
 
 extension Status {
+  /// What it does, each effect in a few
+  /// words, as a list (0.0.93: Shocked
+  /// "waits 25% longer and can't spend
+  /// charge"); on `unit`, only what
+  /// does something to it (no locked
+  /// charge on a unit with none).
+  func does(
+    at intensity: Intensity,
+    on unit: BattleUnit? = nil
+  ) -> String {
+    effects
+      .filter { effect in
+        unit.map {
+          effect.idle(on: $0)
+        } != true
+      }
+      .map { $0.says(at: intensity) }
+      .formatted(.list(type: .and))
+  }
+}
+
+extension Status {
   /// What a skill that leaves it says, a
   /// line each: what it is and does, for
   /// how long, and the materials a hit
@@ -62,7 +105,7 @@ extension Status {
   func lines(
     at intensity: Intensity
   ) -> [String] {
-    let what = effect.says(at: intensity)
+    let what = does(at: intensity)
     let leaves = String(localized: """
       Leaves \(name) for \(lasts): \(what)
       """)
@@ -88,7 +131,7 @@ extension Status {
   func gives(
     at intensity: Intensity
   ) -> [String] {
-    let what = effect.says(at: intensity)
+    let what = does(at: intensity)
     let first = kind == .hex
       ? String(localized: """
         Lays \(name) on a foe for \
@@ -129,15 +172,17 @@ extension Status.Kind {
 }
 
 extension Afflicted {
-  /// What a unit's row says of it: its
-  /// name, what it does and the unit's
-  /// own turns left.
+  /// What `unit`'s row says of it: its
+  /// name, what it does to that unit
+  /// and the unit's own turns left.
   func says(
-    at intensity: Intensity
+    at intensity: Intensity,
+    on unit: BattleUnit
   ) -> String {
     let name = status.name
-    let what = status.effect
-      .says(at: intensity)
+    let what = status.does(
+      at: intensity, on: unit
+    )
     return String(localized: """
       \(name): \(what) (\(turns) left)
       """)

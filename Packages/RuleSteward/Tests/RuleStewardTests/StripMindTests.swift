@@ -138,7 +138,7 @@ final class StripMindTests: XCTestCase {
       .might(125),
       .shelter(75),
       .shelter(125),
-      .burn(150),
+      .harm(150, .burn),
       .tax(125),
       .hobble(50),
     ].map { $0.relief(for: 2, at: 100) }
