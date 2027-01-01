@@ -48,6 +48,10 @@ public struct Kind: Hashable, Sendable {
   public static let boon = Self(
     "boon", heals: true
   )
+  /// Harm that wears nothing: a skill
+  /// that only lays a hex on a foe
+  /// (`Ability.grants`).
+  public static let hex = Self("hex")
 }
 
 /// What a layer is made of: metal,

@@ -41,6 +41,7 @@ extension Battle {
     guard wall.isStanding,
       chosen.aim == .unit,
       !chosen.kind.heals,
+      chosen.grants == nil,
       Rules.matchup(
         wall: chosen.kind, wall.material
       ).percent > 0

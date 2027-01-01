@@ -35,10 +35,22 @@ extension Effect {
         hits \(percent - 100)% harder
         """)
     case let .shelter(percent):
-      String(localized: """
+      Self.takes(percent)
+    }
+  }
+
+  /// What a shelter of `percent` says:
+  /// less under 100, more over (a hex).
+  private static func takes(
+    _ percent: Int
+  ) -> String {
+    percent > 100
+      ? String(localized: """
+        takes \(percent - 100)% more
+        """)
+      : String(localized: """
         takes \(100 - percent)% less
         """)
-    }
   }
 }
 
@@ -54,28 +66,38 @@ extension Status {
     let leaves = String(localized: """
       Leaves \(name) for \(lasts): \(what)
       """)
-    let stopped = Ability.list(stoppedBy)
-      .map {
-        String(localized: "Stopped by \($0)")
-      }
-    return [leaves] + [stopped]
+    return [leaves] + [stoppedLine]
       .compactMap(\.self)
+  }
+
+  /// The materials that stop it, as a
+  /// line; none if nothing does.
+  private var stoppedLine: String? {
+    Ability.list(stoppedBy).map {
+      String(localized: "Stopped by \($0)")
+    }
   }
 }
 
 extension Status {
   /// What a skill that gives it says
   /// (0.0.74), a line each: what it is
-  /// and does, for how long, and who can
-  /// have it.
+  /// and does, for how long, who can
+  /// have it, and for a hex (0.0.91) the
+  /// materials that stop it.
   func gives(
     at intensity: Intensity
   ) -> [String] {
     let what = effect.says(at: intensity)
-    let first = String(localized: """
-      Gives \(name) for \(lasts): \(what)
-      """)
-    return [first, kind.says]
+    let first = kind == .hex
+      ? String(localized: """
+        Lays \(name) on a foe for \
+        \(lasts): \(what)
+        """)
+      : String(localized: """
+        Gives \(name) for \(lasts): \(what)
+        """)
+    return [first, kind.says, stoppedLine]
       .compactMap(\.self)
   }
 }
@@ -97,6 +119,10 @@ extension Status.Kind {
       String(localized: """
         A stance: only for itself, one at \
         a time
+        """)
+    case .hex:
+      String(localized: """
+        A hex: a ward soaks it
         """)
     }
   }

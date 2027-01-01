@@ -51,13 +51,18 @@ extension Battle {
   /// to `target` (up): one of its side
   /// that hasn't it already (it can't
   /// be topped up while it lasts), and
-  /// for a stance, only itself.
+  /// for a stance, only itself. A hex
+  /// is for a foe, who may have it
+  /// already (it starts afresh).
   func canGrant(
     _ status: Status,
     to target: BattleUnit,
     by mover: BattleUnit
   ) -> Bool {
-    target.side == mover.side
+    guard status.kind != .hex else {
+      return target.side != mover.side
+    }
+    return target.side == mover.side
       && !target.has(status)
       && (status.kind != .stance
         || target.id == mover.id)
@@ -70,11 +75,16 @@ extension Battle {
   /// gives itself doesn't, so it lasts
   /// as it would on an ally (from
   /// 0.0.90). A stance ends any other
-  /// stance on it.
+  /// stance on it. A hex is laid
+  /// instead (`curse`).
   mutating func grant(
     _ status: Status,
     to target: Int
   ) {
+    guard status.kind != .hex else {
+      curse(status, on: target)
+      return
+    }
     if status.kind == .stance {
       units[target].statuses.removeAll {
         $0.status.kind == .stance

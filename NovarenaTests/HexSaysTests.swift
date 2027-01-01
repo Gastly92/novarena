@@ -1,0 +1,68 @@
+@testable import Novarena
+import RuleSteward
+import XCTest
+
+/// Hexes (0.0.91): what the screens say
+/// of a skill that lays one on a foe.
+@MainActor
+final class HexSaysTests: XCTestCase {
+  /// Condemn's Info says what it lays,
+  /// for how long, what that does, and
+  /// what stops it.
+  func testInfo() {
+    XCTAssertEqual(
+      Unit.maren.abilities[3].effects,
+      [
+        """
+        Lays Condemned on a foe for 2 \
+        turns: takes 25% more
+        """,
+        "A hex: a ward soaks it",
+        "Stopped by energy",
+      ]
+    )
+  }
+
+  /// Maren, on turn, with Gorrum and
+  /// Kestrel-9 in reach: Condemn
+  /// previews the hex on Gorrum, the
+  /// shield that stops it on Kestrel-9,
+  /// and nothing on herself. Used,
+  /// Gorrum's row says what it does.
+  func testCondemn() {
+    let fight = Fight(
+      Battle(
+        party: [.maren],
+        foes: [.gorrum, .kestrel],
+        places: [
+          Point(x: 450, y: 400),
+          Point(x: 700, y: 300),
+          Point(x: 700, y: 500),
+        ]
+      ),
+      settings: .manual
+    )
+    XCTAssertEqual(fight.actor?.id, 0)
+    XCTAssertEqual(
+      fight.preview(of: 1, with: 3),
+      ["Condemned for 2 turns"]
+    )
+    XCTAssertEqual(
+      fight.preview(of: 2, with: 3),
+      ["Energy Shield stops Condemned"]
+    )
+    XCTAssertEqual(
+      fight.preview(of: 0, with: 3), []
+    )
+    fight.take(.use(Action(3, on: 1)))
+    XCTAssertEqual(
+      fight.battle.units[1].statuses
+        .map { $0.says(at: .full) },
+      [
+        """
+        Condemned: takes 25% more (2 left)
+        """,
+      ]
+    )
+  }
+}

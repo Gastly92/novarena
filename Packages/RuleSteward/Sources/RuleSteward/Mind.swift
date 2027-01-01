@@ -38,7 +38,8 @@ public extension Battle {
   /// on the most worn target (focusing
   /// fire). With nothing in reach, the
   /// plain choice's walk. Bonuses after,
-  /// as the plain choice's.
+  /// as the plain choice's (a hex on
+  /// the target first, `hexFirst`).
   var tacticalChoice: Turn? {
     guard let mover = try? ready() else {
       return nil
@@ -62,7 +63,7 @@ public extension Battle {
       return plainChoice
     }
     turn.bonuses = plainBonuses(after: turn)
-    return turn
+    return hexFirst(turn, by: mover)
   }
 }
 

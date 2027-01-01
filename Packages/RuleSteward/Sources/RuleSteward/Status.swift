@@ -12,15 +12,18 @@ public enum Effect: Sendable, Hashable {
   /// ends.
   case burn(Int)
   /// Its next turn comes this many ticks
-  /// later, once, as the status lands. It
-  /// can't land again while it lasts, so
-  /// a unit is never locked out.
+  /// later, once, as the status lands. No
+  /// stun lands on a unit whose turn was
+  /// pushed back since it last acted
+  /// (`BattleUnit.delayed`), so a unit is
+  /// never locked out.
   case stun(Int)
   /// Its hits do this many percent of
   /// the usual (0.0.74).
   case might(Int)
   /// It takes this many percent of every
-  /// hit, burn and scorch (0.0.74).
+  /// hit, burn and scorch (0.0.74): less
+  /// under 100, more over (a hex).
   case shelter(Int)
 }
 
@@ -49,6 +52,11 @@ public struct Status: Sendable, Hashable {
     /// up itself: one at a time, a new
     /// one ending the last.
     case stance
+    /// Magic laid on a foe by a skill
+    /// that does no damage (0.0.91).
+    /// Different ones stack; the same
+    /// one starts afresh (`curse`).
+    case hex
   }
 
   /// The name shown to players.
@@ -191,22 +199,28 @@ extension BattleUnit {
 
 extension Battle {
   /// Leaves `status` on unit `target`,
-  /// hit on its layer at `layer`, unless
-  /// that layer's material stops it, or
-  /// it's a stun on a unit still stunned.
-  /// Landing again starts its turns
+  /// hit on its layer at `layer` (none
+  /// for a hex on a unit with no layer
+  /// left), unless that layer's material
+  /// stops it, or it's a stun on a unit
+  /// whose turn was pushed back since it
+  /// last acted (held off, logged: no
+  /// locks, whichever stun came first
+  /// and whether or not it's still on
+  /// it). Landing again starts its turns
   /// afresh.
   mutating func afflict(
     _ target: Int,
     with status: Status,
-    through layer: Int
+    through layer: Int?
   ) {
     let unit = units[target]
     let name = unit.unit.name
-    let hit = unit.unit.layers[layer]
-    guard !status.stoppedBy
-      .contains(hit.material)
-    else {
+    let hit = layer.map {
+      unit.unit.layers[$0]
+    }
+    if let hit, status.stoppedBy
+      .contains(hit.material) {
       log.append(.stops(
         Struck(name: name, id: target),
         layer: hit.name,
@@ -216,10 +230,12 @@ extension Battle {
     }
     if case let .stun(ticks) =
       status.effect {
-      guard !unit.has(status) else {
+      guard !unit.delayed else {
+        log.append(.holdsOff(name, status))
         return
       }
       units[target].nextTurn += ticks
+      units[target].delayed = true
     }
     units[target].statuses.removeAll {
       $0.status == status

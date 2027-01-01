@@ -88,7 +88,9 @@ public extension Battle {
   /// (bodyguards aside), among
   /// those it can reach this turn, walking
   /// up to it; if none, it walks toward the
-  /// one that would. The first on a tie. A
+  /// one that would. The first on a tie.
+  /// A hex among its bonuses goes on the
+  /// action's target first (`hexFirst`). A
   /// stand-in for real tactics, so whole
   /// battles can be played and read.
   var plainChoice: Turn? {
@@ -126,7 +128,7 @@ public extension Battle {
       turn.bonuses = plainBonuses(
         after: turn
       )
-      return turn
+      return hexFirst(turn, by: mover)
     }
   }
 
@@ -245,7 +247,8 @@ public extension Battle {
   /// The target in reach of `actor`'s
   /// ability at `index`, where it stands,
   /// that it would hurt (or heal) most, if
-  /// it can use it.
+  /// it can use it; never a foe its hex
+  /// would be wasted on (`wastes`).
   private func plainTarget(
     _ index: Int,
     by actor: Int
@@ -261,6 +264,7 @@ public extension Battle {
           && isTarget(
             $0, of: ability, by: mover
           )
+          && !wastes(ability, on: $0)
           && reaches(
             ability,
             from: mover.place,
