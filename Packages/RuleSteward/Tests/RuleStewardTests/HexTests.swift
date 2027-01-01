@@ -159,10 +159,15 @@ final class HexTests: XCTestCase {
   }
 
   /// A ward soaks a hex, using one of
-  /// its hits.
+  /// its hits; the forecast says so,
+  /// with the hits left.
   func testWardSoaks() throws {
     var fight = Hexes.battle()
     fight.units[2].wards = 2
+    let strike = try fight
+      .forecast(1, on: 2).strike
+    XCTAssertEqual(strike?.warded, 1)
+    XCTAssertNil(strike?.inflicts)
     try fight.use(1, on: 2)
     XCTAssertTrue(
       fight.units[2].statuses.isEmpty
@@ -235,6 +240,26 @@ final class HexTests: XCTestCase {
     Fixtures.expect(.badTarget) {
       try fight.use(1, on: wall)
     }
+  }
+
+  /// Gorrum, warded by the foes'
+  /// commander, which goes first: the
+  /// forecast of Maren's Condemn on him
+  /// says the ward soaks it.
+  func testCommandersWard() throws {
+    var fight = Battle(
+      party: [.maren],
+      foes: [.gorrum],
+      places: Fixtures.together(2),
+      commander: .foes
+    )
+    try fight.command(.ward(1))
+    XCTAssertEqual(fight.next, 0)
+    XCTAssertEqual(
+      try fight.forecast(3, on: 1)
+        .strike?.warded,
+      Battle.wardHits - 1
+    )
   }
 
   /// Maren's Condemn: for 30 mana, on

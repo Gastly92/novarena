@@ -1782,8 +1782,11 @@ starts.
     turns: takes 25% more", "A hex: a
     ward soaks it", "Stopped by
     energy"), the preview ("Condemned
-    for 2 turns", or the layer that
-    stops it) and the foe's row.
+    for 2 turns", the layer that stops
+    it, or "Its ward soaks it (2
+    left)": a hit on a warded unit
+    says that now too; Dot's review)
+    and the foe's row.
     Maren's skill list has a fourth
     row, so her pictures need
     recording again.

@@ -42,6 +42,10 @@ public struct Strike: Sendable, Equatable {
   public let dodged: Bool
   /// Whether a foe would counter it.
   public let countered: Bool
+  /// The hits left in the unit's ward,
+  /// if the ward soaks it (a hit, or a
+  /// hex: 0.0.91, Dot's review).
+  public let warded: Int?
   /// The status it leaves on the unit
   /// hit, if it lands.
   public let inflicts: Status?
@@ -169,6 +173,7 @@ public extension Battle {
       immune: before == now,
       dodged: false,
       countered: false,
+      warded: nil,
       inflicts: nil,
       stopped: nil,
       stopper: nil,
@@ -260,6 +265,9 @@ public extension Battle {
       countered: added.contains(
         where: \.counters
       ),
+      warded: added.lazy.compactMap {
+        $0.wardLeft(of: now.unit.name)
+      }.first,
       inflicts: added.lazy.compactMap {
         $0.afflicts(now.unit.name)
       }.first,
@@ -326,6 +334,16 @@ private extension Event {
       return true
     }
     return false
+  }
+
+  /// The hits left in the ward of the
+  /// unit named `name`, if it says that
+  /// ward soaks something.
+  func wardLeft(of name: String) -> Int? {
+    guard case let .ward(unit, left) = self,
+      unit == name
+    else { return nil }
+    return left
   }
 
   /// The status it leaves on the unit

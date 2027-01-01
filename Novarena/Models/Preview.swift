@@ -147,8 +147,10 @@ extension Forecast {
   }
 
   /// What a strike that does nothing
-  /// says: immune, countered or dodged;
-  /// none if it does something.
+  /// says: immune, countered, soaked by
+  /// a ward (with the hits left in it)
+  /// or dodged; none if it does
+  /// something.
   private func notice(
     _ strike: Strike,
     _ battle: Battle
@@ -158,6 +160,11 @@ extension Forecast {
     }
     if strike.countered {
       return String(localized: "Countered")
+    }
+    if let left = strike.warded {
+      return String(localized: """
+        Its ward soaks it (\(left) left)
+        """)
     }
     guard strike.dodged else {
       return nil

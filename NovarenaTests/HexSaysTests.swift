@@ -65,4 +65,32 @@ final class HexSaysTests: XCTestCase {
       ]
     )
   }
+
+  /// Gorrum, warded by the foes'
+  /// commander: Condemn's preview says
+  /// the ward soaks it, and how many
+  /// hits the ward has left after (Dot's
+  /// review: it said nothing, though
+  /// Use spent the mana).
+  func testWarded() throws {
+    var battle = Battle(
+      party: [.maren],
+      foes: [.gorrum],
+      places: [
+        Point(x: 450, y: 400),
+        Point(x: 700, y: 400),
+      ],
+      commander: .foes
+    )
+    try battle.command(.ward(1))
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    XCTAssertEqual(fight.actor?.id, 0)
+    let left = Battle.wardHits - 1
+    XCTAssertEqual(
+      fight.preview(of: 1, with: 3),
+      ["Its ward soaks it (\(left) left)"]
+    )
+  }
 }

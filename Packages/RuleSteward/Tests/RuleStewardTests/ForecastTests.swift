@@ -40,6 +40,7 @@ final class ForecastTests: XCTestCase {
           immune: false,
           dodged: false,
           countered: false,
+          warded: nil,
           inflicts: nil,
           stopped: nil,
           stopper: nil,
