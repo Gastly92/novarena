@@ -3698,14 +3698,32 @@ it is only that).
     stopped (H1). Different hexes
     stack; the same one starts
     afresh.
-  - B1: in `afflict`, no stun lands
-    on a unit that has any stun, by
-    effect, not by status.
+  - B1: the no-locks rule moves off
+    the status and onto the unit. A
+    `BattleUnit` remembers that its
+    next turn was pushed back since
+    it last acted: set as a stun's
+    delay lands, cleared only as its
+    own turn ends. While it's set,
+    no stun's delay lands (`afflict`
+    logs that it's held off), by
+    any status and whether or not
+    the first stun is still on it,
+    so taking a stun off (PR 2)
+    never opens the way to another.
+    PR 8's delay sets and reads the
+    same mark.
   - Minds: `Worth.swift` weighs a
     hex as it does a condition.
   - Tests: `StatusTests`,
     `GrantTests`, `WorthTests`; two
-    different stuns don't stack.
+    different stuns don't stack; a
+    stun whose status has gone
+    before the unit acts (taken off
+    by hand in the test, until PR 2)
+    still holds off the next; after
+    the unit's turn, one lands
+    again.
   - Try it on: Maren, a hex that
     makes a foe take a quarter more
     (`shelter(125)`) for 2 turns,
@@ -3729,6 +3747,13 @@ it is only that).
   - Logged with a new `Event`; the
     forecast says what would come
     off.
+  - Cleansing Stunned takes the
+    status off, not the delay
+    already served, and leaves PR
+    1's mark set. Test: a stun, a
+    cleanse, then a second stun
+    before the unit acts doesn't
+    delay it.
   - Try it on: Grace also cleanses
     one condition or hex; Isolde's
     Ice Shard dispels one
@@ -3739,7 +3764,7 @@ it is only that).
     a preview shows both before
     committing.
 - [ ] **PR 3, effects open up** (A2,
-  B2). Needs S1, U1.
+  B2). Needs S1, L1, U1.
   - Rules: `Effect.burn(Int)`
     becomes damage over time of any
     `Kind` (scaled by intensity,
@@ -3747,13 +3772,33 @@ it is only that).
     is data. `tax` under 100 is
     haste: keep the one case, test
     both ways. New: a lock on a
-    `PoolKind` (can't pay from it
-    while it lasts; `affords`), and
-    mending over time (not scaled by
-    intensity).
+    `PoolKind`, and mending over
+    time (not scaled by intensity).
+  - The lock stops every payment
+    the unit chooses to make from
+    that pool, through one check
+    they all share: an ability's
+    cost (`affords`), a reaction
+    (`canReact`, which reads the
+    pool itself today) and, if L1
+    says movement can be locked,
+    walking (`move`, which spends
+    it apart). What's done to the
+    unit is not a payment: a locked
+    pool can still be drained
+    (`lose`), and still refills and
+    rests.
   - S1 decides any cap on stacking.
   - Tests: `StatusTests`,
-    `BurnTests`, `PoolTests`.
+    `BurnTests`, `PoolTests`,
+    `ReactionTests`: with mana
+    locked, no spell and no
+    counterspell; with stamina
+    locked, no dodge; a drain still
+    takes from a locked pool; the
+    forecast and `canUse` say the
+    skill can't be paid for;
+    movement by L1.
   - Try it on: a poison on Wren's
     Dagger Throw; a haste from
     Maren or the commander; a lock
@@ -3857,10 +3902,13 @@ it is only that).
     target's next turn by a fixed
     count of ticks: later for a
     foe, sooner for an ally, never
-    before now. No locks: a unit
-    delayed can't be delayed again
-    until it has acted (the stun
-    rule, and a stun counts).
+    before now. No locks: a delay
+    sets and reads PR 1's mark on
+    the unit, so one delayed or
+    stunned can't be pushed back
+    again, by either, until its
+    own turn has ended. A quicken
+    doesn't set it.
   - App: the turn order shows where
     the target would land.
   - Tests: `TimelineTests`.
@@ -3991,6 +4039,14 @@ up.
   up PR 3. Recommended: no cap yet;
   the same status never stacks, and
   the balance pass looks again.
+- [ ] **L1, can movement be
+  locked?** Holds up only that part
+  of PR 3. A lock on movement is a
+  root: the unit can't walk, but
+  can still be pushed. Recommended:
+  yes, by the same shared check, so
+  no pool is a special case; no
+  unit gets a root in PR 3.
 - [ ] **R1, does a reaction count
   as spending its pool?** (B3.)
   Holds up PR 4. Recommended: yes,
