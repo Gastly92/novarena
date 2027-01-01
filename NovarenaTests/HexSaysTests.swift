@@ -93,4 +93,40 @@ final class HexSaysTests: XCTestCase {
       ["Its ward soaks it (\(left) left)"]
     )
   }
+
+  /// A hit a bodyguard takes on his
+  /// ward names him, and the hits his
+  /// ward has left (Dot's review: the
+  /// ward's line came without him, as
+  /// if it were the aimed unit's).
+  /// Gerald strikes Rosie; Oswin,
+  /// warded, steps in.
+  func testWardedBodyguard() throws {
+    var battle = Battle(
+      party: [.gerald],
+      foes: [.rosie, .oswin],
+      places: [
+        Point(x: 590, y: 400),
+        Point(x: 500, y: 400),
+        Point(x: 500, y: 500),
+      ],
+      commander: .foes
+    )
+    try battle.act(Turn())
+    try battle.command(.ward(2))
+    try battle.act(Turn())
+    try battle.act(Turn())
+    XCTAssertEqual(battle.next, 0)
+    let fight = Fight(
+      battle, settings: .manual
+    )
+    let left = Battle.wardHits - 1
+    XCTAssertEqual(
+      fight.preview(of: 1, with: 0),
+      [
+        "Oswin takes it instead",
+        "Its ward soaks it (\(left) left)",
+      ]
+    )
+  }
 }

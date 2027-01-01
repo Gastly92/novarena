@@ -11,7 +11,13 @@ extension Forecast {
       return []
     }
     if let line = notice(strike, battle) {
-      return [line] + caught(in: battle)
+      // A ward is the unit's who takes
+      // it: a bodyguard's is named.
+      let first = strike.warded.map { _ in
+        instead(strike, target, battle)
+      }
+      return (first ?? []) + [line]
+        + caught(in: battle)
     }
     let hit = strike.hit
     if let wall = battle.wall(of: hit) {
@@ -19,16 +25,31 @@ extension Forecast {
         strike, on: battle.arena.walls[wall]
       )
     }
-    var lines: [String] = []
     let struck = battle.units[strike.hit]
-    if strike.hit != target {
-      let name = struck.unit.name
-      lines.append(String(
-        localized: "\(name) takes it instead"
-      ))
+    return instead(strike, target, battle)
+      + Self.worn(strike, struck)
+      + caught(in: battle)
+  }
+
+  /// Who takes `strike` in place of
+  /// `target`, as a line: a bodyguard
+  /// who steps in; none if it lands on
+  /// `target` itself.
+  private func instead(
+    _ strike: Strike,
+    _ target: Int,
+    _ battle: Battle
+  ) -> [String] {
+    guard strike.hit != target else {
+      return []
     }
-    lines += Self.worn(strike, struck)
-    return lines + caught(in: battle)
+    let name = battle.units[strike.hit]
+      .unit.name
+    return [
+      String(
+        localized: "\(name) takes it instead"
+      ),
+    ]
   }
 
   /// What its area does, a line each:
