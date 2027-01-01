@@ -45,19 +45,26 @@ extension Battle {
     )
   }
 
-  /// Whether `ability` would lay a hex
-  /// on `target` for nothing: it has it
-  /// already, or its outermost layer
-  /// left (seen by all) stops it. The
-  /// plain mind doesn't spend on that;
-  /// a ward it does, to use it up.
+  /// Whether `ability` by `mover` would
+  /// lay a hex on `target` for nothing:
+  /// it has it already, or its
+  /// outermost layer left (seen by all)
+  /// stops it; or paying for it would
+  /// leave `mover` short of its dearest
+  /// skill (`strains`). The plain mind
+  /// doesn't spend on that; a ward it
+  /// does, to use it up.
   func wastes(
     _ ability: Ability,
-    on target: BattleUnit
+    on target: BattleUnit,
+    by mover: BattleUnit
   ) -> Bool {
     guard let hex = ability.grants,
       hex.kind == .hex
     else { return false }
+    guard !strains(ability, mover) else {
+      return true
+    }
     let outer = zip(
       target.layers, target.unit.layers
     )
@@ -66,6 +73,28 @@ extension Battle {
       hex.stoppedBy.contains($0.1.material)
     }
     return target.has(hex) || stops == true
+  }
+
+  /// Whether paying for `ability` would
+  /// leave `mover` with less in a pool
+  /// than its dearest skill takes from
+  /// it: a hex isn't worth the spell it
+  /// would cost later (0.0.91: laying
+  /// Condemn each turn, Maren had no
+  /// mana for Pillar of Light or
+  /// Grace).
+  private func strains(
+    _ ability: Ability,
+    _ mover: BattleUnit
+  ) -> Bool {
+    ability.costs.contains { kind, cost in
+      let dearest = mover.unit.abilities
+        .reduce(0) {
+          max($0, $1.costs[kind] ?? 0)
+        }
+      return mover.amount(in: kind) - cost
+        < dearest
+    }
   }
 
   /// `turn` by `mover`, with each hex
@@ -85,7 +114,8 @@ extension Battle {
         == .hex
         && !wastes(
           all[$0.ability],
-          on: units[$0.target]
+          on: units[$0.target],
+          by: mover
         )
     }
     var first = turn

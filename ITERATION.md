@@ -1771,7 +1771,10 @@ starts.
     foe they hit before the hit, not
     after; not on a foe that has it,
     nor one whose outer layer stops
-    it. The tactical mind weighs a
+    it; and only if they could still
+    pay for their dearest skill after
+    (Maren keeps 50 mana for Pillar of
+    Light). The tactical mind weighs a
     shelter over 100 at 4 a percent a
     turn (Condemned, 200), as a tax.
   - The screens: the skill's Info
@@ -1785,22 +1788,23 @@ starts.
     row, so her pictures need
     recording again.
   - Simulated, plain minds, open
-    arena, no commander (0.0.90 →
-    0.0.91). Maren: one on one 50% →
-    27%, pairs 55% → 54%, threes 53% →
-    54%. One on one is 18 battles
-    and hers are close: the plain mind
-    spends 30 mana on Condemn that
-    Pillar of Light then lacks, and 4
-    flip (Rosie and Axiom, both ways
-    round: Rosie 44% → 55%, Axiom 55%
-    → 66%). Under the 33% floor, so
-    one for the balance pass (PR 15)
-    or a mind that saves mana (PR 16).
-    At 20 mana: 22% and 57%; at 15:
-    44% and 63%, so the price isn't
-    the fix. The sample battle's log
-    is unchanged.
+    arena, no commander: every unit's
+    win rate is as in 0.0.90 (Maren
+    50% one on one, 55% in pairs, 53%
+    in threes). The minds seldom lay
+    Condemn: only when Maren has 80
+    mana and uses her mace. Without
+    the rule about mana they laid it
+    every turn, she had none left for
+    Pillar of Light or Grace, and won
+    27% one on one (pairs 54%, threes
+    54%); a cheaper Condemn didn't
+    mend that (20 mana: 22% and 57%;
+    15: 44% and 63%). So how good
+    Condemn is in a player's hands
+    isn't measured yet; a mind that
+    plans its mana is PR 16's. The
+    sample battle's log is unchanged.
   - Not in this build: a held-off stun
     isn't in the preview (as before,
     it says nothing); a hex has no

@@ -264,7 +264,9 @@ public extension Battle {
           && isTarget(
             $0, of: ability, by: mover
           )
-          && !wastes(ability, on: $0)
+          && !wastes(
+            ability, on: $0, by: mover
+          )
           && reaches(
             ability,
             from: mover.place,

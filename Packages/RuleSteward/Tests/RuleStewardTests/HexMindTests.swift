@@ -42,6 +42,32 @@ final class HexMindTests: XCTestCase {
     XCTAssertEqual(next.bonuses, [])
   }
 
+  /// The plain mind keeps mana for its
+  /// dearest skill: Maren, full, lays
+  /// Condemn with her mace (70 left for
+  /// Pillar of Light's 50), not once
+  /// she's down to 79.
+  func testMindKeepsMana() {
+    var fight = Battle(
+      party: [.maren],
+      foes: [.gorrum],
+      places: Fixtures.together(2)
+    )
+    fight.units[1].nextTurn = 10_000
+    XCTAssertEqual(
+      fight.plainChoice,
+      Turn(
+        opens: [Action(3, on: 1)],
+        action: Action(0, on: 1)
+      )
+    )
+    fight.units[0].pools[1] = 64
+    XCTAssertEqual(
+      fight.plainChoice,
+      Turn(action: Action(0, on: 1))
+    )
+  }
+
   /// A hex on another foe than the one
   /// it hits (C, more worn) comes after
   /// the hit, as bonuses do.
