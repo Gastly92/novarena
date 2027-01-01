@@ -104,6 +104,12 @@ public struct Ability: Sendable {
   public let drain: Drain?
   public let aim: Aim
   public let grants: Status?
+  /// How many statuses it takes off its
+  /// target, if any (`Strip`).
+  public let strips: Strip?
+  /// The kind of status it does more
+  /// against, if any (`Prey`).
+  public let preys: Prey?
 
   /// An attack; melee, half a metre from
   /// edge to edge, unless `reach` says.
@@ -127,7 +133,9 @@ public struct Ability: Sendable {
     push: Int? = nil,
     drain: Drain? = nil,
     aim: Aim = .unit,
-    grants: Status? = nil
+    grants: Status? = nil,
+    strips: Strip? = nil,
+    preys: Prey? = nil
   ) {
     self.name = name
     self.contentID = contentID
@@ -149,5 +157,7 @@ public struct Ability: Sendable {
     self.drain = drain
     self.aim = aim
     self.grants = grants
+    self.strips = strips
+    self.preys = preys
   }
 }

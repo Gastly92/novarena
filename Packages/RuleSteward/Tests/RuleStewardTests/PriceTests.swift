@@ -25,8 +25,9 @@ final class PriceTests: XCTestCase {
   /// A plain skill is 1000; a light one
   /// 800; heavy and ranged with a status
   /// for 40 mana, 1534; a ranged bonus
-  /// action for 30 mana, 750; ranged
-  /// with a status for 50 charge, 1060.
+  /// action that strips, for 30 mana,
+  /// 705; ranged with a status for 50
+  /// charge, 1060.
   func testListPower() {
     let powers = [
       Unit.rosie.abilities[0],
@@ -36,7 +37,7 @@ final class PriceTests: XCTestCase {
       Unit.kestrel.abilities[1],
     ].map(\.listPower)
     XCTAssertEqual(
-      powers, [1000, 800, 1534, 750, 1060]
+      powers, [1000, 800, 1534, 705, 1060]
     )
   }
 }

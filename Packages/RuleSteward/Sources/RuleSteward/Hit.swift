@@ -42,9 +42,10 @@ extension Battle {
 
   /// `ability` from `actor` lands on unit
   /// `target`, unless it dodges: the
-  /// hit, more off its front, then its
-  /// splash (unless left out), push and
-  /// drain.
+  /// hit, more off its front and on a
+  /// status it preys on, then its
+  /// splash (unless left out), push,
+  /// drain and strip.
   mutating func land(
     _ ability: Ability,
     on target: Int,
@@ -65,11 +66,22 @@ extension Battle {
         extra: extra
       ))
     }
+    let prey = prey(
+      of: ability, on: units[target]
+    )
+    if let prey {
+      log.append(.preys(
+        units[target].unit.name,
+        status: prey.name,
+        extra: prey.extra
+      ))
+    }
     let amount = damage(ability, from: actor)
     let before = units[target].layers
     strike(
       target,
-      by: amount * (100 + extra) / 100,
+      by: amount * (100 + extra) / 100
+        * (100 + (prey?.extra ?? 0)) / 100,
       with: ability
     )
     if splashes {
@@ -84,6 +96,9 @@ extension Battle {
       worn: before
     )
     drain(
+      target, with: ability, worn: before
+    )
+    dispel(
       target, with: ability, worn: before
     )
   }

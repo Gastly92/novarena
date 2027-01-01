@@ -46,6 +46,9 @@ public struct Strike: Sendable, Equatable {
   /// if the ward soaks it (a hit, or a
   /// hex: 0.0.91, Dot's review).
   public let warded: Int?
+  /// The statuses it takes off the
+  /// unit, newest first (0.0.92).
+  public let strips: [Status]
   /// The status it leaves on the unit
   /// hit, if it lands.
   public let inflicts: Status?
@@ -174,6 +177,7 @@ public extension Battle {
       dodged: false,
       countered: false,
       warded: nil,
+      strips: [],
       inflicts: nil,
       stopped: nil,
       stopper: nil,
@@ -268,6 +272,9 @@ public extension Battle {
       warded: added.lazy.compactMap {
         $0.wardLeft(of: now.unit.name)
       }.first,
+      strips: added.compactMap {
+        $0.stripped(from: now.unit.name)
+      },
       inflicts: added.lazy.compactMap {
         $0.afflicts(now.unit.name)
       }.first,
@@ -344,6 +351,17 @@ private extension Event {
       unit == name
     else { return nil }
     return left
+  }
+
+  /// The status it takes off the unit
+  /// named `name`, if it says so.
+  func stripped(
+    from name: String
+  ) -> Status? {
+    guard case let .strips(unit, status)
+      = self, unit == name
+    else { return nil }
+    return status
   }
 
   /// The status it leaves on the unit

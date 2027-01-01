@@ -66,8 +66,8 @@ final class TacticTests: XCTestCase {
 
   /// After its main action, a unit adds
   /// the bonus actions it can: Gerald's
-  /// Judgement Thrust (1600 beats Holy
-  /// Blade's 1000, even from the front),
+  /// Judgement Thrust (1530 beats Holy
+  /// Blade's 1000, half more on flesh),
   /// then his Hilt of Dawn.
   func testUsesBonuses() {
     let battle = Battle(

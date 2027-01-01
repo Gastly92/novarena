@@ -50,14 +50,15 @@ public extension Unit {
       ),
       Ability(
         "Grace",
-        power: 750,
+        power: 705,
         kind: .mend,
         discipline: .faith,
         contentID: "maren.grace",
         costs: [.mana: 30],
         bonus: Bonus("prayer"),
         reach: .ranged(400),
-        measure: .cast
+        measure: .cast,
+        strips: .newest
       ),
       Ability(
         "Condemn",
@@ -264,13 +265,14 @@ public extension Unit {
       ),
       Ability(
         "Ice Shard",
-        power: 450,
+        power: 405,
         kind: .freeze,
         discipline: .frost,
         contentID: "isolde.ice-shard",
         bonus: Bonus("cantrip"),
         reach: .ranged(350),
-        measure: .cast
+        measure: .cast,
+        strips: .newest
       ),
       Ability(
         "Chill Touch",
