@@ -3537,6 +3537,556 @@ traits and weather fit in without
 changing what's above, so they can
 follow 0.1.0.
 
+### The audit after 0.0.90
+
+A read of `Packages/RuleSteward` at
+0.0.90 against `brainstorm-2.md` and the
+lists above (Claude). Read only: no
+tests or simulator were run for it.
+
+What's in place and needs no more
+before 0.1.0: the timeline, the damage
+formula, intensity and Stoke, layers
+and the matchup table, knockback,
+splash, skills all round their user,
+drains, stances and enchantments, the
+commander, previews and both minds.
+
+What's missing, where adding it later
+would change the rules' shapes, not
+only their data:
+
+- **A1, no hexes.** `Status.Kind` is a
+  condition, an enchantment or a
+  stance. A status reaches a foe only
+  through a hit that wears a layer
+  (`inflicts`); `grants` is for the
+  user's own side. So a curse with no
+  damage can't be written. Nothing
+  takes a status off, and no skill
+  reads what its target has on it.
+- **A2, a closed list of effects.**
+  `Effect` is tax, hobble, burn, stun,
+  might and shelter. Damage over time
+  is burn alone, so poison is a new
+  case. No haste, no lock on a pool,
+  no mending over time.
+- **A3, no aiming at the ground.** An
+  `Action` names a unit or a wall by
+  id. Cones, lines, a blast at a spot,
+  walls and ground laid mid-fight,
+  teleports and charged spells all
+  wait on a spot as a target.
+- **A4, only turns sit on the
+  timeline.** No charged skills, no
+  delay or quicken, no cooldowns.
+  Only a stun moves a turn.
+- **A5, what a spell is.** Dodge and
+  counterspell go by
+  `measure == .cast`, which is how a
+  screen says a reach. So Arc Lance
+  (an arc) can be dodged and can't be
+  countered. Their costs and the
+  counter's range are constants on
+  `Battle`, not the reaction's own.
+- **A6, moving others.** Knockback
+  only: no pull, swap or teleport.
+- **A7, pools.** Mana and charge
+  refill alike (stamina rests); ammo
+  (a refill of 0) would work but no
+  unit or test has it; nothing locks
+  a pool.
+- **A8, balance.** The price list has
+  no price for a push, a drain, a
+  splash, depth, an angle or a
+  pierce; heavy skills aren't
+  balanced (PP2); Oswin has one skill
+  (PP1); the balance check is off CI.
+
+Smaller things found in the code:
+
+- **B1, stuns could lock.** `afflict`
+  won't stun a unit that has the same
+  status, not any stun. A second stun
+  skill would stack its delay on the
+  first, against "no locks".
+- **B2, nothing caps stacking.** Taxes,
+  might and shelter from different
+  statuses multiply without limit.
+- **B3, a reaction doesn't count as
+  spending.** A dodge or counterspell
+  pays with `spend`, which doesn't
+  mark the pool spent, so stamina
+  would still rest after a dodge.
+  Nothing shows it today: Wren's
+  stamina has no rest. Meant or not
+  is the owner's to say.
+
+### The plan to 0.1.0 (proposed)
+
+From the audit: the pull requests, in
+the order to open them, written for
+whoever builds them. Proposed, not
+agreed. The owner's answers go in
+[Decisions open](#decisions-open)
+below; a pull request that names one
+still open doesn't start until it's
+answered there (an unanswered question
+isn't a yes; the recommendation beside
+it is only that).
+
+#### Every pull request
+
+- One at a time, in order. The next
+  starts once the last is merged, on
+  TestFlight, and the owner has said
+  how it felt (under Builds). That
+  can reorder or drop what follows:
+  update this list in the same pull
+  request as the change it causes.
+- It bumps `MARKETING_VERSION` by one
+  (`project.yml`) and adds its build
+  under Builds, if it changes what
+  reaches the phone.
+- Rules first, in
+  `Packages/RuleSteward`: whole
+  numbers, no dice.
+  `.github/rules/rules-tests.sh` must
+  pass, every line and region of
+  `Sources/` run.
+- `SampleBattleTests`: if the pinned
+  log changes, read the new lines and
+  update them in the same pull
+  request.
+- The forecast (`Forecast.swift`) and
+  both minds (`Mind.swift`,
+  `Tactic.swift`, `Worth.swift`)
+  learn the new piece in the same
+  pull request, so a preview and a
+  mind never disagree with the rules.
+- A price for the piece in
+  `Tests/RuleStewardTests/Price.swift`,
+  with `PriceTests` naming any skill
+  set off the list on purpose.
+- The app shows it: a skill's info
+  line (`SkillInfo.swift`), a status
+  (`StatusSays.swift`), the log. A
+  new screen state gets a `ScreenID`
+  and a snapshot (the
+  `record-snapshots` label), and new
+  text goes in the string catalog.
+- Each new piece goes on a unit, so
+  it's played, not only tested. The
+  units are hand-made and the
+  owner's: the skill named under
+  "Try it on" is a suggestion to
+  confirm first (U1).
+- Tick its box here when it merges.
+
+#### The pull requests
+
+- [ ] **PR 1, hexes** (A1, B1).
+  Needs H1, U1.
+  - Rules: `Status.Kind.hex`. An
+    ability can lay a status on a foe
+    with no damage: `grants` takes a
+    foe when the status is a hex
+    (`canGrant`, `Battle.isTarget`,
+    `Steps.use`), with a kind beside
+    `boon` that doesn't heal, so it
+    aims at foes. It lands unless
+    stopped (H1). Different hexes
+    stack; the same one starts
+    afresh.
+  - B1: the no-locks rule moves off
+    the status and onto the unit. A
+    `BattleUnit` remembers that its
+    next turn was pushed back since
+    it last acted: set as a stun's
+    delay lands, cleared only as its
+    own turn ends. While it's set,
+    no stun's delay lands (`afflict`
+    logs that it's held off), by
+    any status and whether or not
+    the first stun is still on it,
+    so taking a stun off (PR 2)
+    never opens the way to another.
+    PR 8's delay sets and reads the
+    same mark.
+  - Minds: `Worth.swift` weighs a
+    hex as it does a condition.
+  - Tests: `StatusTests`,
+    `GrantTests`, `WorthTests`; two
+    different stuns don't stack; a
+    stun whose status has gone
+    before the unit acts (taken off
+    by hand in the test, until PR 2)
+    still holds off the next; after
+    the unit's turn, one lands
+    again.
+  - Try it on: Maren, a hex that
+    makes a foe take a quarter more
+    (`shelter(125)`) for 2 turns,
+    for mana.
+  - Done when: a hex lands on a foe
+    from a skill that does no
+    damage, shows on its card, wears
+    off on time, and is stopped as
+    H1 says.
+- [ ] **PR 2, taking statuses off
+  and reading them** (A1). Needs U1.
+  - Rules: `Ability.strips`, a
+    status kind and how many (one,
+    the newest, or all). On a foe it
+    takes enchantments and stances
+    (a dispel); on an ally, hexes
+    and conditions (a cleanse). A
+    second field: a percent more
+    damage against a target with a
+    status of some kind.
+  - Logged with a new `Event`; the
+    forecast says what would come
+    off.
+  - Cleansing Stunned takes the
+    status off, not the delay
+    already served, and leaves PR
+    1's mark set. Test: a stun, a
+    cleanse, then a second stun
+    before the unit acts doesn't
+    delay it.
+  - Try it on: Grace also cleanses
+    one condition or hex; Isolde's
+    Ice Shard dispels one
+    enchantment; one skill does more
+    to a hexed foe.
+  - Done when: Shrouded can be
+    dispelled, Burning cleansed, and
+    a preview shows both before
+    committing.
+- [ ] **PR 3, effects open up** (A2,
+  B2). Needs S1, L1, U1.
+  - Rules: `Effect.burn(Int)`
+    becomes damage over time of any
+    `Kind` (scaled by intensity,
+    past a ward, as now), so poison
+    is data. `tax` under 100 is
+    haste: keep the one case, test
+    both ways. New: a lock on a
+    `PoolKind`, and mending over
+    time (not scaled by intensity).
+  - The lock stops every payment
+    the unit chooses to make from
+    that pool, through one check
+    they all share: an ability's
+    cost (`affords`), a reaction
+    (`canReact`, which reads the
+    pool itself today) and, if L1
+    says movement can be locked,
+    walking (`move`, which spends
+    it apart). What's done to the
+    unit is not a payment: a locked
+    pool can still be drained
+    (`lose`), and still refills and
+    rests.
+  - S1 decides any cap on stacking.
+  - Tests: `StatusTests`,
+    `BurnTests`, `PoolTests`,
+    `ReactionTests`: with mana
+    locked, no spell and no
+    counterspell; with stamina
+    locked, no dodge; a drain still
+    takes from a locked pool; the
+    forecast and `canUse` say the
+    skill can't be paid for;
+    movement by L1.
+  - Try it on: a poison on Wren's
+    Dagger Throw; a haste from
+    Maren or the commander; a lock
+    on Kestrel-9's Arc Lance
+    (charge).
+  - Done when: each new effect is
+    on a unit, previewed, and weighed
+    by the tactical mind.
+- [ ] **PR 4, what a spell is, and
+  reactions as data** (A5, B3).
+  Needs R1, R2.
+  - Rules: `Ability.spell: Bool`;
+    `dodge` and `counter`
+    (`Reactions.swift`) read it, not
+    `measure == .cast`. Every
+    ability now measured in casts is
+    a spell; Arc Lance by R2.
+  - `Reaction` cases carry their
+    cost, pool and range
+    (`dodgeCost`, `counterCost` and
+    `counterRange` leave `Battle`).
+  - B3 by R1: if a reaction spends,
+    it pays through the path that
+    marks the pool spent.
+  - Tests: `ReactionTests`; the
+    sample battle's log unchanged
+    unless R1 or R2 change it.
+  - Done when: no rule reads a
+    `Measure`, and the log is the
+    same for today's units but
+    where R1 and R2 say.
+- [ ] **PR 5, a spot as a target**
+  (A3). Needs U1. The largest.
+  - Rules: what an `Action` aims at
+    becomes a unit, a wall or a
+    spot (`Turn.swift`; today an id,
+    walls after units). `check`,
+    `use`, `reaches` and sight take
+    a spot. `Aim.blast(radius)`: it
+    lands on every foe within the
+    radius of the spot, edge to
+    edge, each a hit of its own (as
+    `sweep` does: no bodyguard, a
+    dodge each). Ground reacts to a
+    blast on it with nobody there
+    (`react(at:to:)`).
+  - Minds: try spots on and between
+    foes; count everyone caught.
+  - App: aiming at a spot
+    (`FightAim.swift`,
+    `TargetPicker.swift`), the
+    radius drawn, everyone caught
+    previewed; a `ScreenID` for it.
+  - Tests: `AreaTests`,
+    `SweepTests`, `ReactTests`,
+    `TacticTests`, a UI test that
+    aims at a spot.
+  - Try it on: Rosie's Falling Star
+    aimed at a spot, in place of
+    its splash.
+  - Done when: a skill can be aimed
+    at empty ground on the phone,
+    and sets empty reeds alight.
+- [ ] **PR 6, cones and lines**
+  (A3). Needs U1. After PR 5.
+  - Rules: `Aim.cone(angle)` and
+    `Aim.line(width)`, from the
+    user toward a spot, out to the
+    skill's reach; a wall stops a
+    line.
+  - App: the shape drawn while
+    aiming.
+  - Try it on: a cone for Isolde
+    (a breath of frost); Axiom's
+    Photon Cannon as a line.
+  - Done when: both shapes preview
+    everyone caught and land as
+    previewed.
+- [ ] **PR 7, moving others** (A6).
+  Needs U1. After PR 5.
+  - Rules: a pull (a push toward
+    the user, by the same size rule
+    in `Shove.swift`, stopping at
+    its edge); a swap of two places
+    if both fit; a teleport of the
+    user to a spot it sees and fits
+    at, costing no movement.
+    Burning ground burns on
+    arrival, as a push does.
+  - Tests: `ShoveTests`,
+    `FireTests`.
+  - Try it on: a pull for
+    Kestrel-9; a swap for Oswin
+    with an ally; a teleport for
+    Wren.
+  - Done when: each is previewed
+    with where everyone ends up.
+- [ ] **PR 8, delay and quicken**
+  (A4). Needs U1.
+  - Rules: an ability moves its
+    target's next turn by a fixed
+    count of ticks: later for a
+    foe, sooner for an ally, never
+    before now. No locks: a delay
+    sets and reads PR 1's mark on
+    the unit, so one delayed or
+    stunned can't be pushed back
+    again, by either, until its
+    own turn has ended. A quicken
+    doesn't set it.
+  - App: the turn order shows where
+    the target would land.
+  - Tests: `TimelineTests`.
+  - Try it on: a delay on Isolde's
+    Glacier Spear or a new skill; a
+    quicken for Maren.
+  - Done when: the previewed turn
+    order is the one that follows.
+- [ ] **PR 9, charged skills** (A4).
+  Needs C1, U1. After PR 5.
+  - Rules: `Ability.charge`, a
+    count of ticks. Using it takes
+    the turn's action and pools,
+    then it lands that much later
+    at its spot, as an entry in the
+    turn order beside units and the
+    commander (`queue`, `upcoming`).
+    Foes can walk out of it;
+    delaying the caster delays it;
+    the caster knocked out, it
+    never lands. Intensity is the
+    landing tick's.
+  - App: the entry in the turn
+    order, its area on the arena
+    until it lands.
+  - Minds: foes step out of an
+    area due before their next
+    turn.
+  - C1: cooldowns, only if wanted.
+  - Try it on: one heavy spell, the
+    owner's pick (a meteor for
+    Rosie).
+  - Done when: a charged spell can
+    be seen coming, dodged by
+    walking, and delayed.
+- [ ] **PR 10, pools that differ**
+  (A7). Needs P1, U1.
+  - Rules: an ammo `PoolKind`; a
+    pool with a refill of 0 already
+    never refills. The minds count
+    shots left. Charge in bursts by
+    P1.
+  - Tests: `PoolTests`.
+  - Try it on: a limited shot for
+    Tamsin or Axiom.
+  - Done when: a skill runs out
+    for the battle and the screen
+    says how many are left.
+- [ ] **PR 11, ground and walls
+  made mid-fight.** Needs G1, U1.
+  After PR 5.
+  - Rules: a skill lays a patch
+    (`Ground`, for a count of
+    ticks, then what was there) or
+    raises a wall at a spot, where
+    nobody stands. Patches may
+    overlap, the newest on top.
+    Frost on water fits here.
+  - Done when: a wall can be
+    raised and broken, and a patch
+    laid and seen to end.
+- [ ] **PR 12, prices** (A8).
+  - `Price.swift`: a push, a pull,
+    a drain, a splash, a blast, a
+    cone, a line, depth, an angle,
+    a pierce, a hex, a strip, a
+    delay and a charge time. Powers
+    reset to the list; record the
+    simulator's numbers here.
+- [ ] **PR 13, heavy skills** (PP2).
+  - Worth their wait over time,
+    not only as a burst: weight's
+    percent, its price, or both, by
+    the simulator. Numbers recorded
+    here.
+- [ ] **PR 14, fuller skill lists**
+  (PP1). Needs U1.
+  - Oswin first (something to
+    spend stamina on); then until
+    every piece from PR 1 to 11 is
+    on two units or more.
+- [ ] **PR 15, the balance check
+  back in CI** (0.0.32's call).
+  - Tune until `BalanceTests`
+    passes in every arena (33-66%
+    one on one, 40-60% in teams),
+    then add it to `ios-build.yml`
+    and the gate's `needs`.
+- [ ] **PR 16, the tactical mind,
+  then 0.1.0** (AI1).
+  - Clearly harder than basic by
+    the simulator: stepping away
+    after acting, passing on
+    purpose, weighing a skill's
+    wait. Then `MARKETING_VERSION`
+    0.1.0, and the version scheme
+    past it (`AGENTS.md`).
+
+PR 1 to 4 stand alone. PR 5 opens 6,
+7, 9 and 11. PR 12 to 16 come last,
+once the pieces hold still.
+
+#### Decisions open
+
+The owner's to answer; tick and write
+the answer in place, as the reviews
+above do. Each names what it holds
+up.
+
+- [ ] **O1, which pull requests are
+  in 0.1.0?** Holds up all of them:
+  nothing starts until the owner
+  says which. Recommended: all but
+  PR 11 (G1).
+- [ ] **U1, who gets each new
+  skill?** Asked again in each pull
+  request that names it, before its
+  unit changes. The "Try it on"
+  lines are suggestions.
+- [ ] **H1, what stops a hex?**
+  Holds up PR 1. Recommended: a
+  ward soaks it (using one of its
+  hits), and the status's
+  `stoppedBy` against the outermost
+  layer left, as a condition's.
+- [ ] **S1, does anything cap
+  stacked statuses?** (B2.) Holds
+  up PR 3. Recommended: no cap yet;
+  the same status never stacks, and
+  the balance pass looks again.
+- [ ] **L1, can movement be
+  locked?** Holds up only that part
+  of PR 3. A lock on movement is a
+  root: the unit can't walk, but
+  can still be pushed. Recommended:
+  yes, by the same shared check, so
+  no pool is a special case; no
+  unit gets a root in PR 3.
+- [ ] **R1, does a reaction count
+  as spending its pool?** (B3.)
+  Holds up PR 4. Recommended: yes,
+  a dodge is effort, so stamina
+  doesn't rest after one.
+- [ ] **R2, is Arc Lance a spell?**
+  Holds up PR 4. Recommended: no (a
+  machine's arc), so it stays
+  dodgeable and can't be countered,
+  as now.
+- [ ] **C1, cooldowns beside
+  pools?** Holds up only that part
+  of PR 9. Recommended: no; pools
+  and weight already pace skills.
+- [ ] **P1, what is charge in
+  bursts?** Holds up only that part
+  of PR 10. Recommended: drop it;
+  charge differs enough once it can
+  be locked and drained.
+- [ ] **G1, does PR 11 wait until
+  after 0.1.0?** Recommended: yes;
+  it changes no shape once PR 5 is
+  in.
+- [ ] **W1, placing the party and
+  other ways to win: before 0.1.0?**
+  Both are fixed in code today
+  (`Arena.deploy`, `Battle.winner`)
+  and the games in `brainstorm-3.md`
+  need them. Recommended: after;
+  neither has a pull request above.
+
+Still after 0.1.0, as nothing above
+leans on them: items and pickups,
+weather and arena traits, stealth,
+reviving the fallen, rarer passives
+(a damage cap, rebirth, absorb), the
+commander's bigger actions and a
+foes' commander, how a shot travels
+and a minimum range.
+
 ## Next: the turn, from 0.0.32
 
 Proposed order; the owner picks.
