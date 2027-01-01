@@ -41,6 +41,41 @@ final class StripMindTests: XCTestCase {
     )
   }
 
+  /// A dispel that wouldn't land counts
+  /// for nothing (Dot's review): with
+  /// the Shrouded foe warded, or immune
+  /// to the hit, the bonus goes on the
+  /// other, which it wears.
+  func testSkipsADispelThatFails() {
+    let stone = Layer(
+      "Shell",
+      material: .stone,
+      points: 1000,
+      matchups: [.crush: .immune]
+    )
+    let foes = [
+      Fixtures.unit("C", speed: 50),
+      Fixtures.unit(
+        "D", speed: 50, layers: [stone]
+      ),
+    ]
+    var fight = Strips.battle(
+      [Strips.shot, Strips.all[1]],
+      more: foes
+    )
+    fight.units[3].statuses = Strips.on(
+      [.shrouded]
+    )
+    fight.units[3].wards = 1
+    fight.units[4].statuses = Strips.on(
+      [.shrouded]
+    )
+    XCTAssertEqual(
+      fight.plainChoice?.bonuses,
+      [Action(1, on: 2)]
+    )
+  }
+
   /// The plain mind cleanses an ally of
   /// what harms it, but spends nothing
   /// on a stun, whose wait is served.

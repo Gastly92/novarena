@@ -290,7 +290,12 @@ public extension Battle {
 
   /// `estimate` for `mover` where it
   /// stands, and what its strip takes
-  /// off is worth (`relief`).
+  /// off is worth (`relief`): a heal's
+  /// always; a hit's only if it wears
+  /// a layer and leaves the unit up,
+  /// as only then it dispels (not
+  /// through a ward, nor if immune;
+  /// Dot's review).
   private func gain(
     _ ability: Ability,
     by mover: BattleUnit,
@@ -299,12 +304,18 @@ public extension Battle {
     guard ability.grants == nil else {
       return 101 - target.percent
     }
-    return estimate(
+    let amount = estimate(
       ability,
       by: mover,
       on: target,
       from: mover.place
-    ) + relief(
+    )
+    let lands = ability.kind.heals
+      || (1..<100_000).contains(amount)
+    guard lands else {
+      return amount
+    }
+    return amount + relief(
       of: strippable(ability, from: target),
       on: target,
       at: intensity.percent

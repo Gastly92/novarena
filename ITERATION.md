@@ -1874,7 +1874,11 @@ starts.
     might or a shelter 4 a percent a
     turn left, a burn, tax or hobble
     as much as leaving it is worth, a
-    stun nothing). A bonus skill that
+    stun nothing). A dispel counts
+    only on a foe the hit would wear
+    and leave up: not through a ward,
+    nor on an immune layer (Dot's
+    review). A bonus skill that
     would do nothing for anyone isn't
     used. The tactical mind weighs a
     main action's strip the same way.
