@@ -1737,6 +1737,84 @@ starts.
     feels on the phone, then the balance
     pass, starting with heavy skills.
 
+- **0.0.91, hexes** (PR 1 of
+  [the plan][plan]).
+  - A hex: a status laid on a foe by a
+    skill that does no damage
+    (`Status.Kind.hex`, `Kind.hex`,
+    `Hex.swift`). Different hexes
+    stack; the same one starts afresh.
+  - What stops it (H1): a ward soaks
+    it, using one of its hits; else
+    the outermost layer left, if it's
+    of a material the hex names. With
+    no layer left, nothing. It isn't a
+    hit: no dodge, no bodyguard. A
+    spell (in casts) can be countered.
+  - On Maren (U1): Condemn, 30 mana,
+    range 4 m, a prayer (it shares the
+    turn's one with Grace). Condemned:
+    the foe takes a quarter more for 2
+    of its turns. An energy shield
+    stops it.
+  - No locks (B1): a unit remembers
+    that its turn was pushed back
+    since it last acted
+    (`BattleUnit.delayed`). No stun
+    lands while that's set, whichever
+    stun and whether or not the first
+    is still on it; the log says "can't
+    be Stunned again yet". Nothing
+    changes for today's units, with
+    one stun among them.
+  - The minds: both lay a hex on the
+    foe they hit before the hit, not
+    after; not on a foe that has it,
+    nor one whose outer layer stops
+    it. The tactical mind weighs a
+    shelter over 100 at 4 a percent a
+    turn (Condemned, 200), as a tax.
+  - The screens: the skill's Info
+    ("Lays Condemned on a foe for 2
+    turns: takes 25% more", "A hex: a
+    ward soaks it", "Stopped by
+    energy"), the preview ("Condemned
+    for 2 turns", or the layer that
+    stops it) and the foe's row.
+    Maren's skill list has a fourth
+    row, so her pictures need
+    recording again.
+  - Simulated, plain minds, open
+    arena, no commander (0.0.90 →
+    0.0.91). Maren: one on one 50% →
+    27%, pairs 55% → 54%, threes 53% →
+    54%. One on one is 18 battles
+    and hers are close: the plain mind
+    spends 30 mana on Condemn that
+    Pillar of Light then lacks, and 4
+    flip (Rosie and Axiom, both ways
+    round: Rosie 44% → 55%, Axiom 55%
+    → 66%). Under the 33% floor, so
+    one for the balance pass (PR 15)
+    or a mind that saves mana (PR 16).
+    At 20 mana: 22% and 57%; at 15:
+    44% and 63%, so the price isn't
+    the fix. The sample battle's log
+    is unchanged.
+  - Not in this build: a held-off stun
+    isn't in the preview (as before,
+    it says nothing); a hex has no
+    price yet (PR 12).
+  - To check on the phone: Condemn on
+    a foe, then a hit on it; on
+    Kestrel-9 with its shield up and
+    down; that it's gone after the
+    foe's second turn; a foe Maren
+    laying it on a unit of yours, and
+    on one the commander has warded.
+
+[plan]: #the-plan-to-010-proposed
+
 - **0.0.73, Gerald's attacks**.
   - Feedback on 0.0.69: one attack read
     as a body swing. The holy effects
@@ -3685,8 +3763,10 @@ it is only that).
 
 #### The pull requests
 
-- [ ] **PR 1, hexes** (A1, B1).
-  Needs H1, U1.
+- [x] **PR 1, hexes** (A1, B1).
+  Needs H1, U1. Built in 0.0.91; the
+  hex is a prayer (a bonus action)
+  for 30 mana.
   - Rules: `Status.Kind.hex`. An
     ability can lay a status on a foe
     with no damage: `grants` takes a
@@ -4018,22 +4098,27 @@ the answer in place, as the reviews
 above do. Each names what it holds
 up.
 
-- [ ] **O1, which pull requests are
+- [x] **O1, which pull requests are
   in 0.1.0?** Holds up all of them:
   nothing starts until the owner
   says which. Recommended: all but
   PR 11 (G1).
+  - Owner: all 16.
 - [ ] **U1, who gets each new
   skill?** Asked again in each pull
   request that names it, before its
   unit changes. The "Try it on"
   lines are suggestions.
-- [ ] **H1, what stops a hex?**
+  - PR 1 (owner): Maren, as
+    suggested.
+- [x] **H1, what stops a hex?**
   Holds up PR 1. Recommended: a
   ward soaks it (using one of its
   hits), and the status's
   `stoppedBy` against the outermost
   layer left, as a condition's.
+  - Owner: as recommended. In
+    0.0.91.
 - [ ] **S1, does anything cap
   stacked statuses?** (B2.) Holds
   up PR 3. Recommended: no cap yet;
@@ -4066,10 +4151,11 @@ up.
   of PR 10. Recommended: drop it;
   charge differs enough once it can
   be locked and drained.
-- [ ] **G1, does PR 11 wait until
+- [x] **G1, does PR 11 wait until
   after 0.1.0?** Recommended: yes;
   it changes no shape once PR 5 is
   in.
+  - Owner: no; it's in 0.1.0 (O1).
 - [ ] **W1, placing the party and
   other ways to win: before 0.1.0?**
   Both are fixed in code today
