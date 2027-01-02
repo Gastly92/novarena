@@ -70,7 +70,7 @@ extension Fight {
       select(unit.id)
       return
     }
-    if blast(chosen) != nil,
+    if spotted(chosen),
       wall(at: point) == nil {
       inspected = nil
       aim(spot: point)
@@ -193,14 +193,17 @@ extension Fight {
   /// far toward it as the unit can go this
   /// turn), or no move if it reaches from
   /// where the unit stands. A skill
-  /// aimed at a spot aims where the
+  /// aimed with a spot aims where the
   /// unit stands (`aim(spot:)`), but
   /// not at the unit on turn's own
   /// feet: its plan stays.
   func aim(at id: Int) {
-    guard blast(chosen) == nil else {
+    guard !spotted(chosen) else {
       if id != actor?.id {
-        aim(spot: battle.units[id].place)
+        aim(
+          spot: battle.units[id].place,
+          on: id
+        )
       }
       return
     }

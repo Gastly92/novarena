@@ -107,6 +107,10 @@ struct ArenaDrawing: Equatable {
   /// Where the planned skill lands, if
   /// it's aimed at a spot (0.0.95).
   var blast: Ring?
+  /// The planned skill's outline, if
+  /// it's a cone or a line (0.0.96),
+  /// corner by corner; else empty.
+  var shape = [Point]()
   var motion = BattleMotion()
   var models = [Int: String]()
 
@@ -196,6 +200,7 @@ extension Fight {
         )
       },
       blast: blastRing,
+      shape: shapeOutline,
       motion: motion,
       models: BattleMotion.models(battle)
     )

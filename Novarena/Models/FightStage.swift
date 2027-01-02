@@ -121,6 +121,11 @@ extension Fight {
     /// first turn, Falling Star aimed at
     /// the empty reeds near her (0.0.95).
     case blasting
+    /// The dodging lineup: Isolde's first
+    /// turn, Frost Breath aimed at Wren,
+    /// who has come up beside her
+    /// (0.0.96).
+    case breathing
     /// Gerald's first turn among the
     /// pillars, a move planned past one:
     /// the walk goes round it.
@@ -175,53 +180,6 @@ extension Fight.Stage {
     return played
   }
 
-  /// Whether it starts with Move on.
-  private var moves: Bool {
-    [
-      .moving, .edge, .walled, .fen,
-      .ramparts, .approaching,
-    ].contains(self)
-  }
-
-  /// Where the stages about moving plan a
-  /// move to, before anything else: the
-  /// east edge of Gerald's range, the
-  /// fen's bog, up on the upper rampart,
-  /// or just right of him; none for the
-  /// others.
-  private var planned: Point? {
-    switch self {
-    case .edge, .walled:
-      Point(x: 750, y: 200)
-    case .fen:
-      Point(x: 750, y: 400)
-    case .ramparts:
-      Point(x: 750, y: 135)
-    case .moving:
-      Point(x: 450, y: 200)
-    default:
-      nil
-    }
-  }
-
-  /// Inspects the terrain, then plans
-  /// the walk for stages that show one.
-  @MainActor
-  private func prepare(_ fight: Fight) {
-    if self == .ramparts || self == .towers {
-      fight.tap(Point(x: 750, y: 135))
-    }
-    if moves {
-      fight.moving = true
-    }
-    if let planned {
-      fight.place(planned)
-    }
-    if self == .blasting {
-      blasting(fight)
-    }
-  }
-
   /// The field for this stage.
   private var arena: Arena {
     switch self {
@@ -263,7 +221,8 @@ extension Fight.Stage {
 
   /// Whether it shows reactions.
   private var reacts: Bool {
-    self == .dodging || self == .countering
+    [.dodging, .countering, .breathing]
+      .contains(self)
   }
 
   /// Where the reactions' stages deploy:
@@ -278,7 +237,7 @@ extension Fight.Stage {
   /// Who fights against the party.
   private var foes: [Unit] {
     switch self {
-    case .dodging, .countering:
+    case .dodging, .countering, .breathing:
       [.rosie, .wren]
     case .blasting:
       [.gerald, .oswin]
@@ -306,7 +265,7 @@ extension Fight.Stage {
       [.gerald, .maren]
     case .blasting:
       [.rosie, .kestrel]
-    case .dodging, .countering:
+    case .dodging, .countering, .breathing:
       [.gerald, .isolde]
     default:
       [.gerald, .oswin]
@@ -325,7 +284,7 @@ extension Fight.Stage {
       .ramparts,
       .ordering, .towers, .crowded,
       .order, .picking, .tapped, .facing,
-      .watching, .blasting:
+      .watching, .blasting, .breathing:
       0
     case .planned, .acted, .reaching:
       4
@@ -369,7 +328,7 @@ extension Fight.Stage {
       if self == .reading {
         fight.skillInfo = 0
       }
-    case .dodging, .countering:
+    case .dodging, .countering, .breathing:
       reactions(fight)
     case .commanding, .warded, .ordering:
       commander(fight)

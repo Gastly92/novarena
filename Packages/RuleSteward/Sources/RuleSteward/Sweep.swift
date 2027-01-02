@@ -15,6 +15,23 @@ public enum Aim: Sendable, Equatable {
   /// names the unit itself, and the
   /// spot.
   case blast(radius: Int)
+  /// A cone (0.0.96) from the unit using
+  /// it toward a spot, out to its reach:
+  /// every foe up in it, that it sees,
+  /// widening to each side by `spread`
+  /// centimetres for every 100 out
+  /// (`Shape.swift`; 50 is a little
+  /// over 50° across). Its action names
+  /// the unit itself, and the spot.
+  case cone(spread: Int)
+  /// A line (0.0.96) `width`
+  /// centimetres wide from the unit
+  /// using it toward a spot, out to its
+  /// reach or the first wall in its
+  /// way, which stops it: every foe up
+  /// in it. Its action names the unit
+  /// itself, and the spot.
+  case line(width: Int)
 }
 
 extension Battle {
@@ -71,7 +88,8 @@ extension Battle {
   /// `chosen` used as `action`: its
   /// name; aimed around, everyone
   /// caught; aimed at a spot, the patch
-  /// of ground there, or "the ground".
+  /// of ground there, or "the ground";
+  /// a cone or a line, everyone in it.
   func aimName(
     _ chosen: Ability,
     _ action: Action
@@ -85,6 +103,8 @@ extension Battle {
       action.spot
         .flatMap(arena.ground(at:))?
         .name ?? "the ground"
+    case .cone, .line:
+      "all in its path"
     }
   }
 
@@ -111,6 +131,38 @@ extension Battle {
 }
 
 extension Battle {
+  /// `chosen`, not aimed at one target,
+  /// if `mover` (who can pay for it) can
+  /// use it as `action` from `spot`: by
+  /// how it's aimed.
+  func check(
+    area chosen: Ability,
+    _ action: Action,
+    by mover: BattleUnit,
+    at spot: Point
+  ) throws(Mistake) -> Ability {
+    switch chosen.aim {
+    case .blast:
+      try check(
+        blast: chosen,
+        at: action.spot,
+        by: mover,
+        from: spot
+      )
+    case .cone, .line:
+      try check(
+        shape: chosen,
+        toward: action.spot,
+        by: mover,
+        from: spot
+      )
+    case .unit, .around:
+      try check(
+        around: chosen, by: mover, at: spot
+      )
+    }
+  }
+
   /// `chosen`, aimed around, if `mover`
   /// (who can pay for it) would catch
   /// anyone with it from `spot`.

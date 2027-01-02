@@ -22,9 +22,10 @@ extension Ability {
   /// leaves a status, 90% if it takes
   /// statuses off, 95% if it does more
   /// against a status (it needs one
-  /// there), 60% aimed around
-  /// (it lands on everyone caught); then
-  /// 5 more
+  /// there), 60% aimed around or as a
+  /// cone (it lands on everyone caught;
+  /// a blast or a line, narrower, is at
+  /// full); then 5 more
   /// a point of stamina or charge it
   /// costs, 10 a point of mana (which
   /// comes back half as fast). A skill
@@ -56,6 +57,9 @@ extension Ability {
     }
     if preys != nil {
       power = power * 95 / 100
+    }
+    if case .cone = aim {
+      power = power * 60 / 100
     }
     if aim == .around {
       power = power * 60 / 100

@@ -216,17 +216,12 @@ public struct Battle: Sendable {
     guard mover.affords(chosen) else {
       throw .cantAfford
     }
-    if chosen.aim == .around {
+    if chosen.aim != .unit {
       return try check(
-        around: chosen, by: mover, at: spot
-      )
-    }
-    if case .blast = chosen.aim {
-      return try check(
-        blast: chosen,
-        at: action.spot,
+        area: chosen,
+        action,
         by: mover,
-        from: spot
+        at: spot
       )
     }
     guard inRange(

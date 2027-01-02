@@ -2233,6 +2233,90 @@ starts.
     ground, at a unit, at reeds);
     whether 75 cm feels too small.
 
+- **0.0.96, cones and lines** (PR 6 of
+  [the plan][plan]).
+  - The rules: two more ways to aim,
+    both from the unit using the skill
+    toward a spot, out to the skill's
+    reach. A cone (`Aim.cone(spread:)`)
+    lands on every foe in it that the
+    unit sees; a line
+    (`Aim.line(width:)`) on every foe
+    within half its width of it, up
+    to the first standing wall in its
+    way, which stops it. Each caught
+    takes a hit of its own (no
+    bodyguard steps in, a dodge
+    each), as a sweep. The spot only
+    gives the way, so it needn't be
+    in reach or in sight; with
+    nobody caught it can't be used
+    (out of reach).
+  - A cone is set by how fast it
+    widens, not by an angle: `spread`
+    centimetres to each side for
+    every 100 out (50 is a little
+    over 50 degrees across). The plan
+    said `Aim.cone(angle)`; an angle
+    needs a cosine, and the rules
+    have whole numbers only.
+  - Tried on: Isolde's new Frost
+    Breath, a cone 2.5 m out, spread
+    50, 840 freeze for 30 mana, a
+    spell; and Axiom's Photon Cannon,
+    now a line 60 cm wide, at the
+    same power, reach and price.
+  - The price list: a cone is at 60%,
+    as a skill aimed around; a line
+    at full.
+  - The minds: they aim either
+    straight at each foe they would
+    walk toward, and count everyone
+    else it catches.
+  - The app: with one picked, a tap on
+    a unit aims it at the unit,
+    walking into reach first; a tap
+    on the ground only turns it that
+    way. Its shape is drawn, shaded
+    red: a fan, or a strip that ends
+    at the wall that stops it.
+    Everyone caught is previewed.
+    Info says "A cone toward a spot:
+    hits every foe in it, out to its
+    reach" or "A line 0.6 m wide
+    toward a spot: hits every foe in
+    it, up to the first wall". A new
+    screen, `battleBreath` (Isolde's
+    Frost Breath on Wren beside her),
+    and a UI test that uses it.
+  - Simulated (plain minds, open
+    arena): one on one the same as
+    0.0.95. Axiom in pairs 55% (was
+    52%), in threes 57% (was 53%);
+    Isolde 47% and 49% (was 46% and
+    48%); Wren 45% and 48% (was 47%
+    and 50%); the others within 2
+    points.
+  - Known limits: the log and the
+    preview say "The blast catches",
+    as for a sweep. A cone or a line
+    aimed at the ground doesn't walk
+    into reach (no one spot to
+    reach): move by hand, or tap a
+    unit. A played one's swing flies
+    to the spot tapped, which can be
+    past its reach. The fan is drawn
+    with nine spots across its far
+    edge, and through walls, though
+    a cone doesn't catch who it can't
+    see. Isolde now has five skills
+    in her list.
+  - To check at the end: Frost Breath
+    and Photon Cannon by hand (two
+    foes in one cast, a wall
+    stopping the line); how the
+    shapes look on the tilted arena.
+
 [plan]: #the-plan-to-010-proposed
 
 - **0.0.73, Gerald's attacks**.
@@ -4372,8 +4456,9 @@ it is only that).
   - Done when: a skill can be aimed
     at empty ground on the phone,
     and sets empty reeds alight.
-- [ ] **PR 6, cones and lines**
-  (A3). Needs U1. After PR 5.
+- [x] **PR 6, cones and lines**
+  (A3). Needs U1. After PR 5. Built
+  as 0.0.96 (see Builds).
   - Rules: `Aim.cone(angle)` and
     `Aim.line(width)`, from the
     user toward a spot, out to the

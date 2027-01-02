@@ -33,6 +33,23 @@ extension Battle {
         ability, from: spot, by: mover
       )
     }
+    if ability.aim.isShape {
+      // Straight at the foe, catching
+      // whoever else is in the way.
+      turn.action = turn.action.map { _ in
+        Action(
+          index,
+          on: mover.id,
+          at: target.place
+        )
+      }
+      hit = shaped(
+        ability,
+        toward: target.place,
+        from: spot,
+        by: mover
+      )
+    }
     if case let .blast(size) = ability.aim {
       return blastOption(
         index, within: size, by: mover, turn
