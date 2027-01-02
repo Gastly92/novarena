@@ -1,5 +1,5 @@
 /// How an ability picks what it hits.
-public enum Aim: Sendable {
+public enum Aim: Sendable, Equatable {
   /// One target: a unit or a wall.
   case unit
   /// No target (0.0.72): every foe up
@@ -7,6 +7,14 @@ public enum Aim: Sendable {
   /// it, all round. Its action names the
   /// unit itself.
   case around
+  /// A spot (0.0.95) within its reach,
+  /// in sight, anyone there or not:
+  /// every foe up within `radius`
+  /// centimetres of the spot, edge to
+  /// edge (`Blast.swift`). Its action
+  /// names the unit itself, and the
+  /// spot.
+  case blast(radius: Int)
 }
 
 extension Battle {
@@ -60,19 +68,30 @@ extension Battle {
   }
 
   /// What the log calls the target of
-  /// `chosen` used on `target`: its name,
-  /// or, aimed around, everyone caught.
+  /// `chosen` used as `action`: its
+  /// name; aimed around, everyone
+  /// caught; aimed at a spot, the patch
+  /// of ground there, or "the ground".
   func aimName(
     _ chosen: Ability,
-    on target: Int
+    _ action: Action
   ) -> String {
-    chosen.aim == .around
-      ? "all in reach" : name(of: target)
+    switch chosen.aim {
+    case .unit:
+      name(of: action.target)
+    case .around:
+      "all in reach"
+    case .blast:
+      action.spot
+        .flatMap(arena.ground(at:))?
+        .name ?? "the ground"
+    }
   }
 
   /// The units up that `mover` walks
   /// `ability` toward: those it can be
-  /// used on, or, aimed around, the foes.
+  /// used on, or, aimed around or at a
+  /// spot, the foes.
   func marks(
     of ability: Ability,
     by mover: BattleUnit
@@ -81,7 +100,7 @@ extension Battle {
       guard $0.isUp else {
         return false
       }
-      guard ability.aim == .around else {
+      guard ability.aim != .unit else {
         return isTarget(
           $0, of: ability, by: mover
         )
@@ -165,14 +184,10 @@ extension Battle {
       return mid
     }
     for open in turn.opens {
-      try? mid.use(
-        open.ability, on: open.target
-      )
+      try? mid.use(open)
     }
     if let action = turn.action {
-      try? mid.use(
-        action.ability, on: action.target
-      )
+      try? mid.use(action)
     }
     return mid
   }

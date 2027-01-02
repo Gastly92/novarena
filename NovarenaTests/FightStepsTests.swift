@@ -23,7 +23,7 @@ final class FightStepsTests: XCTestCase {
     fight.advance()
     XCTAssertEqual(
       fight.shown.first,
-      "Rosie: Falling Star → Oswin"
+      "Rosie: Falling Star → the ground"
     )
     // Her turn's end goes with Kestrel-9's
     // start.

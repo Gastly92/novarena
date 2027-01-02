@@ -1,17 +1,28 @@
-/// An ability used on a target.
+/// An ability used on a target: a unit or
+/// a wall, by id (walls after units), or
+/// a spot (0.0.95). One aimed at a spot
+/// (`Aim.blast`) names the unit using it
+/// as its target, as one with none does
+/// (`Aim.around`), and carries the spot.
 public struct Action: Sendable, Equatable {
   /// Its index in the unit's list.
   public let ability: Int
   /// The target's id.
   public let target: Int
+  /// The spot it's aimed at, if it's
+  /// aimed at one.
+  public let spot: Point?
 
-  /// `ability` on `target`.
+  /// `ability` on `target`, aimed at
+  /// `spot` if it's aimed at one.
   public init(
     _ ability: Int,
-    on target: Int
+    on target: Int,
+    at spot: Point? = nil
   ) {
     self.ability = ability
     self.target = target
+    self.spot = spot
   }
 }
 

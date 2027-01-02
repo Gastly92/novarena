@@ -64,7 +64,9 @@ extension Fight {
     }
     let skill = actor.unit
       .abilities[aimed.ability].name
-    guard !sweeps(aimed.ability) else {
+    guard !sweeps(aimed.ability),
+      aimed.spot == nil
+    else {
       return String(
         localized: "Use \(skill)"
       )
@@ -224,15 +226,26 @@ extension Fight {
 
   /// Whether the unit on turn can use
   /// `ability` on someone from where it
-  /// stands.
+  /// stands; one aimed at a spot, on
+  /// the ground at its feet, as it
+  /// needs nobody there (Dot's review
+  /// of 0.0.95).
   private func reachesAnyone(
     _ ability: Int
   ) -> Bool {
-    battle.canUse(ability)
-      && battle.units.contains {
-        let turn = Turn(
-          action: Action(ability, on: $0.id)
-        )
+    let feet = actor.map {
+      Action(
+        ability, on: $0.id, at: $0.place
+      )
+    }
+    let spots = blast(ability) == nil
+      ? [] : [feet].compactMap(\.self)
+    let all = spots + battle.units.map {
+      Action(ability, on: $0.id)
+    }
+    return battle.canUse(ability)
+      && all.contains {
+        let turn = Turn(action: $0)
         return (try? battle.forecast(turn))
           != nil
       }

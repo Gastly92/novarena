@@ -136,6 +136,9 @@ enum ArenaPaint {
     if let reach = drawing.reach {
       flat.addChild(ring(reach))
     }
+    if let blast = drawing.blast {
+      flat.addChild(area(blast))
+    }
     let squashed = SKNode()
     squashed.yScale = ArenaScale.tilt
     squashed.addChild(flat)

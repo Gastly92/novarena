@@ -35,7 +35,10 @@ extension Fight {
   /// 0.0.40: nothing could clear a pick);
   /// then on a wall, a skill picked that
   /// can be used on it aims at it, else
-  /// it's shown (`note`); with the move
+  /// it's shown (`note`); but with a
+  /// skill aimed at a spot picked, a
+  /// tap off the walls aims it there
+  /// (`aim(spot:)`); with the move
   /// open, the spot is planned; without,
   /// the ground there is shown. Any tap
   /// drops what the last showed. While
@@ -65,6 +68,12 @@ extension Fight {
     let unit = other ?? (mine ? actor : nil)
     if let unit {
       select(unit.id)
+      return
+    }
+    if blast(chosen) != nil,
+      wall(at: point) == nil {
+      inspected = nil
+      aim(spot: point)
       return
     }
     unpick()
@@ -183,8 +192,18 @@ extension Fight {
   /// reach from the planned spot (or as
   /// far toward it as the unit can go this
   /// turn), or no move if it reaches from
-  /// where the unit stands.
+  /// where the unit stands. A skill
+  /// aimed at a spot aims where the
+  /// unit stands (`aim(spot:)`), but
+  /// not at the unit on turn's own
+  /// feet: its plan stays.
   func aim(at id: Int) {
+    guard blast(chosen) == nil else {
+      if id != actor?.id {
+        aim(spot: battle.units[id].place)
+      }
+      return
+    }
     if !inReach(id), let chosen,
       let turn = battle.approach(
         chosen, on: id
@@ -340,9 +359,7 @@ extension Fight {
   /// spot), or out of reach this turn.
   private var reachSpot: Point? {
     guard let aimed, let actor, !canUse,
-      let turn = battle.approach(
-        aimed.ability, on: aimed.target
-      ),
+      let turn = walkIn(aimed),
       turn.action != nil
     else { return nil }
     return turn.before ?? actor.place

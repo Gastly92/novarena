@@ -39,6 +39,14 @@ extension Fight.Stage {
     fight.target(pillar)
   }
 
+  /// The blasting stage: Falling Star
+  /// picked, aimed at the empty reeds.
+  @MainActor
+  func blasting(_ fight: Fight) {
+    fight.choose(1)
+    fight.aim(spot: Point(x: 565, y: 400))
+  }
+
   /// The reactions' stages: after
   /// Gerald's turn, Isolde's.
   @MainActor

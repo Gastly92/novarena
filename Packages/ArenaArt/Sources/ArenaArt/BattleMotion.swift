@@ -124,8 +124,9 @@ public struct BattleMotion: Equatable {
   /// Play `action`, used from `old` to
   /// `new`. `framed` (a played turn's,
   /// 0.0.80), the view first eases to
-  /// hold the unit and its target, and
-  /// the swing waits for it.
+  /// hold the unit and its target (or
+  /// the spot it's aimed at, 0.0.95),
+  /// and the swing waits for it.
   public mutating func perform(
     _ action: Action,
     from old: Battle,
@@ -153,7 +154,8 @@ public struct BattleMotion: Equatable {
     let clip = catalog.clip(
       actor.unit.contentID, skill: key
     )
-    let aim = old.units[action.target].place
+    let aim = action.spot
+      ?? old.units[action.target].place
     if framed, aim != actor.place {
       frame(Shot(
         framing: actor.place,
@@ -197,11 +199,12 @@ public struct BattleMotion: Equatable {
     ]
     var swing = Beat(
       from: old.units[id].place,
-      goal: other.place,
+      goal: action.spot ?? other.place,
       began: time
     )
     swing.clip = clip
-    swing.radius = other.unit.size.radius
+    swing.radius = action.spot == nil
+      ? other.unit.size.radius : 0
     swing.spirit = old.units[id].unit
       .contentID == "ashka"
     swing.pace = swing.spirit

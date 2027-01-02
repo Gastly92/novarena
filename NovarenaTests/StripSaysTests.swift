@@ -129,8 +129,9 @@ final class StripSaysTests: XCTestCase {
   func testCleanse() throws {
     var battle = duel(.maren, .rosie)
     try battle.act(Turn())
+    let spot = battle.units[0].place
     try battle.act(Turn(
-      action: Action(1, on: 0)
+      action: Action(1, on: 1, at: spot)
     ))
     let fight = Fight(
       battle, settings: .manual

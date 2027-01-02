@@ -102,9 +102,7 @@ public extension Unit {
         weight: .heavy,
         reach: .ranged(500),
         inflicts: .burning,
-        splash: Splash(
-          radius: 100, percent: 50
-        ),
+        aim: .blast(radius: 75),
         spell: true
       ),
       Ability(
