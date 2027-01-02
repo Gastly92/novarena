@@ -164,7 +164,7 @@ public extension Battle {
       throw .acted
     }
     let counter = reacting
-      ? counter(ability, on: target) : nil
+      ? countering(ability, on: target) : nil
     begin(mover)
     if wall(of: target) == nil {
       look(
@@ -181,7 +181,7 @@ public extension Battle {
       target: aimName(chosen, on: target)
     ))
     if let counter {
-      countered(by: counter)
+      countered(counter)
     } else if let wall = wall(of: target) {
       chip(
         wall, with: chosen, from: mover.id

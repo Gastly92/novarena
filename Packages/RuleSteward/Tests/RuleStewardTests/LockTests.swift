@@ -39,12 +39,12 @@ final class LockTests: XCTestCase {
       reactions: [.counterspell, .dodge]
     )
     XCTAssertEqual(
-      fight.counter(1, on: 1), 1
+      fight.countering(1, on: 1)?.id, 1
     )
     fight.units[1].statuses = Strips.on(
       [Effects.silenced, Effects.winded]
     )
-    XCTAssertNil(fight.counter(1, on: 1))
+    XCTAssertNil(fight.countering(1, on: 1))
     try fight.use(0, on: 1)
     XCTAssertFalse(
       Fixtures.lines(fight)

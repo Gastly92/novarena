@@ -174,6 +174,18 @@ public struct BattleUnit: Sendable,
     }
   }
 
+  /// Pays `amount` from its pool of
+  /// `kind`, its own choice (a
+  /// reaction): the pool counts as
+  /// spent, so it doesn't rest (R1).
+  mutating func pay(
+    _ amount: Int,
+    from kind: PoolKind
+  ) {
+    spend(amount, from: kind)
+    spent.insert(kind)
+  }
+
   /// Takes `amount` from its pool of
   /// `kind`.
   mutating func spend(

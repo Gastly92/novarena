@@ -48,7 +48,7 @@ final class ReactionTests: XCTestCase {
     discipline: .unarmed,
     costs: [.mana: 10],
     reach: Fixtures.far,
-    measure: .cast
+    spell: true
   )
 
   /// A dodges the first poke each round,
@@ -116,9 +116,9 @@ final class ReactionTests: XCTestCase {
       foes: [unit("X", speed: 200)],
       places: Fixtures.together(2)
     )
-    XCTAssertFalse(
-      fight.canReact(fight.units[0], .dodge)
-    )
+    XCTAssertNil(fight.reaction(
+      of: fight.units[0], to: Fixtures.poke
+    ))
   }
 
   /// B counters X's spell near it, for 50
@@ -134,11 +134,11 @@ final class ReactionTests: XCTestCase {
       places: Fixtures.together(3)
     )
     XCTAssertEqual(
-      start.counter(1, on: 0), 1
+      start.countering(1, on: 0)?.id, 1
     )
-    XCTAssertNil(start.counter(0, on: 0))
-    XCTAssertNil(start.counter(1, on: 2))
-    XCTAssertNil(start.counter(9, on: 0))
+    XCTAssertNil(start.countering(0, on: 0))
+    XCTAssertNil(start.countering(1, on: 2))
+    XCTAssertNil(start.countering(9, on: 0))
     let seen = try start.forecast(1, on: 0)
     XCTAssertEqual(
       seen.strike?.countered, true
@@ -185,7 +185,7 @@ final class ReactionTests: XCTestCase {
         Point(x: 1100, y: 400),
       ]
     )
-    XCTAssertNil(far.counter(1, on: 0))
+    XCTAssertNil(far.countering(1, on: 0))
   }
 
   /// A bodyguard who stepped in this round

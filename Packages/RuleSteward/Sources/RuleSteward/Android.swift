@@ -41,8 +41,7 @@ public extension Unit {
         discipline: .guns,
         contentID: "axiom.photon-cannon",
         costs: [.charge: 40],
-        reach: .ranged(450),
-        measure: .step
+        reach: .ranged(450)
       ),
       Ability(
         "Seismic Slam",
@@ -64,7 +63,6 @@ public extension Unit {
         costs: [.charge: 40],
         bonus: Bonus("swarm"),
         reach: .ranged(300),
-        measure: .step,
         grants: .shrouded
       ),
     ],

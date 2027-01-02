@@ -23,10 +23,11 @@ public struct PoolKind: Hashable, Sendable {
 }
 
 /// A length with a name, for showing
-/// distances: a unit's steps, a skill's
-/// reach. The rules count whole
-/// centimetres; measures are how a screen
-/// says them.
+/// distances: a unit's steps. The rules
+/// count whole centimetres; measures are
+/// how a screen says them. (Skills had
+/// one too, to 0.0.93: reaches, casts
+/// and arcs, which no screen showed.)
 public struct Measure: Sendable, Equatable {
   /// Its name for one, e.g. "step".
   public let one: String
@@ -57,19 +58,6 @@ public struct Measure: Sendable, Equatable {
   /// A mech's fuel, 25 cm of travel.
   public static let fuel = Self(
     "fuel", "fuel", centimetres: 25
-  )
-  /// An arm and weapon's reach, half a
-  /// metre.
-  public static let reach = Self(
-    "reach", "reaches", centimetres: 50
-  )
-  /// A spell's casting distance.
-  public static let cast = Self(
-    "cast", "casts", centimetres: 50
-  )
-  /// A lightning arc's length.
-  public static let arc = Self(
-    "arc", "arcs", centimetres: 50
   )
 }
 

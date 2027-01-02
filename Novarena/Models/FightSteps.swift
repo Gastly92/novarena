@@ -94,24 +94,28 @@ extension Fight {
   }
 
   /// The party's unit who could counter
-  /// the foe's next step, a spell, and
-  /// what it is: the party is asked
+  /// the foe's next step, a spell, what
+  /// it is and the reaction it would
+  /// counter with (the one the rules
+  /// would pay): the party is asked
   /// before it's cast, if the settings
   /// say to ask. None otherwise.
-  var question: (
-    reactor: BattleUnit, spell: String
-  )? {
+  var question: CounterAsk? {
     guard settings.counters == .ask,
       isPlayed, let actor,
       case let .use(action) = steps.first,
-      let id = battle.counter(
+      let found = battle.countering(
         action.ability, on: action.target
       ),
-      battle.units[id].side == .party
+      battle.units[found.id].side == .party
     else { return nil }
     let spell = actor.unit
       .abilities[action.ability].name
-    return (battle.units[id], spell)
+    return CounterAsk(
+      reactor: battle.units[found.id],
+      spell: spell,
+      with: found.with
+    )
   }
 
   /// Whether it's the party's commander's

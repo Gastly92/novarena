@@ -47,22 +47,63 @@ public struct Layer: Sendable {
 }
 
 /// Something a unit does out of turn when
-/// something happens. A unit reacts at
+/// something happens, for a price from
+/// one of its pools. A unit reacts at
 /// most once a round (a bodyguard stepping
-/// in counts), and only while up.
-public enum Reaction: Sendable, Equatable {
-  /// An attack aimed at it that isn't a
-  /// spell (cast) misses whole, for
-  /// `Battle.dodgeCost` stamina. It reacts
-  /// by itself.
-  case dodge
-  /// A foe's spell (cast) from within
-  /// `Battle.counterRange` of it, edge to
-  /// edge, does nothing (the caster still
-  /// spends its action and pools), for
-  /// `Battle.counterCost` mana. Its side
-  /// is asked.
-  case counterspell
+/// in counts), and only while up and able
+/// to pay (not from a locked pool).
+/// Paying counts as spending the pool, so
+/// it doesn't rest that turn (R1, 0.0.94).
+public struct Reaction: Sendable, Equatable {
+  /// What a reaction answers.
+  public enum Trigger: Sendable, Equatable {
+    /// An attack aimed at it that isn't a
+    /// spell: it misses whole. The unit
+    /// reacts by itself.
+    case attack
+    /// A foe's spell from within this
+    /// many centimetres of it, edge to
+    /// edge: it does nothing (the caster
+    /// still spends its action and
+    /// pools). Its side is asked.
+    case spell(within: Int)
+  }
+
+  /// What it answers.
+  public let trigger: Trigger
+  /// The pool it's paid from.
+  public let pool: PoolKind
+  /// What it costs.
+  public let cost: Int
+
+  /// A reaction.
+  public init(
+    to trigger: Trigger,
+    pool: PoolKind,
+    cost: Int
+  ) {
+    self.trigger = trigger
+    self.pool = pool
+    self.cost = cost
+  }
+
+  /// A dodge: 40 stamina.
+  public static let dodge = Self(
+    to: .attack, pool: .stamina, cost: 40
+  )
+  /// A counterspell: 50 mana, within 3 m.
+  public static let counterspell = Self(
+    to: .spell(within: 300),
+    pool: .mana,
+    cost: 50
+  )
+
+  /// Whether it answers `ability` used
+  /// on its unit (an attack that isn't
+  /// a spell), or by a foe (a spell).
+  func answers(_ ability: Ability) -> Bool {
+    (trigger == .attack) != ability.spell
+  }
 }
 
 /// An always-on effect a unit carries.
