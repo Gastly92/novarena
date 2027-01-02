@@ -134,11 +134,11 @@ final class ReactionTests: XCTestCase {
       places: Fixtures.together(3)
     )
     XCTAssertEqual(
-      start.counter(1, on: 0), 1
+      start.countering(1, on: 0)?.id, 1
     )
-    XCTAssertNil(start.counter(0, on: 0))
-    XCTAssertNil(start.counter(1, on: 2))
-    XCTAssertNil(start.counter(9, on: 0))
+    XCTAssertNil(start.countering(0, on: 0))
+    XCTAssertNil(start.countering(1, on: 2))
+    XCTAssertNil(start.countering(9, on: 0))
     let seen = try start.forecast(1, on: 0)
     XCTAssertEqual(
       seen.strike?.countered, true
@@ -185,7 +185,7 @@ final class ReactionTests: XCTestCase {
         Point(x: 1100, y: 400),
       ]
     )
-    XCTAssertNil(far.counter(1, on: 0))
+    XCTAssertNil(far.countering(1, on: 0))
   }
 
   /// A bodyguard who stepped in this round

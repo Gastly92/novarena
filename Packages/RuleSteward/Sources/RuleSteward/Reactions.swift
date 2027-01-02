@@ -5,23 +5,14 @@ public extension Battle {
   static let guardRange = 100
 
   /// Who would counter the unit on turn
-  /// using `ability` on `target` (an id):
-  /// the first foe of it that can, if it's
-  /// a spell; none if nobody can, or it
-  /// can't be used.
-  func counter(
-    _ ability: Int,
-    on target: Int
-  ) -> Int? {
-    countering(ability, on: target)?.id
-  }
-
-  /// `counter`, with the reaction it
-  /// would counter with: the unit's
-  /// first that it can pay and is near
-  /// enough for, which is the one a
-  /// screen asks about and the one
-  /// paid.
+  /// using `ability` on `target` (an id),
+  /// and with which reaction: the first
+  /// foe of it that can, if it's a
+  /// spell, with its first reaction it
+  /// can pay and is near enough for
+  /// (the one a screen asks about and
+  /// the one paid); none if nobody can,
+  /// or it can't be used.
   func countering(
     _ ability: Int,
     on target: Int
