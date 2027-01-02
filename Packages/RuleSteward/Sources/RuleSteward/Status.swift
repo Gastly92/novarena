@@ -182,10 +182,25 @@ extension BattleUnit {
     statuses.flatMap(\.status.effects)
   }
 
+  /// Every effect on it that has
+  /// settled: not of an enchantment it
+  /// gave itself this turn (`fresh`),
+  /// whose turns start with its next.
+  /// What counts as a turn ends (a
+  /// wait, a mend) goes by these, so a
+  /// status lasts the turns it says,
+  /// on itself as on an ally (Dot's
+  /// review).
+  var settled: [Effect] {
+    statuses.filter { !$0.fresh }
+      .flatMap(\.status.effects)
+  }
+
   /// Its waits, in percent of the usual:
-  /// every tax on it, one on another.
+  /// every settled tax on it, one on
+  /// another.
   var taxed: Int {
-    effects.reduce(100) {
+    settled.reduce(100) {
       guard case let .tax(percent) = $1
       else { return $0 }
       return $0 * percent / 100
@@ -294,15 +309,19 @@ extension Battle {
   /// burn, a poison), past any ward
   /// (which can knock it out, and so end
   /// the battle); then each mend on it
-  /// mends; then each has one turn
-  /// fewer, those run out logged.
+  /// mends, but for one it gave itself
+  /// this turn (`settled`); then each
+  /// has one turn fewer, those run out
+  /// logged.
   mutating func suffer(_ id: Int) {
     let name = units[id].unit.name
-    let statuses = units[id].statuses
-      .map(\.status)
-    for status in statuses {
-      harm(id, by: status)
+    let all = units[id].statuses
+    for afflicted in all {
+      harm(id, by: afflicted.status)
     }
+    let statuses = all
+      .filter { !$0.fresh }
+      .map(\.status)
     guard units[id].isUp else {
       if let side = winner {
         log.append(.wins(side))

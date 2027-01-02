@@ -7,7 +7,9 @@ final class EffectMindTests: XCTestCase {
   /// Tamsin dresses her wound once she
   /// has one, after her Focus (80
   /// stamina: 40, then 30), and not
-  /// again while it's dressed.
+  /// again while it's dressed. On
+  /// herself its three turns start
+  /// with her next (Dot's review).
   func testFieldDressing() throws {
     var fight = Battle(
       party: [.tamsin],
@@ -31,8 +33,8 @@ final class EffectMindTests: XCTestCase {
     XCTAssertEqual(
       Fixtures.lines(fight).suffix(2),
       [
-        "  Tamsin recovers: Bandaged",
-        "  Tamsin's Leather +75 (1075)",
+        "  Tamsin: Field Dressing → Tamsin",
+        "  Tamsin is Bandaged (3 turns)",
       ]
     )
     XCTAssertEqual(
@@ -67,6 +69,55 @@ final class EffectMindTests: XCTestCase {
     XCTAssertEqual(
       fight.plainChoice,
       Turn(action: Action(0, on: 1))
+    )
+  }
+
+  /// A bonus that leaves a status goes
+  /// where it lands (Dot's review): of
+  /// two foes, B condemned (so hurt
+  /// more) in plate, which stops
+  /// poison, and C in hide, a plain
+  /// jab goes to B, a poisoned one to
+  /// C.
+  func testPoisonsWhoTakesIt() {
+    let jab = Ability(
+      "Jab",
+      power: 100,
+      kind: .crush,
+      discipline: .unarmed,
+      bonus: Bonus("jab"),
+      reach: Fixtures.far
+    )
+    let sting = Ability(
+      "Sting",
+      power: 100,
+      kind: .crush,
+      discipline: .unarmed,
+      bonus: Bonus("sting"),
+      reach: Fixtures.far,
+      inflicts: .poisoned
+    )
+    let plate = Layer(
+      "Plate", material: .metal, points: 1000
+    )
+    var fight = Battle(
+      party: [
+        Effects.unit(
+          "A", speed: 200, more: [jab, sting]
+        ),
+      ],
+      foes: [
+        Effects.unit("B", layers: [plate]),
+        Effects.unit("C"),
+      ],
+      places: Fixtures.together(3)
+    )
+    fight.units[1].statuses = Strips.on(
+      [.condemned]
+    )
+    XCTAssertEqual(
+      fight.plainBonuses(after: Turn()),
+      [Action(2, on: 1), Action(3, on: 2)]
     )
   }
 }

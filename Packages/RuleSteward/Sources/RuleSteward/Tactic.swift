@@ -277,30 +277,33 @@ public extension Battle {
             by: mover,
             to: $0
           )
-          && gain(
-            ability, by: mover, on: $0
-          ) > 0
+          && gain(index, by: mover, on: $0)
+          > 0
       }
       .max {
-        gain(ability, by: mover, on: $0)
-          < gain(ability, by: mover, on: $1)
+        gain(index, by: mover, on: $0)
+          < gain(index, by: mover, on: $1)
       }?
       .id
   }
 
-  /// `estimate` for `mover` where it
-  /// stands, and what its strip takes
-  /// off is worth (`relief`): a heal's
-  /// always; a hit's only if it wears
-  /// a layer and leaves the unit up,
-  /// as only then it dispels (not
-  /// through a ward, nor if immune;
-  /// Dot's review).
+  /// `estimate` for `mover`'s ability
+  /// at `index` where it stands, and
+  /// what its strip takes off is worth
+  /// (`relief`): a heal's always; a
+  /// hit's only if it wears a layer and
+  /// leaves the unit up, as only then
+  /// it dispels (not through a ward,
+  /// nor if immune; Dot's review). And
+  /// for such a hit, what the status it
+  /// would leave is worth (`leaves`,
+  /// 0.0.93).
   private func gain(
-    _ ability: Ability,
+    _ index: Int,
     by mover: BattleUnit,
     on target: BattleUnit
   ) -> Int {
+    let ability = mover.unit.abilities[index]
     guard ability.grants == nil else {
       return 101 - target.percent
     }
@@ -315,11 +318,39 @@ public extension Battle {
     guard lands else {
       return amount
     }
-    return amount + relief(
+    let left = ability.inflicts == nil
+      ? 0 : leaves(index, on: target)
+    return amount + left + relief(
       of: strippable(ability, from: target),
       on: target,
       at: intensity.percent
     )
+  }
+
+  /// What the statuses the ability at
+  /// `index`, used now on `target`,
+  /// would leave are worth (`worth`):
+  /// nothing for one a layer stops, or
+  /// a hit that's dodged (Dot's review:
+  /// Wren's poisoned dagger goes to a
+  /// foe who takes the poison).
+  private func leaves(
+    _ index: Int,
+    on target: BattleUnit
+  ) -> Int {
+    var after = self
+    try? after.use(index, on: target.id)
+    return after.log.dropFirst(log.count)
+      .map { event in
+        guard
+          case let .afflicted(_, status) =
+            event
+        else { return 0 }
+        return status.worth(
+          at: intensity.percent, on: target
+        )
+      }
+      .reduce(0, +)
   }
 }
 

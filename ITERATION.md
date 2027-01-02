@@ -1948,6 +1948,14 @@ starts.
   - A status can have more than one
     effect (`Status.effects`), so
     Shocked could take the lock.
+  - An enchantment a unit gives
+    itself starts with its next turn,
+    as before. What counts as a turn
+    ends now follows that: the turn
+    it's given, it doesn't mend or
+    shorten the wait, so it lasts the
+    turns it says, on itself as on an
+    ally (Dot's review).
   - On units (U1, as suggested).
     Wren's Dagger Throw leaves
     Poisoned: 100 poison a turn for
@@ -1976,10 +1984,18 @@ starts.
     moved: it changed the sample
     battle, which most of the app's
     sample screens play.
-  - The minds. Both count a poison
-    and a lock in what a hit leaves
-    (a lock 50 a turn, and nothing on
-    a unit without that pool); taking
+  - The minds. The tactical mind
+    counts a poison and a lock in
+    what its main action leaves (a
+    lock 50 a turn, and nothing on a
+    unit without that pool). Both
+    send a bonus skill where its
+    status would land and is worth
+    most, with what it wears: Wren's
+    dagger goes to a foe who takes
+    the poison (Dot's review). The
+    plain mind's main action still
+    goes by damage alone. Taking
     a haste or a mend off a foe
     counts for a dispel. The rule
     that kept mana back from Condemn
@@ -2024,19 +2040,19 @@ starts.
     Isolde there: those snapshots
     were recorded again.
   - Simulated, plain minds, open
-    arena, no commander. One on one,
-    one pairing turns: Tamsin now
-    beats Rosie both ways (the
-    dressing), so Tamsin is 66% (55%)
-    and Rosie 44% (55%); the rest as
-    0.0.92. In pairs Tamsin is 62%
-    (59%), over the 60% the balance
-    check asks; everyone else within
-    2 points. In threes Tamsin is 60%
-    (59%), Axiom 54% (56%), the rest
-    within 1. The dressing began free
-    at 200 a turn (64% and 62%), then
-    20 stamina, then this.
+    arena, no commander, after Dot's
+    review. One on one, every pairing
+    is as 0.0.92. In pairs and threes
+    everyone is within 2 points:
+    Tamsin 60% and 58% (59% and 59%),
+    Axiom 52% and 54% (54% and 56%),
+    Kestrel-9 54% and 50% (53% and
+    48%). Before the review's fix
+    (the dressing mending the turn it
+    was tied too) Tamsin beat Rosie
+    one on one and was 62% in pairs;
+    the dressing began free at 200 a
+    turn (64% and 62%).
   - Not in this build: no cap on
     stacked statuses (S1); the pools
     on a unit's row don't mark a

@@ -274,4 +274,84 @@ final class EffectTests: XCTestCase {
       300
     )
   }
+
+  /// A status lasts the turns it says,
+  /// on itself as on an ally (Dot's
+  /// review): a dressing A gives itself
+  /// mends on its next three turns,
+  /// not this one; a haste shortens
+  /// its next two waits (30 to 24),
+  /// not this one (45, with the two
+  /// bonuses).
+  func testLifetimeOnItself() throws {
+    let dress = Ability(
+      "Dress",
+      power: 0,
+      kind: .boon,
+      discipline: .unarmed,
+      bonus: Bonus("dress"),
+      grants: .bandaged
+    )
+    let hurry = Ability(
+      "Hurry",
+      power: 0,
+      kind: .boon,
+      discipline: .unarmed,
+      bonus: Bonus("hurry"),
+      grants: .fervent
+    )
+    var fight = Effects.battle(
+      more: [dress, hurry]
+    )
+    fight.units[1].nextTurn = 10_000
+    fight.units[0].layers = [100]
+    var waits: [Int] = []
+    let both = [
+      Action(2, on: 0), Action(3, on: 0),
+    ]
+    for turn in 0..<4 {
+      let from = fight.units[0].nextTurn
+      try fight.act(Turn(
+        bonuses: turn == 0 ? both : []
+      ))
+      waits.append(
+        fight.units[0].nextTurn - from
+      )
+    }
+    XCTAssertEqual(waits, [45, 24, 24, 30])
+    XCTAssertEqual(
+      fight.units[0].layers, [550]
+    )
+    XCTAssertEqual(
+      Fixtures.lines(fight).filter {
+        $0.contains("recovers")
+      }
+      .count,
+      3
+    )
+    XCTAssertEqual(
+      fight.units[0].statuses.count, 0
+    )
+  }
+
+  /// Given by another (not `fresh`), a
+  /// haste shortens the unit's next two
+  /// waits too; `testMend` has a mend's
+  /// three.
+  func testLifetimeFromAnother() throws {
+    var fight = Effects.battle()
+    fight.units[1].nextTurn = 10_000
+    fight.units[0].statuses = Strips.on(
+      [.fervent]
+    )
+    var waits: [Int] = []
+    for _ in 0..<3 {
+      let from = fight.units[0].nextTurn
+      try fight.act(Turn())
+      waits.append(
+        fight.units[0].nextTurn - from
+      )
+    }
+    XCTAssertEqual(waits, [24, 24, 30])
+  }
 }
