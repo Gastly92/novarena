@@ -36,6 +36,9 @@ public struct Kind: Hashable, Sendable {
   public static let radiant = Self(
     "radiant"
   )
+  /// Venom (0.0.93): only what lives
+  /// takes it.
+  public static let poison = Self("poison")
   /// Healing: mends flesh fully, armor
   /// and hide by half, machines not at
   /// all.
@@ -168,6 +171,13 @@ extension Rules {
     ],
     .radiant: [
       .ember: Matchup(150),
+    ],
+    .poison: [
+      .metal: .immune,
+      .wood: .immune,
+      .energy: .immune,
+      .ember: .immune,
+      .stone: .immune,
     ],
     .mend: [
       .metal: Matchup(50),

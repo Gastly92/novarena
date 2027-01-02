@@ -12,7 +12,8 @@ public extension Unit {
   /// fully, armor by half, machines not at
   /// all; or, in its place, lays a hex on
   /// a foe, who then takes a quarter more
-  /// (0.0.91). Pillar of Light and prayer
+  /// (0.0.91), or quickens an ally
+  /// (0.0.93). Pillar of Light and prayer
   /// share her mana.
   static let maren = Unit(
     "Maren",
@@ -72,6 +73,18 @@ public extension Unit {
         measure: .cast,
         grants: .condemned
       ),
+      Ability(
+        "Fervor",
+        power: 0,
+        kind: .boon,
+        discipline: .faith,
+        contentID: "maren.fervor",
+        costs: [.mana: 30],
+        bonus: Bonus("prayer"),
+        reach: .ranged(400),
+        measure: .cast,
+        grants: .fervent
+      ),
     ],
     contentID: "maren",
     pools: [
@@ -93,7 +106,11 @@ public extension Unit {
   /// plain body, quick on her feet, a
   /// master of the bow who shoots from far
   /// off, with a knife up close, and a
-  /// stance that sharpens both (0.0.74).
+  /// stance that sharpens both (0.0.74);
+  /// and she dresses a wound, her own
+  /// or an ally's beside her, which
+  /// then mends over three turns
+  /// (0.0.93).
   static let tamsin = Unit(
     "Tamsin",
     kind: "longbow archer",
@@ -137,6 +154,16 @@ public extension Unit {
         costs: [.stamina: 40],
         bonus: Bonus("focus"),
         grants: .focused
+      ),
+      Ability(
+        "Field Dressing",
+        power: 0,
+        kind: .boon,
+        discipline: .bows,
+        contentID: "tamsin.field-dressing",
+        costs: [.stamina: 30],
+        bonus: Bonus("dressing"),
+        grants: .bandaged
       ),
     ],
     contentID: "tamsin",

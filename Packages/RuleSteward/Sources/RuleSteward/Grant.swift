@@ -26,9 +26,8 @@ extension BattleUnit {
   /// usual: every might on it, one on
   /// another.
   var might: Int {
-    statuses.reduce(100) {
-      guard case let .might(percent) =
-        $1.status.effect
+    effects.reduce(100) {
+      guard case let .might(percent) = $1
       else { return $0 }
       return $0 * percent / 100
     }
@@ -37,9 +36,8 @@ extension BattleUnit {
   /// What it takes of a hit, in percent:
   /// every shelter on it.
   var sheltered: Int {
-    statuses.reduce(100) {
-      guard case let .shelter(percent) =
-        $1.status.effect
+    effects.reduce(100) {
+      guard case let .shelter(percent) = $1
       else { return $0 }
       return $0 * percent / 100
     }

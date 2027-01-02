@@ -109,8 +109,10 @@ struct UnitRow: View {
       Array(unit.statuses.enumerated()),
       id: \.offset
     ) {
-      Text($0.element.says(at: intensity))
-        .font(.caption.bold())
+      Text($0.element.says(
+        at: intensity, on: unit
+      ))
+      .font(.caption.bold())
     }
   }
 

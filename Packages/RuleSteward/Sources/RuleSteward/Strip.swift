@@ -131,10 +131,16 @@ extension Battle {
       .filter {
         statuses.contains($0.status)
       }
-      .map {
-        $0.status.effect.relief(
-          for: $0.turns, at: intensity
-        )
+      .flatMap { afflicted in
+        afflicted.status.effects.filter {
+          !$0.idle(on: unit)
+        }
+        .map {
+          $0.relief(
+            for: afflicted.turns,
+            at: intensity
+          )
+        }
       }
       .reduce(0, +)
   }

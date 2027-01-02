@@ -40,7 +40,7 @@ extension Battle {
   /// Whether `unit` could react with
   /// `reaction` now: it's up, has it,
   /// hasn't reacted this round, and can
-  /// pay.
+  /// pay (not from a locked pool).
   func canReact(
     _ unit: BattleUnit,
     _ reaction: Reaction
@@ -53,7 +53,7 @@ extension Battle {
         reaction
       )
       && unit.reacted != tick / 100
-      && unit.amount(in: kind) >= cost
+      && unit.spendable(in: kind) >= cost
   }
 
   /// Whether `unit` is within `range` of

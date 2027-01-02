@@ -1917,6 +1917,155 @@ starts.
     health; Condemn, then Judgement
     Thrust on the same foe.
 
+- **0.0.93, effects open up** (PR 3 of
+  [the plan][plan]).
+  - Damage over time is of any kind
+    (`Effect.harm(Int, Kind)`, was
+    `burn`): a burn, and now a poison
+    (`Kind.poison`: only leather,
+    cloth and flesh take it). It lands
+    as each of the unit's turns ends,
+    by the intensity then, past a
+    ward, as the burn did.
+  - A tax under 100 is a haste: the
+    same case, tested both ways.
+  - Mending over time
+    (`Effect.mend`): as each turn
+    ends, after any harm, as a heal
+    (into the outermost layer it can
+    mend, not scaled by intensity).
+    The log says "B recovers:
+    Bandaged".
+  - A lock on a pool (`Effect.lock`):
+    the unit can't pay from it. One
+    check covers every payment it
+    chooses (`spendable`): a skill's
+    cost, a reaction, a walk (L1:
+    movement can be locked, a root;
+    no unit has one yet). The pool
+    still refills and rests, and can
+    still be drained.
+  - A status can have more than one
+    effect (`Status.effects`), so
+    Shocked could take the lock.
+  - An enchantment a unit gives
+    itself starts with its next turn,
+    as before. What counts as a turn
+    ends now follows that: the turn
+    it's given, it doesn't mend or
+    shorten the wait, so it lasts the
+    turns it says, on itself as on an
+    ally (Dot's review).
+  - On units (U1, as suggested).
+    Wren's Dagger Throw leaves
+    Poisoned: 100 poison a turn for
+    three turns, stopped by metal,
+    wood, stone, ember and energy; by
+    the price list the throw is 405
+    (450). Maren's Fervor, a third
+    prayer (30 mana, one prayer a
+    turn): Fervent, every wait a
+    fifth shorter for two turns, on
+    herself or an ally within 4 m; an
+    enchantment, so Ice Shard takes
+    it off. Shocked, which Kestrel-9's
+    Arc Lance leaves, also locks
+    charge: that is how "a lock on
+    Arc Lance" was read, and it bites
+    only Kestrel-9 and Axiom.
+  - Mending over time wasn't on the
+    list of units, so it went to
+    Tamsin: Field Dressing, a bonus
+    for 30 stamina, on herself or an
+    ally beside her: Bandaged, 150 a
+    turn for three turns (75 into
+    leather, which mends at half). It
+    was first tried on Oswin, then
+    moved: it changed the sample
+    battle, which most of the app's
+    sample screens play.
+  - The minds. The tactical mind
+    counts a poison and a lock in
+    what its main action leaves (a
+    lock 50 a turn, and nothing on a
+    unit without that pool). Both
+    send a bonus skill where its
+    status would land and is worth
+    most, with what it wears: Wren's
+    dagger goes to a foe who takes
+    the poison (Dot's review). The
+    plain mind's main action still
+    goes by damage alone. Taking
+    a haste or a mend off a foe
+    counts for a dispel. The rule
+    that kept mana back from Condemn
+    (none that would leave less than
+    the unit's dearest other skill
+    costs) now covers every skill
+    that shares its bonus with
+    another, so Fervor too. Tried for
+    every status a skill gives, it
+    changed how Axiom spends charge
+    and took Maren to 27% one on one,
+    so it stays narrow. A mend isn't
+    given to a unit with nothing to
+    mend, or one that has it.
+  - So the minds rarely pray for
+    Fervor: only with 80 mana or more
+    after the turn's action, and
+    nobody to Condemn or mend. At 15
+    mana Maren prayed it on her first
+    turn, which changed the healing
+    sample stage (seven tests and a
+    snapshot), so it's priced like
+    her other prayers. The player can
+    use it freely; whether the minds
+    should use it more is for the
+    balance pass.
+  - The screens: a skill's Info and a
+    unit's row say each effect
+    ("waits 20% less", "mends 200 as
+    each turn ends", "can't spend
+    charge", "takes 100 poison as
+    each turn ends, before layers"),
+    joined when a status has two. A
+    unit's row leaves out what does
+    nothing to it: Gerald, Shocked,
+    isn't told about charge.
+  - The sample battle is unchanged.
+    Wren moves first in the dodging,
+    countering, crowded and order
+    sample stages, so her dagger now
+    takes 372 (414) and poisons
+    Isolde there: those snapshots
+    were recorded again.
+  - Simulated, plain minds, open
+    arena, no commander, after Dot's
+    review. One on one, every pairing
+    is as 0.0.92. In pairs and threes
+    everyone is within 2 points:
+    Tamsin 60% and 58% (59% and 59%),
+    Axiom 52% and 54% (54% and 56%),
+    Kestrel-9 54% and 50% (53% and
+    48%). Before the review's fix
+    (the dressing mending the turn it
+    was tied too) Tamsin beat Rosie
+    one on one and was 62% in pairs;
+    the dressing began free at 200 a
+    turn (64% and 62%).
+  - Not in this build: no cap on
+    stacked statuses (S1); the pools
+    on a unit's row don't mark a
+    locked one (the status line says
+    it); no root on a unit (L1).
+  - To check at the end: Wren's
+    dagger on Isolde (poisoned) and
+    on Gerald (plate stops it);
+    Fervor on Gerald, and how the
+    turn order moves; Field Dressing
+    on a worn Tamsin; Arc Lance on
+    Axiom, then its skills greyed.
+
 [plan]: #the-plan-to-010-proposed
 
 - **0.0.73, Gerald's attacks**.
@@ -3952,8 +4101,11 @@ it is only that).
     dispelled, Burning cleansed, and
     a preview shows both before
     committing.
-- [ ] **PR 3, effects open up** (A2,
-  B2). Needs S1, L1, U1.
+- [x] **PR 3, effects open up** (A2,
+  B2). Needs S1, L1, U1. Built as
+  0.0.93 (see Builds). Mending over
+  time went on Tamsin, and the lock
+  into Shocked.
   - Rules: `Effect.burn(Int)`
     becomes damage over time of any
     `Kind` (scaled by intensity,

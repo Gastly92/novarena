@@ -144,10 +144,11 @@ public struct BattleUnit: Sendable,
   }
 
   /// Whether it can pay for `ability`
-  /// from its pools.
+  /// from its pools, none of them
+  /// locked (`spendable`).
   func affords(_ ability: Ability) -> Bool {
     ability.costs.allSatisfy {
-      amount(in: $0.key) >= $0.value
+      spendable(in: $0.key) >= $0.value
     }
   }
 

@@ -2,10 +2,10 @@
 public extension Unit {
   /// A halfling rogue: small and quick,
   /// light leathers over a plain body; a
-  /// shortsword, and a dagger thrown on
-  /// top each turn. Dodges the first
-  /// weapon aimed at her each round, for
-  /// stamina.
+  /// shortsword, and a poisoned dagger
+  /// thrown on top each turn (0.0.93).
+  /// Dodges the first weapon aimed at
+  /// her each round, for stamina.
   static let wren = Unit(
     "Wren",
     kind: "halfling rogue",
@@ -34,13 +34,14 @@ public extension Unit {
       ),
       Ability(
         "Dagger Throw",
-        power: 450,
+        power: 405,
         kind: .pierce,
         discipline: .blades,
         contentID: "wren.dagger-throw",
         bonus: Bonus("throw"),
         reach: .ranged(300),
-        measure: .step
+        measure: .step,
+        inflicts: .poisoned
       ),
     ],
     contentID: "wren",

@@ -106,6 +106,9 @@ public enum Event: Sendable, Equatable {
   /// A status hurts the unit as its turn
   /// ends.
   case suffers(String, status: String)
+  /// A status mends the unit as its turn
+  /// ends (0.0.93).
+  case recovers(String, status: String)
   /// A status runs out.
   case wearsOff(String, status: String)
   /// A unit raises the battle's
@@ -226,6 +229,8 @@ extension Event: CustomStringConvertible {
       "  The blast catches \(unit.name)"
     case let .suffers(name, status):
       "  \(name) suffers: \(status)"
+    case let .recovers(name, status):
+      "  \(name) recovers: \(status)"
     case let .wearsOff(name, status):
       "  \(name) is no longer \(status)"
     case let .stokes(name, more, now):

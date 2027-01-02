@@ -55,9 +55,11 @@ final class HexSaysTests: XCTestCase {
       fight.preview(of: 0, with: 3), []
     )
     fight.take(.use(Action(3, on: 1)))
+    let gorrum = fight.battle.units[1]
     XCTAssertEqual(
-      fight.battle.units[1].statuses
-        .map { $0.says(at: .full) },
+      gorrum.statuses.map {
+        $0.says(at: .full, on: gorrum)
+      },
       [
         """
         Condemned: takes 25% more (2 left)

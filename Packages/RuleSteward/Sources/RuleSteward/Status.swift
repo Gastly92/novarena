@@ -2,15 +2,28 @@
 /// has it.
 public enum Effect: Sendable, Hashable {
   /// A tax: its waits after a turn are
-  /// this many percent of the usual.
+  /// this many percent of the usual;
+  /// under 100, a haste (0.0.93).
   case tax(Int)
   /// Its movement refills to this many
   /// percent of the usual.
   case hobble(Int)
-  /// It takes this much burn, scaled by
-  /// intensity, as each of its turns
-  /// ends.
-  case burn(Int)
+  /// It takes this much damage of a
+  /// kind, scaled by intensity, as each
+  /// of its turns ends, past any ward
+  /// (from 0.0.93 of any kind: a burn,
+  /// a poison).
+  case harm(Int, Kind)
+  /// It mends this much as each of its
+  /// turns ends, as a heal: not scaled
+  /// by intensity (0.0.93).
+  case mend(Int)
+  /// It can't pay from its pool of this
+  /// kind (0.0.93): no skill that costs
+  /// it, no reaction, no walk if it's
+  /// movement (a root). The pool still
+  /// refills, rests and can be drained.
+  case lock(PoolKind)
   /// Its next turn comes this many ticks
   /// later, once, as the status lands. No
   /// stun lands on a unit whose turn was
@@ -61,8 +74,10 @@ public struct Status: Sendable, Hashable {
 
   /// The name shown to players.
   public let name: String
-  /// What it does.
-  public let effect: Effect
+  /// What it does: one effect, or more
+  /// at once (0.0.93: Shocked taxes
+  /// and locks charge).
+  public let effects: [Effect]
   /// How many of the unit's own turns it
   /// lasts.
   public let turns: Int
@@ -78,10 +93,11 @@ public struct Status: Sendable, Hashable {
     effect: Effect,
     turns: Int,
     stoppedBy: Set<Material> = [],
-    kind: Kind = .condition
+    kind: Kind = .condition,
+    also more: [Effect] = []
   ) {
     self.name = name
-    self.effect = effect
+    self.effects = [effect] + more
     self.turns = turns
     self.stoppedBy = stoppedBy
     self.kind = kind
@@ -93,13 +109,16 @@ public struct Status: Sendable, Hashable {
   }
 
   /// Muscles lock: every wait a quarter
-  /// longer. Wood, stone and an energy
-  /// shield don't carry the charge.
+  /// longer; and circuits jam: no charge
+  /// can be spent (0.0.93). Wood, stone
+  /// and an energy shield don't carry
+  /// the charge.
   public static let shocked = Self(
     "Shocked",
     effect: .tax(125),
     turns: 2,
-    stoppedBy: [.wood, .stone, .energy]
+    stoppedBy: [.wood, .stone, .energy],
+    also: [.lock(.charge)]
   )
 
   /// On fire: 150 burn as each turn ends.
@@ -107,7 +126,7 @@ public struct Status: Sendable, Hashable {
   /// stone, ember or an energy shield.
   public static let burning = Self(
     "Burning",
-    effect: .burn(150),
+    effect: .harm(150, .burn),
     turns: 2,
     stoppedBy: [
       .metal, .stone, .ember, .energy,
@@ -157,12 +176,32 @@ extension BattleUnit {
     statuses.contains { $0.status == status }
   }
 
+  /// Every effect on it now, by its
+  /// statuses, oldest first.
+  var effects: [Effect] {
+    statuses.flatMap(\.status.effects)
+  }
+
+  /// Every effect on it that has
+  /// settled: not of an enchantment it
+  /// gave itself this turn (`fresh`),
+  /// whose turns start with its next.
+  /// What counts as a turn ends (a
+  /// wait, a mend) goes by these, so a
+  /// status lasts the turns it says,
+  /// on itself as on an ally (Dot's
+  /// review).
+  var settled: [Effect] {
+    statuses.filter { !$0.fresh }
+      .flatMap(\.status.effects)
+  }
+
   /// Its waits, in percent of the usual:
-  /// every tax on it, one on another.
+  /// every settled tax on it, one on
+  /// another.
   var taxed: Int {
-    statuses.reduce(100) {
-      guard case let .tax(percent) =
-        $1.status.effect
+    settled.reduce(100) {
+      guard case let .tax(percent) = $1
       else { return $0 }
       return $0 * percent / 100
     }
@@ -171,12 +210,29 @@ extension BattleUnit {
   /// Its movement, in percent of the
   /// usual: every hobble on it.
   var hobbled: Int {
-    statuses.reduce(100) {
-      guard case let .hobble(percent) =
-        $1.status.effect
+    effects.reduce(100) {
+      guard case let .hobble(percent) = $1
       else { return $0 }
       return $0 * percent / 100
     }
+  }
+
+  /// Whether a status locks its pool of
+  /// `kind`.
+  func locked(_ kind: PoolKind) -> Bool {
+    effects.contains(.lock(kind))
+  }
+
+  /// What it can pay from its pool of
+  /// `kind`: what it holds, or nothing
+  /// while it's locked. The one check
+  /// every payment it chooses goes
+  /// through: a skill's cost, a
+  /// reaction, a walk.
+  func spendable(
+    in kind: PoolKind
+  ) -> Int {
+    locked(kind) ? 0 : amount(in: kind)
   }
 
   /// One of its own turns passes: each
@@ -228,8 +284,8 @@ extension Battle {
       ))
       return
     }
-    if case let .stun(ticks) =
-      status.effect {
+    for case let .stun(ticks)
+    in status.effects {
       guard !unit.delayed else {
         log.append(.holdsOff(name, status))
         return
@@ -249,47 +305,78 @@ extension Battle {
   }
 
   /// The end of unit `id`'s turn for its
-  /// statuses: each burn on it burns,
-  /// past any ward
+  /// statuses: each harm on it lands (a
+  /// burn, a poison), past any ward
   /// (which can knock it out, and so end
-  /// the battle), then each has one turn
-  /// fewer, those run out logged.
+  /// the battle); then each mend on it
+  /// mends, but for one it gave itself
+  /// this turn (`settled`); then each
+  /// has one turn fewer, those run out
+  /// logged.
   mutating func suffer(_ id: Int) {
     let name = units[id].unit.name
-    for afflicted in units[id].statuses {
-      let status = afflicted.status
-      guard case let .burn(power) =
-        status.effect
-      else { continue }
-      log.append(.suffers(
-        name, status: status.name
-      ))
-      let fire = Ability(
-        status.name,
-        power: power,
-        kind: .burn,
-        discipline: .fire
-      )
-      strike(
-        id,
-        by: Rules.damage(
-          fire,
-          intensity: intensity.percent
-        ),
-        with: fire,
-        soaks: false
-      )
+    let all = units[id].statuses
+    for afflicted in all {
+      harm(id, by: afflicted.status)
     }
+    let statuses = all
+      .filter { !$0.fresh }
+      .map(\.status)
     guard units[id].isUp else {
       if let side = winner {
         log.append(.wins(side))
       }
       return
     }
+    for status in statuses {
+      for case let .mend(power)
+      in status.effects {
+        log.append(.recovers(
+          name, status: status.name
+        ))
+        heal(id, with: Ability(
+          status.name,
+          power: power,
+          kind: .mend,
+          discipline: .unarmed
+        ))
+      }
+    }
     for status in units[id].wearOff() {
       log.append(.wearsOff(
         name, status: status.name
       ))
+    }
+  }
+
+  /// Each harm of `status` lands on
+  /// unit `id`, by the intensity now,
+  /// past any ward.
+  private mutating func harm(
+    _ id: Int,
+    by status: Status
+  ) {
+    for case let .harm(power, kind)
+    in status.effects {
+      log.append(.suffers(
+        units[id].unit.name,
+        status: status.name
+      ))
+      let harm = Ability(
+        status.name,
+        power: power,
+        kind: kind,
+        discipline: .unarmed
+      )
+      strike(
+        id,
+        by: Rules.damage(
+          harm,
+          intensity: intensity.percent
+        ),
+        with: harm,
+        soaks: false
+      )
     }
   }
 }

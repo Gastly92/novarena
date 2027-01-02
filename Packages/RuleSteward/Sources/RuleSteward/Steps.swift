@@ -33,8 +33,8 @@ public extension Battle {
   /// movement, in centimetres; 0 if it
   /// can't move.
   var moveLeft: Int {
-    (try? ready())?.amount(in: .movement)
-      ?? 0
+    (try? ready())?
+      .spendable(in: .movement) ?? 0
   }
 
   /// Whether the unit on turn has taken its

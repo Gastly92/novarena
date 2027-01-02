@@ -37,7 +37,7 @@ extension Battle {
     let gap = Geometry.rootUp(
       start.squared(to: foe.place)
     ) - limit + 2
-    let movement = mover.amount(
+    let movement = mover.spendable(
       in: .movement
     )
     let spot = start.toward(
@@ -130,7 +130,7 @@ extension Battle {
     let foe = units[action.target]
     let chosen = mover.unit
       .abilities[action.ability]
-    let movement = mover.amount(
+    let movement = mover.spendable(
       in: .movement
     )
     guard let legs = ways.path(

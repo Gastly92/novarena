@@ -76,9 +76,11 @@ final class GrantSaysTests: XCTestCase {
       "Use Hunter's Focus on self"
     )
     fight.use()
+    let tamsin = fight.battle.units[0]
     XCTAssertEqual(
-      fight.battle.units[0].statuses
-        .map { $0.says(at: .full) },
+      tamsin.statuses.map {
+        $0.says(at: .full, on: tamsin)
+      },
       ["Focused: hits 25% harder (2 left)"]
     )
     XCTAssertEqual(

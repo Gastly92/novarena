@@ -11,16 +11,19 @@ extension Effect {
   /// 100); a stun 5 a tick (Stunned,
   /// 150); a shelter over 100 (a hex: it
   /// takes more) 4 a percent a turn
-  /// (Condemned, 200).
-  /// Nothing for one that helps. A burn
-  /// counts by the battle's `intensity`,
-  /// in percent, as it burns by it.
+  /// (Condemned, 200); a lock 50 a turn
+  /// (on a unit with that pool:
+  /// `idle`). A tax under 100 (a haste)
+  /// counts against. Nothing for one
+  /// that helps. A harm counts by the
+  /// battle's `intensity`, in percent,
+  /// as it lands by it.
   func worth(
     for turns: Int,
     at intensity: Int
   ) -> Int {
     switch self {
-    case let .burn(power):
+    case let .harm(power, _):
       power * intensity / 100 * turns
 
     case let .tax(percent):
@@ -35,7 +38,10 @@ extension Effect {
     case let .shelter(percent):
       max(0, percent - 100) * 4 * turns
 
-    case .might:
+    case .lock:
+      50 * turns
+
+    case .might, .mend:
       0
     }
   }
@@ -44,10 +50,12 @@ extension Effect {
   /// `turns` of it left is worth
   /// (0.0.92), to a foe's loss or an
   /// ally's gain: what it's worth to
-  /// leave (`worth`); a might or a
-  /// shelter 4 a percent a turn either
-  /// way (Shrouded, 100 a turn); a stun
-  /// nothing, its wait already served.
+  /// leave (`worth`); a might, a
+  /// shelter or a tax 4 a percent a
+  /// turn either way (Shrouded, 100 a
+  /// turn); a mend its power a turn; a
+  /// stun nothing, its wait already
+  /// served.
   func relief(
     for turns: Int,
     at intensity: Int
@@ -57,12 +65,65 @@ extension Effect {
       0
 
     case let .might(percent),
-      let .shelter(percent):
+      let .shelter(percent),
+      let .tax(percent):
       abs(percent - 100) * 4 * turns
 
-    case .burn, .tax, .hobble:
+    case let .mend(power):
+      power * turns
+
+    case .harm, .hobble, .lock:
       worth(for: turns, at: intensity)
     }
+  }
+}
+
+extension Effect {
+  /// Whether it's a might.
+  var isMight: Bool {
+    if case .might = self {
+      return true
+    }
+    return false
+  }
+
+  /// Whether it's a mend.
+  var isMend: Bool {
+    if case .mend = self {
+      return true
+    }
+    return false
+  }
+}
+
+public extension Effect {
+  /// Whether it does nothing to `unit`:
+  /// a lock on a pool it hasn't.
+  func idle(
+    on unit: BattleUnit
+  ) -> Bool {
+    guard case let .lock(kind) = self
+    else { return false }
+    return !unit.unit.pools.contains {
+      $0.kind == kind
+    }
+  }
+}
+
+extension Status {
+  /// What leaving it on foe `unit` for
+  /// its full turns is worth: each of
+  /// its effects that does something to
+  /// it (`Effect.worth`).
+  func worth(
+    at intensity: Int,
+    on unit: BattleUnit
+  ) -> Int {
+    effects.filter { !$0.idle(on: unit) }
+      .map {
+        $0.worth(for: turns, at: intensity)
+      }
+      .reduce(0, +)
   }
 }
 
@@ -156,9 +217,7 @@ extension Battle {
         continue
       }
       worth += hit.inflicts.map {
-        $0.effect.worth(
-          for: $0.turns, at: intensity
-        )
+        $0.worth(at: intensity, on: foe)
       } ?? 0
       worth += hit.drains.map {
         5 * min(
@@ -196,10 +255,9 @@ extension Battle {
   ) -> [Turn] {
     let all = mover.unit.abilities
     let opens = all.indices.filter {
-      guard all[$0].bonus != nil,
-        case .might = all[$0].grants?.effect
-      else { return false }
-      return true
+      all[$0].bonus != nil
+        && all[$0].grants?.effects
+        .contains(where: \.isMight) == true
     }
     .map { Action($0, on: mover.id) }
     guard !opens.isEmpty else {
