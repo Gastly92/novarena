@@ -116,6 +116,11 @@ extension Fight {
     /// her Falling Star about to be cast
     /// near Isolde, who can counter it.
     case countering
+    /// Rosie and Kestrel-9 against Gerald
+    /// and Oswin in the fen: Rosie's
+    /// first turn, Falling Star aimed at
+    /// the empty reeds near her (0.0.95).
+    case blasting
     /// Gerald's first turn among the
     /// pillars, a move planned past one:
     /// the walk goes round it.
@@ -212,6 +217,9 @@ extension Fight.Stage {
     if let planned {
       fight.place(planned)
     }
+    if self == .blasting {
+      blasting(fight)
+    }
   }
 
   /// The field for this stage.
@@ -219,7 +227,7 @@ extension Fight.Stage {
     switch self {
     case .walled, .breaking:
       .pillars
-    case .fen:
+    case .fen, .blasting:
       .fen
     case .towers:
       .towers
@@ -272,6 +280,8 @@ extension Fight.Stage {
     switch self {
     case .dodging, .countering:
       [.rosie, .wren]
+    case .blasting:
+      [.gerald, .oswin]
     case .healing:
       [.rosie, .gorrum]
     case .crowded, .order:
@@ -294,6 +304,8 @@ extension Fight.Stage {
       ]
     case .healing:
       [.gerald, .maren]
+    case .blasting:
+      [.rosie, .kestrel]
     case .dodging, .countering:
       [.gerald, .isolde]
     default:
@@ -313,7 +325,7 @@ extension Fight.Stage {
       .ramparts,
       .ordering, .towers, .crowded,
       .order, .picking, .tapped, .facing,
-      .watching:
+      .watching, .blasting:
       0
     case .planned, .acted, .reaching:
       4
@@ -337,7 +349,7 @@ extension Fight.Stage {
     case .start, .middle, .end, .edge,
       .walled, .fen, .ramparts, .moving,
       .towers, .exposed, .crowded,
-      .watching:
+      .watching, .blasting:
       break
     case .order:
       fight.orderFrom = 8

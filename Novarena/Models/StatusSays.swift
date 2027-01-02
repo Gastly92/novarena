@@ -227,15 +227,26 @@ extension Splash {
 
 extension Ability {
   /// What a skill with no target says
-  /// (0.0.72); none for one with a
+  /// (0.0.72), or one aimed at a spot
+  /// (0.0.95); none for one with a
   /// target.
   var aimLine: String? {
-    aim == .around
-      ? String(localized: """
+    switch aim {
+    case .unit:
+      return nil
+    case .around:
+      return String(localized: """
         No target: hits every foe in its \
         reach
         """)
-      : nil
+    case let .blast(radius):
+      let metres = (Double(radius) / 100)
+        .formatted()
+      return String(localized: """
+        Aimed at a spot: hits every foe \
+        within \(metres) m of it
+        """)
+    }
   }
 
   /// What a skill that knocks back says:

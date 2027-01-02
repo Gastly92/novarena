@@ -86,14 +86,19 @@ final class StatusSaysTests: XCTestCase {
     )
   }
 
-  /// A skill's Info names its status,
-  /// how long it lasts, what it does and
-  /// what stops it, then its area; a
+  /// A skill's Info says how it's aimed,
+  /// names its status, how long it
+  /// lasts, what it does and what stops
+  /// it; a
   /// status nothing stops has no such
   /// line.
   func testSkillInfo() {
     let comet = Unit.rosie.abilities[1]
     XCTAssertEqual(comet.effects, [
+      """
+      Aimed at a spot: hits every foe \
+      within 0.75 m of it
+      """,
       """
       Leaves Burning for 2 turns: takes 150 \
       burn as each turn ends, before layers
@@ -101,10 +106,6 @@ final class StatusSaysTests: XCTestCase {
       """
       Stopped by ember, energy, metal, and \
       stone
-      """,
-      """
-      Also hits foes within 1 m of the \
-      target for 50%
       """,
     ])
     let dazed = Status(

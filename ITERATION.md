@@ -2129,6 +2129,96 @@ starts.
     Falling Star; Wren dodging a
     blade and not a spell.
 
+- **0.0.95, a spot as a target** (PR 5
+  of [the plan][plan]).
+  - The rules: a skill can be aimed at
+    a spot (`Aim.blast(radius:)`):
+    any spot in the arena within its
+    reach and in sight, anyone there
+    or not. It lands on every foe
+    within the radius of the spot,
+    edge to edge, each a hit of its
+    own, whole (as a sweep: no
+    bodyguard steps in, a dodge
+    each). The ground under the spot
+    reacts to its kind even with
+    nobody on it, so a burn sets
+    empty reeds alight. A
+    counterspell still answers a
+    spell aimed at a spot.
+  - How an action says it: an
+    `Action` carries a spot beside
+    its target id, and one aimed at
+    a spot names the unit using it,
+    as a sweep's does. The plan said
+    the target would become "a unit,
+    a wall or a spot"; it stays an
+    id (units, then walls) with the
+    spot alongside, so nothing that
+    reads a target changed. `use`
+    takes an `Action`.
+  - Tried on Rosie's Falling Star, in
+    place of its splash: a blast of
+    75 cm, full to everyone caught
+    (the splash was half, to those
+    within 1 m of the target).
+  - The minds: they try each foe's
+    place and the spot halfway
+    between each two, pulled into
+    reach, and take the one that does
+    the most to everyone caught
+    (`blastSpot`).
+  - The app: with such a skill picked,
+    a tap on the ground aims it
+    there, and a tap on a unit where
+    it stands; out of reach, the walk
+    straight into reach is planned,
+    as for a unit. Its area is a
+    shaded red disc, everyone caught
+    previewed ("The blast catches
+    Gerald"; "Catches no one" on
+    empty ground), and Use says "Use
+    Falling Star". A foe's played
+    blast frames the spot, and its
+    swing flies there. A new screen,
+    `battleBlasting` (Rosie in the
+    fen, Falling Star on empty
+    reeds), and a UI test that aims
+    at a spot and uses it.
+  - The sample battle: the same but
+    where Falling Star lands (it's
+    named "→ the ground", everyone
+    caught after; at [289] Gerald and
+    Oswin are both caught, Oswin no
+    longer stepping in for him).
+  - Simulated (plain minds, open
+    arena): one on one the same as
+    0.0.94. Rosie in pairs 51% (was
+    49%), in threes 57% (was 51%);
+    the others within 3 points. At a
+    radius of 1 m she won 54% and
+    64%, over the 60% bound; at 50 cm
+    50% and 52%, but the sample
+    battle changed from [289] on,
+    and many screens with it, so 75.
+  - Known limits: the walk into reach
+    of a spot is straight (a spot
+    hidden behind a wall says "Out
+    of sight"; move by hand), and
+    out of reach it says so without
+    how far. A blast goes round
+    walls: sight is from the user to
+    the spot only. The target
+    diamond floats over the unit on
+    turn while one is planned.
+    Bonus skills aimed at a spot
+    aren't picked by the minds (no
+    unit has one).
+  - To check at the end: Rosie's
+    Falling Star by hand (aim at the
+    ground, at a unit, at reeds);
+    whether 75 cm feels too small.
+
 [plan]: #the-plan-to-010-proposed
 
 - **0.0.73, Gerald's attacks**.
@@ -4235,8 +4325,9 @@ it is only that).
     `Measure`, and the log is the
     same for today's units but
     where R1 and R2 say.
-- [ ] **PR 5, a spot as a target**
-  (A3). Needs U1. The largest.
+- [x] **PR 5, a spot as a target**
+  (A3). Needs U1. The largest. Built
+  as 0.0.95 (see Builds).
   - Rules: what an `Action` aims at
     becomes a unit, a wall or a
     spot (`Turn.swift`; today an id,

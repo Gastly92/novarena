@@ -221,6 +221,14 @@ public struct Battle: Sendable {
         around: chosen, by: mover, at: spot
       )
     }
+    if case .blast = chosen.aim {
+      return try check(
+        blast: chosen,
+        at: action.spot,
+        by: mover,
+        from: spot
+      )
+    }
     guard inRange(
       chosen,
       from: spot,

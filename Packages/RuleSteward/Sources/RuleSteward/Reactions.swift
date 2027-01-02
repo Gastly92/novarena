@@ -5,23 +5,20 @@ public extension Battle {
   static let guardRange = 100
 
   /// Who would counter the unit on turn
-  /// using `ability` on `target` (an id),
-  /// and with which reaction: the first
-  /// foe of it that can, if it's a
-  /// spell, with its first reaction it
-  /// can pay and is near enough for
-  /// (the one a screen asks about and
-  /// the one paid); none if nobody can,
-  /// or it can't be used.
+  /// taking `action`, and with which
+  /// reaction: the first foe of it that
+  /// can, if it's a spell, with its
+  /// first reaction it can pay and is
+  /// near enough for (the one a screen
+  /// asks about and the one paid); none
+  /// if nobody can, or it can't be
+  /// used.
   func countering(
-    _ ability: Int,
-    on target: Int
+    _ action: Action
   ) -> (id: Int, with: Reaction)? {
     guard let mover = try? ready(),
       let chosen = try? check(
-        Action(ability, on: target),
-        by: mover,
-        at: mover.place
+        action, by: mover, at: mover.place
       ),
       chosen.spell
     else { return nil }

@@ -104,6 +104,9 @@ struct ArenaDrawing: Equatable {
   let tokens: [Token]
   let ghost: Ghost?
   let reach: Ring?
+  /// Where the planned skill lands, if
+  /// it's aimed at a spot (0.0.95).
+  var blast: Ring?
   var motion = BattleMotion()
   var models = [Int: String]()
 
@@ -192,6 +195,7 @@ extension Fight {
           radius: $0.radius
         )
       },
+      blast: blastRing,
       motion: motion,
       models: BattleMotion.models(battle)
     )

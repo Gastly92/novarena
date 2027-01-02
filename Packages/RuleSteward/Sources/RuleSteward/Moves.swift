@@ -79,27 +79,50 @@ extension Battle {
       ability,
       from: spot,
       by: mover,
-      to: target
+      to: target.place,
+      radius: target.unit.size.radius
+    )
+    return measured.apart
+      <= measured.limit * measured.limit
+  }
+
+  /// The same for a spot, `aim`: as a
+  /// unit of no size there.
+  func inRange(
+    _ ability: Ability,
+    from spot: Point,
+    by mover: BattleUnit,
+    at aim: Point
+  ) -> Bool {
+    let measured = span(
+      ability,
+      from: spot,
+      by: mover,
+      to: aim,
+      radius: 0
     )
     return measured.apart
       <= measured.limit * measured.limit
   }
 
   /// What `inRange` compares: the
-  /// distance between the two, squared,
-  /// with the height that counts, and how
-  /// far `ability` reaches.
+  /// distance between `spot` and
+  /// `place` (a target of `radius`),
+  /// squared, with the height that
+  /// counts, and how far `ability`
+  /// reaches.
   private func span(
     _ ability: Ability,
     from spot: Point,
     by mover: BattleUnit,
-    to target: BattleUnit
+    to place: Point,
+    radius: Int
   ) -> (apart: Int, limit: Int) {
     let rise = arena.rise(at: spot)
-      - arena.rise(at: target.place)
+      - arena.rise(at: place)
     var limit = ability.reach.limit(
       from: mover.unit.size.radius,
-      to: target.unit.size.radius
+      to: radius
     )
     var height = abs(rise)
     if case .ranged = ability.reach {
@@ -107,9 +130,7 @@ extension Battle {
     } else {
       height = max(height - Self.stretch, 0)
     }
-    let level = spot.squared(
-      to: target.place
-    )
+    let level = spot.squared(to: place)
     return (level + height * height, limit)
   }
 
@@ -129,11 +150,13 @@ extension Battle {
     guard let mover = try? ready(),
       units.indices.contains(target)
     else { return nil }
+    let foe = units[target]
     let measured = span(
       mover.unit.abilities[ability],
       from: spot,
       by: mover,
-      to: units[target]
+      to: foe.place,
+      radius: foe.unit.size.radius
     )
     let apart = Geometry.rootUp(
       measured.apart

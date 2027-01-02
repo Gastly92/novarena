@@ -132,3 +132,14 @@ extension Battle {
     ))
   }
 }
+
+extension Battle {
+  /// `countering` for an ability on a
+  /// unit or wall, by id.
+  func countering(
+    _ ability: Int,
+    on target: Int
+  ) -> (id: Int, with: Reaction)? {
+    countering(Action(ability, on: target))
+  }
+}

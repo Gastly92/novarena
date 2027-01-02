@@ -64,7 +64,9 @@ extension Fight {
     }
     let skill = actor.unit
       .abilities[aimed.ability].name
-    guard !sweeps(aimed.ability) else {
+    guard !sweeps(aimed.ability),
+      aimed.spot == nil
+    else {
       return String(
         localized: "Use \(skill)"
       )

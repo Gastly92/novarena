@@ -138,89 +138,6 @@ public extension Battle {
     settle()
   }
 
-  /// The unit on turn uses `ability` (its
-  /// index in the unit's list) on `target`
-  /// (an id: a unit's, or a wall's,
-  /// `target(wall:)`), from where it
-  /// stands: its
-  /// main action, or a bonus one if its
-  /// group has uses left this turn,
-  /// turned to a unit it's used on
-  /// (`look`). A foe
-  /// who can counter it does, unless
-  /// `reacting` is off (its side said no).
-  mutating func use(
-    _ ability: Int,
-    on target: Int,
-    reacting: Bool = true
-  ) throws(Mistake) {
-    let mover = try ready()
-    let chosen = try check(
-      Action(ability, on: target),
-      by: mover,
-      at: mover.place
-    )
-    guard isFree(chosen) else {
-      throw .acted
-    }
-    let counter = reacting
-      ? countering(ability, on: target) : nil
-    begin(mover)
-    if wall(of: target) == nil {
-      look(
-        mover.id,
-        toward: units[target].place
-      )
-    }
-    count(chosen)
-    units[mover.id].pay(for: chosen)
-    units[mover.id].shown.insert(ability)
-    log.append(.uses(
-      mover.unit.name,
-      chosen.name,
-      target: aimName(chosen, on: target)
-    ))
-    if let counter {
-      countered(counter)
-    } else if let wall = wall(of: target) {
-      chip(
-        wall, with: chosen, from: mover.id
-      )
-    } else if chosen.aim == .around {
-      sweep(chosen, from: mover.id)
-    } else if let status = chosen.grants {
-      grant(status, to: target)
-    } else if chosen.kind.heals {
-      heal(target, with: chosen)
-    } else {
-      hit(
-        units[target],
-        with: chosen,
-        from: mover.id
-      )
-    }
-    if let side = winner {
-      progress = nil
-      log.append(.wins(side))
-    }
-  }
-
-  /// Counts `chosen` against the turn: its
-  /// main action's weight, or a use of
-  /// its bonus group.
-  private mutating func count(
-    _ chosen: Ability
-  ) {
-    if let bonus = chosen.bonus {
-      let group = bonus.group
-      let used = progress?.bonuses[group]
-        ?? 0
-      progress?.bonuses[group] = used + 1
-    } else {
-      progress?.weight = chosen.weight
-    }
-  }
-
   /// Begins the next unit's turn without
   /// moving or acting yet: its refill and
   /// passives take hold (`begin`), as a
@@ -309,20 +226,14 @@ public extension Battle {
       return
     }
     for open in turn.opens {
-      try after.use(
-        open.ability, on: open.target
-      )
+      try after.use(open)
     }
     if let action = turn.action {
-      try after.use(
-        action.ability, on: action.target
-      )
+      try after.use(action)
     }
     for bonus in turn.bonuses
     where after.winner == nil {
-      try after.use(
-        bonus.ability, on: bonus.target
-      )
+      try after.use(bonus)
     }
     if after.winner == nil {
       if let spot = turn.after {

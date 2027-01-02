@@ -104,9 +104,7 @@ extension Fight {
     guard settings.counters == .ask,
       isPlayed, let actor,
       case let .use(action) = steps.first,
-      let found = battle.countering(
-        action.ability, on: action.target
-      ),
+      let found = battle.countering(action),
       battle.units[found.id].side == .party
     else { return nil }
     let spell = actor.unit

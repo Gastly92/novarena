@@ -51,6 +51,12 @@ extension Fight {
         Pick a skill, then a target
         """)
     }
+    guard blast(chosen) == nil else {
+      return String(localized: """
+        Pick a spot: tap the ground, or \
+        a unit
+        """)
+    }
     return String(localized: """
       Pick a target: tap it, or step \
       with the arrows
@@ -62,5 +68,25 @@ extension Fight {
   /// reading never picks, plans or uses.
   func readInfo(_ index: Int) {
     skillInfo = index
+  }
+
+  /// The skill list's line naming its
+  /// focus, and why it's that one; none
+  /// without one.
+  var focusSays: String? {
+    guard let focus else {
+      return nil
+    }
+    let name = battle.name(of: focus)
+    guard focus == lastTarget else {
+      return String(localized: """
+        Previews against \(name), the \
+        unit picked
+        """)
+    }
+    return String(localized: """
+      Previews against \(name), your \
+      last target
+      """)
   }
 }

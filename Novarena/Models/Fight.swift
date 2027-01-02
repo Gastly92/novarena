@@ -246,7 +246,13 @@ final class Fight {
   func target(_ target: Int) {
     guard let chosen, canAim(at: target)
     else { return }
-    aimed = Action(chosen, on: target)
+    aimed = action(chosen, on: target)
+  }
+
+  /// Plans `action`, the picked skill
+  /// aimed at a spot (`aim(spot:)`).
+  func plan(_ action: Action) {
+    aimed = action
   }
 
   /// Forgets the planned skill (the skill
@@ -372,9 +378,7 @@ final class Fight {
       try? battle.move(to: spot)
     case let .use(action):
       try? battle.use(
-        action.ability,
-        on: action.target,
-        reacting: reacting
+        action, reacting: reacting
       )
     case .end:
       try? battle.endTurn()

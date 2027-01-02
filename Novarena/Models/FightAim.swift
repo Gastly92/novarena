@@ -28,8 +28,14 @@ extension Fight {
       on: id, with: skill
     ) else { return [] }
     do {
-      return try battle.forecast(turn)
+      let lines = try battle.forecast(turn)
         .lines(for: id, in: battle)
+      guard lines.isEmpty,
+        blast(skill) != nil
+      else { return lines }
+      return [
+        String(localized: "Catches no one"),
+      ]
     } catch .outOfReach {
       return [
         String(localized: "Out of reach"),
@@ -75,9 +81,10 @@ extension Fight {
   }
 
   /// The same for `skill`; with no
-  /// target (`sweeps`), whether it
-  /// catches `id`, or it's the unit on
-  /// turn and it catches anyone.
+  /// target (`sweeps`) or aimed at a
+  /// spot, whether it catches `id`, or
+  /// it's the unit on turn and it can
+  /// be used.
   private func inReach(
     _ id: Int,
     with skill: Int?
@@ -85,10 +92,11 @@ extension Fight {
     guard let forecast = outlook(
       on: id, with: skill
     ) else { return false }
-    return !sweeps(skill)
-      || forecast.hits.contains {
-        $0.hit == id
-      }
+    let aims = !sweeps(skill)
+      && blast(skill) == nil
+    return aims || forecast.hits.contains {
+      $0.hit == id
+    }
   }
 
   /// Whether `skill` can reach unit `id`
@@ -224,7 +232,9 @@ extension Fight {
   }
 
   /// The rest of the turn using `skill`
-  /// on `id` from the planned spot.
+  /// on `id` from the planned spot (one
+  /// aimed at a spot, on its spot:
+  /// `action(_:on:)`).
   func plan(
     on id: Int,
     with skill: Int?
@@ -232,7 +242,7 @@ extension Fight {
     skill.map {
       Turn(
         before: ghost,
-        action: Action($0, on: id)
+        action: action($0, on: id)
       )
     }
   }
@@ -367,26 +377,6 @@ extension Fight {
     return [
       String(localized: "Against \(name)"),
     ] + lines
-  }
-
-  /// The skill list's line naming its
-  /// focus, and why it's that one; none
-  /// without one.
-  var focusSays: String? {
-    guard let focus else {
-      return nil
-    }
-    let name = battle.name(of: focus)
-    guard focus == lastTarget else {
-      return String(localized: """
-        Previews against \(name), the \
-        unit picked
-        """)
-    }
-    return String(localized: """
-      Previews against \(name), your \
-      last target
-      """)
   }
 }
 

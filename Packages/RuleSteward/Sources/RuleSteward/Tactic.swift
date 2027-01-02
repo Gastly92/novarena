@@ -182,7 +182,7 @@ public extension Battle {
   /// where on the target's circle it
   /// lands, less for a shelter on it; a
   /// knockout beats any amount.
-  private func estimate(
+  func estimate(
     _ ability: Ability,
     by mover: BattleUnit,
     on target: BattleUnit,
@@ -351,48 +351,5 @@ public extension Battle {
         )
       }
       .reduce(0, +)
-  }
-}
-
-extension Battle {
-  /// The turn that walks `mover` into
-  /// reach of `target` and uses ability
-  /// `index` (aimed around, on itself,
-  /// catching `target`), or walks toward
-  /// it; and how much that would wear
-  /// away (`estimate`), on everyone
-  /// caught.
-  func option(
-    _ index: Int,
-    toward target: BattleUnit,
-    by mover: BattleUnit,
-    ways: Ways
-  ) -> (turn: Turn, amount: Int) {
-    let ability = mover.unit.abilities[index]
-    var turn = approach(
-      index,
-      on: target.id,
-      by: mover,
-      ways: ways
-    )
-    let spot = turn.before ?? mover.place
-    var hit = [target]
-    if ability.aim == .around {
-      turn.action = turn.action.map { _ in
-        Action(index, on: mover.id)
-      }
-      hit = swept(
-        ability, from: spot, by: mover
-      )
-    }
-    let amounts = hit.map {
-      estimate(
-        ability,
-        by: mover,
-        on: $0,
-        from: spot
-      )
-    }
-    return (turn, amounts.reduce(0, +))
   }
 }

@@ -7,23 +7,29 @@ import XCTest
 /// the numbers over units (0.0.80).
 @MainActor
 final class FightShowTests: XCTestCase {
-  /// Rosie's comet on Oswin: said over
+  /// Rosie's comet on Oswin, aimed at a
+  /// spot by him (0.0.95): said over
   /// the arena, the view first holding
-  /// both; the hit and its number wait
+  /// her and the spot; the hit and its
+  /// number wait
   /// for that; then the view goes back
   /// to her. The next step says nothing.
   func testPlayedActionIsFramed() throws {
     let fight = Fight(stage: .foes)
     XCTAssertNil(fight.announced)
     let rosie = fight.battle.units[2].place
-    let oswin = fight.battle.units[1].place
+    let spots = fight.steps.compactMap {
+      if case let .use(action) = $0 {
+        action.spot
+      } else {
+        nil
+      }
+    }
+    let oswin = try XCTUnwrap(spots.first)
     fight.advance()
     XCTAssertEqual(
       fight.announced,
-      """
-      Rosie targets Oswin \
-      with Falling Star
-      """
+      "Rosie uses Falling Star"
     )
     let shots = fight.motion.shots
     let framing = try XCTUnwrap(
