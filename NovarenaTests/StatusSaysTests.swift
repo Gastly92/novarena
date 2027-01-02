@@ -108,6 +108,21 @@ final class StatusSaysTests: XCTestCase {
       stone
       """,
     ])
+    let flame = Ability(
+      "Flame",
+      power: 100,
+      kind: .burn,
+      discipline: .unarmed,
+      splash: Splash(
+        radius: 100, percent: 50
+      )
+    )
+    XCTAssertTrue(flame.effects.contains(
+      """
+      Also hits foes within 1 m of the \
+      target for 50%
+      """
+    ))
     let dazed = Status(
       "Dazed", effect: .tax(110), turns: 1
     )
