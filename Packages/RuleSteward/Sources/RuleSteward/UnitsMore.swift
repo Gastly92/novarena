@@ -47,7 +47,6 @@ public extension Unit {
         contentID: "maren.pillar-of-light",
         costs: [.mana: 50],
         reach: .ranged(400),
-        measure: .cast,
         spell: true
       ),
       Ability(
@@ -59,7 +58,6 @@ public extension Unit {
         costs: [.mana: 30],
         bonus: Bonus("prayer"),
         reach: .ranged(400),
-        measure: .cast,
         strips: .newest,
         spell: true
       ),
@@ -72,7 +70,6 @@ public extension Unit {
         costs: [.mana: 30],
         bonus: Bonus("prayer"),
         reach: .ranged(400),
-        measure: .cast,
         grants: .condemned,
         spell: true
       ),
@@ -85,7 +82,6 @@ public extension Unit {
         costs: [.mana: 30],
         bonus: Bonus("prayer"),
         reach: .ranged(400),
-        measure: .cast,
         grants: .fervent,
         spell: true
       ),
@@ -138,8 +134,7 @@ public extension Unit {
         kind: .pierce,
         discipline: .bows,
         contentID: "tamsin.skyfall-arrow",
-        reach: .ranged(700),
-        measure: .step
+        reach: .ranged(700)
       ),
       Ability(
         "Quickblade",
@@ -228,8 +223,7 @@ public extension Unit {
         discipline: .unarmed,
         contentID: "gorrum.boulder-toss",
         costs: [.stamina: 50],
-        reach: .ranged(300),
-        measure: .step
+        reach: .ranged(300)
       ),
     ],
     contentID: "gorrum",
@@ -279,7 +273,6 @@ public extension Unit {
         discipline: .frost,
         contentID: "isolde.frost-bolt",
         reach: .ranged(450),
-        measure: .cast,
         spell: true
       ),
       Ability(
@@ -291,7 +284,6 @@ public extension Unit {
         costs: [.mana: 50],
         weight: .heavy,
         reach: .ranged(500),
-        measure: .cast,
         inflicts: .chilled,
         drain: Drain(.stamina, 25),
         spell: true
@@ -304,7 +296,6 @@ public extension Unit {
         contentID: "isolde.ice-shard",
         bonus: Bonus("cantrip"),
         reach: .ranged(350),
-        measure: .cast,
         strips: .newest,
         spell: true
       ),

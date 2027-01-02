@@ -2075,9 +2075,16 @@ starts.
     skill measured in casts is one;
     Arc Lance isn't (R2), so it can
     still be dodged and not
-    countered. Nothing reads a
-    skill's `Measure` to decide a
-    rule now.
+    countered. With no rule reading
+    it, a skill's `Measure` (reaches,
+    casts, arcs) was read by nothing:
+    no screen showed it (a skill's
+    range is said in the unit's own
+    steps), and CI's unused-code
+    check failed on it, so it's
+    gone, with those three measures.
+    It comes back when a screen says
+    a range in them.
   - A reaction is data (`Reaction`:
     what it answers, its pool and
     cost; a counterspell's range is

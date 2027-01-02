@@ -40,7 +40,6 @@ public extension Unit {
         contentID: "wren.dagger-throw",
         bonus: Bonus("throw"),
         reach: .ranged(300),
-        measure: .step,
         inflicts: .poisoned
       ),
     ],

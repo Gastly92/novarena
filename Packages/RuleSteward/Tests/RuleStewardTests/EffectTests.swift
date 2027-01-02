@@ -12,7 +12,6 @@ enum Effects {
     discipline: .unarmed,
     costs: [.mana: 10],
     reach: Fixtures.far,
-    measure: .cast,
     spell: true
   )
 

@@ -101,7 +101,6 @@ public extension Unit {
         costs: [.mana: 40],
         weight: .heavy,
         reach: .ranged(500),
-        measure: .cast,
         inflicts: .burning,
         splash: Splash(
           radius: 100, percent: 50
@@ -115,7 +114,6 @@ public extension Unit {
         discipline: .fire,
         contentID: "ashka.fire-bob",
         reach: .ranged(350),
-        measure: .cast,
         spell: true
       ),
     ],
@@ -229,7 +227,6 @@ public extension Unit {
         contentID: "kestrel.arc-lance",
         costs: [.charge: 50],
         reach: .ranged(450),
-        measure: .arc,
         inflicts: .shocked
       ),
     ],

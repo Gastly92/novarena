@@ -71,8 +71,6 @@ public struct Ability: Sendable {
   public let weight: Weight
   /// How far it reaches.
   public let reach: Reach
-  /// How a screen says its reach.
-  public let measure: Measure
   /// Whether what's left of a hit that
   /// breaks a layer always goes on to the
   /// next.
@@ -107,8 +105,10 @@ public struct Ability: Sendable {
   /// Whether it's a spell (0.0.94): a
   /// foe's counterspell answers it, and
   /// a dodge doesn't. Said of the skill
-  /// itself, not read off its
-  /// `measure`.
+  /// itself: it was read off how its
+  /// reach was measured (in casts),
+  /// which went with it, as no screen
+  /// showed it.
   public let spell: Bool
   /// How many statuses it takes off its
   /// target, if any (`Strip`).
@@ -129,7 +129,6 @@ public struct Ability: Sendable {
     bonus: Bonus? = nil,
     weight: Weight = .normal,
     reach: Reach = .melee(50),
-    measure: Measure = .reach,
     pierces: Bool = false,
     ignores: Set<Material> = [],
     depth: Int = 0,
@@ -153,7 +152,6 @@ public struct Ability: Sendable {
     self.bonus = bonus
     self.weight = weight
     self.reach = reach
-    self.measure = measure
     self.spell = spell
     self.pierces = pierces
     self.ignores = ignores
