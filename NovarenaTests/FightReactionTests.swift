@@ -29,6 +29,7 @@ final class FightReactionTests: XCTestCase {
     XCTAssertEqual(
       ask.spell, "Falling Star"
     )
+    XCTAssertEqual(ask.with, .counterspell)
     fight.advance()
     XCTAssertTrue(
       fight.shown.contains(

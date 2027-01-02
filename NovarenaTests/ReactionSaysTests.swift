@@ -6,20 +6,21 @@ import XCTest
 /// (0.0.94).
 @MainActor
 final class ReactionSaysTests: XCTestCase {
-  /// Isolde is asked with her
-  /// counterspell's own price; Gerald,
-  /// with none, nothing.
+  /// A counterspell is asked about at
+  /// its own price, from its own pool.
   func testCounterAsk() {
-    let battle = Battle(
-      party: [.isolde, .gerald],
-      foes: [.rosie]
-    )
     XCTAssertEqual(
-      battle.units[0].counterAsk,
+      Reaction.counterspell.counterAsk,
       "Counter it, for 50 mana?"
     )
+    let cheap = Reaction(
+      to: .spell(within: 300),
+      pool: .stamina,
+      cost: 30
+    )
     XCTAssertEqual(
-      battle.units[1].counterAsk, ""
+      cheap.counterAsk,
+      "Counter it, for 30 stamina?"
     )
   }
 }

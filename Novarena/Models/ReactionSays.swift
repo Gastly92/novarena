@@ -4,16 +4,22 @@ import RuleSteward
 // (0.0.94): the price is the reaction's
 // own, not the battle's.
 
-extension BattleUnit {
-  /// What the party is asked of its
-  /// counterspell, with its price;
-  /// nothing for a unit with none.
+/// A question to the party: whether
+/// `reactor` counters the foe's `spell`
+/// `with` its reaction.
+struct CounterAsk {
+  let reactor: BattleUnit
+  let spell: String
+  let with: Reaction
+}
+
+extension Reaction {
+  /// What the party is asked of
+  /// countering with it, with its
+  /// price.
   var counterAsk: String {
-    unit.counterspell.map {
-      let pool = $0.pool.name
-      return String(localized: """
-        Counter it, for \($0.cost) \(pool)?
-        """)
-    } ?? ""
+    String(localized: """
+      Counter it, for \(cost) \(pool.name)?
+      """)
   }
 }

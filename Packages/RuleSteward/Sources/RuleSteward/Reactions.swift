@@ -15,23 +15,13 @@ public extension Battle {
   ) -> Int? {
     countering(ability, on: target)?.id
   }
-}
 
-public extension Unit {
-  /// Its counterspell (what it costs,
-  /// from which pool): its first
-  /// reaction that answers a spell;
-  /// none if it has none.
-  var counterspell: Reaction? {
-    reactions.first {
-      $0.trigger != .attack
-    }
-  }
-}
-
-extension Battle {
   /// `counter`, with the reaction it
-  /// would counter with.
+  /// would counter with: the unit's
+  /// first that it can pay and is near
+  /// enough for, which is the one a
+  /// screen asks about and the one
+  /// paid.
   func countering(
     _ ability: Int,
     on target: Int
@@ -55,7 +45,9 @@ extension Battle {
       }
       .first
   }
+}
 
+extension Battle {
   /// The reaction `unit` would answer
   /// `ability` with now, used on it or,
   /// a spell, by `caster`: the first it

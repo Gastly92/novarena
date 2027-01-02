@@ -37,7 +37,9 @@ struct FoePanel: View {
         .font(.headline)
       steps
       if let ask = fight.question {
-        counter(ask.reactor, ask.spell)
+        counter(
+          ask.reactor, ask.spell, ask.with
+        )
       } else {
         HStack {
           Spacer()
@@ -108,17 +110,19 @@ struct FoePanel: View {
   }
 
   /// Asks whether `reactor` counters the
-  /// foe's `spell`, for its mana.
+  /// foe's `spell`, for what `reaction`
+  /// costs.
   @ViewBuilder
   private func counter(
     _ reactor: BattleUnit,
-    _ spell: String
+    _ spell: String,
+    _ reaction: Reaction
   ) -> some View {
     let name = reactor.unit.name
     Text(verbatim: "\(name) · \(spell)")
       .font(.headline)
       .testID("data-question")
-    Text(reactor.counterAsk)
+    Text(reaction.counterAsk)
     HStack {
       Button("Counter") {
         fight.answer(true)

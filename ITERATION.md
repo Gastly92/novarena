@@ -2111,7 +2111,10 @@ starts.
   - The screens: the counterspell
     question says the reaction's own
     price ("Counter it, for 50
-    mana?").
+    mana?"): the one the rules would
+    pay (`countering`), so a unit
+    with two is asked about the
+    first it can use.
   - One rule still reads a `Measure`,
     a pool's, not a skill's: a walk
     that ends within a tenth of the
