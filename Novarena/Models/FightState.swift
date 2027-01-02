@@ -229,7 +229,8 @@ extension Fight {
   /// stands; one aimed at a spot, on
   /// the ground at its feet, as it
   /// needs nobody there (Dot's review
-  /// of 0.0.95).
+  /// of 0.0.95); a cone or a line,
+  /// toward someone (`action(_:on:)`).
   private func reachesAnyone(
     _ ability: Int
   ) -> Bool {
@@ -241,7 +242,7 @@ extension Fight {
     let spots = blast(ability) == nil
       ? [] : [feet].compactMap(\.self)
     let all = spots + battle.units.map {
-      Action(ability, on: $0.id)
+      action(ability, on: $0.id)
     }
     return battle.canUse(ability)
       && all.contains {

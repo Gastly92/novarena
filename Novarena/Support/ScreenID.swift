@@ -36,7 +36,7 @@ enum ScreenID: String, CaseIterable,
   case battleDodging, battleCountering
   case battleWalls, battleBreaking
   case battleFen, battleFocus
-  case battleBlasting
+  case battleBlasting, battleBreath
   case battleRamparts, battleOrdering
   case battleTowers
   case battleCrowded, battleOrder

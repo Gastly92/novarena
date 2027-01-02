@@ -246,6 +246,19 @@ extension Ability {
         Aimed at a spot: hits every foe \
         within \(metres) m of it
         """)
+    case .cone:
+      return String(localized: """
+        A cone toward a spot: hits every \
+        foe in it, out to its reach
+        """)
+    case let .line(width):
+      let metres = (Double(width) / 100)
+        .formatted()
+      return String(localized: """
+        A line \(metres) m wide toward a \
+        spot: hits every foe in it, up to \
+        the first wall
+        """)
     }
   }
 

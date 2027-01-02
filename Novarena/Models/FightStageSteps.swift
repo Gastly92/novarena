@@ -48,17 +48,23 @@ extension Fight.Stage {
   }
 
   /// The reactions' stages: after
-  /// Gerald's turn, Isolde's.
+  /// Gerald's turn, Isolde's (Chill
+  /// Touch beside Wren, or Frost Breath
+  /// toward her); countering, Rosie's.
   @MainActor
   func reactions(_ fight: Fight) {
     fight.endTurn()
-    guard self == .dodging else {
+    switch self {
+    case .dodging:
+      fight.place(Point(x: 840, y: 340))
+      fight.choose(3)
+    case .breathing:
+      fight.choose(4)
+      fight.aim(at: 3)
+    default:
       fight.endTurn()
       fight.advance()
-      return
     }
-    fight.place(Point(x: 840, y: 340))
-    fight.choose(3)
   }
 
   /// The foes' stages: Gerald's turn
@@ -70,6 +76,53 @@ extension Fight.Stage {
     fight.advance()
     if self == .striking {
       fight.advance()
+    }
+  }
+
+  /// Whether it starts with Move on.
+  var moves: Bool {
+    [
+      .moving, .edge, .walled, .fen,
+      .ramparts, .approaching,
+    ].contains(self)
+  }
+
+  /// Where the stages about moving plan a
+  /// move to, before anything else: the
+  /// east edge of Gerald's range, the
+  /// fen's bog, up on the upper rampart,
+  /// or just right of him; none for the
+  /// others.
+  var planned: Point? {
+    switch self {
+    case .edge, .walled:
+      Point(x: 750, y: 200)
+    case .fen:
+      Point(x: 750, y: 400)
+    case .ramparts:
+      Point(x: 750, y: 135)
+    case .moving:
+      Point(x: 450, y: 200)
+    default:
+      nil
+    }
+  }
+
+  /// Inspects the terrain, then plans
+  /// the walk for stages that show one.
+  @MainActor
+  func prepare(_ fight: Fight) {
+    if self == .ramparts || self == .towers {
+      fight.tap(Point(x: 750, y: 135))
+    }
+    if moves {
+      fight.moving = true
+    }
+    if let planned {
+      fight.place(planned)
+    }
+    if self == .blasting {
+      blasting(fight)
     }
   }
 }

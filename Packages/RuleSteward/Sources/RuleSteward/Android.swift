@@ -3,8 +3,10 @@ public extension Unit {
   /// An android: an alloy shell over a
   /// core, kept whole by a nano swarm that
   /// repairs its most worn layer every
-  /// turn; a laser gun that needs a clear
-  /// line to its target, a robo hammer up
+  /// turn; a laser gun that fires a line
+  /// through every foe in its way, up to
+  /// the first wall (0.0.96), a robo
+  /// hammer up
   /// close, a slam that lands on every
   /// foe round it (0.0.72), and a shroud
   /// of its swarm for an ally or itself
@@ -41,7 +43,8 @@ public extension Unit {
         discipline: .guns,
         contentID: "axiom.photon-cannon",
         costs: [.charge: 40],
-        reach: .ranged(450)
+        reach: .ranged(450),
+        aim: .line(width: 60)
       ),
       Ability(
         "Seismic Slam",

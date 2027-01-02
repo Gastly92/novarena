@@ -248,7 +248,9 @@ public extension Unit {
   /// turn, a heavy ice lance when her mana
   /// allows, and one cantrip a turn on top
   /// (an ice shard from afar, or a chill
-  /// touch up close), sharing one bonus.
+  /// touch up close), sharing one bonus;
+  /// and a breath of frost, a cone on
+  /// every foe before her (0.0.96).
   static let isolde = Unit(
     "Isolde",
     kind: "ice mage",
@@ -306,6 +308,17 @@ public extension Unit {
         discipline: .frost,
         contentID: "isolde.chill-touch",
         bonus: Bonus("cantrip")
+      ),
+      Ability(
+        "Frost Breath",
+        power: 840,
+        kind: .freeze,
+        discipline: .frost,
+        contentID: "isolde.frost-breath",
+        costs: [.mana: 30],
+        reach: .ranged(250),
+        aim: .cone(spread: 50),
+        spell: true
       ),
     ],
     contentID: "isolde",

@@ -94,6 +94,11 @@ public extension Battle {
         of: spot,
         from: actor
       )
+    } else if let spot = action.spot,
+      chosen.aim.isShape {
+      shape(
+        chosen, toward: spot, from: actor
+      )
     } else if let status = chosen.grants {
       grant(status, to: target)
     } else if chosen.kind.heals {

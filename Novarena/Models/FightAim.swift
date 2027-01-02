@@ -98,7 +98,7 @@ extension Fight {
       on: id, with: skill
     ) else { return false }
     let aims = !sweeps(skill)
-      && blast(skill) == nil
+      && !spotted(skill)
     return aims || forecast.hits.contains {
       $0.hit == id
     }

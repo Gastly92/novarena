@@ -51,7 +51,7 @@ extension Fight {
         Pick a skill, then a target
         """)
     }
-    guard blast(chosen) == nil else {
+    guard !spotted(chosen) else {
       return String(localized: """
         Pick a spot: tap the ground, or \
         a unit

@@ -31,6 +31,7 @@ extension Fight.Stage {
       .battleBreaking: .breaking,
       .battleFen: .fen,
       .battleBlasting: .blasting,
+      .battleBreath: .breathing,
       .battleFocus: .focused,
       .battleRamparts: .ramparts,
       .battleTowers: .towers,
