@@ -6,7 +6,7 @@ extension Battle {
   /// `index` (aimed around, on itself,
   /// catching `target`; aimed at a
   /// spot, on the spot that does the
-  /// most from there, `blastSpot`), or
+  /// most, `blastOption`), or
   /// walks toward it; and how much that
   /// would wear away (`estimate`), on
   /// everyone caught.
@@ -33,32 +33,71 @@ extension Battle {
         ability, from: spot, by: mover
       )
     }
-    let amount = { (unit: BattleUnit) in
+    if case let .blast(size) = ability.aim {
+      return blastOption(
+        index, within: size, by: mover, turn
+      )
+    }
+    let total = hit.map {
       estimate(
         ability,
         by: mover,
-        on: unit,
+        on: $0,
         from: spot
       )
     }
-    if turn.action != nil,
-      case let .blast(radius) = ability.aim {
+    .reduce(0, +)
+    return (turn, total)
+  }
+
+  /// `turn`, a walk toward a foe, with
+  /// ability `index`, a blast of
+  /// `radius`, aimed at the spot that
+  /// does the most (`blastSpot`): from
+  /// where the walk ends, if that's in
+  /// reach of the foe; else from where
+  /// `mover` stands, with no walk, or
+  /// failing that from where the walk
+  /// ends, as a spot short of a foe
+  /// can still catch it (Dot's review
+  /// of 0.0.95). The walk alone, if no
+  /// spot catches anyone.
+  private func blastOption(
+    _ index: Int,
+    within radius: Int,
+    by mover: BattleUnit,
+    _ turn: Turn
+  ) -> (turn: Turn, amount: Int) {
+    var turn = turn
+    let ability = mover.unit.abilities[index]
+    let end = turn.before ?? mover.place
+    let stands = turn.action == nil
+      ? [mover.place, end] : [end]
+    for stand in stands {
       let best = blastSpot(
         index,
         within: radius,
         by: mover,
-        from: spot,
-        amount: amount
-      )
-      turn.action = best.spot.map {
-        Action(
-          index, on: mover.id, at: $0
+        from: stand
+      ) {
+        estimate(
+          ability,
+          by: mover,
+          on: $0,
+          from: stand
         )
       }
-      return (turn, best.amount)
+      if let spot = best.spot {
+        if stand == mover.place {
+          turn.before = nil
+        }
+        turn.action = Action(
+          index, on: mover.id, at: spot
+        )
+        return (turn, best.amount)
+      }
     }
-    return (
-      turn, hit.map(amount).reduce(0, +)
-    )
+    turn.action = nil
+    return (turn, 0)
   }
 }

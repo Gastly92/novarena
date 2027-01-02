@@ -27,9 +27,14 @@ extension Fight {
     guard let turn = plan(
       on: id, with: skill
     ) else { return [] }
+    // One aimed at a spot is on the unit
+    // using it: its row, not `id`'s, or
+    // it'd say that unit takes it
+    // instead (Dot's review of 0.0.95).
+    let row = turn.action?.target ?? id
     do {
       let lines = try battle.forecast(turn)
-        .lines(for: id, in: battle)
+        .lines(for: row, in: battle)
       guard lines.isEmpty,
         blast(skill) != nil
       else { return lines }

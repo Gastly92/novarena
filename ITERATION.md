@@ -2201,6 +2201,20 @@ starts.
     50% and 52%, but the sample
     battle changed from [289] on,
     and many screens with it, so 75.
+  - From Dot's review: the minds cast
+    from where they stand, or after
+    their walk, when a spot short of
+    a foe they can't get in reach of
+    still catches it, and try the
+    nearest spot that catches each
+    foe (in sight when a wall hides
+    the foe); a foe's row no longer
+    says "Rosie takes it instead"
+    for a skill aimed at a spot;
+    and a turn doesn't end by itself
+    while one can still be aimed at
+    the ground. The simulator's
+    numbers didn't change.
   - Known limits: the walk into reach
     of a spot is straight (a spot
     hidden behind a wall says "Out

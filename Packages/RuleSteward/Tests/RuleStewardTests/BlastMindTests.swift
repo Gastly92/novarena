@@ -108,9 +108,7 @@ final class BlastMindTests: XCTestCase {
 
   /// A foe out of reach: it walks just
   /// into reach and aims as far as it
-  /// reaches toward it, catching it;
-  /// with too little movement, it
-  /// walks and doesn't act.
+  /// reaches toward it, catching it.
   func testWalksIntoReach() throws {
     let far = [Point(x: 1300, y: 400)]
     var fight = battle(far)
@@ -130,14 +128,64 @@ final class BlastMindTests: XCTestCase {
         "  The blast catches B"
       )
     )
-    let slow = battle(far, move: 50)
-    let walk = try XCTUnwrap(
-      slow.plainChoice
+  }
+
+  /// Too slow to get in reach of the
+  /// foe itself, it still catches it
+  /// with a spot short of it (Dot's
+  /// review): from where it stands if
+  /// it can, else after its walk; and
+  /// walks, without acting, if neither
+  /// catches it.
+  func testCatchesShortOfIt() throws {
+    let stays = try XCTUnwrap(battle(
+      [Point(x: 1300, y: 400)], move: 50
+    ).plainChoice)
+    let here = Action(
+      0, on: 0, at: Point(x: 1198, y: 400)
+    )
+    XCTAssertEqual(stays, Turn(action: here))
+    let walks = try XCTUnwrap(battle(
+      [Point(x: 1360, y: 400)], move: 50
+    ).plainChoice)
+    XCTAssertEqual(walks, Turn(
+      before: Point(x: 650, y: 400),
+      action: Action(
+        0, on: 0, at: Point(x: 1248, y: 400)
+      )
+    ))
+    let short = try XCTUnwrap(battle(
+      [Point(x: 1450, y: 400)], move: 50
+    ).plainChoice)
+    XCTAssertEqual(short, Turn(
+      before: Point(x: 650, y: 400)
+    ))
+  }
+
+  /// A foe hidden just behind the wall:
+  /// the nearest spot that catches it,
+  /// this side of the wall, is in
+  /// sight, so it's aimed there.
+  func testBesideAWall() throws {
+    var fight = battle(
+      [Point(x: 1170, y: 400)],
+      walled: true
+    )
+    let turn = try XCTUnwrap(
+      fight.plainChoice
     )
     XCTAssertEqual(
-      walk.before, Point(x: 650, y: 400)
+      turn.action,
+      Action(
+        0, on: 0, at: Point(x: 1032, y: 400)
+      )
     )
-    XCTAssertNil(walk.action)
+    try fight.act(turn)
+    XCTAssertTrue(
+      Fixtures.lines(fight).contains(
+        "  The blast catches B"
+      )
+    )
   }
 
   /// A counterspell answers a spell

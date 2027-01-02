@@ -145,10 +145,13 @@ extension Battle {
   /// The spot `mover`, standing at
   /// `stand`, would aim its ability at
   /// `index`, a blast of `radius`, at:
-  /// of the foes' places and the spots
-  /// halfway between each two, each
-  /// pulled toward `stand` into its
-  /// reach, the one it can use it on
+  /// of the foes' places, the spots
+  /// halfway between each two, and the
+  /// nearest spots that still catch
+  /// each foe (in sight when a wall
+  /// hides the foe), each pulled
+  /// toward `stand` into its reach,
+  /// the one it can use it on
   /// that does the most to everyone
   /// caught (`amount`, of each); the
   /// first on a tie.
@@ -163,10 +166,17 @@ extension Battle {
     let limit = chosen.reach.limit(
       from: mover.unit.size.radius, to: 0
     )
-    let places = units.filter {
+    let foes = units.filter {
       $0.isUp && $0.side != mover.side
     }
-    .map(\.place)
+    let places = foes.map(\.place)
+    let nears = foes.map {
+      let short = radius
+        + $0.unit.size.radius - 2
+      return $0.place.toward(
+        stand, by: short
+      )
+    }
     let ids = places.indices
     let pairs = ids.flatMap { one in
       ids.filter { $0 > one }.map {
@@ -174,7 +184,7 @@ extension Battle {
       }
     }
     var best = BlastPick()
-    for place in places + pairs {
+    for place in places + pairs + nears {
       let gap = Geometry.rootUp(
         stand.squared(to: place)
       )
