@@ -48,7 +48,8 @@ final class ReactionTests: XCTestCase {
     discipline: .unarmed,
     costs: [.mana: 10],
     reach: Fixtures.far,
-    measure: .cast
+    measure: .cast,
+    spell: true
   )
 
   /// A dodges the first poke each round,
@@ -116,9 +117,9 @@ final class ReactionTests: XCTestCase {
       foes: [unit("X", speed: 200)],
       places: Fixtures.together(2)
     )
-    XCTAssertFalse(
-      fight.canReact(fight.units[0], .dodge)
-    )
+    XCTAssertNil(fight.reaction(
+      of: fight.units[0], to: Fixtures.poke
+    ))
   }
 
   /// B counters X's spell near it, for 50
@@ -219,6 +220,70 @@ final class ReactionTests: XCTestCase {
         "  Y: Poke → G",
         "  G's Hide -9 (982)",
       ]
+    )
+  }
+
+  /// A reaction is data: its trigger,
+  /// pool and cost; a unit's
+  /// counterspell is its first that
+  /// answers a spell.
+  func testAsData() {
+    XCTAssertEqual(
+      Reaction.dodge,
+      Reaction(
+        to: .attack, pool: .stamina, cost: 40
+      )
+    )
+    XCTAssertEqual(
+      Unit.isolde.counterspell,
+      Reaction(
+        to: .spell(within: 300),
+        pool: .mana,
+        cost: 50
+      )
+    )
+    XCTAssertNil(Unit.wren.counterspell)
+  }
+
+  /// A reaction counts as spending its
+  /// pool (R1): stamina that rests 20
+  /// more after an idle turn doesn't
+  /// after a dodge (50 left, then 60,
+  /// not 80); a cheaper reaction of
+  /// one's own costs what it says.
+  func testDodgeIsSpending() throws {
+    let duck = Reaction(
+      to: .attack, pool: .stamina, cost: 30
+    )
+    let nimble = Unit(
+      "A",
+      kind: "test",
+      stats: Stats(speed: 100),
+      layers: [],
+      abilities: [Fixtures.poke],
+      pools: [
+        Pool(
+          .stamina,
+          maximum: 80,
+          refill: 10,
+          rest: 20
+        ),
+      ],
+      reactions: [duck]
+    )
+    var fight = Battle(
+      party: [nimble],
+      foes: [unit("X", speed: 200)],
+      places: Fixtures.together(2)
+    )
+    try fight.act(0, on: 0)
+    XCTAssertEqual(
+      fight.units[0].amount(in: .stamina), 50
+    )
+    fight.units[1].nextTurn = 10_000
+    try fight.beginTurn()
+    XCTAssertEqual(
+      fight.units[0].amount(in: .stamina), 60
     )
   }
 }

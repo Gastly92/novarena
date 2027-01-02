@@ -118,10 +118,7 @@ struct FoePanel: View {
     Text(verbatim: "\(name) · \(spell)")
       .font(.headline)
       .testID("data-question")
-    Text("""
-      Counter it, for \
-      \(Battle.counterCost) mana?
-      """)
+    Text(reactor.counterAsk)
     HStack {
       Button("Counter") {
         fight.answer(true)

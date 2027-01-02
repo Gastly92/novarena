@@ -104,6 +104,12 @@ public struct Ability: Sendable {
   public let drain: Drain?
   public let aim: Aim
   public let grants: Status?
+  /// Whether it's a spell (0.0.94): a
+  /// foe's counterspell answers it, and
+  /// a dodge doesn't. Said of the skill
+  /// itself, not read off its
+  /// `measure`.
+  public let spell: Bool
   /// How many statuses it takes off its
   /// target, if any (`Strip`).
   public let strips: Strip?
@@ -135,7 +141,8 @@ public struct Ability: Sendable {
     aim: Aim = .unit,
     grants: Status? = nil,
     strips: Strip? = nil,
-    preys: Prey? = nil
+    preys: Prey? = nil,
+    spell: Bool = false
   ) {
     self.name = name
     self.contentID = contentID
@@ -147,6 +154,7 @@ public struct Ability: Sendable {
     self.weight = weight
     self.reach = reach
     self.measure = measure
+    self.spell = spell
     self.pierces = pierces
     self.ignores = ignores
     self.depth = depth

@@ -105,7 +105,8 @@ public extension Unit {
         inflicts: .burning,
         splash: Splash(
           radius: 100, percent: 50
-        )
+        ),
+        spell: true
       ),
       Ability(
         "Fire Bob",
@@ -114,7 +115,8 @@ public extension Unit {
         discipline: .fire,
         contentID: "ashka.fire-bob",
         reach: .ranged(350),
-        measure: .cast
+        measure: .cast,
+        spell: true
       ),
     ],
     contentID: "ashka",

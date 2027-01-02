@@ -47,7 +47,8 @@ public extension Unit {
         contentID: "maren.pillar-of-light",
         costs: [.mana: 50],
         reach: .ranged(400),
-        measure: .cast
+        measure: .cast,
+        spell: true
       ),
       Ability(
         "Grace",
@@ -59,7 +60,8 @@ public extension Unit {
         bonus: Bonus("prayer"),
         reach: .ranged(400),
         measure: .cast,
-        strips: .newest
+        strips: .newest,
+        spell: true
       ),
       Ability(
         "Condemn",
@@ -71,7 +73,8 @@ public extension Unit {
         bonus: Bonus("prayer"),
         reach: .ranged(400),
         measure: .cast,
-        grants: .condemned
+        grants: .condemned,
+        spell: true
       ),
       Ability(
         "Fervor",
@@ -83,7 +86,8 @@ public extension Unit {
         bonus: Bonus("prayer"),
         reach: .ranged(400),
         measure: .cast,
-        grants: .fervent
+        grants: .fervent,
+        spell: true
       ),
     ],
     contentID: "maren",
@@ -275,7 +279,8 @@ public extension Unit {
         discipline: .frost,
         contentID: "isolde.frost-bolt",
         reach: .ranged(450),
-        measure: .cast
+        measure: .cast,
+        spell: true
       ),
       Ability(
         "Glacier Spear",
@@ -288,7 +293,8 @@ public extension Unit {
         reach: .ranged(500),
         measure: .cast,
         inflicts: .chilled,
-        drain: Drain(.stamina, 25)
+        drain: Drain(.stamina, 25),
+        spell: true
       ),
       Ability(
         "Ice Shard",
@@ -299,7 +305,8 @@ public extension Unit {
         bonus: Bonus("cantrip"),
         reach: .ranged(350),
         measure: .cast,
-        strips: .newest
+        strips: .newest,
+        spell: true
       ),
       Ability(
         "Chill Touch",

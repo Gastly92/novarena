@@ -2049,7 +2049,7 @@ starts.
     Kestrel-9 54% and 50% (53% and
     48%). Before the review's fix
     (the dressing mending the turn it
-    was tied too) Tamsin beat Rosie
+    was tied, too) Tamsin beat Rosie
     one on one and was 62% in pairs;
     the dressing began free at 200 a
     turn (64% and 62%).
@@ -2065,6 +2065,59 @@ starts.
     turn order moves; Field Dressing
     on a worn Tamsin; Arc Lance on
     Axiom, then its skills greyed.
+
+- **0.0.94, what a spell is, and
+  reactions as data** (PR 4 of
+  [the plan][plan]).
+  - A skill says whether it's a spell
+    (`Ability.spell`): a counterspell
+    answers it, a dodge doesn't. Every
+    skill measured in casts is one;
+    Arc Lance isn't (R2), so it can
+    still be dodged and not
+    countered. Nothing reads a
+    skill's `Measure` to decide a
+    rule now.
+  - A reaction is data (`Reaction`:
+    what it answers, its pool and
+    cost; a counterspell's range is
+    in its trigger). Dodge is 40
+    stamina and counterspell 50 mana
+    within 3 m, as before, but a unit
+    can be given one at another
+    price. `dodgeCost`, `counterCost`
+    and `counterRange` left `Battle`;
+    one check (`reaction(of:to:by:)`)
+    says whether a unit would answer
+    a skill.
+  - A reaction counts as spending its
+    pool (R1): paid through
+    `BattleUnit.pay(_:from:)`, so the
+    pool doesn't rest that turn. No
+    unit that reacts has a pool that
+    rests yet (Wren's stamina and
+    Isolde's mana only refill), so
+    nothing plays differently: the
+    sample battle's log and every
+    simulated win rate are the same
+    as 0.0.93.
+  - The screens: the counterspell
+    question says the reaction's own
+    price ("Counter it, for 50
+    mana?").
+  - One rule still reads a `Measure`,
+    a pool's, not a skill's: a walk
+    that ends within a tenth of the
+    movement's measure of all it has
+    spends all of it, as that's how
+    far the screen rounds. Left as
+    it is.
+  - Not in this build: a skill's Info
+    doesn't say it's a spell.
+  - To check at the end: Isolde's
+    counterspell question on Rosie's
+    Falling Star; Wren dodging a
+    blade and not a spell.
 
 [plan]: #the-plan-to-010-proposed
 
@@ -4148,9 +4201,10 @@ it is only that).
   - Done when: each new effect is
     on a unit, previewed, and weighed
     by the tactical mind.
-- [ ] **PR 4, what a spell is, and
+- [x] **PR 4, what a spell is, and
   reactions as data** (A5, B3).
-  Needs R1, R2.
+  Needs R1, R2. Built as 0.0.94 (see
+  Builds).
   - Rules: `Ability.spell: Bool`;
     `dodge` and `counter`
     (`Reactions.swift`) read it, not
